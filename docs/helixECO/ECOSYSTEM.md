@@ -1,11 +1,8 @@
 # Helix 生态导航（ECOSYSTEM.md）
 
-> **版本**：v1.99
-> **创建日期**：2026-08-30
-> **最后更新**：见正文最晚日期（**2026-10-30**，§9 生效）；本栏 2026-11-29 修订——原写 2026-09-17 早于正文（非真实最后更新）。原句留痕：2026-09-17（**Helix-Mind SA-Core 参数派生（ADR-0042 T1：D0 闸门相对化 + D1 α 单一来源 + D2 收敛判据 + D3b 删除矛盾的 `mode.rs`）**—— 绝对闸门把扩散锁死在 **0 跳**的 P0 被堵上（前沿依据：ACL 局部 PPR 的判停条件是相对度数的阈值，本仓只抄了归一化那一半）；同时更正了我自己在 ADR 里写错的两处推导。详见下方 v1.99 行。此前同日：**工具链闭环 + 三处面板缺陷 + ADR-0041 周期身份**——Anaphase finalize 不再把工具计划当答复、Cellrix FlowModus 接线补齐、经历卡片改血缘路径；**周期身份不唯一**定位为顺序错乱真因，立 `anaphase:ADR-0041`（Proposed）。此前同日：**Cellrix ADR-0021「Web 面板的协议投影」T0 + T1a 完成** —— ①根因重定位（人类指路"了解生态血液"后自查）：Cellrix 协议早已定义 `GridDefinition`/`GridSlot`/`SemanticNode.slot_binding`/`NodeType::Unknown`，使用者为 `protocol`/`layout`/`mock-agent`，而 **`web/src` 零使用**；TUI 走「协议网格 → 布局引擎 → ui」= 碳硅同构，**`cellrix-web` 整体绕开协议模型** —— 此即"界面凭凑式"的可证根因，不是"缺 slot 系统"；②**T0** `docs/spec/grids.md` v2（槽位四形态 + 扩展保留区 X1–X3 + 冻结/演进面 + V1–V9 校验）；③**T1a** 23 次链式 `.replace()` + 24 个 `include_str!` → `web/assets/boot.json` 起搏图 + `web/src/boot.rs`，**不碰 `base.html`**（与人类在飞的几何工作零冲突），三重验证通过（差分测试 / HTTP 层**逐字节 244858 B** / `verify_live.py` 59-0 + `coupling_audit.py` 0 unresolved + JS 回归网 8 套），Cellrix 测试 **341 → 349**（+8 全为 boot.rs），全生态 **1563 → 1571**；④**命名纠错**：ADR v1 自造「格/格谱」被识别为**重复发明协议既有类型**（违「极致复用：不重新发明」），**退役并复用 `GridSlot`（槽位）/`GridDefinition`（网格）**；论证改立于 CI-144 身份（INTENT-7 §15 法定参考实现 + CAPABILITY-13 PC-2 可视化共识层）；⑤一个会静默炸掉面板的陷阱被测试拦下：`script.html` 内含 `__REFRESH__`，老代码靠链式替换作用于**已插入内容**才替换得到它，单遍模板替换会把字面量留在页面上；⑥**活文档政策执行**：ADR-0021 按本文件 v1.94 去除外部项目名号（保留"借鉴成熟实践"事实）；⑦**修两个既有缺陷**：`docs/archive/growth/010` 文件名与内部标题**双双**指向错误条目（实际为"证轨检查器入口修复 + FlowModus 接线补齐"，已按体例改名并修标题）；本文件 §5/§7 的 Cellrix ADR 目录 `docs/adr/` → **`docs/decisions/`**（该目录此前**不存在**，两处失效路径）。此前 2026-09-15：**Tuck 准入闸门 ADR-0005 H-1..H-9 全部交付**——白/黑名单同表 `effect`、LLM 三件套能力维度、审计扩字段、通知 sink trait（不内置实现）、观察模式、语料热加载、配置样例；关键设计 `None` ≠ 空表；**`gov.rs` 解耦 1154 → 388 行**，全 crate 14 模块无一超 400 红线；测试 363 → **367**（`--features gateway`，本轮物理复核通过）；**Cellrix 事件族装配层 ADR-0018 T0/T1/T2/T3/T4/T6 完成**（契约 11 类型 → `assembly.js` → 共享原语 → 证轨/经历侧栏接入 → 11 条验收网 29 断言），T5 阻塞待裁决、T7 待实施；K10 结案（跨仓引用漏仓名，实指 `Cellrix:ADR-0014`）；修一个真回归（`access_test.rs` 缺 feature gate，`--all-features` 掩盖）；新登记 K11 / K12；**Anaphase ADR-0039 判断点单一来源 + ADR-0040 生态灯四态 + ADR 索引重建（36 份）**；缺陷登记表 F6–F11 已修（能量降级阈值去硬编码 / ADR 索引 / FlowModus、helix-mind GROWTH 归档对齐等）。此前 2026-09-14：证轨资产语言统一 ADR-0017 / 上游计量捕获 ADR-0038 / 证轨资产解耦 ADR-0016 / 术语更名 ADR-0037）
-> **性质**：Helix 生态唯一真相源（Single Source of Truth, SSOT）
-> **维护者**：Jasonmilk / CommonIntents
-> **所属方法论**：phyt-DNA v1.0
+> **版本**：v1.99 ｜ **创建**：2026-08-30 ｜ **最后更新**：见正文最晚日期（2026-10-30，§9 生效）
+> **性质**：Helix 生态唯一真相源（SSOT）｜ **维护者**：Jasonmilk / CommonIntents ｜ **所属方法论**：phyt-DNA v1.0
+> **活文档政策**：v1.94（去除外部项目名号；逐版变更史见 `git log -- docs/helixECO/ECOSYSTEM.md`）
 
 ---
 
@@ -168,39 +165,7 @@
 
 ## 3.5 生态联调成果（2026-08-31 里程碑）
 
-### 全链路验证通过
-
-```
-MCP-Learner 学习 mock MCP Server → 4 个工具
-    ↓
-L1 静态审查（9 条规则）→ 0 warning, 0 error
-    ↓
-stable/ 目录（4 个 .manifest.json + mcp_proxy.js）
-    ↓
-Tentacle 扫描 + SHA-256 完整性校验 → 4 个工具注册
-    ↓
-ProcessTool 实例化 → 4 个工具可用
-    ↓
-tentacle-cli 执行 mock-filesystem.list_files → ✅ 成功返回结果
-```
-
-### 联调中修复的 6 个问题
-
-| # | 问题 | 修复 | 仓库 |
-|---|---|---|---|
-| 1 | MCP 工具名不符合点分命名空间规范 | 新增 `extract_tools_with_namespace`，格式 `<server>.<name>` | MCP-Learner |
-| 2 | Manifest 文件后缀不匹配（.json vs .manifest.json） | post_learn 输出改为 `.manifest.json` 后缀 | MCP-Learner |
-| 3 | MCP 代理执行体 mcp_proxy.js 不存在 | post_learn 自动在所有状态目录创建占位执行体 | MCP-Learner |
-| 4 | 完整性哈希不匹配（全零占位 vs 真实 SHA-256） | 计算 mcp_proxy.js 真实哈希并更新所有 manifest | MCP-Learner |
-| 5 | tentacle-benchmarks 编译错误（缺少 platform_support） | 添加 `platform_support: Default::default()` | Tentacle |
-| 6 | 插件懒加载未实现（只注册 Manifest，没实例化 Tool） | 添加 ProcessTool 临时实现，扫描后自动实例化 | Tentacle |
-
-### 提交记录
-
-- **MCP-Learner**: `d21b897`（代码修复）+ `500a461`（文档记录）
-- **Tentacle**: `79270c5`（插件加载与执行链路修复）
-
----
+2026-08-31 单链联调通过：MCP-Learner 学习 → L1 静态审查（9 条规则）→ `stable/` → Tentacle 扫描 + SHA-256 → `ProcessTool` → `tentacle-cli` 执行。当轮 6 项修复与提交见 `d21b897` / `500a461` / `79270c5`（三者在 MCP-Learner / Tentacle 仓，本机未核其 commit message）。
 
 ## 4. Helix 生态架构图
 
@@ -332,6 +297,9 @@ tentacle-cli 执行 mock-filesystem.list_files → ✅ 成功返回结果
 
 ## 8. 变更日志
 
+> 变更史见 `git log -- docs/helixECO/ECOSYSTEM.md`；清理前快照见 tag `helixECO-before-cleanup-2026-10-25`。
+> v1.1–v1.6 五条已并入对应 commit message（`6544c44` v1.1 · `005513b` v1.2 · `70a9c38` v1.3 · `5f558ea` v1.4 · `39648da` v1.6），移出本表；其余 96 条无本仓 commit 可对，原行保留。
+
 | 版本 | 日期 | 变更内容 |
 |---|---|---|
 | **v1.99** | **2026-09-17** | **Helix-Mind SA-Core 参数派生（ADR-0042 T1：D0 + D1 + D2 + D3b）—— 一个「绝对闸门把扩散锁死在 0 跳」的 P0，以及我自己的两处推导更正** — ①**P0 成立（第二轮外部审查的核心断言）**：绝对 `weight_threshold = 0.8` **高于第一跳激活上界 `α`**（skilled 0.5 / anchor 0.7）。单种子、单位权边时第 1 跳激活**恰好等于 α**，`< 0.8` ⇒ **非种子节点在第 1 轮全被清零** ⇒ 扩散退化成「只返回种子」= 关键词命中；`imagination`（α=0.9）能多跳只是因为另传了一个 ~0.001 的阈值绕开了这道门。**运行时确证链**：`.helix/mind/config.toml` **没有 `[retrieval]` 段** ⇒ 落 `RetrievalConfig::default()` ⇒ `default_weight_threshold() = 0.8`；Stage 1 传的就是它（`retrieval/src/lib.rs:297`）。**自证据**：`GROWTH.md:8` 记着「孤立 seed **默认 0.8 阈值必返回**」—— 有人撞见过会清零，于是**只给 seed 打了豁免补丁，非 seed 扩散留死**；0.8 不是标定值，是无人审查的默认值。②**该审查的上界推导是错的（不采信其理由，只采信其实测）**：它写「非 seed 能量上限 = `α × 总能量 ≤ 0.5`」，但 `a_0[flat_idx] = 1.0` 是**每个种子各注入 1.0**，k 个种子注入总量是 **k** 而非 1，故上限是 **α·k**，`α·k > 0.8` 在 k ≥ 2 且共靶时**可以越线**。按错误上界标定阈值会标错。③**它漏掉的决定性事实**：真实库 **`edges` 0 行**（545 nodes / 0 edges，本轮实测）。零边时 `sum_abs == 0` **根本不传播** ⇒ 「只返回种子」有**两个互相独立的原因**（没边 + 绝对闸门）⇒ 它建议的「改 1 个配置数字（0.8→0.1）」**现在改了看不见任何效果**；反过来 **T5 建边一落地，该闸门立刻成为头号缺陷**。⇒ **唯一能看见并锁住此 bug 的仪器是合成图**。④**D0 公式（写测试时才定对）**：`θ = τ · max_j \|a_j\|`，即相对**当轮峰值**激活。`τ = 0.02`。**为什么锚峰值而不是锚总质量**：两者都能去掉绝对刻度，但总质量随种子数**线性增长**、峰值不变，锚总质量会让多种子查询比单种子查询**探索得更浅**（同一个 τ 对不同查询不等价）—— 这一点是 `gate_depth_is_invariant_in_seed_count` 在「锚总质量」的变异下**变红**时才暴露的。⑤**D1（α 单一来源）**：`α = clamp(base_α(mode) + 0.3·heliotropism, 0.2, 0.95)`，`base_α` = Skilled 0.5 / Anchor 0.7 / Imagination 0.9（**既有值一个都没改**）。**闭环**：`0.5 ± 0.3` 恰好是 README 公告的 **0.8 / 0.2** ⇒ 那两个数**没有被推翻，而是被收编为 skilled 的特例**；`h = 0` 处精确复原三模式基准 ⇒ **行为中性**。⑥**D2（更正我自己的错）**：上一版 ADR 写「迭代次数与跳数**是两个不同的量**，应分离」—— **这是错的**，同步幂迭代下**一次迭代就是一跳**，同量纲；造两个数值相同的旋钮属于**假精度**。故**不新增** `max_iterations`，而是补**相对 ℓ1 收敛判据**（`Σ\|a₊−a\| < ε·Σ\|a\|`，ε=1e-6）并把既有 `max_hops` 正名为**算力预算**；超出即 `tracing::debug!` **显式记录**的截断。**意外收获**：D0 之前 `max_hops` 是**被架空的**（调 3 与调 12 结果相同），D0 之后它成为真正生效的约束 —— 「`max_hops` 无效」这个症状由 D0 引起，随 D0 消失。⑦**D3b（更正我自己的处置方式）**：`retrieval/src/mode.rs` 有一套与 `topology.rs` **数值矛盾**（Skilled `0.9`、Imagination `0.3`）且**零调用者**的参数副本 —— 收口方式取**删除**而非复活，模式参数表移入 `core/sa_core.rs::SaCoreParams::for_mode`（一个概念只能有一处定义，DNA 原则 11）。⑧**前沿依据**：Andersen–Chung–Lang 局部 PPR 用 `r(v) > ε·d(v)` 判停（阈值相对**度数**），Thorup 讲义同一推式 `r(w) += (1−α)·r(v)/d(v)`；**本仓已抄行归一化那一半（等价除以度数），却把阈值留在绝对刻度上 —— 两半只抄了一半**。⑨**代码违反自己的 spec 两处**：`docs/spec/sa-core.md:65`（α「由 `EnergyContext.heliotropism` 动态决定」）与 `:175`（`weight_threshold = g(heliotropism)`）⇒ D0/D1 **不是新增范围，是把实现追平到 spec**。⑩**验收（合成图，因真实库 edges=0 无法验收）**：新增 `crates/helix-mind-storage/tests/sa_core_depth_test.rs` **10 条** + `core/sa_core.rs` 单元 **6 条**；**变异测试 4/4 全杀** —— ①闸门退回绝对 0.8 → 3 条红；②锚总质量 → 尺度不变性红；③删种子豁免 → 种子保底红；④α 不再由 heliotropism 派生 → 乐观/保守深度红。**变异测试反过来抓出我一条空转断言**：④最初**存活**，因原断言写成 `>=`，在「heliotropism 完全失效」时两边相等也通过；收紧为严格不等后被杀。⑪**测试数**：Helix-Mind **123 → 139 → 143**（`cargo test --workspace --no-fail-fast` 实测 139 passed / 0 failed / 0 ignored）；**⚠️ 并更正一处陈旧误差**：本文件 §1 表原记 Helix-Mind **118**，本轮动手**之前**实测已是 **123**（此前从未记录），故 118 → 123 属补记、123 → 139 属本轮增量；全生态 **1577 → 1620**（记录而非重写历史，按 v1.90 先例）。⑫**同时更正了它漏报但更烂的一处**：`soft_edge_min_weight` / `dead_end_penalty_factor` / `tentative_edge_weight` 三个配置字段在 `helix-mind-storage` 里**引用次数为 0** —— 「软边最低权重」是写在文档里、**从未实现**的。⑬**未做（刻意）**：D4 打开 `min_k_core`（三处仍传 `0`，避免与 D0 叠两个改变召回的因素）、T4 抑制门控（D3）、**T5 建边**（跨三仓 + proto 补 `parent_ids`，须另立 ADR，**它是 T1 在真实库上产生可见效果的前置条件**）。 |
@@ -429,11 +397,6 @@ tentacle-cli 执行 mock-filesystem.list_files → ✅ 成功返回结果
 | **v1.9** | **2026-09-05** | **Tuck P0-P7 全部完成** — Tuck 测试数 310→316（P6-T5 Cellrix 状态流：StatusProvider 拉模式查询接口 + DecisionSummary/DecisionEvent 投影，ADR-0003；status 集成测试 6 例），Tuck 四层管控接口面全齐（SAP/Mind/Anaphase/Tentacle bridge + Cellrix 状态流），全生态测试总数 1184→1190；Anaphase 候选 D'-2（Tuck 深度集成）的 Tuck 侧接口已就绪 |
 | **v1.8** | **2026-09-05** | **Anaphase 候选 D' 部分完成** — Anaphase 测试数 105→110（D'-1 seen_entropy_bloom 真实确定性指纹 `bl-`+FNV-1a 替换空串占位 + D'-3 `pipeline::resolve_pipeline` fail-open 启动接线，ADR-0007；replay_guard 集成测试 4 例），全生态测试总数 1179→1184，D'-2（Tuck 侧接口）/ D'-4（MCP-Learner 升级）仍阻塞 |
 | **v1.7** | **2026-09-05** | **Anaphase 候选 F 完成 + 协议状态诚实修正** — ①Anaphase 测试数 94→105（会话即经历：episode 边界 + 三模式参与度，ADR-0006；episode_lifecycle 集成测试 10 例），全生态测试总数 1168→1179；②§2 诚实修正：INTENT-7/CAPABILITY-13/INTENT-7-SECURE 从"✅ 稳定"改为"🔄 early draft（v1.0.0-RFC-4，spec 自述 early draft 未冻结）"，BIND-19 测试数统一为 142；③§3 优先级重组：候选 D' + 候选 G（Cellrix 经历时间线门面）+ Mind P10 三线并行；④Anaphase 下一阶段候选新增候选 G |
-| v1.6 | 2026-09-03 | Anaphase 候选 E 完成 — Anaphase 测试数 78→94（Reasoning 结构化输出协议替换 contains 匹配 + run_cycle ↔ pipeline 六 stage 完整 merge + 零硬编码收口 RunCycleConfig；run_cycle_pipeline 集成测试 8 例 + live 3 条），全生态测试总数 1153→1168，更新 Anaphase 下一阶段候选（候选 D' / 候选 A） |
-| v1.4 | 2026-08-31 | 生态联调成功 + P10 准备完成 — 新增 HelixECO-Glove（23测试）和 Helix-MCP-Learner（42测试）两个项目，全生态测试总数 1060→1125；生态联调全链路畅通（MCP-Learner→L1审查→stable/→Tentacle加载→执行），修复6个联调问题；Helix-Mind P10准备工作完成（现状探查+执行计划）；更新生态架构图（新增生态适配层）；更新当前优先级（P10为第一优先级） |
-| v1.3 | 2026-08-30 | 全项目进度对齐 — 逐个检查7个项目commit历史和实际测试数，修正Helix-Tentacle测试数(76+→127)、BIND-19测试数(140→142)、全生态测试总数(910+→963)，修正Anaphase阶段描述(P11b→P10a-P11b)，Helix-Mind PLAN.md v6.0状态修正完成 |
-| v1.2 | 2026-08-30 | Helix-Mind 进度对齐 — 修正 helix-mind 实际进度（P0-P9 已完成，当前 P10），测试数修正为 27 通过/59 定义，当前优先级更新，发现 PLAN.md 顶部状态与阶段总览不一致问题 |
-| v1.1 | 2026-08-30 | 进度对齐 — 项目状态总览添加最后提交日期列 + 已完成/进行中项目详情拆分 + 当前优先级更新（CI-144已冻结，Tentacle P5可并行启动）+ Helix-Mind P3状态细化（计划已起草，待审查） |
 | v1.0 | 2026-08-30 | 初始版本 — 工作区迁移完成，生态导航文档创建 |
 
 ---
