@@ -8,7 +8,7 @@
 
 | 位置 | 放什么 | 判据（可复核） |
 |---|---|---|
-| **根（恰好 3 个）** | `ECOSYSTEM.md`（生态总图 · **入口**）· `DEBTS.md`（欠债账本）· `README.md`（本契约） | **根上不许再放别的** |
+| **根（受管 · 逐名登记）** | 见下「★ 消费者」表逐名列出的根文件（生态总图 · 欠账 · 本契约 · 台账三件套 · 不可逆清单 · 验收备料） | **个数不写死**：`ls docs/helixECO/*.md \| wc -l` 现量；新增 ⇒ 同批登记本表 + 消费者表，否则断链 |
 | `canon/` | **权威引用件**：他处/他仓按名引用，或代码 SSOT | 见下「消费者」表；改动属"动权威" |
 | `register/` | **登记册**：`KNOWN_ISSUES.md` · `IP-LEDGER.md` | 只增不改；条目带 ID |
 | `gen/` | **生成物**：`BRANCH-MAP.md` | 只由 `tools/branch-map.sh` 写；`--check` 过期即红；**禁手编** |
@@ -17,6 +17,7 @@
 | `handoff/` | **交接与状态快照**（`HANDOFF.md` · `STATUS-<日期>.md`） | 只增不改；新快照另起文件 |
 | `usage/` | **使用日志**（append-only）：`USAGE-candidate-tools.md` | 一行一条：`时间 · 命令 · 读数 · **行动变化**` |
 | `observations/<YYYY-MM-DD>/` | **会话产物**（probe/verdict/dump/finding；**非权威**） | 按日期分目录；**不进根、不进 canon** |
+| `patches/` | **补丁暂存**：`*.patch`（未应用件，**非权威**） | 不进根、不进 canon；应用后按「归档与删除」处理 |
 
 ## 命名（三条，够用）
 
@@ -35,6 +36,13 @@
 | `canon/AITL-CONTRACT.md` | phyt-DNA `ADR-20261009-dangerous-action-shapes-must-be-blocked` 正文 |
 | `center/*` | `ECOSYSTEM.md` §3（中心命题） |
 | `DEBTS.md` | `tools/todo-ready.sh` + phyt-DNA 的 DEBTS 行（跨仓指路） |
+| `ECOSYSTEM.md` | 生态总图 / 语义层入口；`tools/install-hooks.sh` · 各仓 README · §3 中心命题指向它 |
+| `README.md`（本契约） | 目录契约自身；形态① 自检以 `--exclude=README.md` 排除它 |
+| `execution-queue.md` | `tools/convergence-screen.sh`（「当前管道段」格）· `tools/check-queue-sha.py` · `ECOSYSTEM.md` 入口指针 |
+| `consensus-ledger.md` | `tools/convergence-screen.sh`（台账 evidence）· `governance/triggers.toml` C-041 · `check_ci144_profile.py` |
+| `pending-decisions.md` | `execution-queue.md`（与台账配对的「待裁」半） |
+| `irreversible-actions.md` | `consensus-ledger.md`（不可逆动作留痕） |
+| `agui-chapter-a-acceptance.md` | `execution-queue.md`（章 A 备料；**不代签**） |
 
 ⇒ **改路径 = 同一批改上表所有消费者**（工具内的路径字符串 + Rust 注释 + 他仓正文），否则就是断链。
 
@@ -50,11 +58,12 @@
 | 日期 | 变更 |
 |---|---|
 | 2026-10-25 | 立契约；16 个文件从根搬入 8 个子目录；两个中文名改为 UPPER-KEBAB；消费者 6 处同步；交叉引用 12 份文档改写；`branch-map` 生成物路径迁到 `gen/` |
+| 2026-11-30 | 契约一格改准：根由「恰好 3」改为「逐名登记 · 个数现量」（实测根上 8 份均有真实消费者，搬走会当场断链）；消费者表补 5 行 + `patches/` 目录格 + 自检白名单同步；`ECOSYSTEM.md` 启动 SOP 改三行现量、§1 存态改指针、§8 具名为档案。裁决依据：**运行事实 > 写死的确定性**（决策链-2）；不可逆动作（整节删 §8）暂缓，待归档后由人裁定 |
 
 ## ★ 搬迁/删除后：**自检命令（名字从 tag 动态派生，不许手列）**
 
 手列名字必漏（2026-10-25 实测：我列了 8/17 个名字、又只扫 `docs/` ⇒ 报"残留 0"，而根 README 里有 3 处假话 + 2 处断链）。
-**正确量法**：名字从归档 tag 派生，扫描面 = **全仓**，根上保留的 `ECOSYSTEM.md`/`DEBTS.md`/`README.md` 不算残留。
+**正确量法**：名字从归档 tag 派生，扫描面 = **全仓**，根上「受管文件」（见「★ 消费者」表逐名）不算残留；个数由 `ls docs/helixECO/*.md \| wc -l` 现量，**禁写死**。
 
 ```bash
 # ★ 形态①（首选）：**字面路径存在性**——与"变更集"无关，连【变更之前就已断】的引用也抓得住。
