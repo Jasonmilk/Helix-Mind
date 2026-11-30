@@ -46,7 +46,7 @@ cd phyt-DNA && bash tools/validate.sh --index
 
 **❌ 别做的事**：不要为了"顺手"把批 1 与批 3 合并 —— **那正是"修完这边、那边坏了"的来源**。
 **❌ 不新建状态文件**：②③④ 都现量（见上）；**加闸门/判据前先跑 `bash tools/validate.sh --index`**。
-**下一件（2026-12-01）**：**I5 已闭**（`anaphase:ef34319` → `/v1/sessions?root=` → `slice_from` → `slice_of`；`CONVERGENCE:35` 已按账实对齐：`0b37a03`）。**界面仍挂起**（条件 1 未验收 · 3 缺展示层消费 · 4 已破，按 A 继续）；守门层净减 19 行（`144969d`，3/6 loader 已收敛，余 3 具名）。
+**下一件（2026-12-01）**：**I5 已闭**（`anaphase:ef34319` → `/v1/sessions?root=` → `slice_from` → `slice_of`；`CONVERGENCE:35` 已对齐 `0b37a03`）。**界面仍挂起**（条件 1 未验收 · 3 缺展示层消费 · 4 已破，按 A 继续）。守门层 **6/6 loader 收敛**（`144969d` + `c95ca67`，逐字段 before/after 相等、13 处 refuse 未变）。
 
 **更新规则**：只有本节的"下一件/批次"需要人写；其余三节每次现量（量出来的不会腐）。
 
