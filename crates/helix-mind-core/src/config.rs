@@ -53,7 +53,7 @@ pub struct RetrievalConfig {
     /// 但它不是尺度不变量——`a_0` 对**每个**种子注入 `1.0`，故激活总质量的
     /// 量纲是「种子个数 k」。绝对阈值对单种子查询恒为致命（第 1 跳激活上界
     /// `α ≤ 0.7 < 0.8`，非种子全被清零 ⇒ 扩散退化成关键词命中）。
-    /// 取代者是 [`SaCoreConfig::gate_relative_tau`]：阈值相对**当前激活总质量**。
+    /// 取代者是 [`SaCoreConfig::gate_relative_tau`]：阈值相对**当轮峰值激活**（`θ = τ · max_j |a_j|`）。
     #[serde(default = "default_soft_edge_decay")]
     pub soft_edge_decay_factor: f64,
     #[serde(default = "default_soft_edge_min_weight")]
