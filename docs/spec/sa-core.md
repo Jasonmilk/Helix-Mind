@@ -172,7 +172,7 @@ Cellrix 可消费此向量，在终端上渲染"思维在图谱中发光、涟�
 | 硬编码（死） | 动态（活） |
 |:---|:---|
 | `max_hops = 3` | `max_hops = f(query_complexity, token_budget, cognitive_mode)` |
-| `weight > 0.8` 才走 | `weight_threshold = g(heliotropism)` |
+| `weight > 0.8` 才走 | `gate_relative_tau`（相对**当轮峰值激活**的 τ，默认 `0.02`）—— 旧的绝对字段 `weight_threshold` 已由 `ADR-0042 D0` 删除（非尺度不变量） |
 | `beam_width = 3` | `beam_width = h(cognitive_mode)` |
 
 ## 认识论螺旋与辩证边
