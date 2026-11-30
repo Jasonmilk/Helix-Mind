@@ -87,8 +87,9 @@ CI-144 对它唯一价值是命名对齐 `llm:invoke:<supplier>`。
 
 ### 4.3 C1（合拢判据）
 
-> 一次真实对话的 `trace_id`，在 **Anaphase ledger / Tuck 审计链 / Cellrix 证轨** 三处能 join 出**同一条链**，
-> 且三处的 `supplier_id` / `model` / `status` 一致。
+> 一次真实对话的 `trace_id`，在 **Anaphase ledger / Tuck 审计链 / Cellrix 证轨** 三处能 join 出**同一条链**（**主判据**）。
+> `supplier_id` / `model` / `status` **不要求跨系统逐字同值**，但每处须在其职责范围内**有明确定义**、且**可被该 join 键关联**。
+> 字段不等报**不一致**、字段缺行报**未声明 / 缺载体**，均不涂成一致；无定义者判**缺载体**，不硬补。
 
 **⚠️ 修正（agent 复述误读）**：三仓是 **Anaphase ledger / Tuck 审计链 / Cellrix 证轨**。
 **Helix-Mind 不在这条链上。**
