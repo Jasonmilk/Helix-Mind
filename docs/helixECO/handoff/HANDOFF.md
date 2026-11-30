@@ -46,7 +46,7 @@ cd phyt-DNA && bash tools/validate.sh --index
 
 **❌ 别做的事**：不要为了"顺手"把批 1 与批 3 合并 —— **那正是"修完这边、那边坏了"的来源**。
 **❌ 不新建状态文件**：②③④ 都现量（见上）；**加闸门/判据前先跑 `bash tools/validate.sh --index`**。
-**下一件（2026-12-01 优化阶段）**：优化第一组 **②④ 已做**（形参改名 · 非流式补 `model` 且 status 保持数字）；**①③ 具名停**（需统一两种 `GatewayConfig` 状态类型 · 需给 `BindingState` 加原因字段）。Helix-Mind 侧：`docgen RED` 在**驱动层仓**（无 remote、读时跑、CI 不可量）⇒ 只具名；`mind audit_log` 不落 trace **需改结构**（`AuditEntry` 5 字段 + sqlite schema，且查询路径本就不发审计）⇒ 只具名。
+**下一件（2026-12-01）**：优化第一组 **②④**、第二组 **①②** 均已完成（形参改名 · 非流式补 model 且 status 保数字 · 门路由挂上 served router · 拒绝文案分列 codex/endpoint）；**安全门仍空转**（gate=none/audit=none）⇒ 真链路需三件：`tuck-gateway/access` 进 features、access 规则的配置载体（现无 loader/无字段）、审计链从 `audit_path` 装配 ⇒ 均属改码，具名停。**界面 F1 仍冻结、排最后。**
 
 **更新规则**：只有本节的"下一件/批次"需要人写；其余三节每次现量（量出来的不会腐）。
 
