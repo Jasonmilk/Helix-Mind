@@ -1,7 +1,6 @@
 [retrieval]
 max_hops = 3
 beam_width = 3
-weight_threshold = 0.8
 soft_edge_decay_factor = 0.8
 soft_edge_min_weight = 0.1
 max_nodes_per_query = 20
