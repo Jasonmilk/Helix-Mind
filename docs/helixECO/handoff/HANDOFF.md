@@ -46,7 +46,7 @@ cd phyt-DNA && bash tools/validate.sh --index
 
 **❌ 别做的事**：不要为了"顺手"把批 1 与批 3 合并 —— **那正是"修完这边、那边坏了"的来源**。
 **❌ 不新建状态文件**：②③④ 都现量（见上）；**加闸门/判据前先跑 `bash tools/validate.sh --index`**。
-**下一件（2026-12-01 对齐）**：**第 4 段 = Anaphase → Tentacle（gRPC）** —— 进程与装配已通（`tentacle --transport grpc` 可一次性起、`tentacle_endpoint` 已接线），但本轮**零 RPC 到达**：推理回纯文本 ⇒ `NoToolNeeded`，该段**未被触发** ⇒ trace 贯穿 `UNMEASURABLE`；触发条件是推理产出工具计划。
+**下一件（2026-12-01 对齐）**：**第 4 段已收口**（Anaphase→Tentacle 真执行、`calc 2**10=1024` 回写；trace 未随 gRPC 走 = 该段字段未声明，不硬补）；**第 5 段 = Anaphase → Mind（gRPC）已跑通调用**（`helix-mind-cli run` 一次性起、查询得到诚实空结果、库落 2 节点），但 mind 侧 `audit_log` 无行 ⇒ trace 未落账、跨段可关联 `UNMEASURABLE`。
 
 **更新规则**：只有本节的"下一件/批次"需要人写；其余三节每次现量（量出来的不会腐）。
 
