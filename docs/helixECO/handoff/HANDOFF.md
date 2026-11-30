@@ -46,7 +46,7 @@ cd phyt-DNA && bash tools/validate.sh --index
 
 **❌ 别做的事**：不要为了"顺手"把批 1 与批 3 合并 —— **那正是"修完这边、那边坏了"的来源**。
 **❌ 不新建状态文件**：②③④ 都现量（见上）；**加闸门/判据前先跑 `bash tools/validate.sh --index`**。
-**下一件（2026-12-01 收口）**：**短链已闭环成形**（Anaphase→Tuck→Tentacle、Anaphase→Mind、Cellrix 证轨消费，均一次性跑通）；**无第 6 段可一次性接**（FlowModus 面已退役、Cellrix 无 HTTP 服务、MCP-Learner/Glove 为进程内注册）⇒ 优化细节另裁。
+**下一件（2026-12-01 优化阶段）**：优化第一组 **②④ 已做**（形参改名 · 非流式补 `model` 且 status 保持数字）；**①③ 具名停**（需统一两种 `GatewayConfig` 状态类型 · 需给 `BindingState` 加原因字段）。Helix-Mind 侧：`docgen RED` 在**驱动层仓**（无 remote、读时跑、CI 不可量）⇒ 只具名；`mind audit_log` 不落 trace **需改结构**（`AuditEntry` 5 字段 + sqlite schema，且查询路径本就不发审计）⇒ 只具名。
 
 **更新规则**：只有本节的"下一件/批次"需要人写；其余三节每次现量（量出来的不会腐）。
 
