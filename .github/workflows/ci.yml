@@ -45,28 +45,11 @@ jobs:
         # 既不是红也不是静默，而是**噪声**（噪声让人学会忽略日志）。扩展名先筛一遍。
         run: for f in tools/*.sh tools/hooks/*.sh; do [ -f "$f" ] && bash -n "$f" || true; done
       - name: ②·6 canon 与链清单比对（判据自测；CI 单仓 ⇒ 真比对是 rc=4 notice）
-        # 判据本体要能在**没有兄弟仓**的地方证明自己会红：这里用两个临时 JSON 跑正/反样本。
-        # 真比对（canon ↔ anaphase chain.json）只在本地 12 仓工作区有意义 ⇒ rc=4 记 notice，非绿非红。
+        # 判据本体搬进脚本里（`--selftest`：一致 0 / 漂移 1 / 少组件 1 / scheme 非法 1 / 缺兄弟 4），
+        # 不再在 yml 里内联 python —— 判据应该在能被本地复跑的地方。
         run: |
           set +e
-          python3 - <<'PY'
-          import json, subprocess, tempfile, os, sys
-          canon = {"components": {"a": {"port": 1, "protocol": "http"}, "b": {"port": 2, "protocol": "grpc"}}}
-          chain_ok = {"components": [{"name": "a", "port": 1}, {"name": "b", "port": 2}]}
-          chain_bad = {"components": [{"name": "a", "port": 1}, {"name": "b", "port": 999}]}
-          d = tempfile.mkdtemp()
-          def w(name, obj):
-              p = os.path.join(d, name); open(p, "w").write(json.dumps(obj)); return p
-          c = w("canon.json", canon)
-          ok = subprocess.run([sys.executable, "tools/canon-drift.py", "--canon", c, "--chain", w("ok.json", chain_ok)],
-                              capture_output=True).returncode
-          bad = subprocess.run([sys.executable, "tools/canon-drift.py", "--canon", c, "--chain", w("bad.json", chain_bad)],
-                               capture_output=True).returncode
-          missing = subprocess.run([sys.executable, "tools/canon-drift.py", "--canon", c, "--chain", os.path.join(d, "nope.json")],
-                                   capture_output=True).returncode
-          print(f"  自测：一致 rc={ok}（应 0）· 漂移 rc={bad}（应 1）· 缺兄弟 rc={missing}（应 4）")
-          sys.exit(0 if (ok, bad, missing) == (0, 1, 4) else 1)
-          PY
+          python3 tools/canon-drift.py --selftest
           rc=$?
           if [ "$rc" != 0 ]; then echo "::error::canon-drift 自测不符（判据本身坏了）"; exit 1; fi
           python3 tools/canon-drift.py

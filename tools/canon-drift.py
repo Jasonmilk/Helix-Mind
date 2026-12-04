@@ -15,6 +15,7 @@
 import argparse
 import json
 import os
+import subprocess
 import sys
 
 KNOWN_SCHEMES = {"http", "grpc"}
@@ -25,12 +26,57 @@ def load(path):
         return json.load(f)
 
 
+def selftest():
+    """用临时夹具证明**判据会红**（CI 用这条；真比对在 CI 恒为 rc=4）。"""
+    import tempfile
+
+    def w(d, name, obj):
+        p = os.path.join(d, name)
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump(obj, f)
+        return p
+
+    canon = {"components": {"a": {"port": 1, "protocol": "http"}, "b": {"port": 2, "protocol": "grpc"}}}
+    ok = {"components": [{"name": "a", "port": 1}, {"name": "b", "port": 2}]}
+    drift = {"components": [{"name": "a", "port": 1}, {"name": "b", "port": 999}]}
+    missing_one = {"components": [{"name": "a", "port": 1}]}
+    bad_scheme = {"components": {"a": {"port": 1, "protocol": "tcp"}, "b": {"port": 2, "protocol": "grpc"}}}
+
+    d = tempfile.mkdtemp(prefix="canon-selftest-")
+    c = w(d, "canon.json", canon)
+    bad = w(d, "canon-bad.json", bad_scheme)
+    cases = [
+        ("一致", c, w(d, "ok.json", ok), 0),
+        ("端口漂移", c, w(d, "drift.json", drift), 1),
+        ("组件少一个", c, w(d, "missing.json", missing_one), 1),
+        ("scheme 非法", bad, w(d, "ok.json", ok), 1),
+        ("兄弟仓缺失", c, os.path.join(d, "nope.json"), 4),
+    ]
+    red = []
+    for label, cp, kp, want in cases:
+        got = subprocess.run(
+            [sys.executable, os.path.abspath(__file__), "--canon", cp, "--chain", kp],
+            capture_output=True,
+        ).returncode
+        if got != want:
+            red.append(f"{label}: 期望 rc={want} 实得 rc={got}")
+            print(f"  FAIL {label}: 期望 rc={want} 实得 rc={got}")
+    if red:
+        return 1
+    print("  PASS 自测：一致 0 / 漂移 1 / 少组件 1 / scheme 非法 1 / 缺兄弟 4")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--canon", default="docs/helixECO/canon/ports.json")
     ap.add_argument("--chain", default="../anaphase-helix/ecosystem/chain.json")
     ap.add_argument("--verbose", action="store_true")
+    ap.add_argument("--selftest", action="store_true", help="用临时夹具证明判据会红（CI 用）")
     a = ap.parse_args()
+
+    if a.selftest:
+        return selftest()
 
     if not os.path.exists(a.canon):
         print(f"★ 输入失效：canon 不存在（{a.canon}）—— 静默失败=伪证")
@@ -39,6 +85,8 @@ def main():
         print(f"⚠ 兄弟仓不在本环境（{a.chain}）⇒ 两份机读源不可比：UNMEASURABLE，非绿非红")
         return 4
 
+    print("  口径：① 两份机读源的**端口**逐条相等；② canon 形式面（port 整数 / protocol ∈ {http,grpc} / 不重名）")
+    print("  不判：各仓代码里的默认常量（要读源码 ⇒ 启发式）；已知 tuck default_port=8443 与两份 SSOT 的 60052 不同")
     canon = load(a.canon)["components"]
     chain = {c["name"]: c for c in load(a.chain)["components"]}
 
