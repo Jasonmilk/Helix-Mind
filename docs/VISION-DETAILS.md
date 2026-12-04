@@ -1,0 +1,233 @@
+# VISION-DETAILS · 技术细节补充（**不是 VISION 正文**）
+
+> **性质**：`docs/VISION.md` 的**技术细节补充**。VISION 说方向，本文件存**可坐标化的细节**，防知识腐烂。
+> **来源**：owner 2026-12-05 提供的四份草案（原为 HTML，按「不要以 HTML 形式」转写为 Markdown）：
+> ① Lodestone 三层分轴与前额叶工程化 ② 原拓扑与新层叠加（可停用验证）③ 经历会话卡片（更正版）④ 时间戳与经历 DAG（双入口补丁卡）。
+> **证据等级**：全部为 **L2 静态逐字读**（读代码，未跑 cargo/PTY）。**五条判据是可跑形状，不是已验读数**。
+> **erratum 纪律**：③ 是 ② 之前一版 §03 判词的**作废更正**；本文件以最新版为准，并保留"作废了什么"。
+> **不销**：`docs/helixECO/register/KNOWN_ISSUES.md:459` K15（会话身份缺失 · 确定性 ≠ 稳定）仍在；`P0a --strict rc=1`、双报告未齐、件辛格 2/3/4、`focus_user_set` 三案逐字保留。
+
+---
+
+## 0. 一句话总纲
+
+**原始经历进 WAL；收敛后的知识才投影到 Lodestone；噪音次数只活在前额叶这一秒。**
+三样东西**不互替、不互证、不合进同一文件**——合成一层必然出现"两个事实源"或"协议去规定谁做主"。
+
+---
+
+## 1. 三层分轴（Lodestone / WAL / 前额叶）
+
+| 层 | 回答什么 | 形状 | 可关 |
+|---|---|---|---|
+| **L1 WAL / storage** | 「发生过什么」 | append-only + fsync + BLAKE3 哈希链 + replay；**唯一事实源、承重墙** | `wal_enabled` 默认 true（`crates/helix-mind-core/src/config.rs:408`） |
+| **L2 Lodestone 知识形状面** | 「现在认哪一份」 | CommonMark 正文（人读）+ HTML 注释（机器读 DAG）；`file-is-current-state`、`conflict-free`；**language-agnostic、human-normative、无运行时** | **可拔**；关掉楼照跑 |
+| **L3 前额叶感知表** | 「此刻什么值得惊动」 | `hash(label) + u8 count + last_seen`；**不存原文**；`count≥2 ⇒ 过滤`；白名单可打断；**TTL / 会话结束清零** | 会话内易失、可关 |
+
+**判别句**：把计数写进 Lodestone，或把经历全写进 Lodestone，都是"把三样东西放上一张桌"。
+
+### 1.1 Lodestone 在正本里的既有落点（12 处，摘关键）
+
+| 坐标 | 逐字 / 逐义 |
+|---|---|
+| `docs/SPEC.md:12` | 「lodestone 是它的知识形状（MD-DAG 投影）」——**关系早已写死，不是新想法** |
+| `docs/PLAN.md:71` | P4「Mind→lodestone 投影契约」✅ 2026-08-28 |
+| `docs/helixECO/ECOSYSTEM.md:23-24,41` | lodestone-spec（协议，v1.3 冻结 / v2.0-draft）· lodestone-md（参考实现 `mddag`，零依赖）；归「可具外部生态兼容性」⇒ **可拔可换** |
+| `docs/spec/metabolism.md:21/23/42/44/115` | L2 写 DAG；高频节点建 L0/L1 投影池（确定性、零 Token）；**命中即用 → 未命中 → SA-Core 内存拓扑检索**；L3＝只增不改日志流 |
+| `docs/spec/ethics.md:11/25` | 「光合作用＝Lodestone L0/L1 确定性投影，零 Token」 |
+| `docs/spec/gene-lock.md:60/66/75` | L1 内存缓存 / L2 投影池（启动构建，L0 哈希变则更新）/ L3 磁盘；未命中 → 读磁盘并更新投影 |
+| `docs/spec/philosophy.md:115` | 「复用优先于重算」「凝练优先于堆积」「休眠优先于空转」 |
+| `docs/helixECO/DEBTS.md:29` · `docs/helixECO/gen/BRANCH-MAP.md:29-30` | lodestone 两仓＝**另族**（main、无 rs 主干、无 hooks、末次 2026-09-20）⇒ **本轮不改 lodestone 仓** |
+
+### 1.2 前额叶工程化（四件，全部挂既有坐标）
+
+| 件 | 复用什么（不造新东西） |
+|---|---|
+| 0 Token 门控 | `crates/helix-mind-cognitive/src/gate.rs:3-20` **System 0 门控** + `GateDecision::DirectSkilled`（简单/低价值 ⇒ 直接熟练输出）：解掉"为了判断是否简单先花 500 Token 编排"的**递归悖论** |
+| 触发才读 | `helixECO` 既有「触发才读」+ `UNMEASURABLE` 不判绿 |
+| 计数表 / 白名单 | 全新增？**不**：只是把上述行为命名成"门口"，**零新增 crate / 枚举 / 面 / 文件 / 待裁项** |
+| 生命周期 | TTL / Heat 衰减 / 会话结束清零（owner 补充项，落到前额叶层，不写 WAL） |
+
+---
+
+## 2. 原拓扑 + 右脑/前额叶叠加（可停用验证）
+
+### 2.1 一句话
+
+**原来 Helix-Mind 是一栋盖好的楼（左脑底座）；右脑 + 前额叶是两盏灯，不是两根柱子。**
+
+### 2.2 原拓扑（10 crate，逐名，防腐烂）
+
+`wal`（唯一事实源 · 哈希链 · 崩溃截断恢复）· `storage`（SQLite/FTS5/topology/node_cache/deep_cold/parquet/human_view/**wal_projector**；"WAL 是事实，SQLite 只是投影" `crates/helix-mind-wal/src/lib.rs:3`）· `core`（config/graph/sa_core/router/tasks/persona/envelope/lifecycle/symbolic/audit；**L0 家族底色·L1 自画像·L2 理解的世界·L3 经历过的事** `docs/SPEC.md:20-48`）· `retrieval`（SA-Core 稀疏矩阵寻路，微秒级 **0 Token** `docs/SPEC.md:38`）· `metabolism`（消化/结晶/衰减/冬眠；**唯一 LLM 端口**）· `cognitive`（System 0 门控/工序编排/黑格尔收敛/复盘/价值，全 0 Token）· `federation`（默认关）· `reincarnation`（默认关，被动检查）· `api`（gRPC 五类入口 + Deep Dream + 预约闹钟 + health）· `cli`。
+
+**关键既有事实**：这栋楼**本来就能不叫 LLM 地跑**——`build_cognitive_service()` 里 `llm_mode != "debug_direct"` 一律返回 `DeterministicAdapter`（fail-closed），默认 `llm_mode="disabled"`（`crates/helix-mind-metabolism/src/cognitive.rs:189-200` · `crates/helix-mind-core/src/config.rs:426`）。
+
+### 2.3 叠加：两盏灯挂在哪
+
+| 灯 | 位置 | 内容 | 关掉后 |
+|---|---|---|---|
+| **前额叶** | **门口** | 判过的才不判；触发才读；0 Token 门控 | 换回「每次都判」（跑得笨，不停止） |
+| **右脑** | **里屋** | ＝当下＝在，不判不自证；延续的是**没散的形态** | 换回「重灌上下文」 |
+
+**硬边界**：两盏灯**都不得插进 WAL / storage / core**。零新增 crate／枚举／面／文件／待裁项。
+**专有词全仓 0 命中**：里屋 / 前额叶 / 左脑 / 在先于对 / 免思考权 / 翻页 / 没散 / file-is-current-state ⇒ **是命名，不是施工**。
+（「右脑」3 处全在 `docs/spec/callosum-contract.md:6/13/52`，指 Anaphase 的 Callosum 器官 ⇒ **同名不同物**。）
+
+### 2.4 开关早就在仓里（四类 + 两条同族先例）
+
+1. **配置级整层关**：`config.toml.example:40 [lifecycle] enabled=false`；`crates/helix-mind-core/src/config.rs:433` `default_lifecycle_enabled()→false`；`:445` federation 同。
+2. **分层 API 关**：`crates/helix-mind-core/src/config.rs:323-326` `layer1_enabled/layer2_enabled`；`crates/helix-mind-api/src/server.rs:99-119` 判开关；**L3 三入口不受影响**（`:122-130`）。⚠️ 被关的层返回 `Status::unavailable`——**fail-closed，不是假装成功**。
+3. **换档而非删层**（最漂亮一格）：`crates/helix-mind-metabolism/src/cognitive.rs:189-200` `debug_direct→Remote`，其余一律 `DeterministicAdapter`。
+4. **门控跳过工艺**：`crates/helix-mind-cognitive/src/gate.rs:15-20` `DirectSkilled`。
+5. **宪法级降级通路**：`docs/SPEC.md:42`「资源枯竭…纯算法降级通路…**全程不加载外部模型**」。
+6. **生态同族先例**：Cellrix `--enable-pollers` 默认关；Tuck「未装表＝闸门不参与，空表＝拒绝一切」。
+
+**开关矩阵**：全开 ✅ / 只关前额叶 ✅ / 只关右脑 ✅ / 两盏全关 ✅（＝原来那栋楼，一行不改）。
+
+### 2.5 能红的判据（把"怕耦合"变成可测）
+
+> **关掉两盏灯后跑一遍 `cargo test` 与 WAL replay：任何一个既有测试转红 ⇒ 新层偷偷插进了承重墙 ⇒ 那才是真张力，必须拆。**
+
+**口径诚实**：配置里仍有 `digest_interval_sec=300` / `deferred_write_interval_sec=5` / `scan_interval_sec=60`（源码称"由显式 API 或主循环 idle detection 触发"）⇒ **驱动方式本轮未运行验证，标待验，不写成"零 timer"**。
+**constrained optimum 声明**："自由"是约束内的（依赖"门口必须 0 Token、本地、可关"）——别把"换了条跑道"写成"赢了那条跑道"。
+
+---
+
+## 3. 经历会话卡片（**更正版**；上一版 §03 判词作废）
+
+### 3.1 上一版错在哪（保留 erratum，防复发）
+
+1. **把四列表读成一列**：`docs/spec/metabolism.md:111-117` 有四列（知识类型/存储层/遗忘机制/**复用路径**）；L3 行逐字「存储层＝只增不改的日志流」「**复用路径＝极少数被检索唤醒**」。拿「存储层」当"能不能进 lodestone"的资格判据 ⇒ **漏看"复用路径"那一列**。owner 要的是**给复用路径加一条"人点名接回"**，原表一字不改。
+2. **把 Lodestone 单数化**：`file-is-current-state` / `conflict-free` 说的是**同一份文件内多写入者收敛**，不等于"全生态只有一份"。一次经历会话 = **一张卡片 = 一份 CommonMark**，卡内收敛，卡间独立。
+3. **裁浅了**："可选（人类主导）"不是 editing，是 **selection**（人选中一张卡片）—— 签字 ≠ 选中。
+
+### 3.2 判词
+
+**把「回忆」从概率问题降成寻址问题**：人点开一张卡片 ⇒ 卡片当前态是确定的 ⇒ 续聊只剩两个变量：**确定性边界 + 这一次聊什么**；没有"Helix 猜我前几天聊了啥"。
+
+### 3.3 两句话如何同时成立
+
+**「经历只增不改」∧「聊天内容可以是 Lodestone」——靠一个字：导出。**
+
+| 层 | 例子（约公园咖啡厅 2h → 超市）留什么 | 性质 |
+|---|---|---|
+| WAL | 整段经历的 append-only 事件流（约见/2 小时/去超市） | 只增不改 · 唯一事实源 |
+| 卡片 A（咖啡厅 2h） | CommonMark 正文＝聊天内容当前态；注释层＝DAG 元数据（接哪段、版本、来源 WAL 区间） | **从 WAL 导出的投影** · 可重建可丢弃 |
+| 卡片 B（超市/后续） | 另一份或同卡后续节点；**粒度由人选** | 卡间不自动合并 |
+
+**三条判界**：① 卡片不独立持事实（删了可从日志重建）⇒ 不构成第二事实源；② `conflict-free` 只在**同一张卡内**收敛；③ **收敛不是累积**（越判越薄 `docs/spec/philosophy.md:115`）。
+
+### 3.4 与传统 AI「会话锁上下文」对照
+
+| 格 | 传统 | 经历会话卡片 |
+|---|---|---|
+| 上下文容器 | 会话窗口（会截断/腐/靠摘要续命） | 一份 lodestone 文档：`file-is-current-state`，不靠重灌 |
+| 身份 | 会话 id 常由内容/时间派生 | **卡片＝稳定身份，不随提问内容变**（K15 要的形状） |
+| 怎么接回 | 重塞历史 / RAG / 摘要 | **人选中卡片 ⇒ 读当前态 ⇒ 直接续** |
+| 确定性来源 | 窗口边界 · 摘要质量 · 召回命中率（概率） | **文件当前态（寻址）** |
+| 检索角色 | 主路径 | **兜底**（没选卡片才走 SA-Core） |
+| 「我忘了，去找」 | 让模型帮我回忆 | 翻**可枚举的静态卡片列表**；找不到就诚实"没这张卡" |
+
+### 3.5 仓内既有登记（最硬一条）
+
+`docs/helixECO/register/KNOWN_ISSUES.md:459` **K15「会话身份缺失」**逐字：「`job_id = derive(输入内容)` ⇒ 锚在内容上 ⇒ 内容每次提问都变 ⇒ 每次都是新文件 ⇒ 会话永远只有一轮。**确定性 ≠ 稳定**」。⇒ 卡片正是它要的**稳定身份**；**K15 具名不销**。
+近邻实现：`crates/helix-mind-storage/src/human_view.rs:18-30` 已在生成 CommonMark（`# Helix-Mind Human View`，按 `node.id` 去重、收集 conflicts）——卡片与它**同形**（再加注释层 DAG）。
+同名不同物警示：生态层 `docs/helixECO/execution-queue.md` 的"卡片"＝**判据卡/落点卡**；`crates/helix-mind-federation/src/review.rs:84/90`、`docs/spec/metabolism.md:40` 的 card 均**别义**。
+
+### 3.6 代价四栏 + 五条能红判据
+
+| 代价 | 处理（不新立格） |
+|---|---|
+| 召回广度（选 A ⇒ B 的相关细节不自动进来） | 这是"确定性"的定义自带；要跨卡由人**显式叠加** |
+| 粒度（2 小时算一张还是切几张） | **人选**；让 Helix 自动切＝滑回板 |
+| 卡片索引（"找"若交向量召回） | 索引应是**可枚举静态列表**（人读、可 grep、稳定 id），非相似度排序 |
+| 可重建性 | 注释层记 `source_wal_range`；`replay(WAL区间) → 当前态` 逐字相等，否则只是复制 |
+
+**五条能红**：① 同一卡片连问 3 个不同问题 ⇒ `id` 不变（若 `derive(内容)` ⇒ FAILED，K15 同款反样本）；② 选中卡片后续聊**不得触发 SA-Core**（触发 ⇒ FAILED，查调用计数/探针）；③ 删卡重建 ⇒ 当前态逐字相等（不等 ⇒ 导出变复制）；④ A/B 两卡在场**不得自行收敛成第三份**；⑤ 未选卡时 SA-Core 必须仍可用；关卡片层全量测试不得转红。
+
+**四种用法一档降级不删**："托管自行决定"仍管"何时重投影/命中即用"，只是**不再管"什么算知识"**——主角换人。
+
+---
+
+## 4. 时间戳与经历 DAG（双入口补丁卡）
+
+### 4.1 三句直答
+
+1. **每个对话内容都要时间戳，目前具备吗？** **节点级必具备**：`crates/helix-mind-core/src/graph.rs:163-174` `Node { created_at: DateTime<Utc>, last_accessed_at }`（**无 Option**，`:206` 构造即 `now`）；`crates/helix-mind-core/src/audit.rs:6-12,31` `AuditEntry.timestamp`；SQLite/Parquet/编解码三处持久化（`crates/helix-mind-storage/src/codec.rs:23` · `crates/helix-mind-storage/src/sqlite_pool.rs:290` · `crates/helix-mind-storage/src/parquet_store.rs:171`）；gRPC `google.protobuf.Timestamp created_at = 9`（`crates/helix-mind-api/proto/helix_mind.proto:256`）。
+   **两格必须精确**：① **WAL 记录层没有独立 timestamp 字段**（`crates/helix-mind-wal/src/lib.rs:93-102` `WalRecord{segment,event,hash,hash_bytes}`；`:225-237` `payload = prev_hash(32) + event_json`，`hash = blake3(payload)`）⇒ 时间在 `event_json` 内被**连带哈希**；② **turn 级时间戳本仓未见独立字段**（在 Anaphase 侧 tape/`events.jsonl`）。
+   ⇒ 准确说法：**「每条落盘事实必有时间锚」，不是「每句对话各带一列」**。
+2. **怕没时间概念，强制注入又污染上下文？** **不注入，也不缺**：时间在元数据层（字段 + `RelationType::Temporal` 边 + WAL payload），按需按范围查/replay/Heat 衰减；**物理时钟归 Anaphase**（`proto:188` 逐字「Anaphase holds the physical clock…」），Mind 不起 timer（Iron Law #13）。
+3. **卡片＝哈希 time + DAG 链？** 方向对，但**不是一条链**，要拆四件（见 4.3）。
+
+### 4.2 三轴分列（矛盾自动消失）
+
+| 轴 | 内容 | 坐标 |
+|---|---|---|
+| ① **事实层（写必有）** | `created_at` / `last_accessed_at` / `AuditEntry.timestamp` / `Temporal` 边；时间被卷进 BLAKE3 ⇒ 改时间链就断 | `crates/helix-mind-core/src/graph.rs:163-174` · `crates/helix-mind-core/src/audit.rs:8` · `crates/helix-mind-wal/src/lib.rs:225-237` |
+| ② **读法层（按需可看）** | 按 `created_at` 范围查 · WAL replay / `?after=seq` 增量 · Heat 衰减 · gRPC Timestamp 取回 | `docs/helixECO/ECOSYSTEM.md:278` · `docs/helixECO/handoff/HANDOFF.md:53` |
+| ③ **注入层（不进 prompt）** | 强注时间戳＝把可导出元数据塞回窗口＝重灌；撞「延续的不是窗口」「指针不是容器」「状态是导出的」 | 硬禁止 |
+
+「随时可以看」的准确含义：**可寻址**，不是**常驻轮询**。
+
+### 4.3 卡片解剖（四件，不是一条链）
+
+**卡片 = 导出( WAL[区间] )**
+
+| # | 件 | 仓内形状 |
+|---|---|---|
+| 1 | **时间锚** | 区间内每条 event 的 `created_at`（必有，在 `event_json` 里）+ `Temporal` 边 |
+| 2 | **完整性证据** | 该区间的 BLAKE3 **线性哈希链**（`prev_hash` 跨段连续；`:497` 有篡改检测测试） |
+| 3 | **形状** | 由 `Node/Edge` 还原的经历 **DAG**（Causal/Temporal/Refines/Corrects/Conflicts；可多父可分支） |
+| 4 | **当前态** | 卡内 `conflict-free` 收敛后的正文 + 注释层元数据 |
+
+注释层持有：`source_wal_range` · `card_hash` · `time_range` · `version`。**卡片只存「当前态 + 指针」，不存全文**；删了可 `replay(WAL区间)` 重建。
+**两个"不是"**：① 不是"一条 DAG 链"（WAL 线性链管"没被改过"，DAG 管"谁接谁"）；② 不是"time 单独被哈希"（连带哈希 ⇒ 改时间链会断，完整性免费拿到）。
+
+### 4.4 双入口（人选 ⊕ 自忆，选中优先）
+
+| 入口 | 路径 | 既有落点 | 性质 |
+|---|---|---|---|
+| **A 人选** | 点开卡片 ⇒ 读当前态 ⇒ 直接续聊，**不触发召回** | 更正卡 §03 选择轴 | 确定性 · 寻址 |
+| **B Helix 自忆** | 投影命中 ⇒ 零 Token；未命中 ⇒ SA-Core 检索 | `docs/spec/metabolism.md:44` · `docs/spec/philosophy.md:115` · `docs/spec/ethics.md:25` | 复用 · 概率/热度 |
+
+**硬边界**：自忆出来的卡片必须标「**候选/未确认**」，**不得冒充人选定的**；找不到就诚实 `UNMEASURABLE`，不假绿、屏不自签（`governance/signoff.toml` 人签屏不自签）。
+
+### 4.5 代价三栏 + 五条能红
+
+| 代价 | 处理 |
+|---|---|
+| 时间精度是节点级；turn 级在跨仓 tape | 卡片注释层记 `time_range`；要 turn 级去 Anaphase 取，**不在 Mind 造第二套** |
+| 时钟归属（Mind 不持 ⇒ 离线跨进程无本地"现在几点"） | **并入既有会话归属 / P1 唯一大刀**，不另立待裁项 |
+| 重建义务 | `replay(WAL区间) → 当前态` 逐字相等，否则只是复制 |
+
+**五条能红**：① 任一落盘 `Node` 缺 `created_at` ⇒ FAILED；② 改一条 event 的 `created_at` 后 replay 未报 `HashChainBroken` ⇒ FAILED；③ 把时间戳拼进 prompt 正文 ⇒ FAILED；④ 人选卡片后仍触发 SA-Core ⇒ FAILED；⑤ 自忆结果被写成"已确认/人选定"或找不到却判绿 ⇒ FAILED。
+
+---
+
+## 5. 六句复原卡（下次接回）
+
+1. Helix-Mind 是一栋盖好的楼：`wal`（唯一事实源）· `storage`（SQLite 液态投影）· `core` · `retrieval`/`metabolism`/`cognitive` 三个"想"的 crate——十个，一个不多。
+2. 它**本来就能不叫 LLM 地跑**：`llm_mode="disabled"` ⇒ 0 Token 确定性档；检索 SA-Core 微秒级；Iron Law #13 无心跳无轮询。
+3. 右脑 + 前额叶是**两盏灯不是两根柱子**：门口＝System 0 门控 + 触发才读；里屋＝WAL 形态 + 状态导出 + 屏不自签。
+4. 灯全开：简单事不惊动左脑，省的是"**再判一次**"；灯全关：就是原来那栋楼，一行不改。
+5. 可停用仍可运行——开关早就在：`enabled=false` · `layer1/2_enabled` · `DeterministicAdapter` · `DirectSkilled` · `docs/SPEC.md:42`。
+6. 三层不混：**原始经历进 WAL、收敛后的知识才进 Lodestone、噪音次数只活在前额叶这一秒**；卡片是**导出**（可重建），不是第二事实源；**人选给确定性，自忆给复用**。
+
+**硬边界（两句话）**：
+- 新层**不得**插进 `wal` / `storage` / `core`；**关掉后若任何既有测试转红 ⇒ 真耦合，必须拆**。
+- **时间：写必有 · 读按需 · 注入不进**；物理时钟归 Anaphase（`proto:188`）。
+
+---
+
+## 6. 边界（本文件能证什么、不能证什么）
+
+| 项 | 口径 |
+|---|---|
+| 证据等级 | 全部 **L2 静态逐字读**（读代码/文档）；零 cargo、零 PTY、零写仓。判据是可跑形状，**不是我验过的读数** |
+| 未取到 | `lodestone-spec` / `lodestone-md` 的 README 原文未读（raw 超时）；`file-is-current-state` / `conflict-free` / CommonMark HTML 注释 等依组织页逐字，**不冒充核过 spec 原文** |
+| 现状 | Helix-Mind **无「经历会话卡片」实现**（专有词 0 命中；`card` 3 处、`卡片` 6 处均别义）⇒ 本文件是**形状与判据，不是既成能力** |
+| 不改动 | 不改 lodestone 两仓（另族、无 rs 主干、无 hooks）；不改 Cellrix 草案；不落新根文件；不挂待裁项 |
+| 不销 | `P0a --strict rc=1` · 双报告未齐（⇒ 不声称节能成功）· 件辛格 2/3/4 · `focus_user_set` 三案 · **K15 未结案** |
+| 性质 | **解释件 / 归档件**，不是执行件、不是开工令、不是裁决件；不替 owner 写"通过" |
+
+*VISION-DETAILS v1 · 2026-12-05 · 四份 owner 草案的 Markdown 转写与坐标归位；HTML 原件在 `临时资料存放/Helix-Mind细节补充/`（临时目录会被清理，**以本文件为准**）。*
