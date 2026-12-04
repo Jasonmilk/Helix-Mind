@@ -421,3 +421,10 @@
 2. **mind 的 scheme 标 http，实现是 gRPC**。`ports.json` 自己的规则写着「scheme MUST match the real protocol」。
 
 **消费侧读数**：`chain.json` 已被 `anaphase-helix/tests/mind_live.rs` 与 `tests/upstream_live.rs` 真实读取（端口不许写死在测试里）；`ports.json` 目前**没有判据读取**（它是给人看的正本）。
+
+### 7. 两份机读源的比对判据（2026-12-04 新增，`tools/canon-drift.py`）
+
+- **判什么**：`canon/ports.json` 与 `anaphase-helix/ecosystem/chain.json` 里**同名组件的端口是否相等**，以及 canon 的形式面（port 是整数 / protocol 在 `{http,grpc}` / 组件不重名）。
+- **不判什么**：**代码里的默认常量**。那一类要读源码，属启发式 —— 今天已知 `tuck` 的 `default_port=8443` 与两份 SSOT 的 `60052` 不同，脚本只**打印提示，不进 rc**。
+- **退出码**：`0` 一致 · `1` 有漂移（逐行具名）· `4` 兄弟仓不在本环境（**不可量，不是绿**）。
+- **CI 能证明的部分**：`helix-mind` 的 CI 只 checkout 本仓 ⇒ 真比对恒为 `rc=4`（记 notice）。所以 CI 里跑的是**判据自测**（三个临时夹具：一致 / 漂移 / 缺兄弟 ⇒ 必须 0/1/4，不符即 `::error`）。**真比对只在本地 12 仓工作区有意义。**
