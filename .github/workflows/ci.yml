@@ -40,7 +40,10 @@ jobs:
       - name: ②·5 文档不得落后于代码（分支地图生成物比对）
         run: bash tools/branch-map.sh --check
       - name: ② 脚本语法自检
-        run: for f in tools/*.sh tools/hooks/*; do [ -f "$f" ] && bash -n "$f" || true; done
+        # 只对**shell** 做语法检查：旧写法把 tools/hooks/*.py 也塞给 `bash -n`，
+        # 于是每次 CI 都打一串 "syntax error near unexpected token" —— 被 `|| true` 吞掉，
+        # 既不是红也不是静默，而是**噪声**（噪声让人学会忽略日志）。扩展名先筛一遍。
+        run: for f in tools/*.sh tools/hooks/*.sh; do [ -f "$f" ] && bash -n "$f" || true; done
       - name: ②·6 canon 与链清单比对（判据自测；CI 单仓 ⇒ 真比对是 rc=4 notice）
         # 判据本体要能在**没有兄弟仓**的地方证明自己会红：这里用两个临时 JSON 跑正/反样本。
         # 真比对（canon ↔ anaphase chain.json）只在本地 12 仓工作区有意义 ⇒ rc=4 记 notice，非绿非红。
