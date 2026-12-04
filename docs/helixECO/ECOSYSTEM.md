@@ -394,3 +394,9 @@
 - **没有一键启动脚本**：今天全是手工起。要不要做成 `up`（会新增面/进程管理）由 owner 裁，本节不预判。
 - **Cellrix 不负责拉起任何生态服务**：它只消费（HTTP / 子进程 / slice 文件）。"界面能连上"与"服务健康"是两件事。
 - **端口只用各仓默认值**：本节未引入新端口、新配置键。
+
+### 5. 口径校准（同一节追加，2026-12-04 复取）
+
+- **端口的 SSOT 不是本节**：正本是 `docs/helixECO/canon/ports.json`（anaphase `50061` · mind `50052` · tentacle `50051`/grpc · tuck `60052` · panel `50050`）。本节上方表里的 Tuck 写的是 `60177` —— 那是**我今天为了不撞本机已有端口临时用的替身端口**，不是默认值。复跑请以 `ports.json` 为准。
+- **一处方案与代码不一致（只报不改）**：`ports.json` 给 `mind` 标的是 `"protocol": "http"`，而消费方 `anaphase/src/adapters/mind.rs:18,44` 用的是 `tonic::transport::Channel`（gRPC/h2c）。同一文件开头的规则写着「scheme MUST match the real protocol」，所以这属于**待裁的口径问题**，不是我今天能改的。
+- **本节不承诺「与 ports.json 自动同步」**：散文表与 SSOT 的一致性没有判据；要不要加门，先要定「哪些数字是默认值、哪些是本机替身」。
