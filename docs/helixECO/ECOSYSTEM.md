@@ -400,3 +400,24 @@
 - **端口的 SSOT 不是本节**：正本是 `docs/helixECO/canon/ports.json`（anaphase `50061` · mind `50052` · tentacle `50051`/grpc · tuck `60052` · panel `50050`）。本节上方表里的 Tuck 写的是 `60177` —— 那是**我今天为了不撞本机已有端口临时用的替身端口**，不是默认值。复跑请以 `ports.json` 为准。
 - **一处方案与代码不一致（只报不改）**：`ports.json` 给 `mind` 标的是 `"protocol": "http"`，而消费方 `anaphase/src/adapters/mind.rs:18,44` 用的是 `tonic::transport::Channel`（gRPC/h2c）。同一文件开头的规则写着「scheme MUST match the real protocol」，所以这属于**待裁的口径问题**，不是我今天能改的。
 - **本节不承诺「与 ports.json 自动同步」**：散文表与 SSOT 的一致性没有判据；要不要加门，先要定「哪些数字是默认值、哪些是本机替身」。
+
+### 6. canon ↔ 链清单 ↔ 代码默认值：一屏漂移表（2026-12-04 只读取数，未改任一份）
+
+三份「事实源」并存，读数如下（**只是读数，没有裁决**）：
+
+| 组件 | `canon/ports.json` | `anaphase-helix/ecosystem/chain.json` | 代码默认值（出处） | 判读 |
+|---|---|---|---|---|
+| tuck | `60052` / http | `60052` | **`8443`**（`Tuck/crates/tuck-core/src/config.rs:393 default_port`） | **两份 SSOT 一致，代码默认值不同** |
+| tentacle | `50051` / grpc | `50051` | `50051` grpc（`helix-tentacle/.../main.rs:37 default_value_t`） | 一致 |
+| mind | `50052` / **http** | `50052` | `127.0.0.1:50052`，服务端 `tonic::transport::Server`（`helix-mind-api/src/server.rs:67`） | **scheme 与实现不符**（gRPC） |
+| anaphase | `50061` / http | `50061` | `cap_http_port: 50061`（`anaphase/src/config.rs:386`） | 一致 |
+| flowmodus-serve | `60053` / http | `60053` | `DEFAULT_PORT = 60053`（`FlowModus/flowmodus-rs/src/serve_cmd.rs:18`） | 一致 |
+| flowmodus-reason | `60054` / grpc | `60054` | `DEFAULT_GRPC_PORT = 60054`（`FlowModus/flowmodus-rs/src/grpc_cmd.rs:24`） | 一致 |
+| panel | `50050` / http | `50050` | 仓内无监听实现（只在两份 json 里出现） | **只有声明，没有实现** |
+
+**两条具名偏差（需 owner 裁，我不改）**：
+
+1. **tuck 默认值 8443 ≠ 两份 SSOT 的 60052**。今天我是靠显式配置起在替身端口，所以从没撞上这个差异 —— 换个人直接跑 `tuck` 就会开出 8443。
+2. **mind 的 scheme 标 http，实现是 gRPC**。`ports.json` 自己的规则写着「scheme MUST match the real protocol」。
+
+**消费侧读数**：`chain.json` 已被 `anaphase-helix/tests/mind_live.rs` 与 `tests/upstream_live.rs` 真实读取（端口不许写死在测试里）；`ports.json` 目前**没有判据读取**（它是给人看的正本）。
