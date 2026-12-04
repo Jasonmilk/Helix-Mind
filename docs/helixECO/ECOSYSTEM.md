@@ -347,3 +347,50 @@
 - 已裁未做队列 → `docs/helixECO/execution-queue.md`
 - 一屏读数（7 仓/判据/环/队列/签收/H0） → `tools/convergence-screen.sh`
 - 编排仓入口（环/队列/触发器/术语） → `../thinking/phyt-DNA的任务编排思路/README.md`
+
+---
+
+## 启动顺序（2026-12-04 全链实测，append-only 追加）
+
+> 本节只写**我今天真跑过并看到读数的命令**。没跑过的不写；跑不通的连「为什么跑不通」一起写。
+> 端口沿用各仓现有默认值，**不新增配置键**。所有命令都在各自仓根目录执行。
+
+### 0. 顺序总览（无依赖可并行）
+
+| 序 | 服务 | 起法（实测） | 端口 | 探活 |
+|---|---|---|---|---|
+| 1 | **Helix-Mind**（记忆） | `helix-mind/target/debug/helix-mind-cli --config config.toml run` | gRPC `50052` | `helix-mind-cli --config config.toml view --format json` ⇒ `total_nodes` |
+| 2 | **Tentacle**（工具） | `tentacle --transport grpc --grpc-port 50051 --plugins-dir ./fixtures` | gRPC `50051` | 由 anaphase `[Execution] Pipeline executed N call(s)` 间接证 |
+| 3 | **Tuck**（审计门） | `tuck --config <toml>`（`[gateway] enabled/upstream/api_key/audit_path`） | HTTP `60177`（本机默认另配） | `curl -H 'Authorization: Bearer <key>' ':port/v1/audit?limit=5'` |
+| 4 | **Anaphase**（代理） | `ANAPHASE_CONFIG=<toml> HELIX_CODEX=<绝对路径>/knowledge_base/fixture-codex.json anaphase` | HTTP `50061` | `curl ':50061/v1/health'` ⇒ `checks[].configured/detail` |
+| 5 | **Cellrix**（界面/出口） | `cellrix-cli run --mode stdio --exec <agent 二进制>` 或 `--slice-file <json>` | 无监听面 | 真 TTY 进备用屏；`cellrix-cli audit --tuck-endpoint … --tuck-key …` |
+
+### 1. 三个**实测踩过的坑**（不是建议，是今天真撞的）
+
+1. **Tentacle 必须 gRPC**：anaphase 的 tentacle 适配器是 gRPC（`adapters/tentacle.rs`）。用 `--transport http` 起，pipeline 会报
+   `status: Unimplemented … grpc-status header missing, mapped from HTTP status code 404`。**症状很像"tentacle 挂了"，其实是起错传输层。**
+2. **rails 会把所有话都截走**：默认 `[anaphase.rails] enabled = true` 且 `kb_dir` 指向 demo 知识库时，任意输入都命中 `[Reasoning] rail citation answer (0 tokens, LLM bypassed)` ⇒ **到不了 LLM、也到不了工具**。要测工具链必须 `enabled = false`。
+3. **codex 路径**：`HELIX_CODEX` 缺省是**相对路径** `knowledge_base/fixture-codex.json`。进程工作目录不是 anaphase 仓根时，读不到 ⇒ pipeline `Unbound`，日志只一条 WARN（`1 tool call(s) parsed but execution pipeline unbound: codex contract missing …`），**表面现象是"工具没执行"**。用绝对路径即可。
+
+### 2. 无外部模型时的最小替身（离线可复跑）
+
+| 替身 | 作用 | 注意 |
+|---|---|---|
+| OpenAI 兼容上游桩（回 `chat.completion` / SSE） | 让 Tuck 的转发与审计真实走通 | **SSE 必须真的关连接**，否则 Tuck 的流等不到 EOF ⇒ 账本只有 `request` 没有 `response`（我第一次就栽在这，误判成审计漏记） |
+| 结构化推理桩（回 `{"calls":[{"tool":"calc","args":{"expression":"2**10"}}]}`） | 让 anaphase 的 Reasoning 产出工具计划 | 计划被解析后走 pipeline；还要能回答「结果是多少」那一轮，否则 finalize 判「回复与证据不符」并降级 |
+
+### 3. 五段链路的读数位置（判据该看哪儿）
+
+| 段 | 读哪里 | 反样本 |
+|---|---|---|
+| ① trace | Tuck 审计 `payload.trace_id` == 请求头 `x-tuck-trace` | 不带该头 ⇒ `trace_id="local"` |
+| ② 流式 model | 流块 `"model"`（上游自报） vs 审计 `data.model`（**请求自报值**） | 让上游回报与请求不同的 model 才分得清 |
+| ③ Cellrix 出口 | `cellrix-cli audit` 的 `entries[]` 与账本逐行对账 | 错 key ⇒ 401；端不通 ⇒ 退出码 1（**不是空账本**） |
+| ④ anaphase→tentacle | 会话事件 `tool/call` + `tool/result(o ok/outcome/duration_ms)` | 停 tentacle ⇒ `[Execution] REFUSED (… unbound …)` |
+| ⑤ anaphase→mind | `[MemoryRetrieval] N memory node(s)` + mind `total_nodes` 增量 | 不配 `ANAPHASE_MIND_ENDPOINT` ⇒ `0 memory node(s)`（**与"查到 0 条"同形**，只有 `/v1/health` 能分辨） |
+
+### 4. 具名局限（本节不承诺什么）
+
+- **没有一键启动脚本**：今天全是手工起。要不要做成 `up`（会新增面/进程管理）由 owner 裁，本节不预判。
+- **Cellrix 不负责拉起任何生态服务**：它只消费（HTTP / 子进程 / slice 文件）。"界面能连上"与"服务健康"是两件事。
+- **端口只用各仓默认值**：本节未引入新端口、新配置键。
