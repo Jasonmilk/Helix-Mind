@@ -3,16 +3,61 @@
   "_rules": [
     "A listening address that is MISSING is fail-closed: throw (the service must not start on a guessed port).",
     "An OUTBOUND endpoint that is MISSING throws OR explicitly degrades to a declared 'absent' state (never a silent default).",
-    "scheme MUST match the real protocol (a scheme that lies is the same fault family as a configured value standing in for a measured one)."
+    "scheme MUST match the real protocol (a scheme that lies is the same fault family as a configured value standing in for a measured one).",
+    "组件级：每个 status ≠ planned 的组件，必须在某仓代码里出现其端口字面量（不是只在文档/JSON 里）；定位不到 ⇒ 要么补实现，要么标 status=planned 并给理由。",
+    "组件级（2026-12-05 修正）：status≠planned 的组件必须给 listener（仓+文件）。只判「该文件存在且含起监听的调用」，不判端口字面量——端口可能是配置默认值（见抽取表）。原先的「端口字面量出现在代码里」被实测证伪：50050 出现在 anaphase/src/bin/up.rs 的 WEB_PORT_DEFAULT 常量里，但那不是监听实现。"
   ],
   "components": {
-    "anaphase":  { "port": 50061, "host": "127.0.0.1", "protocol": "http",  "required": "listen" },
-    "mind":      { "port": 50052, "host": "127.0.0.1", "protocol": "http",  "required": "listen" },
-    "tentacle":  { "port": 50051, "host": "127.0.0.1", "protocol": "grpc",  "required": "listen" },
-    "tuck":      { "port": 60052, "host": "127.0.0.1", "protocol": "http",  "required": "listen" },
-    "flowmodus-serve":  { "port": 60053, "host": "127.0.0.1", "protocol": "http", "required": "listen" },
-    "flowmodus-reason": { "port": 60054, "host": "127.0.0.1", "protocol": "grpc", "required": "listen" },
-    "panel":     { "port": 50050, "host": "127.0.0.1", "protocol": "http",  "required": "listen" }
+    "anaphase": {
+      "port": 50061,
+      "host": "127.0.0.1",
+      "protocol": "http",
+      "required": "listen",
+      "listener": "anaphase-helix/src/main.rs"
+    },
+    "mind": {
+      "port": 50052,
+      "host": "127.0.0.1",
+      "protocol": "http",
+      "required": "listen",
+      "listener": "helix-mind/crates/helix-mind-api/src/server.rs"
+    },
+    "tentacle": {
+      "port": 50051,
+      "host": "127.0.0.1",
+      "protocol": "grpc",
+      "required": "listen",
+      "listener": "helix-tentacle/crates/tentacle/src/main.rs"
+    },
+    "tuck": {
+      "port": 60052,
+      "host": "127.0.0.1",
+      "protocol": "http",
+      "required": "listen",
+      "listener": "Tuck/crates/tuck/src/main.rs"
+    },
+    "flowmodus-serve": {
+      "port": 60053,
+      "host": "127.0.0.1",
+      "protocol": "http",
+      "required": "listen",
+      "listener": "FlowModus/flowmodus-rs/src/serve_cmd.rs"
+    },
+    "flowmodus-reason": {
+      "port": 60054,
+      "host": "127.0.0.1",
+      "protocol": "grpc",
+      "required": "listen",
+      "listener": "FlowModus/flowmodus-rs/src/grpc_cmd.rs"
+    },
+    "panel": {
+      "port": 50050,
+      "host": "127.0.0.1",
+      "protocol": "http",
+      "required": "listen",
+      "status": "planned",
+      "reason": "2026-12-05 实测：`panel` 只在两份机读源里出现，仓内无可定位的监听实现（无 TcpListener/axum::serve 指向 50050）。按「组件也要么落地、要么具名未建」标 planned；启用前必须先有实现，否则它就是个幽灵组件。"
+    }
   },
   "not_ecosystem": {
     "llama-server": 8080,

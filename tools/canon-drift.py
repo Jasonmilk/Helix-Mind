@@ -37,11 +37,19 @@ def selftest():
             json.dump(obj, f)
         return p
 
-    canon = {"components": {"a": {"port": 1, "protocol": "http"}, "b": {"port": 2, "protocol": "grpc"}}}
+    # 夹具标 `planned`：自测只验**两份机读源的比对**与形式面；
+    # 组件落地判据需要真实仓的同级目录，它的两个变异在 ECOSYSTEM §9 具名记录。
+    canon = {"components": {
+        "a": {"port": 1, "protocol": "http", "status": "planned"},
+        "b": {"port": 2, "protocol": "grpc", "status": "planned"},
+    }}
     ok = {"components": [{"name": "a", "port": 1}, {"name": "b", "port": 2}]}
     drift = {"components": [{"name": "a", "port": 1}, {"name": "b", "port": 999}]}
     missing_one = {"components": [{"name": "a", "port": 1}]}
-    bad_scheme = {"components": {"a": {"port": 1, "protocol": "tcp"}, "b": {"port": 2, "protocol": "grpc"}}}
+    bad_scheme = {"components": {
+        "a": {"port": 1, "protocol": "tcp", "status": "planned"},
+        "b": {"port": 2, "protocol": "grpc", "status": "planned"},
+    }}
 
     d = tempfile.mkdtemp(prefix="canon-selftest-")
     c = w(d, "canon.json", canon)
@@ -103,6 +111,36 @@ def extract_code_defaults(root=".."):
                 found.append((rel, m.group(1)))
         out[comp] = found
     return out
+
+
+
+# ── 组件级落地判据：live 组件必须给 `listener`（仓+文件），且该文件里有"起监听"的调用 ──
+# 为什么不用"端口字面量出现在代码里"（第一版这么写，**被实测证伪**）：
+#   `50050` 出现在 `anaphase/src/bin/up.rs` 的 `WEB_PORT_DEFAULT` 常量里，但那**不是监听实现** ⇒ 幽灵组件照样绿。
+# 判据改成三段：① 有 `listener` 字段；② 该文件存在；③ 文件里含起监听的调用之一。
+BIND_TOKENS = ("TcpListener::bind", "UnixListener::bind", "axum::serve", "Server::builder", "serve((", "UdpSocket::bind")
+
+
+def component_landing(root, canon_components):
+    red, live_ok, planned = [], [], []
+    for name, spec in canon_components.items():
+        if spec.get("status") == "planned":
+            planned.append(name)
+            continue
+        rel = spec.get("listener")
+        if not rel:
+            red.append(f"组件缺 listener 坐标：{name}（live 组件必须给 仓+文件；未实现请标 status=planned）")
+            continue
+        path = os.path.join(root, rel)
+        if not os.path.exists(path):
+            red.append(f"组件 listener 文件不存在：{name} → {rel}")
+            continue
+        text = open(path, encoding="utf-8", errors="replace").read()
+        if not any(tok in text for tok in BIND_TOKENS):
+            red.append(f"组件 listener 文件里找不到起监听的调用：{name} → {rel}（判据：{'/'.join(BIND_TOKENS)}）")
+            continue
+        live_ok.append(name)
+    return red, (live_ok, planned)
 
 
 def main():
@@ -181,6 +219,16 @@ def main():
                     agree = str(val) == str(cport)
                 mark = "一致" if agree else "**不同**"
                 print(f"    {comp:18s} canon={cport!s:6s} code={val:6s} {mark}   ← {rel}")
+
+    # 组件级落地（需要兄弟仓；单仓环境自动跳过 ⇒ 不伪装成绿）
+    present = [r for r in ["anaphase-helix", "Tuck", "helix-mind", "FlowModus", "helix-tentacle"]
+               if os.path.isdir(os.path.join("..", r))]
+    if len(present) >= 3:
+        landing_red, (live_ok, planned) = component_landing("..", canon)
+        print(f"\n  组件落地：live {len(live_ok)} · planned {len(planned)}{'（' + '、'.join(planned) + '）' if planned else ''}")
+        bad.extend(landing_red)
+    else:
+        print("\n  组件落地：兄弟仓不足 ⇒ 本项不可量（非绿）")
 
     if bad:
         print(f"\n★ 漂移 {len(bad)} 条：")
