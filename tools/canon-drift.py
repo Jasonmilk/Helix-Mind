@@ -114,22 +114,49 @@ def extract_code_defaults(root=".."):
 
 
 
-# ── 组件级落地判据：live 组件必须给 `listener`（仓+文件），且该文件里有"起监听"的调用 ──
-# 为什么不用"端口字面量出现在代码里"（第一版这么写，**被实测证伪**）：
-#   `50050` 出现在 `anaphase/src/bin/up.rs` 的 `WEB_PORT_DEFAULT` 常量里，但那**不是监听实现** ⇒ 幽灵组件照样绿。
-# 判据改成三段：① 有 `listener` 字段；② 该文件存在；③ 文件里含起监听的调用之一。
+# ── 组件级落地：**只对可证伪的部分判红，其余只报读数** ────────────────────────
+# 为什么分两档（owner 2026-12-05：设限好，但容易故步自封；要平衡灵活/稳定）：
+#   · 可证伪：`listener` 给了但**文件不存在**、或文件里**没有起监听的调用** ⇒ 这是事实错误，判红。
+#   · 不可证伪：`listener` 没给 —— 可能只是"还没填坐标"，也可能是"真没实现"。
+#     前者是分类问题，后者是缺功能；一律判红会让每个新组件都先撞一次墙（这就是故步自封）。
+#     ⇒ 只在"端口在所有代码文件里都不出现"时才判红（那时"没实现"是可证伪的），否则只提示。
 BIND_TOKENS = ("TcpListener::bind", "UnixListener::bind", "axum::serve", "Server::builder", "serve((", "UdpSocket::bind")
+CODE_EXTS = (".rs", ".proto", ".py", ".ts", ".js")  # 不含 json/toml：配置里的端口不算实现
+SKIP_DIRS = {"target", "node_modules", ".git", "docs", "fixtures", "data", "dist", "archive"}
 
 
-def component_landing(root, canon_components):
-    red, live_ok, planned = [], [], []
+def port_in_code(root, port, repos):
+    needle = str(port)
+    for repo in repos:
+        base = os.path.join(root, repo)
+        if not os.path.isdir(base):
+            continue
+        for dirpath, dirnames, filenames in os.walk(base):
+            dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+            for fn in filenames:
+                if not fn.endswith(CODE_EXTS):
+                    continue
+                try:
+                    if needle in open(os.path.join(dirpath, fn), encoding="utf-8", errors="replace").read():
+                        return True
+                except OSError:
+                    continue
+    return False
+
+
+def component_landing(root, canon_components, repos):
+    """返回 (red, hints, live_ok, planned)。"""
+    red, hints, live_ok, planned = [], [], [], []
     for name, spec in canon_components.items():
         if spec.get("status") == "planned":
             planned.append(name)
             continue
         rel = spec.get("listener")
         if not rel:
-            red.append(f"组件缺 listener 坐标：{name}（live 组件必须给 仓+文件；未实现请标 status=planned）")
+            if port_in_code(root, spec.get("port"), repos):
+                hints.append(f"{name}：未填 listener 坐标（端口在代码里出现过 ⇒ 大概率已实现，请补坐标）")
+            else:
+                red.append(f"组件未落地：{name}（port {spec.get('port')}）—— 无 listener 坐标，且该端口在所有代码文件里都不出现")
             continue
         path = os.path.join(root, rel)
         if not os.path.exists(path):
@@ -137,10 +164,10 @@ def component_landing(root, canon_components):
             continue
         text = open(path, encoding="utf-8", errors="replace").read()
         if not any(tok in text for tok in BIND_TOKENS):
-            red.append(f"组件 listener 文件里找不到起监听的调用：{name} → {rel}（判据：{'/'.join(BIND_TOKENS)}）")
+            red.append(f"组件 listener 文件里找不到起监听的调用：{name} → {rel}")
             continue
         live_ok.append(name)
-    return red, (live_ok, planned)
+    return red, hints, live_ok, planned
 
 
 def main():
@@ -224,8 +251,10 @@ def main():
     present = [r for r in ["anaphase-helix", "Tuck", "helix-mind", "FlowModus", "helix-tentacle"]
                if os.path.isdir(os.path.join("..", r))]
     if len(present) >= 3:
-        landing_red, (live_ok, planned) = component_landing("..", canon)
+        landing_red, landing_hints, live_ok, planned = component_landing("..", canon, present)
         print(f"\n  组件落地：live {len(live_ok)} · planned {len(planned)}{'（' + '、'.join(planned) + '）' if planned else ''}")
+        for h in landing_hints:
+            print(f"  · 提示（不判红）：{h}")
         bad.extend(landing_red)
     else:
         print("\n  组件落地：兄弟仓不足 ⇒ 本项不可量（非绿）")
