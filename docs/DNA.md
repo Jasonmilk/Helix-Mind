@@ -53,6 +53,9 @@
 - 内部模块边界（ingestion → reincarnation 七模块）
 - SA-Core 稀疏矩阵权重映射（CORRECTS=-1.0, DOUBTS=0.3）
 - 回环控制三大熔断器（全息轨迹去重、能量衰减定律、TTL 滚动清理）
+  - **作用域（2026-12-06 补，防被读成"清 L3"）**：TTL / 会话清零落在**前额叶感知层**
+    （*不存原文、可关*），**不写 WAL**；WAL 是 `append-only + fsync + BLAKE3` 的唯一事实源，
+    不做滚动删除。见 `docs/VISION-DETAILS.md` §1（三层分轴）与 `docs/spec/architecture.md:111`（静默降级到冷存储，不是删除）。
 
 ## 工程约束
 

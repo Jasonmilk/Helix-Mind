@@ -198,12 +198,14 @@ $$a_{t+1} = \alpha \cdot a_t \cdot W + (1-\alpha) \cdot a_0$$
     (default `1e-6`). `[retrieval] max_hops` (default 3) is a **compute budget** — one
     iteration advances exactly one hop, so it is the same quantity as a hop count.
     Exhausting it is a *logged* truncation, not the answer.
-*   **Inhibitory suppression**: for corrected nodes, the `CORRECTS` edge is mapped with a
-    weight of $-1.0$ [4.1, 12.5]. The gate **zeroes** a suppressed node instead of letting
-    it propagate a negative value outward, so the white-box vector contains **no negative
-    entries** [4.1, 12.5]. Outdated knowledge is removed from the live set rather than
-    merely ranked low. (ADR-0042 D3 will move suppression out of the matrix entirely,
-    into a deterministic `superseded_by` gate.)
+*   **Inhibitory suppression**: outdated knowledge is removed from the live set rather than
+    merely ranked low. **ADR-0042 D3 has landed** (measured 2026-12-06): the `CORRECTS` edge
+    **no longer participates in propagation at all** — row normalisation used to dilute a
+    `-1.0` weight until a well-connected node could not be corrected at all. Suppression is
+    now the deterministic gate on `Node::corrected_by`, which dilution cannot touch
+    (`crates/helix-mind-storage/src/topology.rs:387-393`). The `-1.0` weight is still the
+    *edge's* declared validation (`crates/helix-mind-core/src/graph.rs:271-273`); it simply
+    is not applied as a matrix entry any more.
 
 ### 3.2 The Glowing Thought Stream (`activation_vector`)
 When a query completes, `Helix-Mind` returns the exact final activation state of all energized nodes through `HelixQueryResult`:
