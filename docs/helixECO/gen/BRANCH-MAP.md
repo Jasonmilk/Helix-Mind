@@ -8,9 +8,9 @@
 <!-- BEGIN GENERATED -->
 | 仓 | 活跃分支 | 主干(rs) | feature 领先/落后 rs | merge-base | 已并入 rs? | main 与 rs 的关系 | 工作树 |
 |---|---|---|---|---|---|---|---|
-| **anaphase-helix** | `rs` | `rs` | 0 / 0 | `512b875` | ✅ 是 | **无关历史**（骨架） | dirty |
-| **helix-mind** | `rs` | `rs` | 0 / 0 | `bf9cbfb` | ✅ 是 | **无关历史**（骨架） | dirty |
-| **Cellrix** | `rs` | `rs` | 0 / 0 | `b995b53` | ✅ 是 | **无关历史**（骨架） | 干净 |
+| **anaphase-helix** | `rs` | `rs` | 0 / 0 | `f0c5d42` | ✅ 是 | **无关历史**（骨架） | 干净 |
+| **helix-mind** | `rs` | `rs` | 0 / 0 | `fd9a3c4` | ✅ 是 | **无关历史**（骨架） | dirty |
+| **Cellrix** | `rs` | `rs` | 0 / 0 | `2fb7416` | ✅ 是 | **无关历史**（骨架） | dirty |
 | **FlowModus** | `rs` | `rs` | 0 / 0 | `6986dc5` | ✅ 是 | 落后 rs 53 笔 · 领先 2 笔 | 干净 |
 | **Tuck** | `rs` | `rs` | 0 / 0 | `62d66bc` | ✅ 是 | 落后 rs 111 笔 · 领先 0 笔 | 干净 |
 | **phyt-DNA** | `v2` | — | — | — | — | — | 干净 |
