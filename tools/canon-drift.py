@@ -4,8 +4,9 @@
 判什么、不判什么（写清楚，别让它变成装饰品）：
   · 判：**两份 JSON 里同名组件的 port 是否相等**（纯数据，可比、可红）。
   · 判：canon 自带规则的形式面 —— port 是整数、scheme 是已知值、组件名不重复。
-  · **不判**：代码里的默认常量（那需要按语言解析源码，属启发式）。今天已知 `tuck` 的
-    代码默认 8443 与两份 SSOT 的 60052 不同 —— 这一条**只作提示打印**，不进 rc。
+  · **抽取并打印（不进 rc）**：各仓代码里的**默认端口常量**。方向是「代码 → canon」：
+    运行时真发生的是代码默认值，canon 应当是它的投影，而不是与它平级的另一份事实。
+    抽取是启发式的（按已知形态匹配），所以**先只读数**；等形态稳定、误报可控再谈接进 rc。
 
 退出码（沿用本仓既有口径）：
   0 = 两份机读源一致
@@ -67,6 +68,43 @@ def selftest():
     return 0
 
 
+
+# ── 代码默认值抽取（**投影方向的读数**，不进 rc）──────────────────────────────
+# 只认各仓**已知形态**，宁可漏也不要乱抓：
+#   Rust 常量  `const DEFAULT_PORT: u16 = 60053;`
+#   Rust 函数  `fn default_port() -> u16 { 8443 }`
+#   clap 属性  `#[arg(long, default_value_t = 50051)]`
+# Python     `"port": 60052`
+CODE_PATTERNS = {
+    "tuck": [("Tuck/crates/tuck-core/src/config.rs", r"fn default_port\(\) -> u16 \{\s*(\d+)")],
+    "flowmodus-serve": [("FlowModus/flowmodus-rs/src/serve_cmd.rs", r"const DEFAULT_PORT: u16 = (\d+);")],
+    "flowmodus-reason": [("FlowModus/flowmodus-rs/src/grpc_cmd.rs", r"const DEFAULT_GRPC_PORT: u16 = (\d+);")],
+    # clap 属性在字段**上一行**：跨行匹配，别用单行模式（第一版就漏了）
+    "tentacle": [("helix-tentacle/crates/tentacle/src/main.rs", r"default_value_t = (\d+)\)\]\s*\n\s*grpc_port")],
+    # mind 的默认是 `host:port`：抽出 port 段（第一版拿整串比，误报「不同」）
+    "mind": [("helix-mind/crates/helix-mind-core/src/config.rs", r'"(?:\d+\.\d+\.\d+\.\d+):(\d+)"')],
+    "anaphase": [("anaphase-helix/src/config.rs", r"cap_http_port: (\d+),")],
+}
+
+
+def extract_code_defaults(root=".."):
+    """返回 {component: [(相对路径, 抽到的值)]}；抽不到就给空列表（不猜）。"""
+    import re
+    out = {}
+    for comp, pats in CODE_PATTERNS.items():
+        found = []
+        for rel, pat in pats:
+            path = os.path.join(root, rel)
+            if not os.path.exists(path):
+                continue
+            text = open(path, encoding="utf-8", errors="replace").read()
+            m = re.search(pat, text)
+            if m:
+                found.append((rel, m.group(1)))
+        out[comp] = found
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--canon", default="docs/helixECO/canon/ports.json")
@@ -126,6 +164,23 @@ def main():
     if a.verbose:
         print("\n  提示（不进 rc）：代码默认常量与本表可能不同，例如 tuck 的 default_port=8443；")
         print("  那一类偏差要靠人读源码，本脚本不作判据。")
+
+    # 投影方向读数：代码默认值 vs canon（只打印，不进 rc）
+    defaults = extract_code_defaults("..")
+    if defaults:
+        print("\n  代码默认值（投影方向读数，不进 rc；抽不到 = 未量，不是「没有」）")
+        for comp, hits in defaults.items():
+            cport = canon.get(comp, {}).get("port")
+            if not hits:
+                print(f"    {comp:18s} canon={cport!s:6s} code=（未量）")
+                continue
+            for rel, val in hits:
+                try:
+                    agree = int(val) == cport
+                except ValueError:
+                    agree = str(val) == str(cport)
+                mark = "一致" if agree else "**不同**"
+                print(f"    {comp:18s} canon={cport!s:6s} code={val:6s} {mark}   ← {rel}")
 
     if bad:
         print(f"\n★ 漂移 {len(bad)} 条：")

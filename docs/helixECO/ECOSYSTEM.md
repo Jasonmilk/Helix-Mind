@@ -428,3 +428,22 @@
 - **不判什么**：**代码里的默认常量**。那一类要读源码，属启发式 —— 今天已知 `tuck` 的 `default_port=8443` 与两份 SSOT 的 `60052` 不同，脚本只**打印提示，不进 rc**。
 - **退出码**：`0` 一致 · `1` 有漂移（逐行具名）· `4` 兄弟仓不在本环境（**不可量，不是绿**）。
 - **CI 能证明的部分**：`helix-mind` 的 CI 只 checkout 本仓 ⇒ 真比对恒为 `rc=4`（记 notice）。所以 CI 里跑的是**判据自测**（三个临时夹具：一致 / 漂移 / 缺兄弟 ⇒ 必须 0/1/4，不符即 `::error`）。**真比对只在本地 12 仓工作区有意义。**
+
+### 8. 投影方向：代码默认值 ← 是 canon 的来源，不是与它平级的另一份事实（2026-12-05 追加）
+
+**读数（`python3 tools/canon-drift.py` 的第二张表，**只打印、不进 rc**）**
+
+| 组件 | canon | 代码默认值 | 判读 | 坐标 |
+|---|---|---|---|---|
+| tuck | 60052 | **8443** | **不同** | `Tuck/crates/tuck-core/src/config.rs` `fn default_port()` |
+| flowmodus-serve | 60053 | 60053 | 一致 | `FlowModus/flowmodus-rs/src/serve_cmd.rs` |
+| flowmodus-reason | 60054 | 60054 | 一致 | `FlowModus/flowmodus-rs/src/grpc_cmd.rs` |
+| tentacle | 50051 | 50051 | 一致 | `helix-tentacle/crates/tentacle/src/main.rs`（clap 属性） |
+| mind | 50052 | 50052 | 一致 | `helix-mind/crates/helix-mind-core/src/config.rs`（host:port 取端口段） |
+| anaphase | 50061 | 50061 | 一致 | `anaphase-helix/src/config.rs` |
+
+**方向**：运行时真发生的是**代码默认值**；canon 应当是它的**投影**。所以长期正解不是"人手写 canon 再求代码对齐"，
+而是"从代码抽出 → 生成 canon"。今天先做到**抽取并打印**（先读数、不进 rc），因为抽取是启发式的：
+`default_value_t` 的闭合形态、`host:port` 与纯端口、函数体与常量——本轮**四种形态各踩过一次**（跨行属性、`)]` 闭合、`127.0.0.1:50052`、函数体默认值）。
+
+**仍不判**：谁"对"。tuck 的 8443 与 canon 的 60052 哪个该改，属 owner 的部署决定（`VISION:489` 层归属同理）。
