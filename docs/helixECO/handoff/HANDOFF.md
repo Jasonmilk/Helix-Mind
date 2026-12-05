@@ -21,6 +21,8 @@ grep -n '待裁决' helix-mind/docs/helixECO/register/KNOWN_ISSUES.md
 #    ★ YB 的《归属切割提案》**审查结论**在 `Cellrix/docs/REVIEW-ownership-cut-2026-12-05.md`
 #      （§9 为 v2 更正：**被审对象版本未记 —— 缺口已具名**；撤回"跳号"与"intent seq 连续"两条；
 #       真机制改为"违反 max+1 ⇒ period#seq 身份歧义"；接受第四档「视图层不发起 append」）；提案原件未入仓。
+#    ★ **判据索引**（指针级：格 → 判据名 → 文件；不含期望值、不进 rc）在
+#      `Cellrix/docs/PLAN-interactive-surface.md` 附录 C —— 加新门之前先查"是不是已有"。
 #    ★ Mind 的**技术细节补充**（三层分轴 · 原拓扑与可停用验证 · 经历会话卡片 · 时间戳与 DAG）在
 #      `docs/VISION-DETAILS.md`，`docs/VISION.md` 顶部有指针；本文件只指路，不复述。
 #    （anaphase 最新两条：ADR-0050 快照 golden 与判据诚实 · ADR-0051 被 drop 的 shutdown 发送端；索引见各仓 docs/decisions/README.md）
