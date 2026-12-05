@@ -19,7 +19,8 @@ grep -n '待裁决' helix-mind/docs/helixECO/register/KNOWN_ISSUES.md
 #    ★ 交互面（TUI/WebUI）的**预案**不在本文件：`Cellrix/docs/PLAN-interactive-surface.md`
 #      （owner 五条定位 · 六个槽位 S1–S6 · P0–P3 优先级 · CI-144 持帧附录；**是预案不是决定**，未验项逐条标注）
 #    ★ YB 的《归属切割提案》**审查结论**在 `Cellrix/docs/REVIEW-ownership-cut-2026-12-05.md`
-#      （动机接受 · Step 1 会让 seq 撞车 ⇒ 改「显式注入但不并文件」· 三处口径不一致）；提案原件未入仓。
+#      （§9 为 v2 更正：**被审对象版本未记 —— 缺口已具名**；撤回"跳号"与"intent seq 连续"两条；
+#       真机制改为"违反 max+1 ⇒ period#seq 身份歧义"；接受第四档「视图层不发起 append」）；提案原件未入仓。
 #    ★ Mind 的**技术细节补充**（三层分轴 · 原拓扑与可停用验证 · 经历会话卡片 · 时间戳与 DAG）在
 #      `docs/VISION-DETAILS.md`，`docs/VISION.md` 顶部有指针；本文件只指路，不复述。
 #    （anaphase 最新两条：ADR-0050 快照 golden 与判据诚实 · ADR-0051 被 drop 的 shutdown 发送端；索引见各仓 docs/decisions/README.md）
