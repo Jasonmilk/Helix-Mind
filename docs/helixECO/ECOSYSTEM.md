@@ -470,3 +470,61 @@
 | 没给 `listener`，但端口在代码里出现过 | **只提示**（`请补坐标`） | 可能只是分类没填；一律判红会让每个新组件先撞一次墙 |
 
 ⇒ 口径一句话：**门只判可证伪的部分；其余给读数，让人判断。** 这与 phyt-DNA 的定位一致（水平仪，不是守卫）。
+
+---
+
+## 启动补充（2026-12-06 实测 · append-only）
+
+本轮把"能看见"这件事补齐了。以下每条都是当天真跑出来的，没跑过的不写。
+
+### 1. Tuck：一条命令配对（`tuck --init`）
+
+```bash
+cd Tuck && cargo build --features gateway,access,audit_chain,anchor
+./target/debug/tuck --init            # 生成钥匙 + 配置 + 给邻居的片段
+./target/debug/tuck -c ~/.helix/tuck/config.toml
+```
+
+写入 `~/.helix/tuck/`：`keys/private_key.pem · public_key.pem`（标准 PEM，openssl 可读）、同名 `.hex`（二进制直接读）、`config.toml`（含**自动生成的 gateway 凭据**）。
+`--init` 不覆盖已有钥匙；`--force` 重生成并明说"旧公钥验不了旧锚点"；`TUCK_HOME` 换根目录（**init / 默认审计链 / 日志同一个根**）。
+`tuck --help` 末尾就是三步流程；没配置直接跑 ⇒ 打印"下一步"并退码 2。
+
+### 2. 证轨要两件事：审计链 + 打开轮询
+
+| 缺什么 | 现象 | 正解 |
+|---|---|---|
+| `[gateway] audit_path`（现在有默认 `$HOME/.helix/tuck/audit.chain`） | `/v1/audit` ⇒ `no_audit_chain` | 用默认或显式配 |
+| 界面没加 `--enable-pollers` | 证轨显示"未接审计源" | `--enable-pollers --tuck-endpoint … --tuck-key …` |
+
+验链与验签是两条命令（**当前未合并**）：
+`tuck --verify-chain <chain>` / `tuck --verify-anchors <chain> --anchor-pubkey <pub.pem->hex>`。
+篡改一条 payload ⇒ 前者 rc=1（`hash mismatch`），后者仍 ok —— **签名是真的、内容不是**，这正是两者分工。
+
+### 3. 界面上的三盏灯（语义固定）
+
+`anaphase ● tentacle ● tuck ◐ mind ○` —— 灰=未配置（不冒充绿）、黄=已配置无数据、绿=有数据、蓝=取到审计条目、红=出错。
+灯只显示**值得看的组件**（`tentacle/flowmodus/mcp/glove` + 三个主件），**亮的在前、灰的在后**；其余内部检查（trace/ledger/judge…）不占位置。
+数据来源：anaphase `/v1/health` 的 `checks[]`（同一端点一次拉取）。
+
+### 4. 让 SA-Core 的决策**看得见**（`session_events_path`）
+
+```toml
+[anaphase]
+session_events_path = "/tmp/anaphase-sessions"   # 不配 ⇒ SA-Core 照跑，但读数不落盘
+```
+
+配了之后，每次检索会在 `context/inject` 事件里留下 `choice`：
+
+```json
+{"type":"context/inject","data":{"nodes":20,"chars":800,"injected_chars":845,
+ "choice":{"tiers":{"L1":17,"L3":3},
+           "top":[{"id":"50e9826e…","activation":0.54,"phase":"liquid","tier":"L1"}]}}}
+```
+
+⇒ 实测读数：激活值 **0.30–0.54 且各不相同**、`from_vector=true`（不是持久化 heat 0.5）——**SA-Core 在跑**，不是"参数没送到"。
+
+### 5. 时间：不注入，按需取（`memory_when`）
+
+- 系统提示里**没有**时间戳（每轮只有 `now` 锚点）；记忆折叠保持纯文本。
+- 需要"某条记忆何时发生"时，模型调用内置工具 `memory_when{ids:[…]}`，**本进程就地应答**（不跳 tentacle、不二次查 mind），结果带 `id/when/snippet`；id 编错 ⇒ 退回有界全量并给真实 id。
+- 实测回答："你第一次提到 77 是在 **2026-12-06 03:38:15**"。
