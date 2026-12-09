@@ -51,6 +51,42 @@ fn activation_entries(pairs: &[(Uuid, f64)]) -> Vec<ActivationEntry> {
         .collect()
 }
 
+/// **最近 N 条的确定性兜底**（2026-12-09，owner 授权 A 方案）。
+///
+/// 为什么需要：实测「刚说的事实」在**上位词**提问下召不回（问"水果"，笔记写"葡萄"）。
+/// 这不是"没记住"（写入侧已核），是词面匹配的问题；兜底让最近写的**至少**进入注入。
+///
+/// 规则（全部可判）：① 去重（已在结果里的不再追加）；② 上限 n；③ **追加在最后**
+/// （核心检索结果保持优先级，兜底只是尾巴）；④ n=0 ⇒ 完全不生效。
+///
+/// **实测（2026-12-09）：只把尾巴加进列表还不够。** 注入端按 800 字符折叠，
+/// 核心 20 条先把额度吃满 ⇒ 尾巴被截掉（N=5 与 N=25 均未进入注入文本）。
+/// 所以本模块只解决"数据在结果里"；"进得了上下文"还差一步（见 observations/2026-12-09）。
+pub fn merge_recent_tail(nodes: Vec<Node>, tail: Vec<Node>, n: usize) -> Vec<Node> {
+    if n == 0 {
+        return nodes;
+    }
+    let mut out = nodes;
+    let have: std::collections::HashSet<Uuid> = out.iter().map(|x| x.id).collect();
+    let mut added = 0usize;
+    for t in tail {
+        if added >= n {
+            break;
+        }
+        if have.contains(&t.id) {
+            continue;
+        }
+        out.push(t);
+        added += 1;
+    }
+    out
+}
+
+/// 兜底条数：环境变量 `HELIX_RECENT_TAIL_N`（默认 5，0=关）。**外置默认值**，不内联在调用点。
+pub fn recent_tail_n() -> usize {
+    std::env::var("HELIX_RECENT_TAIL_N").ok().and_then(|v| v.parse().ok()).unwrap_or(5)
+}
+
 impl RetrievalEngine {
     pub fn new(config: RetrievalConfig, storage: Arc<StorageEngine>) -> Self {
         // P1 (M-01): the real FTS5-trigram extractor is the production default.
@@ -161,7 +197,8 @@ impl RetrievalEngine {
 
         // If satisfied (got enough results), return directly
         if !node_ids.is_empty() && !self.is_impasse_triggered(&node_ids, query).await? {
-            let nodes = self.storage.get_nodes_by_ids(&node_ids).await?;
+            let mut nodes = self.storage.get_nodes_by_ids(&node_ids).await?;
+            nodes = merge_recent_tail(nodes, self.recent_tail(recent_tail_n()).await, recent_tail_n());
             let edges = self.storage.get_edges_between(&node_ids).await?;
             self.update_access_counts(&nodes).await?;
             // Decrease impasse depth on success
@@ -191,7 +228,8 @@ impl RetrievalEngine {
         if !shared_ids.is_empty() {
             all_node_ids.extend(shared_ids);
             if !self.is_impasse_triggered(&all_node_ids, query).await? {
-                let nodes = self.storage.get_nodes_by_ids(&all_node_ids).await?;
+                let mut nodes = self.storage.get_nodes_by_ids(&all_node_ids).await?;
+                nodes = merge_recent_tail(nodes, self.recent_tail(recent_tail_n()).await, recent_tail_n());
                 let edges = self.storage.get_edges_between(&all_node_ids).await?;
                 self.update_access_counts(&nodes).await?;
                 // Decrease impasse depth on success
@@ -290,6 +328,16 @@ impl RetrievalEngine {
     }
 
     // ── Stage 1: Local Dominant ─────────────────────────────────────
+    /// 最近 N 条 L3（按 `created_at` 倒序）。**当前实现取全量再排序**——L3 目前 ~200 条，
+    /// 够用；规模变大时应改成 SQL `ORDER BY created_at DESC LIMIT n`（具名局限）。
+    async fn recent_tail(&self, n: usize) -> Vec<Node> {
+        if n == 0 { return Vec::new(); }
+        let Ok(mut l3) = self.storage.get_nodes_by_type(NodeType::L3).await else { return Vec::new(); };
+        l3.sort_by(|a, b| b.created_at.cmp(&a.created_at));
+        l3.truncate(n);
+        l3
+    }
+
     async fn stage_local_dominant(
         &self,
         start_ids: &[Uuid],
@@ -525,5 +573,39 @@ impl RetrievalEngine {
     ) -> Result<(), helix_mind_core::error::MindError> {
         let ids: Vec<Uuid> = nodes.iter().map(|n| n.id).collect();
         self.storage.bump_access_counts(&ids).await
+    }
+}
+
+#[cfg(test)]
+mod recent_tail_tests {
+    use super::*;
+
+    fn n(tag: &str) -> Node {
+        let mut node = Node::default();
+        node.content = NodeContent::Text(format!("note {tag}"));
+        node
+    }
+
+    fn text(node: &Node) -> String {
+        match &node.content {
+            NodeContent::Text(t) => t.clone(),
+            other => format!("{other:?}"),
+        }
+    }
+
+    /// **兜底规则的四条性质**：去重、上限、追加在后、0=关。
+    /// 反样本：去掉 `if n == 0` ⇒ 第三条红；不查 `have` ⇒ 第四条红。
+    #[test]
+    fn the_tail_is_deduped_capped_appended_last_and_switchable() {
+        let core = vec![n("core")];
+        let tail = vec![n("t1"), n("t2"), n("t3")];
+
+        let out = merge_recent_tail(core.clone(), tail.clone(), 2);
+        assert_eq!(out.len(), 3, "核心 1 + 兜底 2");
+        assert_eq!(text(&out[0]), text(&core[0]), "核心结果仍在最前（优先级不变）");
+        assert_eq!(merge_recent_tail(core.clone(), tail, 0).len(), 1, "n=0 ⇒ 兜底完全关闭");
+
+        let dup = merge_recent_tail(core.clone(), vec![core[0].clone()], 5);
+        assert_eq!(dup.len(), 1, "同一条不得追加两次");
     }
 }
