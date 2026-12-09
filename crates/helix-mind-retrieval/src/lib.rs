@@ -84,15 +84,24 @@ pub fn merge_recent_tail(nodes: Vec<Node>, tail: Vec<Node>, n: usize) -> Vec<Nod
     out
 }
 
+/// 这条 L3 是不是**纯问句**（R1 的判据）：取 `User said:` 之后的正文，去掉空白后以 `?`/`？` 结尾。
+/// 纯粹的文字判定，**不做语义判断**——所以它是启发式（问句可能夹事实）。
+pub fn looks_like_a_question(node: &Node) -> bool {
+    let NodeContent::Text(t) = &node.content else { return false };
+    let body = t.split("User said:").nth(1).unwrap_or(t);
+    let line = body.lines().next().unwrap_or("").trim();
+    let line = line.trim_end_matches(|c: char| matches!(c, ')' | '）' | '"' | '\''));
+    line.ends_with('?') || line.ends_with('？')
+}
+
 /// 兜底条数：环境变量 `HELIX_RECENT_TAIL_N`（默认 5，0=关）。**外置默认值**，不内联在调用点。
 pub fn recent_tail_n() -> usize {
-    /* **默认关闭（0）**（2026-12-09 实测）：尾巴取自"最近 N 条 L3"，而最近几条几乎总是
-     * **用户自己的提问**（每轮都写一条）⇒ 它既是噪声，又会随轮次漂移：
-     *   · N=5 放最前：一次答出葡萄，随后同问又回到旧值（葡萄那条被挤出窗口）；
-     *   · 模型还会把"我喜欢什么城市?"这句**提问**当作记忆内容引用。
-     * 所以在"尾巴怎么选"（跳过问句？只取 'User said:' 且非问句？）定义之前，**保持关闭**。
-     * 打开方式：`HELIX_RECENT_TAIL_N=5`。 */
-    std::env::var("HELIX_RECENT_TAIL_N").ok().and_then(|v| v.parse().ok()).unwrap_or(0)
+    /* **默认 5（开）**，前提是 R1 过滤问句（2026-12-09 实测）：
+     *   · 只加尾巴不过滤 ⇒ 窗口被"最近几轮的提问"占满 ⇒ 有时对有时错（已否掉）；
+     *   · 加上"跳过纯问句"后，正向判据连测两次都答出葡萄+上海；负向三条（无关问题）不误引牛奶；
+     *   · 关掉（0）⇒ 复现失败（答桃子、"没提过城市"）。
+     * 撤销条件：出现"问句夹事实被跳过导致漏召回"，或尾巴引入可测噪声 ⇒ 回到 0 并重设计选择规则。 */
+    std::env::var("HELIX_RECENT_TAIL_N").ok().and_then(|v| v.parse().ok()).unwrap_or(5)
 }
 
 impl RetrievalEngine {
@@ -338,7 +347,17 @@ impl RetrievalEngine {
     // ── Stage 1: Local Dominant ─────────────────────────────────────
     /// 最近 N 条 L3（按 `created_at` 倒序）。**当前实现取全量再排序**——L3 目前 ~200 条，
     /// 够用；规模变大时应改成 SQL `ORDER BY created_at DESC LIMIT n`（具名局限）。
+    /// **R1：跳过问句**（2026-12-09，YB 的规则）。只按"整行以 ?/？ 结尾"判，
+    /// **具名局限**：`我昨天说喜欢葡萄,你还记得吗?` 这类"问句里夹事实"的会被整条跳过
+    /// （撤销条件见 observations/2026-12-09 §7）。因此它是启发式，不是判据。
     async fn recent_tail(&self, n: usize) -> Vec<Node> {
+        let mut kept = self.recent_tail_raw(n.saturating_mul(4).max(n)).await;
+        kept.retain(|node| !looks_like_a_question(node));
+        kept.truncate(n);
+        kept
+    }
+
+    async fn recent_tail_raw(&self, n: usize) -> Vec<Node> {
         if n == 0 { return Vec::new(); }
         let Ok(mut l3) = self.storage.get_nodes_by_type(NodeType::L3).await else { return Vec::new(); };
         l3.sort_by(|a, b| b.created_at.cmp(&a.created_at));
@@ -616,5 +635,29 @@ mod recent_tail_tests {
 
         let dup = merge_recent_tail(core.clone(), vec![core[0].clone()], 5);
         assert_eq!(dup.len(), 1, "同一条不得追加两次");
+    }
+}
+
+#[cfg(test)]
+mod question_filter_tests {
+    use super::*;
+
+    fn l3(body: &str) -> Node {
+        let mut n = Node::default();
+        n.content = NodeContent::Text(format!("User said: {body}\nCycle completed. p_death: 0.00"));
+        n
+    }
+
+    /// **R1 的判据**：纯问句跳过；陈述保留；**问句夹事实的反例必须具名**（当前会被跳过）。
+    #[test]
+    fn questions_are_skipped_and_statements_kept() {
+        assert!(looks_like_a_question(&l3("我喜欢什么城市?")), "整行问句 ⇒ 跳过");
+        assert!(looks_like_a_question(&l3("我喜欢什么城市？")), "全角问号同样跳过");
+        assert!(!looks_like_a_question(&l3("我现在只喜欢吃葡萄,我喜欢的城市是上海")), "陈述必须保留");
+        // 具名局限（反例）：问句里夹事实 —— 现在会被整条跳过
+        assert!(
+            looks_like_a_question(&l3("我昨天说喜欢葡萄,你还记得吗?")),
+            "这是**已知局限**：夹事实的问句会被跳过；改判需先有'纯问句'的判据"
+        );
     }
 }
