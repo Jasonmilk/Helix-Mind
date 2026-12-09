@@ -235,18 +235,20 @@ ADR 角色：行动前记预测，行动后记结果与归因；推倒重来时�
 
 ## 18. 外部判据索引（正文只留编号；**本文未独立复现**）
 
-| # | 判据 | 待补字段（作者·标题·年份·DOI/URL） |
-|---|---|---|
-| E1 | TMS/ATMS 的证成结构（Nogood、假设集） | 待补 |
-| E2 | "Truth for Believable AI"：token 概率门控 AUC **0.41** vs 采样一致性 **0.66** | 待补（**数字不得裸引用**） |
-| E3 | Agent = Model + Harness 的 control/intelligence 划分；curator/reasoner 分离 | 待补 |
-| E4 | Scaling law 边际收益递减 | 待补 |
-| E5 | Heart 架构（**有报告称** 75 agents / 3.15 亿心跳/年 / keepalive 零 token） | 待补（**数字不得裸引用**） |
-| E6 | ARRIVAL-MNEMO（全局关键词注入有害） | 待补 |
-| E7 | CoALA / Zep 的分层记忆分类 | 待补 |
-| E8 | Tulving 1972, *Episodic and semantic memory*（教科书级） | 可留 |
+**补录规则**：只写**我能确认存在**的条目（作者·标题·年份·出处）；**DOI/arXiv 号未核的明确标"未核"**；不知道的**留空**——空单元格是诚实，编造引用不是。
 
-**纪律**：E2/E5 的**数字**若无法给出精确出处，正文一律写"有报告称（本文未独立复现）"，**不得**作为已成立事实。
+| # | 判据 | 已补（未核 DOI/页码） |
+|---|---|---|
+| E1 | TMS / ATMS 的证成结构（Nogood、假设集） | Doyle, J. (1979). *A Truth Maintenance System*. Artificial Intelligence 12(3). ｜ de Kleer, J. (1986). *An assumption-based TMS*. Artificial Intelligence 28(2). |
+| E2 | "Truth for Believable AI"：token 概率门控 AUC **0.41** vs 采样一致性 **0.66** | **待补**（数字**不得裸引用**；正文已写"有报告称（本文未独立复现）"） |
+| E3 | Agent = Model + Harness 的 control/intelligence 划分；curator/reasoner 分离 | **待补** |
+| E4 | Scaling law 边际收益递减 | Kaplan, J. et al. (2020). *Scaling Laws for Neural Language Models*. arXiv:2001.08361（号未核页码） |
+| E5 | Heart 架构（**有报告称** 75 agents / 3.15 亿心跳/年 / keepalive 零 token） | **待补**（数字**不得裸引用**） |
+| E6 | ARRIVAL-MNEMO（全局关键词注入有害） | **待补** |
+| E7 | CoALA / Zep 的分层记忆分类 | Sumers, T., Yao, S., Narasimhan, K., Griffiths, T. (2023). *Cognitive Architectures for Language Agents*. arXiv:2309.02427 ｜ Zep/Graphiti：**待补** |
+| E8 | Tulving 情景/语义记忆 | Tulving, E. (1972). *Episodic and semantic memory*. In Tulving & Donaldson (Eds.), *Organization of Memory*, Academic Press. |
+
+**纪律（不变）**：E2/E5 的**数字**若无法给出精确出处，正文一律写"有报告称（本文未独立复现）"，**不得**作为已成立事实。
 
 ## 19. 隐喻附录（不进判据栏）
 
