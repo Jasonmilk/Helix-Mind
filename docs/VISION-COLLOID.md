@@ -71,7 +71,7 @@
 
 ## 4. 胶体 = 液态上的**标记**，不是第四个枚举值（F2 裁定：路径 B+）
 
-**事实（可核）**：`crates/helix-mind-core/src/graph.rs:87-95` `PhaseState = {Gas, Liquid, Crystal}`；`:112-117` 明写 *"colloid = high-concentration liquid, **not a separate layer**"*；`Concentration::{Dissolved, Colloidal}` 是液态上的**标记**，已持久化（`storage/src/codec.rs:150-160`）并上线（`proto:275 concentration`）。
+**事实（可核）**：`crates/helix-mind-core/src/graph.rs:87-95` `PhaseState = {Gas, Liquid, Crystal}`；`:112-117` 明写 *"colloid = high-concentration liquid, **not a separate layer**"*；`Concentration::{Dissolved, Colloidal}` 是液态上的**标记**，已持久化（`crates/helix-mind-storage/src/codec.rs:150-160`）并上线（`proto:275 concentration`）。
 
 **裁定**：文档中的"胶体层"= **液态上的逻辑子层**（有准入、证成结构、审查队列），**不改枚举**。
 **可见性（B+，已实装读数）**：标记透传到身体侧，检索状态行报数：
@@ -196,7 +196,7 @@ ADR 角色：行动前记预测，行动后记结果与归因；推倒重来时�
 |---|---|---|
 | 相态枚举是否含胶体 | `grep -n 'enum PhaseState' -A5 crates/helix-mind-core/src/graph.rs` ⇒ **Gas/Liquid/Crystal** | **无 Colloid**（§4 因此选 B+） |
 | 胶体标记是否有**写入方** | 检索状态行 `reachable(nodes=20, …, colloid=0)` | **有标记、无写者** ⇒ 概念在**数据层未实装** |
-| 访问历史是否被**读侧消费** | `grep -c access_count crates/helix-mind-core/src/sa_core.rs` ⇒ **0** | 写侧在（`retrieval/src/lib.rs:522-527`），**读侧不消费** ⇒ §7.3 为胶体 |
+| 访问历史是否被**读侧消费** | `grep -c access_count crates/helix-mind-core/src/sa_core.rs` ⇒ **0** | 写侧在（`crates/helix-mind-retrieval/src/lib.rs:522-527`），**读侧不消费** ⇒ §7.3 为胶体 |
 | 折叠是否守预算 | 5 轮：`800/800/800/779/499`（budget=800） | 已守恒（anaphase `6d2cc3d`） |
 | 并列是否有定义序 | `top1−top3` 曾最小 0.0 ⇒ 现层级→id 兜底（`9cafefc`） | 已定义 |
 | 相机时间 | `memory_when` 按需返回 | 已通（`e7e9349`） |
