@@ -66,25 +66,33 @@ pub fn merge_recent_tail(nodes: Vec<Node>, tail: Vec<Node>, n: usize) -> Vec<Nod
     if n == 0 {
         return nodes;
     }
-    let mut out = nodes;
-    let have: std::collections::HashSet<Uuid> = out.iter().map(|x| x.id).collect();
-    let mut added = 0usize;
+    /* **尾巴放最前**（2026-12-09 实测后的调整）：注入端按字符预算折叠，核心结果先吃额度，
+     * 追加在后的尾巴**永远进不了上下文**（N=5 与 N=25 均如此）。放最前能保证"最近的"先被看到；
+     * 代价是核心结果的优先级让位——这是有意的取舍，写在判据里。 */
+    let have: std::collections::HashSet<Uuid> = nodes.iter().map(|x| x.id).collect();
+    let mut out: Vec<Node> = Vec::new();
     for t in tail {
-        if added >= n {
+        if out.len() >= n {
             break;
         }
-        if have.contains(&t.id) {
+        if have.contains(&t.id) || out.iter().any(|x| x.id == t.id) {
             continue;
         }
         out.push(t);
-        added += 1;
     }
+    out.extend(nodes);
     out
 }
 
 /// 兜底条数：环境变量 `HELIX_RECENT_TAIL_N`（默认 5，0=关）。**外置默认值**，不内联在调用点。
 pub fn recent_tail_n() -> usize {
-    std::env::var("HELIX_RECENT_TAIL_N").ok().and_then(|v| v.parse().ok()).unwrap_or(5)
+    /* **默认关闭（0）**（2026-12-09 实测）：尾巴取自"最近 N 条 L3"，而最近几条几乎总是
+     * **用户自己的提问**（每轮都写一条）⇒ 它既是噪声，又会随轮次漂移：
+     *   · N=5 放最前：一次答出葡萄，随后同问又回到旧值（葡萄那条被挤出窗口）；
+     *   · 模型还会把"我喜欢什么城市?"这句**提问**当作记忆内容引用。
+     * 所以在"尾巴怎么选"（跳过问句？只取 'User said:' 且非问句？）定义之前，**保持关闭**。
+     * 打开方式：`HELIX_RECENT_TAIL_N=5`。 */
+    std::env::var("HELIX_RECENT_TAIL_N").ok().and_then(|v| v.parse().ok()).unwrap_or(0)
 }
 
 impl RetrievalEngine {
@@ -602,7 +610,8 @@ mod recent_tail_tests {
 
         let out = merge_recent_tail(core.clone(), tail.clone(), 2);
         assert_eq!(out.len(), 3, "核心 1 + 兜底 2");
-        assert_eq!(text(&out[0]), text(&core[0]), "核心结果仍在最前（优先级不变）");
+        assert_eq!(text(&out[0]), text(&tail[0]), "**尾巴在最前**（注入预算先给最近的）");
+        assert_eq!(text(&out.last().unwrap()), text(&core[0]), "核心结果退到最后（有意的取舍）");
         assert_eq!(merge_recent_tail(core.clone(), tail, 0).len(), 1, "n=0 ⇒ 兜底完全关闭");
 
         let dup = merge_recent_tail(core.clone(), vec![core[0].clone()], 5);
