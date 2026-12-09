@@ -351,6 +351,11 @@ impl RetrievalEngine {
     /// **具名局限**：`我昨天说喜欢葡萄,你还记得吗?` 这类"问句里夹事实"的会被整条跳过
     /// （撤销条件见 observations/2026-12-09 §7）。因此它是启发式，不是判据。
     async fn recent_tail(&self, n: usize) -> Vec<Node> {
+        /* **R1 不是独立开关**（2026-12-09 收紧）：过滤写在本函数里，`n>0` 就一定过滤，
+         * 因此不存在"N=5 但没过滤"的漂移。运行时可从这行日志看到当前模式。 */
+        if n > 0 {
+            tracing::info!(target: "mind::retrieval", "recent_tail n={} (non-question only)", n);
+        }
         let mut kept = self.recent_tail_raw(n.saturating_mul(4).max(n)).await;
         kept.retain(|node| !looks_like_a_question(node));
         kept.truncate(n);
