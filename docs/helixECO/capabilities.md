@@ -17,7 +17,7 @@
 | 一次改多仓、忘了各仓怎么调 | 编排脚本（不复制判据） | `helix-mind/tools/gates.sh` | 通用 |
 | 文档引用的路径/行号腐烂 | 指针检查器 | `helix-mind/tools/doc-pointers.py` | 通用 |
 | 量具可疑（残影/空屏/怪异渲染） | 先换用**被测系统认可的**仪器，再判产品 | `Cellrix/transport::pty`（不要手搓 pty） | 通用 |
-| 记录读起来比实际更好 | 更正写在 commit message 里，不改旧记录 | 见 `observations/2026-12-10/instrument-lies.md` | 纪律 |
+| 记录读起来比实际更好 | 更正写在 commit message 里，不改旧记录 | 见 `helix-mind/docs/helixECO/observations/2026-12-10/instrument-lies.md` | 纪律 |
 
 ## 项目内副本的规则（防第二事实源）
 
