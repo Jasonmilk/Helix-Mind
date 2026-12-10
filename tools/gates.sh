@@ -27,6 +27,8 @@ done
 [ -f "$ECOS/anaphase-helix/ci/check_line_budget.py" ] && run "anaphase line-budget" "$ECOS/anaphase-helix" python3 ci/check_line_budget.py
 run "mind doc-pointers" "$HERE" python3 tools/doc-pointers.py
 [ -f "$HERE/tools/canon-drift.py" ] && run "mind canon-drift" "$HERE" python3 tools/canon-drift.py
+# 能力索引：登记条目指向的路径必须存在（否则索引自己腐烂，而"刚好出现"就落空）。
+run "mind capability-index" "$HERE" python3 tools/capability-index-check.py
 
 if [ "${PHYT_GATES_FAST:-0}" = "1" ]; then skip "cargo test（两仓）" "PHYT_GATES_FAST=1"
 else
