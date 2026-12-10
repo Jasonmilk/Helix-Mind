@@ -528,3 +528,31 @@ session_events_path = "/tmp/anaphase-sessions"   # 不配 ⇒ SA-Core 照跑，�
 - 系统提示里**没有**时间戳（每轮只有 `now` 锚点）；记忆折叠保持纯文本。
 - 需要"某条记忆何时发生"时，模型调用内置工具 `memory_when{ids:[…]}`，**本进程就地应答**（不跳 tentacle、不二次查 mind），结果带 `id/when/snippet`；id 编错 ⇒ 退回有界全量并给真实 id。
 - 实测回答："你第一次提到 77 是在 **2026-12-06 03:38:15**"。
+
+## 六、真链端到端（2026-12-09 · append-only）
+
+**HTTP 侧多了两个可选键**（`GET /v1/agent/snapshot`，不是新端点）：
+
+```
+{"status":"Active",
+ "snapshot":  { ecosystem, episode, ledger, mode, state },   ← 旧形状不变
+ "projection":{ semantic_tree: [6], metrics: {ecosystem_down, ecosystem_total, ecosystem_up,
+                                              episode_step, ledger_entries} },   ← 新增
+ "manifest":  { actions, agent_name, layout_hints, version } }                  ← 新增
+```
+
+**为什么**：投影与 manifest 原来**只存在于 CAP 传输**（stdio/uds），任何走 HTTP 的客户端
+（含仓内 `live-agent`）只能靠夹具 ⇒ 会画出一张"看起来对了"的假界面。
+**实测教训**：只有快照没有 manifest 时，真节点绑到 `sidebar/conversation`，而夹具槽位叫
+`tree/chat` ⇒ **静默回落**，界面像模像样但全是错位。
+
+**怎么用**：`cellrix-cli run --mode stdio --exec <live-agent>`，`live-agent` 自带
+`ANAPHASE_ENDPOINT`（默认 `http://127.0.0.1:50061`）；上游可达则转发真投影 + 真 manifest，
+不可达则回落夹具**并在 stderr 具名**。
+
+**判据**：`Cellrix/cli/tests/condition_hidden_reaches_screen.rs`
+- 真链判别式：屏上必须出现 `├─`/`└─`（状态树）且**不得**出现裸 JSON 键名；
+- 全绿（`ecosystem_down = 0`）⇒ 生态面板被条件挡下，状态栏必须 `[nodes:hidden N]`；
+- 探活失败 ⇒ **具名 SKIP**（不静默通过）。
+
+**当前真读数（2026-12-10）**：4/4 组件 Available · projection 6 节点 · manifest 4 槽位。
