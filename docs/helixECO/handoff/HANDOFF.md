@@ -211,3 +211,36 @@ cd phyt-DNA && bash tools/validate.sh --index
 | Q10 | **保持**「部分 · 上行侧守门已实现 / 下行侧无载体」 | `cppc-v2.2.0.md:273` · `Cellrix VISION §五 P1`（事件广播双编码属进程轴） | 理由：下行无入口；范围：域标签；验证：`outbound` 走上行入口 `gate:"domain"` 拒 | 不单开下行入口；若开，需新面登记 | 落盘（本表） |
 
 **本裁定不改判 13 条任一条、不涂绿、不宣称全绿 / 生态合拢 / 节能成功；闭环成立 ≠ 全绿 ≠ 生态合拢。**
+
+## 2026-12-10 · 现状与路线（append-only）
+
+### 读数（当日实跑）
+
+| 仓 | HEAD | 测试 / 门 |
+|---|---|---|
+| Cellrix | `f81eccc` | **541 / 0 / 5** · p0a 0 · gate_inventory 0 · surface-count 0 · hardcode 0 · regex 0 |
+| anaphase-helix | `a7e7dcf` | **551 / 0 / 11** · 行预算 rc=0 · pits 48 |
+| helix-mind | `a82d699` | doc-pointers 0 · canon-drift 0 |
+| phyt-DNA | `8b54f13`（dirty 3：`ledger/hits-2026.jsonl` 等） | **probe-all 0 · spec-lint 0 · xray 0 · ci-local rc=1**（3b 存量 2 · 3c 逾期 5） |
+| Tuck | `69742b4` | 运行中（`127.0.0.1:60052`，生态 4/4 Available） |
+| FlowModus | `6986dc5` | 转发面 M5 已退役，`flowmodus_endpoint` 为死键（已从 live 配置删除） |
+
+**phyt 的"空载荷"读数是具名的**：`validate.sh` 无路径 ⇒ `{"verdict":"skip","scanned":0}`，rc=4；
+**不判、不报绿**。要判就带 `--probe-all`（rc=0）。
+
+### 路线（按杠杆，不是按顺序美感）
+
+| P | 事项 | 为什么这个位置 | 状态 |
+|---|---|---|---|
+| **P0** | 真链端到端已通（projection + manifest 走 HTTP 可选键） | 它是所有后续读数的地基 | ✅ |
+| **P1** | 流式增量装配（块级追加，不做完整 A2UI） | DSH 体验里最便宜的一条；`accumulate_text` 已有 | 未做 |
+| **P1** | `when` 的后续使用者（把 4 个"没人读"的 metric 逐个接上） | 每接一个就少一条"发了没人看" | 未做（1/5 已接） |
+| **P2** | 长会话虚拟化/懒加载 | **等负载证据**：现在没有长会话实测 | 未做（不预支优化） |
+| **P2** | `tuck` 接入执行链（当前只是探活点亮，不参与门禁） | 安全层"亮了但没上工"，与死按钮同族 | 未做 |
+| **P3** | phyt `3c` 五条逾期债 | 需要本体证据，逐条销 | 存量 |
+| **P3** | `check-source-language` 口径（16309 条既有红） | 跨工作区普查工具，CI 0 调用 ⇒ 不接门 | 待裁 |
+
+### 文档对齐（本轮已补）
+
+- `helix-mind/docs/helixECO/ECOSYSTEM.md` §六：真链端到端（含 **manifest 缺失导致静默回落** 的陷阱）；
+- `Cellrix/docs/PLAN-interactive-surface.md` 附录 D/E：`when` 契约 + 本轮 10 条"代码→判据"映射 + **尚欠三条**（流式装配 / 虚拟化 / 4 个未读 metric）。
