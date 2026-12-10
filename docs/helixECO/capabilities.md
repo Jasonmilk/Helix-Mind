@@ -9,7 +9,7 @@
 
 | 撞墙信号（撞到什么） | 该想起的能力 | 入口 | 地位 |
 |---|---|---|---|
-| 端到端断言里出现**中文/文案**搜索 | 只读机器可辨标记（ASCII 标记或终端模拟器还原） | `Cellrix/cli/tests/no_cjk_grep_in_terminal_assertions.rs` | **投影**（通用源待 phyt 落：见 asks `GROWTH.md#instrument-lies`） |
+| 端到端断言里出现**中文/文案**搜索 | 只读机器可辨标记（ASCII 标记或终端模拟器还原） | `Cellrix/cli/tests/no_cjk_grep_in_terminal_assertions.rs` | **暂存**（源归仪器仓权威卷；phyt 可提交后整节迁出，见 `phyt-principle-g.pending.md`） |
 | 怀疑"到底在跑夹具还是真链" | 让**生产者自报身份**，状态栏读标记 | `Cellrix` 状态栏 `[src:live]` / `[src:fixture]` | 通用（模式可复用到任何双源） |
 | 声明了却没人接（按钮/键/字段） | 声明面 ⊆ 消费面 的机器检查 | `anaphase tests/declared_actions_have_handlers.rs` · `metrics_are_read_or_named.rs` | 通用（模式可复用） |
 | 两侧枚举/类型表不一致 | 核心类型集一致性 + 未知类型降级 | `Cellrix` ↔ `anaphase` `NodeType`；`#[serde(other)]` 兜底 | 通用 |
