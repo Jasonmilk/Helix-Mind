@@ -244,3 +244,31 @@ cd phyt-DNA && bash tools/validate.sh --index
 
 - `helix-mind/docs/helixECO/ECOSYSTEM.md` §六：真链端到端（含 **manifest 缺失导致静默回落** 的陷阱）；
 - `Cellrix/docs/PLAN-interactive-surface.md` 附录 D/E：`when` 契约 + 本轮 10 条"代码→判据"映射 + **尚欠三条**（流式装配 / 虚拟化 / 4 个未读 metric）。
+
+## 2026-12-11 · 交接（本会话末）
+
+### 读数（全绿）
+```
+Cellrix 338a8cf · 596/0/5 ｜ anaphase 5079ebb · 553/0/11 ｜ helix-mind（本次提交后）｜ phyt 10f643d（ci-local 全绿）
+gates.sh（helix-mind）：12 PASS + 1 具名 SKIP（cargo test）
+既存红**未销**：--strict rc=1 · 双报告未齐 · 件辛格 2/3/4 · focus_user_set 三案 · K15
+```
+
+### 本轮已闭（都有可红判据）
+1. **前端 F1**：空面板不画 · 生态格入状态栏 · `[Status]`/`[Send message]` 按钮删（输入框内提示）· 夹具 `trail_1/tags_1` 删
+2. **F2/F3**：比例判据（侧栏≤30%·对话≥70%·输入3行）· 过程块折叠/限高/内部滚动（`alt+↑/↓`，不与 `PgUp/PgDn` 抢）
+3. **F4**：选中行**整行反色 + ▶**；离屏（两帧比较）+ **端到端**（runs 真 pty，`#[ignore]`，无会话节点时 panic 说明未执行）
+4. **A6**：四尺寸 resize 进程不崩、仍在画
+5. **词表门**（owner 裁：**子集声明**·签署人=owner）：`--check` = `①a==0` + 解析 `covers/authority/scope` + **authority 路径必须存在**；**两次变异均 RED**（删字段 rc=1 / 假路径）；抽取器**变异自证**两条；已挂 **CI 一步**
+6. **两份登记件**：`docs/observations/2026-12-11/{decay-recovery,vocabulary-research}.md`（append-only；VISION 头部两行指针）
+
+### 下一步（按序，无需再裁）
+1. **等 CI 流水**确认词表门 rc=0（唯一外部读数）
+2. **F5 余项**：失败**不新增 Helix 记录**（现在仍建一条空记录再写 ✗）
+3. **B1 余项**：`covers` 取值合理性仍不判（已具名）；`code_only 16 项` 属文档覆盖度，**不入判据**
+4. **待 owner**：侧栏默认值（现 `CELLRIX_SIDEBAR_VISIBLE` 默认 true）
+
+### 纪律（沿用）
+- 一次只报一件事；不报未跑数；判据双向可证伪；变异必须真跑
+- **量具先行**：终端字节流禁 CJK/原串搜索（宽字符占两格）；先自证再下结论
+- 不改 ADR 状态；不立项子协议；B1 红门已接但**不销既存红**
