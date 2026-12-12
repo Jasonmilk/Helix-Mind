@@ -26,8 +26,17 @@ jobs:
         run: bash tools/check-report-head.sh --death-only
       - name: ① ADR 头解析（每份都要 ok）
         run: bash tools/check-adr-heads.sh
-      - name: ①·5 文档指针不腐烂（指针指向的文件/行号仍可解析）
-        run: python3 tools/doc-pointers.py
+      - name: ①·5 文档指针不腐烂（指针指向的文件/行号仍可解析；CI 单仓 ⇒ 跨仓指针是 rc=4 notice）
+        # ★ 2026-12-11 实测：CI 只 checkout 本仓 ⇒ `Cellrix/…` / `phyt-DNA/…` 这类指针**永远**解析不到
+        #   ⇒ 本步在 CI 上**恒红**（run 776 / 777 都红在这一步）。恒红不是"文档烂了"，是"环境里没有那个仓"。
+        #   现在：兄弟仓不在场 ⇒ 这些指针记 UNMEASURABLE（rc=4）⇒ 本步 notice；真腐烂仍 rc=1。
+        #   `--selftest` 先自证两种形态（无兄弟仓 rc=4 / 有兄弟仓 rc=1），免得判据自己被改松了没人发现。
+        run: |
+          set +e
+          python3 tools/doc-pointers.py --selftest || exit 1
+          python3 tools/doc-pointers.py; rc=$?
+          if [ "$rc" = "4" ]; then echo "::notice::CI 单仓 ⇒ 跨仓文档指针不可量（本地多仓工作区才可判）"; exit 0; fi
+          exit "$rc"
       - name: ②·2 术语准入层（H2/H3 + admitted_unresolved=0）
         # ★ 为什么在 CI 而不只在前台：pre-commit 只在改 terms.toml 时触发（H4 的入口漏斗），
         #   而 CI 每次都会跑 ⇒ 准入层判据**在 CI 上不会恒绿**（它读真词表，违规即 rc=1）。
