@@ -343,3 +343,23 @@ anaphase-helix 未改 · `cargo test --test tuck_gate` 3/3 绿（本轮实测）
 - **变异要打在判据真正经过的路上**：有两次"变异绿"是**位置错**（改的代码本用例根本不执行），不是判据软。
 - **判据要累积观测**：按"已有 N 条就等第 N+1 条"会把上一轮的观测**替换**掉，最后只看到一条。
 - **自指判据先问"会不会匹配到自己"**：`!src.contains("let mut unreachable_streak")` 匹配到了测试自己。
+
+### 2026-12-12 生态全量读数（本会话末 · append-only）
+
+`tools/gates.sh`（**不带** `PHYT_GATES_FAST`，即含两仓 `cargo test`）本会话末实跑：
+
+```
+rc=0 · 14 行全 PASS · 0 RED · 0 SKIP
+  cellrix/p0a_domain_check · gate_inventory_check · surface-count · hardcode_census · regex_census
+  anaphase line-budget · mind doc-pointers · mind canon-drift · mind capability-index
+  cellrix tests · anaphase tests · phyt validate(probe) · phyt spec-lint · phyt xray
+```
+
+与 2026-12-10 路线图那行的差别（都在本轮修掉/换掉）：
+- `mind doc-pointers` 由**恒红**（CI 单仓解析不到兄弟仓指针）→ PASS（rc=4 具名 + `--selftest` 两形态自证）；
+- 以前 FAST 模式会 `SKIP cargo test（两仓）`；本次是**全量**，两仓测试都在里面且都 PASS。
+
+Cellrix 侧同步读数：`85 个测试二进制全绿 · 本仓编译警告 0 · 硬门 10 条齐`。
+
+**仍未销的既存红**（与本轮无关，属 owner/跨仓）：`--strict rc=1` · 双报告未齐 · 件辛格 2/3/4 ·
+`focus_user_set` 三案 · K15。
