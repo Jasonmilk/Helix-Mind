@@ -272,3 +272,49 @@ gates.sh（helix-mind）：12 PASS + 1 具名 SKIP（cargo test）
 - 一次只报一件事；不报未跑数；判据双向可证伪；变异必须真跑
 - **量具先行**：终端字节流禁 CJK/原串搜索（宽字符占两格）；先自证再下结论
 - 不改 ADR 状态；不立项子协议；B1 红门已接但**不销既存红**
+
+## 2026-12-12 · 交接（本会话末，append-only）
+
+### 读数（本轮终）
+
+```
+Cellrix 2c7a751 · cargo test --all-features = 80 个测试二进制全 ok / 0 FAILED · CI run 434 绿
+  p0a=0 · p0c=0 · p0d=0 · gate_inventory=0 · hardcode=0 · regex=0 · 词表 --check PASS
+helix-mind c0c6bd0 · CI run 778 **gate success**（此前 776/777 恒红在 ①·5 文档指针）
+  tools/gates.sh（FAST）: 12 PASS + 1 具名 SKIP
+anaphase-helix 未改 · `cargo test --test tuck_gate` 3/3 绿（本轮实测）
+既存红**未销**：--strict rc=1 · 双报告未齐 · 件辛格 2/3/4 · focus_user_set 三案 · K15
+```
+
+### 已闭（都有能红的用例 + 真跑的变异）
+
+1. **F5 余项**：失败不新增记录、也不留空记录；「答了没有」按**正文非空**判。4 条变异红。
+2. **侧栏默认值单源**：字面量只剩 `DEFAULT_SIDEBAR_VISIBLE`，夹具引用它（值未改，仍待 owner）。
+3. **词表门**：三字段只认**声明节内**、`covers` 必须非空；两道变异红。
+4. **每消息几何**：宽度模型修好、对账口接线、**夹具链补上 `conversation` 槽**（CI 从此能读记录区）；
+   真链 `AGREE rows=5` ↔ 变异后 `MISMATCH assembled=5 oracle=4`。
+5. **状态栏**：整条才画 → 必活类优先级 → 必活互挤时**具名丢的是哪一族**（`[+N lost:cfg]`）。
+6. **配置不再撒谎**：`layout_limits_from_env()` 接上（三处消费点各有判据）；非法值**上屏** `[cfg:N bad(键)]`。
+7. **回落路径（上游不可达）**：记录面板补回 + 槽位级判据（对账口看不出槽位错，已具名）。
+8. **焦点不落在 `when` 挡下的节点**；`cli snapshot` 的 `Focus:` 与 TUI **同一决议**（此前是第二份实现）。
+9. **条件两类分开**：正常隐藏 vs 条件已死（`[when:N dead(字段)]`）；两处夹具"判了不提供的字段"被抓出并修。
+10. **计划流不进正文**（P3 硬判据）：真链 `[tui-text]` 0 块 ↔ 变异后 3 块。
+11. **helix-mind 恒红修好**：跨仓指针在单仓 CI 记 `UNMEASURABLE`(rc=4)，`--selftest` 自证两形态。
+
+### 下一步（按序，无需再裁）
+
+1. **P1-b（只重画最后一条消息）已按读数延后**：触发 = 单帧装配 > 8ms / P4 真长会话 / 真机可感卡顿；日落 `2027-01-31`。
+2. **P2（`ecosystem_up` 第五个使用者）② 待 owner**：`when` 只有阈值比较，没有字段对字段 ⇒ 要么 owner 给口径，要么扩 `when`（属预建机制，phyt 禁止先建）。
+3. **`conversation_min_pct` ② 待 owner**：全仓零消费点——是"校验口径"还是"可覆盖比例"，定了才接。
+4. **tuck 的钉法 ②**：`anaphase` 用 `branch="rs"`，锁文件钉 rev；建议改 `rev`/tag（读数已登记在
+   `observations/2026-12-11/tuck-in-the-gate-path.md`）。
+
+### 本会话新增的纪律（都是自己踩出来的）
+
+- **变异不红时先怀疑变异**：三次是变异本身编译不过/没应用（M-1 语法错、私有字段、`\n` 写成两字序列）。
+- **夹具不走那条路 ⇒ 判据红不了**（五次）：harness 无 grid、节点 id 不是 `history`、manifest 无 `sidebar` 槽、
+  `mock-agent`/`live-agent` 二进制陈旧。**读数前先确认"我测的东西真的被画/被执行了"**。
+- **兄弟包二进制不会因 `cargo test -p` 重建** ⇒ 已收成 `cli/tests/common/mod.rs::fresh_binary`；
+  **CLI 自己**也要重建（驱动者纪律，判据兜不了）。
+- **判据的样本要够狠**：只断言"属于合法集合"时，把标签写死成某一族的变异会漏过；要断言**具体那一族**。
+- **配置在、解析在、判据在，就是没接** 与 **恒红** 都是仪器故障，不是"被检物有问题"。
