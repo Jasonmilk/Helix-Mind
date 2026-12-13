@@ -393,3 +393,31 @@ surface-count 期望=实得 [6,19,4,1] · gate_inventory 硬门 10 齐 · p0a/p0
 **留给 owner 的（②，均已备代价）**：S1/S3/S4（对话上浏览器）· `CellrixConfig` 去向 · P2（`when` 字段对字段）· `conversation_min_pct` 语义 · tuck rev 钉法 · ④ 退出条件 · CI 扇出/编排 · `tools/` 里 12 个"可红无自测/未挂编排"工具的去留。
 
 **本段新纪律（都踩出来的）**：判据**会匹配到自己写下的词**（注释里照抄禁例 ⇒ 四次）；**文件级 ALLOWED 会整份豁免**（宁可改写法）；**手写范围必漏**（改目录推导）；**判据自证清点**要单独做一次（否则烂了没人知道）。
+
+### 2026-12-13 交接补充（第三段 I.62–I.68 · append-only）
+
+**读数（本轮终）**
+
+```
+Cellrix 8c2031e · CI 493 绿 · nohup 全量跑 93 个目标全 ok / 0 FAILED · 本仓编译警告 0
+helix-mind ff79246 后本轮再追加一条（见下）
+既有红未销：--strict rc=1 · 双报告未齐 · 件辛格 2/3/4 · focus_user_set 三案 · K15
+```
+
+**本段闭掉的**
+
+| # | 增量 | 判据 / 读数 |
+|---|---|---|
+| I.62 | `tools/` 里"没人跑"分两种：**能跑的被闲置** vs **跑起来就炸**。`stub_llm.py` 收到 `--once` 抛 traceback ⇒ 改成具名用法 `rc=2`（与 `--exec /nonexistent` 同族） | 变异：退回旧写法 ⇒ `rc=1` + traceback |
+| I.63 | 我怀疑 `accept_all.sh`/`run_one_cycle.sh` 无超时——**实测两者都有上限**（`curl -m` 全带、`seq 1 60` + 超时具名、`trap cleanup EXIT`）。**怀疑撤回**，改为留判据 `cli/tests/scripts_wait_with_a_ceiling.rs` | 变异：去掉一个 `-m` ⇒ 红并点名 |
+| I.64 | CJK 判据范围只覆盖 `cli/tests`，而 pty 用例在 `transport/tests` 也有 3 个 ⇒ 改成扫根下**所有** `*/tests`（第 3 次"手写范围必漏"） | 变异：退回旧范围 ⇒ 同一违规**绿**（证明是洞） |
+| I.65 | `no_byte_slices` 不扫 `tests/` 是**选定的边界**（34 处多可读性用法），写进注释；但下限是 `!is_empty()` ⇒ 改 `len() >= 20`。`painters` 语义清单量过后维持，补 `len() >= 5` | 变异：范围变窄到 1 个文件 ⇒ 红 |
+| I.66 | `[cfg:` 补**真终端**读数（`cellrix/tests/cfg_marker_reaches_the_real_screen.rs`）；顺带纠正：`[nodes:hidden]` **早有**真 TTY 读数 | 变异：`cfg_note_marker()` 返 `None` ⇒ 红 |
+| I.67 | c1 flake 取证探针（`docs/observations/2026-12-13/pty-exit-probe.py`，四档计数 + wait/read 时间差）：**空串是超时、不是 EOF** | eof=0（Rust 侧）；YB 那条"内核丢未读数据"**未验证、不入判据** |
+| I.68 | **c1 flake 结案**：`forkpty` 不改信号处置 ⇒ 子进程继承父进程 `SIG_IGN`，而非交互 `sh` 对进入时被忽略的信号**不可 trap**。修：`Pane::spawn` 子进程 exec 前复位 5 个信号；判据 `transport/tests/pty_child_resets_ignored_signals.rs` | 变异：移除复位 ⇒ 新判据红 **且** 忽略环境下的 c1 也红 |
+
+**方法论（本段踩出来的，进 "instrument lies" 清单）**
+- **量具所在的进程环境也算量具**：同一份代码，前台绿、`nohup`/`&` 红——因为 SIGINT 被忽略并被继承。
+  以此类推：`TERM`/`LANG`/`PWD`/`TMPDIR` 都可能进判据而不自知。判据若依赖它们，要**具名**。
+- **"复现不出来"要写下当时的启动方式**（前台/后台/并发），否则下一次无法判断是产品坏了还是量具坏了。
+- **怀疑先量**：本段两次"我怀疑"（脚本无超时、内核丢数据）都被实测否掉一次、纠正一次。
