@@ -17,6 +17,11 @@
 | 一次改多仓、忘了各仓怎么调 | 编排脚本（不复制判据） | `helix-mind/tools/gates.sh` | 通用 |
 | 文档引用的路径/行号腐烂 | 指针检查器 | `helix-mind/tools/doc-pointers.py` | 通用 |
 | 量具可疑（残影/空屏/怪异渲染） | 先换用**被测系统认可的**仪器，再判产品 | `Cellrix/transport::pty`（不要手搓 pty） | 通用 |
+| 改了兄弟包的二进制，跑测试却发现**变异不红** | 子进程二进制**过期**要先重编（`cargo test -p A` 不重建 B） | `Cellrix/cli/tests/common/mod.rs`（`fresh_binary`） | 通用（本季四次踩同一坑） |
+| 本机绿、**CI 红**（且输出来自依赖/环境） | 判据的**口径**先按平台/依赖过滤，再判代码 | `Cellrix/tools/warnings_gate.py`（只判本仓 `compiler-message`） | 通用（"环境差异"不得读成"代码退化"） |
+| 要验桥的**退化路径**，但没有真链 | 起一个**假上游**（标准库 TCP + 脚本化响应），读事件流而不是屏幕 | `Cellrix/live-agent/tests/degraded_upstream_escalates.rs` · `upstream_shape_is_not_unreachability.rs` | 通用（模式可复用到任何"上游不可达"分支） |
+| 要决定"要不要做增量重画/虚拟化"，却没有**每帧成本** | 先量成本曲线（按消息数/形态两维），再决定做不做 | `Cellrix/ui/tests/assembly_cost_reading.rs`（`--ignored`） | 通用（"没有负载证据"→"有读数"） |
+| 一条断言**时好时坏**（慢机器必红） | 固定等待窗口换成**条件驱动 + 上限**，失败时打印"等了多久" | `Cellrix/transport/tests/p3_real_tui.rs`（`read_until`） | 通用（假红 = 仪器故障） |
 | 记录读起来比实际更好 | 更正写在 commit message 里，不改旧记录 | 见 `helix-mind/docs/helixECO/observations/2026-12-10/instrument-lies.md` | 纪律 |
 
 ## 项目内副本的规则（防第二事实源）
