@@ -135,6 +135,19 @@ mod tests {
         assert!(small.budget_report.budget_full != big.budget_report.budget_full || small.budget_report.used_chars != big.budget_report.used_chars);
     }
 
+    /* A10（升格）：**预算阈值来自 config（单一源）**，改了 config 就跟着变。
+     * 两向：默认 800 的 config ⇒ report.budget_chars=800；显式改小 ⇒ report 跟着改。 */
+    #[test]
+    fn a10_budget_chars_comes_from_the_config_single_source() {
+        let cfg = helix_mind_core::config::RetrievalConfig::default();
+        assert_eq!(cfg.budget_chars, 800, "A10 默认值必须来自 config 定义（禁魔法数散落在别处）");
+        let r = assemble_context(&[node("abcdef")], cfg.budget_chars, "s", "h");
+        assert_eq!(r.budget_report.budget_chars, cfg.budget_chars, "A10 report 必须跟着 config 走");
+        let mut bumped = cfg.clone(); bumped.budget_chars = 123;
+        let r2 = assemble_context(&[node("abcdef")], bumped.budget_chars, "s", "h");
+        assert_eq!(r2.budget_report.budget_chars, 123, "A10 改 config ⇒ report 跟着变");
+    }
+
     /* A12 stable_prefix 两向：snapshot 未变 ⇒ 同不同输入都相同；变了 ⇒ 允许不同 */
     #[test]
     fn a12_stable_prefix_both_ways() {

@@ -1,4 +1,6 @@
 [retrieval]
+# 上下文组装的字符预算（G3-2）：assemble_context 的阈值来源（禁硬编码）
+budget_chars = 800
 max_hops = 3
 beam_width = 3
 soft_edge_decay_factor = 0.8

@@ -36,6 +36,8 @@ impl Default for Config {
 }
 
 // ---------- RetrievalConfig ----------
+fn default_assemble_budget_chars() -> usize { 800 }
+
 #[derive(Debug, Clone, Deserialize)]
 pub struct RetrievalConfig {
     /// 幂迭代上限。**同步幂迭代下一次迭代 = 一跳**，所以这既是跳数上限也是
@@ -47,6 +49,10 @@ pub struct RetrievalConfig {
     /// 的激活上界 `α`，所有非种子节点在第 1 轮就被清零，调 3 和调 12 结果相同。
     #[serde(default = "default_max_hops")]
     pub max_hops: usize,
+    /// **上下文组装的字符预算**（G3-2 · 2026-12-15）：`assemble_context` 的阈值来源。
+    /// README §2.1「所有魔法数/阈值必须住在 config.toml」⇒ 这里只声明、默认值仅作缺省。
+    #[serde(default = "default_assemble_budget_chars")]
+    pub budget_chars: usize,
     #[serde(default = "default_beam_width")]
     pub beam_width: usize,
     /// **`weight_threshold` 已删除（ADR-0042 D0）**：绝对闸门阈值曾是 `0.8`，
@@ -93,6 +99,7 @@ impl Default for RetrievalConfig {
     fn default() -> Self {
         Self {
             max_hops: default_max_hops(),
+            budget_chars: default_assemble_budget_chars(),
             beam_width: default_beam_width(),
             soft_edge_decay_factor: default_soft_edge_decay(),
             soft_edge_min_weight: default_soft_edge_min_weight(),
