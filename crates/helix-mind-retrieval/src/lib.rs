@@ -666,3 +666,6 @@ mod question_filter_tests {
         );
     }
 }
+
+pub mod assemble;
+pub use assemble::{assemble_context, AssembleResult, BudgetReport, DroppedNode};
