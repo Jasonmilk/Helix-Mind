@@ -42,6 +42,7 @@ impl StorageEngine {
         node: Node,
         _priority: WritePriority,
     ) -> Result<(), MindError> {
+        helix_mind_core::counters::bump_storage_writes();
         // P5 (ADR-0015): SQL 单一源收敛到 `sqlite.upsert_node`（主路径与 WalProjector 共用）。
         // P6: 事实来源 WAL 先于投影（WAL append+fsync → SQLite 同步投影）。
         if let Some(w) = self.wal.lock().await.as_mut() {
@@ -192,6 +193,7 @@ impl StorageEngine {
     }
 
     pub async fn add_edge(&self, edge: &Edge) -> Result<(), MindError> {
+        helix_mind_core::counters::bump_storage_writes();
         edge.validate()?;
 
         // Cycle check for hard edges

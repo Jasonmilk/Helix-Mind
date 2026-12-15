@@ -11,3 +11,11 @@ pub fn llm_calls() -> u64 { LLM_CALLS.load(Ordering::SeqCst) }
 
 /// 记一次 LLM 调用（只在真正发出网关请求处调用）。
 pub fn bump_llm_calls() { LLM_CALLS.fetch_add(1, Ordering::SeqCst); }
+
+static STORAGE_WRITES: AtomicU64 = AtomicU64::new(0);
+
+/// 进程启动以来经 `StorageEngine` 写入（WAL/SQLite 投影）的次数。
+pub fn storage_writes() -> u64 { STORAGE_WRITES.load(Ordering::SeqCst) }
+
+/// 记一次存储写入（每个写入口调一次）。
+pub fn bump_storage_writes() { STORAGE_WRITES.fetch_add(1, Ordering::SeqCst); }

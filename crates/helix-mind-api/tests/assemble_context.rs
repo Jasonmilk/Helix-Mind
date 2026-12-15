@@ -156,3 +156,16 @@ async fn a4_a7_no_llm_call_on_either_path_and_the_counter_is_alive() {
     helix_mind_core::counters::bump_llm_calls();
     assert!(helix_mind_core::counters::llm_calls() > after_arb, "计数器必须是活的");
 }
+
+/// **A5（只读）**：两条新路径调用前后 **存储写入计数不变**；自证：计数器是活的。
+#[tokio::test]
+async fn a5_neither_path_writes_to_storage_and_the_counter_is_alive() {
+    let svc = build_service().await;
+    let before = helix_mind_core::counters::storage_writes();
+    let _ = helix_mind_api::layer3::handle_assemble_context(&svc, Request::new(req("水果", 10))).await.unwrap();
+    let _ = helix_mind_api::layer3::handle_need_arbitration(&svc, Request::new(arb(vec![], "c"))).await.unwrap();
+    let after = helix_mind_core::counters::storage_writes();
+    assert_eq!(before, after, "A5 AssembleContext / NeedArbitration 不得写存储（只读路径）");
+    helix_mind_core::counters::bump_storage_writes();
+    assert!(helix_mind_core::counters::storage_writes() > after, "写计数器必须是活的");
+}
