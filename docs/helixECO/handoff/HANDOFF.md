@@ -421,3 +421,31 @@ helix-mind ff79246 后本轮再追加一条（见下）
   以此类推：`TERM`/`LANG`/`PWD`/`TMPDIR` 都可能进判据而不自知。判据若依赖它们，要**具名**。
 - **"复现不出来"要写下当时的启动方式**（前台/后台/并发），否则下一次无法判断是产品坏了还是量具坏了。
 - **怀疑先量**：本段两次"我怀疑"（脚本无超时、内核丢数据）都被实测否掉一次、纠正一次。
+
+### 2026-12-13 交接补充（第四段 · Cellrix 收口完毕，Helix-Mind 可开工）
+
+**Cellrix 读数**：`1cd4e77` · CI 502 绿 · `cargo test --all-features` 99 目标全 ok / 0 FAILED · 警告 0
+既有红未销：--strict rc=1 · 双报告未齐 · 件辛格 2/3/4 · focus_user_set 三案 · K15
+
+**Cellrix 侧已收口（Helix-Mind 的对话事实落地前置条件）**
+
+| 项 | 状态 | 证据 |
+|---|---|---|
+| TUI 五条后门全封（chat_history / last_response / thinking_tail / prove_track / error） | ✅ | `ui/src/presentation.rs` 五个 `*_from_projection()` 入口；`docs/observations/2026-12-13/tui-backdoors.md` |
+| 同构判据常驻 | ✅ | `cli/tests/isomorphism_no_fact_reads_in_the_paint_layer.rs`（部件层禁直读 + app.rs 棘轮 + 五路入口前提 + 两向自证） |
+| 屏上三态具名（不空白、不编造） | ✅ | `[chat:unprojected]` / `[response:unprojected]` / `[thinking:unprojected]` / `[prove:unprojected]` / `[error:unprojected]` |
+| CI-144 `conversation` 字段提议（只提议，待 owner 签） | ✅ | `docs/decisions/S1-CI144-conversation-field-proposal.md` |
+| S1 临时桥暂停 + 拆除条件写死 | ✅ | `cli/tests/chat_reaches_the_browser_face.rs`（三条判据红在案，`--ignored`） |
+
+**Helix-Mind 开工时的契约面（Cellrix 侧的期望，不含实现）**
+1. **对话事实走 `SemanticSnapshot.conversation: Option<Vec<ChatEntry>>`**（`seq/role/text`，`serde(default)`）；
+   写方**只能是记忆层**；身体（anaphase）不得传记忆内容。
+2. **`seq` 单调**：两面逐条对齐靠它，不靠时间戳（时钟不进投影）。
+3. **三态对齐**：0 条 ⇒ `empty=1`；缺字段（老上游）⇒ `[chat:unprojected]`；连接被拒 ⇒ 连接被拒。
+   Cellrix 三条判据（C1/C3 + 未投影）已在等，字段一落地即自动点亮。
+4. **版本**：不升 `SAP_VERSION`（分帧用）；但 anaphase 的 vendored pin（`ci144/mod.rs:3-20`，`@ 21d13d4`）必须同步升。
+5. **红线待处置**：anaphase 今天在写记忆内容（`UserMessage`/`Attempt`/`AssistantReply`，
+   `session_events/types_and_stream.rs:16-52`）——删/停写/只留元数据由 owner 定，Cellrix 不依赖其形状。
+
+**Cellrix 侧已知具名缺口（不阻塞）**：App 级几何读数（`chat_geometry_agrees_in_the_fixture` 已 ignore）、
+`process_max_rows` 作用到思考块的规则（需带活跃轮次的部件级夹具）。
