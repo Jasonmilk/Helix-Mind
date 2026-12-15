@@ -461,3 +461,20 @@ helix-mind ff79246 后本轮再追加一条（见下）
 构造函数 `E0063` 那条）、接入的唯一入口、四条判据怎么翻面、拆 S1 的顺序、**同构棘轮基线要跟着降**、
 以及"别做的四件事"（不恢复直读镜像 / 不 grep Helix-Mind 内部形状 / 不升 `SAP_VERSION` / 不把
 `[chat:unprojected]` 改成空白）。Helix-Mind 侧开工时照它核对即可，不必重新量。
+
+### 2026-12-15 交接 · G1 归因已定 + 截断坐标已找到 + G3 已签
+
+**读数**：`docs/helixECO/observations/2026-12-15/g1-run.md`（12 段，含复现命令与每次读数）。
+**runtime_fact**：采集＝已落（三次采集）· 归因＝**已定**（下游截断 · 节点级 `split("\nCycle")`）· G3＝**owner 已签**。
+
+**三件要接着做的（按顺序）**
+1. **G3 代码改动（未动）**：卸 O-5 盲折叠（`anaphase-helix/src/run_cycle/reasoning.rs:157-171` 的 `fold_memory_nodes` 调用处）；
+   身体退回「传 `budget_tier` + 拿 Mind 结构化结果送 LLM + 持凭证（原则 8）」；**保留二段出口 `NeedArbitration`**；Mind 内 LLM 恒 0。
+2. **截断的那一行不是 G3 的动作**：`anaphase-helix/src/run_cycle/mod.rs:264`
+   `let experience = n.content.split("\nCycle").next()…`（P10 有意只留 experience 行 ⇒ provenance 被丢）。
+   改它要另裁（"要不要让 LLM 看到 provenance"）。
+3. **引文模式三个待定**（原文检索工具实现 / 开关凭证规则 / 限流数值）= **按需后置**（手动开关、非默认能力）。
+
+**口径与判据（别丢）**：`top 空`（`choice` 存在且为空）vs `nodes 0`（无 `choice`）**分列**；命中 = **正文命中**（非 id）；
+rail 查询（`bypass=rail`）**剔出分母**；**无治理=未实现**；**发布口径**以 `git rev-parse` 为准；
+不销：t4 不补 · B6 红不销 · 案卷四件不补 · 外置台架绿不进验收 · 双报告 G4 之后才出 · 不预写 ADR / 不冻接口 / 不新建配置。
