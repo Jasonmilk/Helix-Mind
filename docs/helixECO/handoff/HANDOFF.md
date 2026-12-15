@@ -478,3 +478,15 @@ helix-mind ff79246 后本轮再追加一条（见下）
 **口径与判据（别丢）**：`top 空`（`choice` 存在且为空）vs `nodes 0`（无 `choice`）**分列**；命中 = **正文命中**（非 id）；
 rail 查询（`bypass=rail`）**剔出分母**；**无治理=未实现**；**发布口径**以 `git rev-parse` 为准；
 不销：t4 不补 · B6 红不销 · 案卷四件不补 · 外置台架绿不进验收 · 双报告 G4 之后才出 · 不预写 ADR / 不冻接口 / 不新建配置。
+
+### 2026-12-15 交接 · G3-2 进行中：① 已做，② 待做
+
+**G3-2 四步（照 YB 顺序，各自单独 commit）**：① `budget_chars` 进 config ✅（`f1ca4c5`：`RetrievalConfig.budget_chars` + `config.toml.example`；
+注意 **`config.toml` 被 .gitignore**，模板在 example、生效在本地 config）· **② `AssembleContext` 上 gRPC（下一步）** · ③ `NeedArbitration` 二段出口 · ④ 卸 O-5。
+**已落**：`crates/helix-mind-retrieval/src/assemble.rs` 纯函数 `assemble_context()` + 判据 6 条绿（A1/A2/A3/A10×2/A12）；
+**未测（服务层才可测）**：A4 0-LLM · A5 只读 · A6 跨轮稳定 · A9 同输入同 decision · A11 `rule_id` 可追溯；**未做**：A7–A9 二段出口。
+**④ 的前置**：A1–A12 全绿前**不卸 O-5**；`anaphase` 零改动；`fold_report` 仍按 (a) 工作（真跑读数 tail_stripped_nodes=24 / lines=36 / total=2241 / injected=729）。
+**过渡态**：到期日 **2026-12-22**（1 周）；到期未建成 ⇒ 回执写「过渡态逾期，待重签」，不自动延长；状态行「暂违原则 3 · 正在归位」。
+**② 的限定**：`job_id` 只作关联（挂 `anaphase-helix ADR-0041`，**不当稳定身份锚**）；`rule_id` 指向既有规则单源（`anaphase-helix ADR-0039` / FlowModus），**不在 Mind 自造规则集合**。
+**(c) 三条分面决策（抗轮次膨胀 / provenance 归白盒 / 来源搬去经历化标签）仍待裁**，不自行裁。
+**不销**：t4 不补 · B6 红不销 · 案卷四件不补 · 外置台架绿不进验收 · 待证伪推论不改 `RailScope` 定级 · 主权归位先于 O10 回写 · 双报告 G4 之后才出 · 不预写 ADR / 不冻接口 / 不新建配置 · CI 待确认不补绿。
