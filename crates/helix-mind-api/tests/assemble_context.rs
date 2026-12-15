@@ -169,3 +169,16 @@ async fn a5_neither_path_writes_to_storage_and_the_counter_is_alive() {
     helix_mind_core::counters::bump_storage_writes();
     assert!(helix_mind_core::counters::storage_writes() > after, "写计数器必须是活的");
 }
+
+/// **A6 跨轮/跨实例稳定**：两个**独立服务实例**（各自独立存储 = 两个进程等价），
+/// 给定同一 `snapshot_coord` + `stable_head` ⇒ `stable_prefix` **逐字节相同**。
+/// 只做服务层读数（不重复纯函数两侧 a12 已有用例）。
+#[tokio::test]
+async fn a6_stable_prefix_is_identical_across_two_independent_services() {
+    let a = build_service().await;
+    let b = build_service().await;
+    let ra = helix_mind_api::layer3::handle_assemble_context(&a, Request::new(req("水果", 50))).await.unwrap().into_inner();
+    let rb = helix_mind_api::layer3::handle_assemble_context(&b, Request::new(req("另一个问题", 50))).await.unwrap().into_inner();
+    assert_eq!(ra.stable_prefix, rb.stable_prefix, "A6 跨实例同 snapshot_coord ⇒ stable_prefix 逐字节相同");
+    assert_eq!(ra.snapshot_coord, rb.snapshot_coord);
+}

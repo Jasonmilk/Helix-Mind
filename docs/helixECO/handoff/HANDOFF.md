@@ -490,3 +490,14 @@ rail 查询（`bypass=rail`）**剔出分母**；**无治理=未实现**；**发
 **② 的限定**：`job_id` 只作关联（挂 `anaphase-helix ADR-0041`，**不当稳定身份锚**）；`rule_id` 指向既有规则单源（`anaphase-helix ADR-0039` / FlowModus），**不在 Mind 自造规则集合**。
 **(c) 三条分面决策（抗轮次膨胀 / provenance 归白盒 / 来源搬去经历化标签）仍待裁**，不自行裁。
 **不销**：t4 不补 · B6 红不销 · 案卷四件不补 · 外置台架绿不进验收 · 待证伪推论不改 `RailScope` 定级 · 主权归位先于 O10 回写 · 双报告 G4 之后才出 · 不预写 ADR / 不冻接口 / 不新建配置 · CI 待确认不补绿。
+
+### 2026-12-15 状态对齐（append-only 修正上段 · 不重写批次表）
+
+**G3-2 四步全部已做**（以 `git rev-parse --short HEAD` 为准；复现：`git -C <repo> rev-parse --short HEAD`）：
+① `budget_chars` 进 config（helix-mind `f1ca4c5`）· ② `AssembleContext` RPC（`9b18299`）· ③ `NeedArbitration`（`abb9b21`）·
+A4/A5/A7 计数器读数（`521933d` / `dfb686e`）· ④ 卸盲折叠（**anaphase-helix `0a602bb`**）。
+**状态行保持「暂违原则 3 · 过渡态·正在归位」**——**未翻面**（翻面条件：最后一跳完成 + 读数齐，见 VISION-DETAILS:474）。
+**A6** 服务层跨实例读数：`crates/helix-mind-api/tests/assemble_context.rs::a6_stable_prefix_is_identical_across_two_independent_services`。
+**同节点集对照（函数级）**：`anaphase-helix/src/run_cycle/tests.rs::blind_fold_removal_is_byte_identical_when_budget_was_not_hit`
+（未触发预算时新旧输出逐字节相同 + 守恒 `injected − SEP + stripped == total`）⇒ 真跑里 total/injected 的差只能是**节点集不同**。
+**下一步 = 最后一跳**：anaphase 切到 Mind 的 `AssembleContext`（判据见 VISION-DETAILS 附条）；**(c) 待裁，等最后一跳完成**。
