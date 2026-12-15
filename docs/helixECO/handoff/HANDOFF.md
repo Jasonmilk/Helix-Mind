@@ -437,9 +437,15 @@ helix-mind ff79246 后本轮再追加一条（见下）
 | CI-144 `conversation` 字段提议（只提议，待 owner 签） | ✅ | `docs/decisions/S1-CI144-conversation-field-proposal.md` |
 | S1 临时桥暂停 + 拆除条件写死 | ✅ | `cli/tests/chat_reaches_the_browser_face.rs`（三条判据红在案，`--ignored`） |
 
-**Helix-Mind 开工时的契约面（Cellrix 侧的期望，不含实现）**
+> ⚠️ **owner 2026-12-13：Helix-Mind 即将大改 ⇒ 不要对齐它现在的形状。**
+> Cellrix 只依赖 **CI-144 协议一层**（`SemanticSnapshot` 有没有 `conversation` 字段）。
+> 下文凡提到记忆层内部结构处，均为当时的实测存档，**不构成要求**。
+
+**Helix-Mind 开工时的契约面（Cellrix 侧的期望，只到协议一层）**
 1. **对话事实走 `SemanticSnapshot.conversation: Option<Vec<ChatEntry>>`**（`seq/role/text`，`serde(default)`）；
-   写方**只能是记忆层**；身体（anaphase）不得传记忆内容。
+   写方**只能是记忆层**（内部怎么组织随 Helix-Mind 大改，Cellrix 不看）；身体（anaphase）不得传记忆内容。
+   **加字段的连带改动（实测）**：`protocol/src/snapshot.rs:99` 的构造函数要补 `conversation: None`，
+   否则编译不过（E0063）；anaphase 的 vendored 副本同步 + 升 `@ <rev>` pin。
 2. **`seq` 单调**：两面逐条对齐靠它，不靠时间戳（时钟不进投影）。
 3. **三态对齐**：0 条 ⇒ `empty=1`；缺字段（老上游）⇒ `[chat:unprojected]`；连接被拒 ⇒ 连接被拒。
    Cellrix 三条判据（C1/C3 + 未投影）已在等，字段一落地即自动点亮。
