@@ -416,3 +416,20 @@ let experience = n.content.split("\nCycle").next().unwrap_or(&n.content);
 **版本口径**：一律 `git rev-parse --short HEAD`。
 本次涉及提交：`anaphase-helix 6ba309a` · `helix-mind 992dafa`（A4/降级具名）· `helix-mind 5377961`（HANDOFF 稿）——
 各标为"哪次提交"，**不混作当前 HEAD**（复现：`git -C <repo> rev-parse --short HEAD`）。
+
+## 补 18 · 进入 G4（owner 已点头）· G4-1 稳定判据（2026-12-15）
+
+**边界**：G3-2 落账 ≠ 验收通过；状态「已归位」不变；**不出现**「已验 / 全绿 / 三层同更已完成 / 节能成功」。
+G4 内**一次一件**：先稳定判据（本条），再关灯回归（下一步，未做）；不提前做 G5 回写。
+
+**G4-1 稳定判据 = 「给定 (WAL 快照, W 快照, 输入) 可确定性复现」** —— 现有读数（**已有判据，未新造量具**）：
+| 层 | 判据 | 读数 | 复现命令 |
+|---|---|---|---|
+| anaphase | `black_box_replays_byte_identical_under_fake_clock` | ✅ ok（anaphase lib 337 ok / 0 fail） | `cargo test -p anaphase --lib black_box_replays_byte_identical` |
+| helix-mind（组装） | A3 同输入同结果 + A6 跨独立实例 `stable_prefix` 逐字节同（`assemble_context` 12 passed） | ✅ | `cargo test -p helix-mind-api --test assemble_context` |
+
+**未取 / 待做（具名，不静默）**
+- **不稳定判据缺口**：上面读数是**函数/单元层**的确定性；**跨轮序列的公共读数（C1 看护项）未取**——同一把尺子量、**不升格为验收读数**、不另造量具；
+- **关灯回归（G4-2）未做**：先要定位"关什么灯"的真身坐标（**O10 回写开关**）；`?after=seq` 回放外部读数**未取**（C2，带 `anaphase-helix ADR-0041 (Proposed)` 限定，**不当稳定身份锚**）；
+- 双报告仍在 G4 之后才出（**不宣称节能成功**）；(c) 三行与三处未量（C1/C2/C3）原样带入，**不销不补**；数据源仍 Mind `budget_report`。
+- 版本 `git rev-parse --short HEAD`：`anaphase-helix 6ba309a` · `helix-mind 7bfcde9`（本条写入前）。
