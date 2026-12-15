@@ -274,3 +274,28 @@ let experience = n.content.split("\nCycle").next().unwrap_or(&n.content);
 
 **下一步（不是本轮做）**：① G3 代码改动（卸 O-5 盲折叠 / 身体退回传 budget_tier + 持凭证 / 保留二段出口）—— 已签，**尚未动代码**；
 ② 这一行属于**另一个决定**（P10 有意丢弃 provenance）⇒ 改它要问"要不要让 LLM 看到 provenance"，**不是 G3 的动作**，需 owner 另裁。
+
+## 补 13 · `mod.rs:264` 的性质与缺口定位（2026-12-15 · 只登记，不改）
+
+**① 引用已核实（DS 提醒"别仓同号 ADR"——这里可以引，且有坐标）**
+- `anaphase-helix/docs/decisions/ADR-0023-on-demand-cognitive-injection.md` **存在**；
+- `docs/helixECO/ECOSYSTEM.md:72` 的 O-5 行逐字含：**「O-5（ADR-0023）（记忆折叠注入 Reasoning：注入打通——serde 默认修复 + fold 剥离账本尾行 + 经历化标签…）」**
+  ⇒ `:264` 的 `split("\nCycle")` 正是 O-5 的「**fold 剥离账本尾行**」。**所以不是借错轴；是 anaphase 仓内 ADR-0023**（跨仓引用要**仓名限定**，写 `anaphase-helix ADR-0023`）。
+
+**② 登记为分面决策（不是"删除"，也不改）**
+1. **抗轮次膨胀**（每条只留 experience 行，避免整段记账尾随轮次增长）；
+2. **provenance 归白盒过程层**（`Cycle completed. p_death…/Session…` 是记账，属过程观测面）；
+3. **来源搬去经历化标签**（`[memory: Helix's past experiences …]` 标注来源）。
+⇒ 三个理由都在，**这不是 bug**；上一节说"要另裁"仍然对——要改的是**这三条决定**，不是顺手改一行。
+
+**③ 缺口精确定位 = 「切了不打标记」（静音仪器形状）**
+切得合法、逐字正确、账也齐，但**组装面不知道自己少了什么**：被剥的记账尾行数 / 节点 id / 是否预算打满 / 是否无条件切分
+——**全是零**（`injected_chars` 与 `nodes` 只报"装了多少"，不报"剥了多少"）。
+**提议（最便宜的一颗螺丝）**：**只补过程面读数**（被剥离的记账尾行数、节点 id、边界是否打满），
+归 `budget_report` / `dropped[]` 形状、落 **ADR-0019 过程观测面**；
+**不改提示内容 · 不升 G3 · 不写成「让 LLM 看 provenance」的裁决项**。
+
+**④ 两处截断继续分列（不合并成一个修复动作）**：`:264` 节点级 `split("\nCycle")`（O-5 有意剥离）·
+`:268` 预算打满的 `FOLD_MARKER` 切分（本次 6/46 才触发）。
+
+**⑤ G3 = owner 已签**（状态保留；原话「G3 肯定是必须要签的」+ 记忆归 Helix-Mind / anaphase 只留运行日志）。
