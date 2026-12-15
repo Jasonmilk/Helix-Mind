@@ -501,3 +501,14 @@ A4/A5/A7 计数器读数（`521933d` / `dfb686e`）· ④ 卸盲折叠（**anaph
 **同节点集对照（函数级）**：`anaphase-helix/src/run_cycle/tests.rs::blind_fold_removal_is_byte_identical_when_budget_was_not_hit`
 （未触发预算时新旧输出逐字节相同 + 守恒 `injected − SEP + stripped == total`）⇒ 真跑里 total/injected 的差只能是**节点集不同**。
 **下一步 = 最后一跳**：anaphase 切到 Mind 的 `AssembleContext`（判据见 VISION-DETAILS 附条）；**(c) 待裁，等最后一跳完成**。
+
+### 2026-12-15 补 · A4 真跑读数 + 降级具名（anaphase `6ba309a` · helix-mind `992dafa`）
+
+- **A4 真跑读数**：`AssembleContextResult.mind_llm_calls` 随事件落在 `context/inject.fold_report.mind_llm_calls`；
+  实测真跑 = **0**；**活表自证**：单元判据 bump 一次 ⇒ 读数 +1（否则红）。复现：`cargo test -p helix-mind-api --test assemble_context a4_mind_llm_calls`。
+- **降级具名第三态**：`degrade_reason(config_on, has_assembled, tail_empty) -> config_off | mind_unavailable | empty_result`（闭合枚举、单一源）
+  落事件 `fold_report.{source:"anaphase_degrade", reason, injected_chars:0}`；三支各一条断言，变异（把 `config_off` 写成 `mind_unavailable`）⇒ 红。
+- **真跑（同一条查询「水果」）**：`source=mind_budget_report · mind_llm_calls=0 · tail_stripped_lines=38 · tail_stripped_nodes=25 · injected_chars=685 · budget_full=false · rule_id=config:retrieval.budget_chars`。
+  ⚠️ 本次 **25/38**（上一轮 24/36）——每轮检索节点集不同，**只登记不推机理**；口径一致（Mind `budget_report`）。
+- **行预算门**：anaphase 压缩 3 行（`memory_retrieval.rs` 合并三行；前后行号见提交 diff），**PASS 且未签 allowance**；「可读性未损」是自评、不进验收读数。
+- 版本一律以 `git rev-parse --short HEAD` 为准。
