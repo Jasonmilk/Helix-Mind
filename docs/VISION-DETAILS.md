@@ -283,9 +283,9 @@
 
 | 名 | 真身坐标 | 类型 |
 |---|---|---|
-| `session_events_path` | **anaphase-helix** `src/config.rs:138`（字段）· `:493`（环境变量 `ANAPHASE_SESSION_EVENTS_PATH`）· 消费者 `src/main.rs:166` | **开关**（env / config） |
+| `session_events_path` | **anaphase-helix** `anaphase-helix/src/config.rs:138`（字段）· `:493`（环境变量 `ANAPHASE_SESSION_EVENTS_PATH`）· 消费者 `anaphase-helix/src/main.rs:166` | **开关**（env / config） |
 | `HELIX_RECENT_TAIL_N` | **helix-mind** `crates/helix-mind-retrieval/src/lib.rs:97-104`（默认 5、`0`=关）· 使用点 `:218`、`:249`（`merge_recent_tail`，定义在 `:65`） | **开关**（env） |
-| `budget_tier` | **helix-mind** `crates/helix-mind-core/src/graph.rs:296`（`EnergyContext` 字段）· **anaphase-helix** `src/adapters/mind.rs:311` `derive_budget_tier(query, system_load, cfg)` → `:444` 塞进 `EnergyContext` | **派生值，不是旋钮**（由查询 + 真实系统负载 + `MindConfig` 算出来） |
+| `budget_tier` | **helix-mind** `crates/helix-mind-core/src/graph.rs:296`（`EnergyContext` 字段）· **anaphase-helix** `anaphase-helix/src/adapters/mind.rs:311` `derive_budget_tier(query, system_load, cfg)` → `:444` 塞进 `EnergyContext` | **派生值，不是旋钮**（由查询 + 真实系统负载 + `MindConfig` 算出来） |
 
 **读数修正**：原稿把它三个并称"三开关"；实测是 **两个开关 + 一个派生值**。
 G1 真跑里只有前两个是变量，`budget_tier` 是结果（改它等于改 `derive_budget_tier` 的输入或公式 ⇒ 属 G3 范畴）。
