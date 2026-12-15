@@ -413,3 +413,49 @@ KV cache「答案分支再交回原分支」= **胶体** + 待算**经济账** +
 
 **仍标「待定」（不猜）**：原文检索工具的**具体实现** · 开关**凭证的具体规则** · **限流数值** / 谁批准 / 回退策略细节。
 **零产品改动 · 不写 ADR · 不冻接口 · 不新建配置 · 不新建文件**（本节 append 于坐标文件内）。
+
+### 附条 · G3-2 第一步：Mind 侧结构化组装（**只读设计，待签** · 2026-12-15）
+
+> **地位**：提议，未实装、未改 proto、不铺 ADR、不新建配置。目的是让 owner 签"Do 这个形状"再动代码。
+> **过渡态**：主权暂在身体（O-5 折叠仍跑），Mind 在准备 —— 这是"正在归位"，**不是**永久状态（时限见 §6）。
+
+**1. 边界（在哪加）**：`helix-mind-api` 新增一个**只读** RPC（现有 `Query` / `HelixQuery` 不动）：
+`rpc AssembleContext(AssembleRequest) returns (AssembleResult)`
+`AssembleRequest { string query = 1; string job_id = 2; int32 budget_tier = 3; uint32 budget_chars = 4; }`
+（`budget_tier` 由身体传入 = 原则 6「档位是环境事实」，不是判权让渡。）
+
+**2. 四样形状（最小）**
+
+| 字段 | 含义 |
+|---|---|
+| `stable_prefix` | 不随本轮/shift 变的前缀（当 snapshot 未变时**逐字相同**） |
+| `volatile_tail` | 本轮可变部分（检索结果） |
+| `budget_report` | 预算账：`budget_chars · used_chars · nodes_total · nodes_kept · nodes_dropped · budget_full · stripped_tail_lines · stripped_ids[]` |
+| `dropped[]` | 每条 `{ id, reason, chars }`；`reason` **闭合枚举**：`budget` / `stripped_tail` / `filter`（不猜、不加别的） |
+
+**3. 判据（每条能红，两向）**
+| # | 判据 | 红的样子 |
+|---|---|---|
+| A1 | **守恒**：`used_chars + Σ dropped[].chars + stripped_tail_chars == nodes_total 的字符总和` | 对不上 ⇒ 口径没定清 |
+| A2 | **两类分列**：`budget_full`（被预算挡）与 `stripped_tail`（被剥记账尾）**各自单独可红**（两场景不混） | 合一处 ⇒ 红 |
+| A3 | **确定性**：同 `(snapshot, query, budget_chars, budget_tier)` ⇒ `AssembleResult` 逐字节相同 | 两次不同 ⇒ 红 |
+| A4 | **0-LLM**：`AssembleContext` 调用期间 Mind 内 LLM 调用计数 == 0 | 非 0 ⇒ 红 |
+| A5 | **只读**：`AssembleContext` 不写 WAL/不写库（写事件计数 == 0） | 写了一条 ⇒ 红 |
+| A6 | **stable_prefix 稳定**：snapshot 未变时，相邻两次 `stable_prefix` 相等 | 不等 ⇒ 红 |
+
+**4. 二段出口（同轮待建，不是"保留"——今天两仓都没有）**
+`rpc NeedArbitration(ArbitrationRequest) returns (ArbitrationResult)`
+- 请求：`{ candidates[], context_ref, job_id }`；响应：`{ decision, rule_id, snapshot_coord, unresolved_reason? }`
+- 判据：**A7** Mind 内 LLM 计数 == 0；**A8** 每个 decision 必须带 `rule_id`（无规则可依 ⇒ `unresolved_reason` 具名，**不得**编一个决定）；
+  **A9** 同输入 ⇒ 同 decision（确定性）。
+
+**5. 谁来组装（不猜，只摆两个候选）**
+- 候选 ①：在 `helix-mind-retrieval` 已有的检索结果上做纯函数组装（无状态、可单测）；
+- 候选 ②：在 `helix-mind-api` 服务层组装（能拿到更多上下文，但牵到状态）。
+**倾向 ①**（纯函数可判 A1–A6；符合"事实单源"，不新增状态）。**待 owner 裁。**
+
+**6. 过渡态时限（待 owner 给数）**
+G3-2 期间 O-5 折叠仍在 anaphase（记忆不丢）。**建议**：给一个时限（例：N 周内 A1–A6 全绿 ⇒ 才执行"卸 O-5"这一步）；
+到点没建成 ⇒ 回到 owner 重裁（**不得**把过渡态变成永久）。**未标定前不写成"永久允许"。**
+
+**7. 我这一步没做的**：没改 proto、没写实现、没卸 O-5、没动 `fold_report`（它仍按 (a) 工作）；`(c)` 三条分面决策仍待裁。
