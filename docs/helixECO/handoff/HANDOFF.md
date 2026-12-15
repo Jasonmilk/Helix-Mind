@@ -538,3 +538,12 @@ A4/A5/A7 计数器读数（`521933d` / `dfb686e`）· ④ 卸盲折叠（**anaph
 - **数据源** = Mind `budget_report`（24/36 与 25/38 两次留档）；不写 anaphase `fold_report`；差异只登记、不推机理。
 - **落账边界**：D 层 ADR 按原则 9 两态法则另走 Supersede；不预写 ADR / 不冻接口 / 不新建配置 / 不新建文件。
 - 提交：`helix-mind 02392cd`（本条）；版本一律 `git rev-parse --short HEAD`。
+
+### 2026-12-15 更正 · HANDOFF 里写的 `Cellrix run_all.js` 入口**已不存在**
+
+实测（`git log -- Cellrix/web/tests/run_all.js`）：最后一次触碰是 **`725c66f`「t4：web/ 真删」** ⇒ `Cellrix/web/` 目录已无，
+`node Cellrix/web/tests/run_all.js` ⇒ **具名不可测**（文件不存在）。**不拿 cargo test 绿冒充 run_all.js 绿**。
+**Cellrix 现有自证入口（现量）**：`cargo test --all-features`（99 目标 ok / 0 FAILED，2026-12-15 复跑）·
+`node tools/gate_inventory_check.js`（PASS 硬门 10 齐）· `node tools/p0a_domain_check.js`（非 strict PASS；**`--strict` 仍 rc=1**：
+3 字段缺退休日期 `SemanticSnapshot.epoch_time` / `layout_overrides` / `AppState.chat_history`）。
+**既有红在案（不销）**：`--strict rc=1` · 双报告未齐 · 件辛格 2/3/4 · `focus_user_set` 三案 · K15。
