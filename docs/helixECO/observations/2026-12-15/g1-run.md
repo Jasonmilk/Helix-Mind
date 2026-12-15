@@ -560,3 +560,24 @@ C2 限定（`ADR-0041 Proposed`、不当稳定身份锚、`?after=seq` 未取具
 **口径更正**：「主权归位先于 O10 回写」前置**已满足**（已归位）；**O10 胶体只是状态标注、不阻塞进 G5**；进 G5 属新格 ⇒ 等 owner 点头（**不自行进**）；「按流程篇该是 G5」**未按流程篇原文直核**。
 **裁决落账保持**：`G4-2-lamp-unverified` 保留、带红往下走、不销（不并 B6、不计 TOTAL、不冒充绿、不回改 G4-1；本轮未走链-6、未结案）。
 **不拿观察①解释 58.33/37.50/28.57 剖面**；不推机理；不回改 G1 归因。
+
+## 补 25 · 进 G5（owner 已点头）· G5 第一步 = 只读定位（2026-12-15）
+
+**只读定位结果（不改代码、不新建配置、不造开关）**
+
+| 面 | 现状 | 坐标 |
+|---|---|---|
+| **写侧（已在跑）** | 检索命中后**无条件**批量 `access_count` 自增 | `helix-mind-retrieval/src/lib.rs:602` `update_access_counts()`；调用点 `:220 / :251 / :327`；落 `helix-mind-storage/src/engine.rs:81 bump_access_counts` |
+| 该动作的自述 | 逐字：「F3 (P2a 前置修复): batch the access-count bump into a single transaction (atomic SQL increment) instead of a per-node Critical write. **Soft signal, not the truth source** — durability deliberately relaxed.」 | `lib.rs:600-601` |
+| **读侧消费** | **只有一处**：临终统计（`let total_access = …n.access_count…sum()`） | `helix-mind-reincarnation/src/sunset.rs:21` |
+| **读侧 → W 回写（O10 本身）** | **未实装**：仓内**没有**"读 `access_count` → 改 `W`/权重"的路径（grep `access_count` 非存储/非测试命中只有上面两处） | 无坐标 |
+| 配置键 | `access` 相关键在 `config.toml` / `config.toml.example` **0 命中**（此前已直核） | — |
+
+⇒ **G5 的实况**：**写侧在跑、读侧只做统计、O10 的"回写"半边未实装**（与「O10 仍是胶体」的口径一致）。
+**本轮不改代码、不新建配置、不造开关**；任何改动另起一轮。
+
+**精度**：进 G5 后**双报告的时间条件到了**，但**出具条件（预算门禁就位）单独核、不因进格自动具备** ⇒ **不宣称节能成功**。
+`G4-2-lamp-unverified` **保留**（不并 B6、不计 TOTAL、不回改 G4-1 与 G1 归因）；三条观察与索引轴四件分轴照旧只登记；
+不拿观察①解释剖面、不补跑、不造量具。
+**D 层/原则 10 仍悬**：翻面声明里已写死「不视为原则 10 三层同更已完成」；若 G5 后续涉生态级变更，**D 层 Supersede 与三层同更仍悬着**，不提前动。
+**版本**：`git rev-parse --short HEAD` 为准（本条写入前 helix-mind = `a4f3879`；anaphase = `6ba309a`，未改）。
