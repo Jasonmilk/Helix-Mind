@@ -278,3 +278,19 @@
 
 **载体位置（具名，防腐烂）**：三篇原文现由 owner 持有（临时资料夹，一次性耗材，G1 读数出来后作废/可删）。
 **是否把三篇归档进仓内、放在哪** = 待 owner 裁；本登记**不自行新建**。若裁定归档，只需在此行补一个指针。
+
+### 附条 · G0 坐标读数（2026-12-15 · 只读 grep，零改动）
+
+| 名 | 真身坐标 | 类型 |
+|---|---|---|
+| `session_events_path` | **anaphase** `src/config.rs:138`（字段）· `:493`（环境变量 `ANAPHASE_SESSION_EVENTS_PATH`）· 消费者 `src/main.rs:166` | **开关**（env / config） |
+| `HELIX_RECENT_TAIL_N` | **helix-mind** `crates/helix-mind-retrieval/src/lib.rs:97-104`（默认 5、`0`=关）· 使用点 `:218`、`:249`（`merge_recent_tail`，定义在 `:65`） | **开关**（env） |
+| `budget_tier` | **helix-mind** `crates/helix-mind-core/src/graph.rs:296`（`EnergyContext` 字段）· **anaphase** `src/adapters/mind.rs:311` `derive_budget_tier(query, system_load, cfg)` → `:444` 塞进 `EnergyContext` | **派生值，不是旋钮**（由查询 + 真实系统负载 + `MindConfig` 算出来） |
+
+**读数修正**：原稿把它三个并称"三开关"；实测是 **两个开关 + 一个派生值**。
+G1 真跑里只有前两个是变量，`budget_tier` 是结果（改它等于改 `derive_budget_tier` 的输入或公式 ⇒ 属 G3 范畴）。
+`session_events_path` 在 **anaphase**、另两个在 **helix-mind** ⇒ G1 跨两仓，读数要两边同时看。
+
+**A7 去名化回查（历史版本）**：被撤销的那份草案在提交 `73be6e0` 的版本里含 **1 处外部链接**
+（§0.2 证据等级行，外部公司域名的分享短链）；当前工作区**零残留**、commit message 零命中、本登记节零命中。
+按纪律**只登记不自行修**（删历史需改写历史，属 owner 裁）；列为**待裁决回退候选**。
