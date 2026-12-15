@@ -350,3 +350,29 @@ let experience = n.content.split("\nCycle").next().unwrap_or(&n.content);
 - **G3-3（分期）**：先做 Mind 侧只读组装 + 判据，anaphase 侧仍保留折叠但**改成"用 Mind 给的结果"**（若 Mind 不给则 `budget_full=false, injected=0` 并具名）。
 
 **同时**：`(a)` 的 fold_report 已就位、`(b)` 未动一行代码；`(c)` 仍待 (b) 后裁。
+
+## 补 15 · G3-2 ④ **卸盲折叠**（`anaphase-helix 0a602bb`）· 2026-12-15
+
+**改了什么**：`anaphase-helix/src/run_cycle/mod.rs` 的 `fold_memory_nodes_with_report`
+**不再按字符预算截断/丢节点**，也不再写 `FOLD_MARKER`；`budget` 参数只留「0 = 不注入」这条开关。
+**预算与取舍归 Mind**（`AssembleContext` 的 `budget_report` / `dropped[]`，G3-2 ② 已建）。
+节点级 `split("\nCycle")`（只留 experience 行）**保留**（它是 O-5 的另一条决定，属 (c) 待裁，未动）。
+
+**判据改了 2 条（同名项随之翻面，未删判据）**
+- `fold_memory_nodes_over_budget_truncates_with_marker` → **改名** `fold_memory_nodes_no_longer_truncates_over_budget`：
+  超预算 ⇒ **不得**有 `[folded` 标记、`chars() == 400` 全文进；
+- `fold_report_counts_the_stripped_tail_and_the_budget_separately` 场景②：`budget_full` 恒 false、`injected_chars = 200+SEP+200`。
+**读数**：`cargo test -p anaphase --lib` ⇒ **335 passed / 0 failed**；`ci/check_line_budget.py` ⇒ **PASS**（未签 allowance）。
+
+**真跑前后（同一条查询「水果」）**
+
+| | tail_stripped_nodes | tail_stripped_lines | budget_full | total_chars | injected_chars |
+|---|---|---|---|---|---|
+| 卸前 | **24** | 36 | false | 2241 | 729 |
+| 卸后 | **24** | 36 | false | 2158 | 641 |
+
+⇒ **tail_stripped_nodes 不变（24）**：节点级截断由 `split("\nCycle")` 决定，与盲折叠无关（判据通过）；
+`total/injected` 有差 = 每次检索节点集不同（两次运行不同节点），不是本次改动造成。
+**注**：`injected` 变小（729→641）而非变大，说明这轮节点集本身更小——不是截断痕迹。
+
+**剩余**：(c) 三条分面决策仍待裁；A6（跨轮稳定）仍只以同输入形态度量；过渡态到期 2026-12-22。
