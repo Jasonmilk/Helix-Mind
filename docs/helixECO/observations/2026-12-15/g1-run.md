@@ -246,3 +246,31 @@ G3 动作（按流程篇）：卸掉 O-5 盲折叠折叠逻辑；身体侧退回
   `lines().next()` / `split('\n').next()` / 折叠相关命中 ⇒ 该截断在别处（更可能在
   **helix-mind 的注入/组装侧**或某处 `chars().take(…)`/`\n` 切分）；坐标**未定位**，下一步只在 helix-mind 里找。
 - 判据提醒：坐标须能解释三个读数 —— 80/80 截在 14–21 字 · 无截断标记 · 与打满 800 无关。
+
+## 补 12 · 截断坐标**定位**（只读 grep）· 2026-12-15
+
+**坐标**：`anaphase-helix/src/run_cycle/mod.rs:264`
+
+```rust
+// P10: inject only the experience line (bookkeeping tail is provenance).
+let experience = n.content.split("\nCycle").next().unwrap_or(&n.content);
+```
+
+`fold_memory_nodes()`（同文件 `:255`）对每条节点正文在 **`\nCycle`** 处切一刀、只留前半段；
+`experience` 就是 `User said: <问题>` 这一行 —— **注释说这是有意为之（"bookkeeping tail is provenance"）**，
+不是 800 字预算挤压（预算那部分是 `:268` 的 `FOLD_MARKER`，本次 6/46 才触发）。
+
+**它同时解释了三个读数**
+| 读数 | 这一行怎么解释 |
+|---|---|
+| 80/80 截在 14–21 字 | `User said: <问题>` 的行长正好 14–21（"User said: " 11 字 + 问题 3–10 字） |
+| 无截断标记 | 该切分**不打标记**（`FOLD_MARKER` 只在预算打满时出现，本次仅 6/46） |
+| 与打满 800 无关 | 每节点都无条件 `split("\nCycle").next()`，跟预算无关 |
+
+⇒ **归因最终**：**下游截断 · 节点级 `split("\nCycle")` 只留 experience 行**（`run_cycle/mod.rs:264`），
+**与 O-5 的 800 字盲折叠（`:268` 预算切分）是两回事**。
+**影响面**：注入文本永远看不到 `Cycle completed. p_death…/Session…`（provenance 被有意丢弃）；
+顶节点正文的后半段从未进过 LLM ⇒ 上一轮"58/80 内容命中"里的 80 个未命中**全是这一行造成的**。
+
+**下一步（不是本轮做）**：① G3 代码改动（卸 O-5 盲折叠 / 身体退回传 budget_tier + 持凭证 / 保留二段出口）—— 已签，**尚未动代码**；
+② 这一行属于**另一个决定**（P10 有意丢弃 provenance）⇒ 改它要问"要不要让 LLM 看到 provenance"，**不是 G3 的动作**，需 owner 另裁。
