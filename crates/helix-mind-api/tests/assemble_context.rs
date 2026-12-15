@@ -136,3 +136,23 @@ async fn a9_same_input_same_decision() {
     assert_eq!(x.decision, id, "单候选 ⇒ 选它（不是空）");
     assert!(x.unresolved_reason.is_empty());
 }
+
+// ── A4 / A7：0-LLM 的可红读数（进程内 LLM 调用计数器）──
+
+/// A4/A7：`AssembleContext` 与 `NeedArbitration` 调用前后 **LLM 调用计数不变**（0 次）。
+/// 自证：计数器是活的（bump 一次必然 +1），否则"不变"是死表(= 静音仪器)。
+#[tokio::test]
+async fn a4_a7_no_llm_call_on_either_path_and_the_counter_is_alive() {
+    let svc = build_service().await;
+    let before = helix_mind_core::counters::llm_calls();
+    let _ = helix_mind_api::layer3::handle_assemble_context(&svc, Request::new(req("水果", 10))).await.unwrap();
+    let after_assemble = helix_mind_core::counters::llm_calls();
+    assert_eq!(before, after_assemble, "A4 AssembleContext 不得调 LLM");
+    let _ = helix_mind_api::layer3::handle_need_arbitration(&svc, Request::new(arb(vec![], "c"))).await.unwrap();
+    let after_arb = helix_mind_core::counters::llm_calls();
+    assert_eq!(after_assemble, after_arb, "A7 NeedArbitration 不得调 LLM");
+
+    // 自证：计数器会动（否则上面的 assert_eq 只是死表）
+    helix_mind_core::counters::bump_llm_calls();
+    assert!(helix_mind_core::counters::llm_calls() > after_arb, "计数器必须是活的");
+}

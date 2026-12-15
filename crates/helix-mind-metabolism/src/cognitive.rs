@@ -101,6 +101,7 @@ impl CognitiveService for RemoteAdapter {
         }
         prompt.push_str("\nPrinciple:");
 
+        helix_mind_core::counters::bump_llm_calls();
         let client = reqwest::Client::new();
         let resp: serde_json::Value = client
             .post(&self.llm_gateway_url)
