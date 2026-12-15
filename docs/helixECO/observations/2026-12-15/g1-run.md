@@ -376,3 +376,24 @@ let experience = n.content.split("\nCycle").next().unwrap_or(&n.content);
 **注**：`injected` 变小（729→641）而非变大，说明这轮节点集本身更小——不是截断痕迹。
 
 **剩余**：(c) 三条分面决策仍待裁；A6（跨轮稳定）仍只以同输入形态度量；过渡态到期 2026-12-22。
+
+## 补 16 · G3-2 **最后一跳**：anaphase 注入改读 Mind 的 `AssembleContext`（`anaphase-helix f17cc9a`）· 2026-12-15
+
+**改了什么**：`anaphase-helix/proto/helix_mind.proto` 同步（`AssembleContext` + `NeedArbitration`）；
+`adapters/mind.rs` 实现 `assemble_context`；`memory_retrieval.rs` 取 Mind 结果存 `context.assembled`；
+`reasoning.rs` 注入文本 = `assembled.stable_prefix + volatile_tail`，账目 = **Mind 的 `budget_report`**（`source: "mind_budget_report"`），
+**不再读 anaphase `fold_report`**；取不到 ⇒ 不注入（降级，不编造）。行预算门 PASS（未签 allowance）；anaphase lib **336 passed**。
+
+**真跑读数（同一条查询「水果」，同 trace）**
+`fold_report` 事件字段（来源 = Mind `budget_report`）：`source=mind_budget_report` ·
+`tail_stripped_lines=36` · `tail_stripped_nodes=24` · `injected_chars=667` · `rule_id=config:retrieval.budget_chars` ·
+`nodes=24` ⇒ **与卸盲折叠前的凭证 24/36 对齐**（口径来自 Mind，不是 anaphase）。
+
+**翻面条件核对（VISION-DETAILS:474 那四条）**
+| 条件 | 状态 |
+|---|---|
+| 同 trace 下 `budget_report` 出现在 anaphase 注入路径 | ✅（本次真跑） |
+| Mind 内 LLM 计数 0 + 活表自证 | 单元判据已做（`a4_a7_...` 测试，含活表自证）；**真跑未输出计数器** ⇒ 具名「真跑未取」 |
+| 二段出口保留 | ✅（`NeedArbitration` RPC 在，判据 3 条） |
+| 卸后 `tail_stripped_nodes`/`lines` 仍 24/36 | ✅（本次读数，口径已换面为 Mind budget_report） |
+⇒ **三条齐、一条具名缺** → **不翻面**（仍「暂违原则 3 · 过渡态·正在归位」）；(c) 仍「待裁，等最后一跳完成」。
