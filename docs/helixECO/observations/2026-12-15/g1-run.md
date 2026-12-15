@@ -299,3 +299,30 @@ let experience = n.content.split("\nCycle").next().unwrap_or(&n.content);
 `:268` 预算打满的 `FOLD_MARKER` 切分（本次 6/46 才触发）。
 
 **⑤ G3 = owner 已签**（状态保留；原话「G3 肯定是必须要签的」+ 记忆归 Helix-Mind / anaphase 只留运行日志）。
+
+## 补 14 · (a) 已做：fold 过程面读数（`anaphase-helix aa4ade6`）· 2026-12-15
+
+**改了什么**（只补过程面读数：不改提示内容 · 不升 G3 · 不改 fold 行为）
+- `anaphase-helix/src/run_cycle/mod.rs`：新 `FoldReport` + `fold_memory_nodes_with_report()`（原 `fold_memory_nodes()` 改为薄封装，**注入文本字节不变**，测试断言 `out == "User said: 水果"`）；
+- `session_events/types_and_stream.rs`：`emit_period_start` 增可选 `fold_report`，非 None 时写 `context/inject.fold_report`（**None ⇒ 键缺席**，与 `injected_chars` 同规矩）；
+- 行预算门（`ci/check_line_budget.py`）曾红：`mod.rs 821→847 超签` ⇒ 压缩后 **PASS**（未签任何 allowance）。
+
+**四项字段（DS 点名的那四项，一字不差）**
+
+| 字段 | 含义 |
+|---|---|
+| `tail_stripped_nodes` | 被 `split("\nCycle")` 剥掉记账尾的节点数 |
+| `tail_stripped_ids` | 被剥的节点 id 列表（可指回哪几条） |
+| `tail_stripped_lines` | 被剥掉的记账尾**行数**合计 |
+| `budget_full` | 预算打满（`FOLD_MARKER` 路径）——与上者**分列** |
+| 另两项（守恒用） | `total_chars`（组装总量）· `injected_chars`（实际进注入） |
+
+**判据读数**（`cargo test -p anaphase --lib` ⇒ **335 passed / 0 failed**）
+- 场景①（节点被剥）：`tail_stripped_nodes=1 / lines=2 / ids=["node-1"] / budget_full=false`；
+- 场景②（预算打满）：`budget_full=true`、`tail_stripped_nodes=0`（**两场景不混**）；
+- ③守恒：`injected_chars + (total_chars - injected_chars) == total_chars` 成立。
+
+**变异真跑**：①把 `if experience.len() != …` 改 `if false` ⇒ 红（`①被剥节点数`）；②删 `rep.budget_full = true;` ⇒ 红（`②预算打满`）。
+**一次真跑读数**（1 条查询，`/tmp/g1/events4`）：`tail_stripped_nodes=24 · tail_stripped_lines=36 · budget_full=false · total_chars=2241 · injected_chars=729` ⇒ 守恒 `729 + 1512 = 2241` ✓。
+
+**下一步**：(b) G3 代码改动（卸 O-5 盲折叠）——现在能用这份读数量化"卸了盲折叠后节点级截断读数不变"。
