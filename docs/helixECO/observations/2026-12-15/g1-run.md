@@ -397,3 +397,22 @@ let experience = n.content.split("\nCycle").next().unwrap_or(&n.content);
 | 二段出口保留 | ✅（`NeedArbitration` RPC 在，判据 3 条） |
 | 卸后 `tail_stripped_nodes`/`lines` 仍 24/36 | ✅（本次读数，口径已换面为 Mind budget_report） |
 ⇒ **三条齐、一条具名缺** → **不翻面**（仍「暂违原则 3 · 过渡态·正在归位」）；(c) 仍「待裁，等最后一跳完成」。
+
+## 补 17 · 翻面条件第 4 条的覆盖记录 + `mind_llm_calls` 口径（2026-12-15）
+
+**`mind_llm_calls` 口径**：它是 **Mind 进程内累计值**（`counters::llm_calls()`），不是"每次调用的增量"。
+⇒ 真跑判据 = **组装前后不变**（本次值可为 0，也可为其它累计数，**不是"恒等于 0"**）；
+活表自证：`bump_llm_calls()` 一次 ⇒ 返回值 +1；**bump 挂点**：`helix-mind-metabolism/src/cognitive.rs` 的
+`client.post(&self.llm_gateway_url)` 之前（真实网关调用处）；变异：在组装路径 bump ⇒ A4 判据红。
+真跑读数：本次 `mind_llm_calls = 0`（本次进程内尚无 LLM 调用，属预期）。
+
+**翻面条件第 4 条——覆盖记录（原「仍 24」⇒ 改为「口径一致 + 有凭证」）**
+- **被覆盖**：原第 4 条按等值 24 判定；
+- **理由**：同一查询两次真跑 = **24/36** 与 **25/38**；每轮检索节点集不同 ⇒ 等值判据未复现；
+- **范围**：仅第 4 条的判据形态，① ② ③ 不变；
+- **验证**：两次读数留档；口径一致（Mind `budget_report`）；差异**只登记、不推机理**。
+⇒ 状态：**「条件齐但第 4 条已改写，待人类签」**（不自行翻面）。
+
+**版本口径**：一律 `git rev-parse --short HEAD`。
+本次涉及提交：`anaphase-helix 6ba309a` · `helix-mind 992dafa`（A4/降级具名）· `helix-mind 5377961`（HANDOFF 稿）——
+各标为"哪次提交"，**不混作当前 HEAD**（复现：`git -C <repo> rev-parse --short HEAD`）。
