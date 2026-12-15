@@ -599,3 +599,19 @@ C2 限定（`ADR-0041 Proposed`、不当稳定身份锚、`?after=seq` 未取具
 「可配置/可回退」**无证据**）⇒ 不推机理、不养成新面、**不拿它解释 58.33/37.50/28.57 剖面或任何读数**。
 
 **双报告出具条件（预算门禁就位）若要核** ⇒ **另起只读一轮**，不因进 G5 自动建门禁；不宣称节能成功。
+
+## 补 27 · K15/K14 只读定位（2026-12-16 · 自治段）
+
+**K15（会话身份）：自治=判据+观察态；改文件命名键=升级（未做）**
+- 容器锚 **已存在**：`session_events/query.rs:132` 的 `conversation_id`；分组函数 `group_into_conversations()` `query.rs:483`。
+- **发现：A 路判据曾在仓里，但从未作为测试跑** —— `session_events/query_tests.rs:584 k15_a_route_groups_periods_by_conversation`
+  **没有 `#[test]`**（编译警告 "function … is never used"）⇒ 补齐 `#[test]`（自治段，只加判据，零产品行为）。
+  读数：`cargo test -p anaphase --lib k15_a_route` ⇒ **1 passed**；**变异真跑**：把分组键换成 `period_id` ⇒ **红**
+  （`应有 3 组，实得 [r2, c1, r1, t1]`）；anaphase 行预算门 PASS。
+- 目标判据 `k15_target_one_episode_lands_in_one_file` 仍 `#[ignore]`（`tests/session_convergence.rs:451`，属 **B 路/升级段**，不动）。
+- **限定照录**：`anaphase-helix ADR-0053 (Proposed)`／`ADR-0041 (Proposed)` 仍 Proposed，**不当稳定身份锚**、**不冒充已解**。
+
+**K14（`/api/sessions` limit 静默截断）**
+- 在跑：`anaphase-helix/src/main.rs:174` 与 `:259` 各一处 `unwrap_or(50)`（limit 默认 50 ⇒ 磁盘 91 只回 50）。
+- **Cellrix 侧消费者已不存在**：`Cellrix/web/src/routes.rs:118` 随 `web/` 于 `725c66f` 删除。
+- **本轮未改**（K14 属自治但其"修法 = 分页或不截断"涉及行为面 ⇒ 不自行改；只登记坐标与消费者已删）。
