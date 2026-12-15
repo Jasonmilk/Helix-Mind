@@ -182,3 +182,18 @@ async fn a6_stable_prefix_is_identical_across_two_independent_services() {
     assert_eq!(ra.stable_prefix, rb.stable_prefix, "A6 跨实例同 snapshot_coord ⇒ stable_prefix 逐字节相同");
     assert_eq!(ra.snapshot_coord, rb.snapshot_coord);
 }
+
+/// **A4 真跑读数（活表）**：结果里的 `mind_llm_calls` 必须反映**当前**进程内计数：
+/// 组装本身不增计数（两次调用同值），但把计数先 bump 一次后，返回值也必须跟着变（活表自证，不是恒 0 的死表）。
+#[tokio::test]
+async fn a4_mind_llm_calls_is_reported_and_the_table_is_alive() {
+    let svc = build_service().await;
+    let r1 = helix_mind_api::layer3::handle_assemble_context(&svc, Request::new(req("水果", 10))).await.unwrap().into_inner();
+    let before = helix_mind_core::counters::llm_calls();
+    let r2 = helix_mind_api::layer3::handle_assemble_context(&svc, Request::new(req("水果", 10))).await.unwrap().into_inner();
+    assert_eq!(r1.mind_llm_calls, before, "组装不得改变 LLM 计数（读的是同一张表）");
+    assert_eq!(r2.mind_llm_calls, before, "两次组装不得增计数");
+    helix_mind_core::counters::bump_llm_calls();
+    let r3 = helix_mind_api::layer3::handle_assemble_context(&svc, Request::new(req("水果", 10))).await.unwrap().into_inner();
+    assert_eq!(r3.mind_llm_calls, before + 1, "活表自证：bump 一次 ⇒ 读数必须 +1（否则是死表）");
+}

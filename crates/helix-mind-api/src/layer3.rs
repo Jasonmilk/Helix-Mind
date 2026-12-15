@@ -457,6 +457,7 @@ pub async fn handle_assemble_context(
         snapshot_coord: a.snapshot_coord,
         rule_id: "config:retrieval.budget_chars".to_string(),
         traceparent: req.traceparent,
+        mind_llm_calls: helix_mind_core::counters::llm_calls(),
     }))
 }
 
