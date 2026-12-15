@@ -298,6 +298,22 @@ message AssembleContextResult {
   string traceparent = 7;
 }
 
+// ---------- G3-2: 二段出口 NeedArbitration (2026-12-15) ----------
+// 只读 · 零 LLM · 规则单源 = helix-mind ADR-0014 P2a（heat 高者保留）。
+message ArbitrationRequest {
+  repeated string candidates = 1;  // 候选节点 id（两个或多个）
+  string context_ref = 2;          // 为什么需要裁决（引用/坐标）
+  string job_id = 3;               // 关联用（不作身份锚）
+  string traceparent = 4;
+}
+message ArbitrationResult {
+  string decision = 1;            // 胜出 id；空 = 未决（此时 unresolved_reason 必须非空）
+  string rule_id = 2;             // A8：必须指向规则单源（helix-mind:ADR-0014:P2a-heat）
+  string snapshot_coord = 3;      // 裁决所依据的快照坐标
+  string unresolved_reason = 4;   // 具名未决原因（不得编一个决定）
+  string traceparent = 5;
+}
+
 // ---------- Service ----------
 service HelixMind {
   // Layer 1
@@ -319,4 +335,5 @@ service HelixMind {
   rpc ReloadGeneLock(ReloadGeneLockRequest) returns (ReloadGeneLockResponse);
   rpc SyncHumanView(SyncHumanViewRequest) returns (SyncHumanViewResponse);
   rpc AssembleContext(AssembleContextRequest) returns (AssembleContextResult); // G3-2
+  rpc NeedArbitration(ArbitrationRequest) returns (ArbitrationResult); // G3-2 二段出口
 }

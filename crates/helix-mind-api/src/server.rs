@@ -151,4 +151,7 @@ impl crate::proto::helix_mind_server::HelixMind for HelixMindServiceImpl {
     async fn assemble_context(&self, request: Request<AssembleContextRequest>) -> Result<Response<AssembleContextResult>, Status> {
         super::layer3::handle_assemble_context(self, request).await
     }
+    async fn need_arbitration(&self, request: Request<ArbitrationRequest>) -> Result<Response<ArbitrationResult>, Status> {
+        super::layer3::handle_need_arbitration(self, request).await
+    }
 }

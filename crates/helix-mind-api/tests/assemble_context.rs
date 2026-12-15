@@ -90,3 +90,49 @@ async fn a1_conservation_holds_on_the_service_path() {
     assert!(br.nodes_kept + br.nodes_dropped == br.nodes_total, "A1 节点账守恒：保留 + 丢 = 总");
     assert!(br.used_chars > 0 || dropped == 0 || br.budget_full, "A1 used 为 0 时不能悄悄丢东西");
 }
+
+// ── ③ 二段出口 `NeedArbitration`（A8 规则单源 · A9 同输入同 decision · 未决具名）──
+
+use helix_mind_api::proto::ArbitrationRequest;
+
+fn arb(cands: Vec<&str>, ctx: &str) -> ArbitrationRequest {
+    ArbitrationRequest { candidates: cands.into_iter().map(|s| s.to_string()).collect(), context_ref: ctx.into(), job_id: "j".into(), traceparent: "tp".into() }
+}
+
+/// A8：每个 decision 必须带 rule_id 且指向规则单源；无候选 ⇒ 未决**具名**，不得编决定。
+#[tokio::test]
+async fn a8_rule_id_comes_from_the_rule_source_and_unresolved_is_named() {
+    let svc = build_service().await;
+    let r = helix_mind_api::layer3::handle_need_arbitration(&svc, Request::new(arb(vec![], "ctx-1"))).await.unwrap().into_inner();
+    assert_eq!(r.rule_id, "helix-mind:ADR-0014:P2a-heat", "A8 rule_id 必须是规则单源（ADR-0014 P2a），不是自造");
+    assert!(r.decision.is_empty(), "无候选不得编一个决定");
+    assert_eq!(r.unresolved_reason, "no_candidates", "未决必须具名");
+    assert_eq!(r.snapshot_coord, "ctx-1", "裁决要带坐标");
+}
+
+/// 未决两向：坏 id ⇒ 具名 `bad_id:…`；重复 id（等高）⇒ 具名 `tie:equal_heat`。
+#[tokio::test]
+async fn unresolved_reasons_are_named_not_invented() {
+    let svc = build_service().await;
+    let r = helix_mind_api::layer3::handle_need_arbitration(&svc, Request::new(arb(vec!["not-a-uuid"], "c"))).await.unwrap().into_inner();
+    assert!(r.unresolved_reason.starts_with("bad_id:"), "坏 id 必须具名：{:?}", r.unresolved_reason);
+    assert!(r.decision.is_empty());
+
+    let id = uuid::Uuid::new_v4().to_string();
+    let r2 = helix_mind_api::layer3::handle_need_arbitration(&svc, Request::new(arb(vec![id.as_str(), id.as_str()], "c"))).await.unwrap().into_inner();
+    assert_eq!(r2.unresolved_reason, "tie:equal_heat", "等高必须具名为平局，不得随便挑一个");
+    assert!(r2.decision.is_empty());
+}
+
+/// A9：同输入两次 ⇒ decision/rule/coord/未决原因逐字段相同（确定性）；单候选 ⇒ 选它。
+#[tokio::test]
+async fn a9_same_input_same_decision() {
+    let svc = build_service().await;
+    let id = uuid::Uuid::new_v4().to_string();
+    let x = helix_mind_api::layer3::handle_need_arbitration(&svc, Request::new(arb(vec![id.as_str()], "c"))).await.unwrap().into_inner();
+    let y = helix_mind_api::layer3::handle_need_arbitration(&svc, Request::new(arb(vec![id.as_str()], "c"))).await.unwrap().into_inner();
+    assert_eq!(x.decision, y.decision);
+    assert_eq!(x.rule_id, y.rule_id);
+    assert_eq!(x.decision, id, "单候选 ⇒ 选它（不是空）");
+    assert!(x.unresolved_reason.is_empty());
+}

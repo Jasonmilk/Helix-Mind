@@ -459,3 +459,42 @@ pub async fn handle_assemble_context(
         traceparent: req.traceparent,
     }))
 }
+
+/// **G3-2 · 二段出口 `NeedArbitration`**（只读 · 零 LLM · 2026-12-15）。
+///
+/// 规则单源 = **helix-mind ADR-0014 P2a**（heat 高者保留；与 `digest.rs` 的确定性裁决同一条规则）。
+/// 未决必须**具名**（`unresolved_reason` 非空、`decision` 为空）——**不得**编一个决定。
+pub async fn handle_need_arbitration(
+    service: &HelixMindServiceImpl,
+    request: Request<ArbitrationRequest>,
+) -> Result<Response<ArbitrationResult>, Status> {
+    const RULE: &str = "helix-mind:ADR-0014:P2a-heat";
+    let req = request.into_inner();
+    let coord = if req.context_ref.is_empty() { req.job_id.clone() } else { req.context_ref.clone() };
+    let mut best: Option<(String, f64)> = None;
+    let mut unresolved = String::new();
+    if req.candidates.is_empty() {
+        unresolved = "no_candidates".to_string();
+    } else {
+        for c in &req.candidates {
+            let heat = match uuid::Uuid::parse_str(c) {
+                Ok(id) => service.storage.get_node_heat(&id).await.unwrap_or(0.0),
+                Err(_) => { unresolved = format!("bad_id:{c}"); break; }
+            };
+            match &best {
+                Some((_, h)) if *h == heat => { unresolved = "tie:equal_heat".to_string(); }
+                Some((_, h)) if *h > heat => {}
+                _ => best = Some((c.clone(), heat)),
+            }
+        }
+    }
+    if !unresolved.is_empty() { best = None; }
+    let (decision, unresolved_reason) = match best {
+        Some((id, _)) if unresolved.is_empty() => (id, String::new()),
+        _ => (String::new(), if unresolved.is_empty() { "unknown".to_string() } else { unresolved }),
+    };
+    Ok(Response::new(ArbitrationResult {
+        decision, rule_id: RULE.to_string(), snapshot_coord: coord,
+        unresolved_reason, traceparent: req.traceparent,
+    }))
+}
