@@ -482,3 +482,28 @@ G1 首跑 `choice.top` 层 57/67 与 5 空 / 0 空的差别**只登记、不解�
 
 **⑥ 方向仍待裁**：换灯 / 查因属**改判据形态 ⇒ 走例外审批，人类裁**；**不自行改灯**。
 C2 限定（`ADR-0041 Proposed`、不当稳定身份锚、`?after=seq` 未取具名不可测）照旧；(c) 三行与 C1/C2/C3 原样带入，不销不补；G4-1 未全验的收窄不改。
+
+## 补 21 · ② 只读查因：`HELIX_RECENT_TAIL_N` **进入**注入路径（2026-12-15 · 三选一 = 进入）
+
+**结论：进入**（`HELIX_RECENT_TAIL_N` → `merge_recent_tail` → 检索结果 → `AssembleContext.volatile_tail` 注入路径）。
+
+**坐标**
+- 定义：`helix-mind-retrieval/src/lib.rs:65` `merge_recent_tail()`；env 读点 `:97-104` `recent_tail_n()`（默认 5，`0`=关）；
+- 使用点：`:218`（第一阶段命中路径）、`:249`（共享树路径）——两处都把 `merge_recent_tail(nodes, recent_tail(n), n)` 并进结果；
+- 本路径：`helix-mind-api/src/layer3.rs handle_assemble_context` → `retrieval.query(...)`（内部走上面两处）→ `assemble_context(result.nodes,…)` ⇒ **tail 节点会进 `volatile_tail`**；
+- 事件具名：`context/inject` 的 `nodes` 计数含 tail 节点（无单独 tail 字段 ⇒ 不是具名；这是读数口径的已知限制）。
+
+**读法（三选一：进入 / 未进入 / 不可测 ⇒ 取「进入」）**：证据是**第 3 次采集（两臂留了 env 凭证）**的 nodes 计数差别：
+| 查询 | tail5c nodes | tail0c nodes |
+|---|---|---|
+| 水果 | **25** | **20** |
+| 有哪些水果 | 25 | 20 |
+| 水果的分类 | 24 | 20 |
+| 说说水果 | 25 | 20 |
+⇒ tail=5 比 tail=0 **多 5 个节点**（正是 n=5 的上限）⇒ **灯是活的、确实进入了注入路径**。
+两臂 top 集合 24 条里 22 条相同、2 条不同（`88`、`1+1 等于几`）——只登记。
+
+**对补 19/20 的关系**：第 2 次采集两臂「完全一致」**是 env 未留证所致（量具未验）**，不是灯静默；
+⇒ 独立红 `G4-2-lamp-unverified` 保持（不销、不并 B6、不计 TOTAL）；**是否换灯/结案/重取读数 = ① / ③，待 owner 裁**（改判据形态 ⇒ 例外审批）。
+**不改**：G1 归因（下游截断·节点级 `split("\nCycle")` 仍「已定」）、`RailScope` 定级、O-5 / `budget_tier` / 三层同更。
+**复现**：`python3 - <<'PY'` 比较 `/tmp/g1/arm-tail5c.json` 与 `arm-tail0c.json` 的 `nodes` 字段（第 3 次采集，两臂 env 有证）。
