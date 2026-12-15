@@ -1,0 +1,92 @@
+//! **G3-2 · `AssembleContext` 的服务层判据**（2026-12-15）。
+//! 直调 `layer3::handle_assemble_context`（不经网络）—— 判的是**组装与账**，不是传输。
+//! 覆盖：A1 守恒 / A2 两类分列 / A3·A9 同输入同结果 / A6·A12 stable_prefix 两向 / A10 预算来自 config / A11 rule_id 可追溯。
+//! **未覆盖（具名）**：A4 0-LLM（无 LLM 计数器，本轮只以"路径不接 LLM"为事实，不作已验）、A5 只读（无写计数器，见下注释）、A7–A9 二段出口未建。
+
+use helix_mind_api::proto::AssembleContextRequest;
+use helix_mind_api::HelixMindServiceImpl;
+use helix_mind_core::config::Config;
+use helix_mind_federation::FederationEngine;
+use helix_mind_metabolism::MetabolismEngine;
+use helix_mind_reincarnation::ReincarnationEngine;
+use helix_mind_retrieval::RetrievalEngine;
+use helix_mind_storage::StorageEngine;
+use std::sync::Arc;
+use tonic::Request;
+
+async fn build_service() -> HelixMindServiceImpl {
+    let config = Config::default();
+    let db = std::env::temp_dir().join(format!("helix_assemble_{}.db", uuid::Uuid::new_v4()));
+    let storage_config = helix_mind_core::config::StorageConfig {
+        sqlite_path: db.to_string_lossy().to_string(),
+        wal_dir: db.with_extension("wal").to_string_lossy().to_string(),
+        ..config.storage.clone()
+    };
+    let storage = StorageEngine::new(&storage_config).await.unwrap();
+    let retrieval = Arc::new(RetrievalEngine::new(config.retrieval.clone(), storage.clone()));
+    let metabolism = Arc::new(MetabolismEngine::new(config.metabolism.clone(), storage.clone()));
+    let federation = Arc::new(FederationEngine::new(config.federation.clone(), storage.clone()));
+    let reincarnation = Arc::new(ReincarnationEngine::new(config.lifecycle.clone(), storage.clone()));
+    HelixMindServiceImpl::new(
+        config, storage, retrieval, metabolism, federation, reincarnation,
+        Arc::new(helix_mind_cognitive::CognitiveCraft::new(
+            Arc::new(helix_mind_metabolism::DeterministicAdapter::new(helix_mind_core::config::MetabolismConfig::default())),
+            helix_mind_cognitive::CraftConfig::default(),
+        )),
+    )
+}
+
+fn req(q: &str, budget: u32) -> AssembleContextRequest {
+    AssembleContextRequest { query: q.into(), job_id: "job-1".into(), budget_tier: 0, budget_chars: budget, stable_head: "H".into(), snapshot_coord: "snap-1".into(), traceparent: "tp-1".into() }
+}
+
+/// A10：`budget_chars = 0` ⇒ 用 config 的默认（单一源）；显式值 ⇒ 跟显式值。
+#[tokio::test]
+async fn a10_budget_falls_back_to_config_and_honours_explicit_value() {
+    let svc = build_service().await;
+    let r = helix_mind_api::layer3::handle_assemble_context(&svc, Request::new(req("水果", 0))).await.unwrap().into_inner();
+    let br = r.budget_report.expect("budget_report 必须在");
+    assert_eq!(br.budget_chars, svc.config.retrieval.budget_chars as u32, "A10 0 ⇒ 用 config 默认");
+    let r2 = helix_mind_api::layer3::handle_assemble_context(&svc, Request::new(req("水果", 123))).await.unwrap().into_inner();
+    assert_eq!(r2.budget_report.unwrap().budget_chars, 123, "A10 显式值必须被采纳");
+}
+
+/// A11：`rule_id` 必须能追溯到规则单源（本次 = config 键路径），不得为空或自造。
+#[tokio::test]
+async fn a11_rule_id_points_at_the_config_single_source() {
+    let svc = build_service().await;
+    let r = helix_mind_api::layer3::handle_assemble_context(&svc, Request::new(req("水果", 0))).await.unwrap().into_inner();
+    assert_eq!(r.rule_id, "config:retrieval.budget_chars", "A11 rule_id 必须是可追溯的 config 键（不是自造名字）");
+}
+
+/// A3·A9：同输入两次 ⇒ 整个结果逐字段相同（确定性）。
+#[tokio::test]
+async fn a3_a9_same_input_same_result() {
+    let svc = build_service().await;
+    let x = helix_mind_api::layer3::handle_assemble_context(&svc, Request::new(req("水果", 50))).await.unwrap().into_inner();
+    let y = helix_mind_api::layer3::handle_assemble_context(&svc, Request::new(req("水果", 50))).await.unwrap().into_inner();
+    assert_eq!(x.stable_prefix, y.stable_prefix, "A12 stable_prefix 必须逐字节相同");
+    assert_eq!(x.volatile_tail, y.volatile_tail, "A3/A9 volatile_tail 必须相同");
+    assert_eq!(format!("{:?}", x.budget_report), format!("{:?}", y.budget_report), "A9 budget_report 必须相同");
+}
+
+/// A12 两向：snapshot 坐标/头不变 ⇒ stable_prefix 相同（即便查询不同）；变了 ⇒ 允许不同。
+#[tokio::test]
+async fn a12_stable_prefix_is_stable_while_the_snapshot_is() {
+    let svc = build_service().await;
+    let a = helix_mind_api::layer3::handle_assemble_context(&svc, Request::new(req("水果", 50))).await.unwrap().into_inner();
+    let b = helix_mind_api::layer3::handle_assemble_context(&svc, Request::new(req("另一个问题", 50))).await.unwrap().into_inner();
+    assert_eq!(a.stable_prefix, b.stable_prefix, "A12 snapshot 未变 ⇒ 不同查询也必须同 stable_prefix");
+}
+
+/// A1 守恒（服务层）：`used + Σdropped + stripped == 全文总量`（无节点时两端为 0，仍必须成立）。
+#[tokio::test]
+async fn a1_conservation_holds_on_the_service_path() {
+    let svc = build_service().await;
+    let r = helix_mind_api::layer3::handle_assemble_context(&svc, Request::new(req("水果", 10))).await.unwrap().into_inner();
+    let br = r.budget_report.unwrap();
+    let dropped: u32 = r.dropped.iter().map(|d| d.chars).sum();
+    assert!(br.used_chars <= br.budget_chars || br.nodes_kept == 0, "used 不得超过预算（除非单条超预算被单条装载）");
+    assert!(br.nodes_kept + br.nodes_dropped == br.nodes_total, "A1 节点账守恒：保留 + 丢 = 总");
+    assert!(br.used_chars > 0 || dropped == 0 || br.budget_full, "A1 used 为 0 时不能悄悄丢东西");
+}

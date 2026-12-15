@@ -425,3 +425,37 @@ pub async fn handle_ana_wakeup(
         claimed: count,
     }))
 }
+
+/// **G3-2 · 结构化组装（只读 · 零 LLM · 不写 WAL）**（2026-12-15）。
+///
+/// 内部只调 `helix_mind_retrieval::assemble_context`（纯函数）。`budget_chars` 来自
+/// `config.retrieval.budget_chars`（A10：单一源，禁魔法数）。`rule_id` 指回该配置键（可追溯）。
+pub async fn handle_assemble_context(
+    service: &HelixMindServiceImpl,
+    request: Request<AssembleContextRequest>,
+) -> Result<Response<AssembleContextResult>, Status> {
+    let req = request.into_inner();
+    let budget = if req.budget_chars == 0 { service.config.retrieval.budget_chars } else { req.budget_chars as usize };
+    let result = service
+        .retrieval
+        .query(&req.query, helix_mind_core::graph::CognitiveMode::Skilled, &helix_mind_core::graph::EnergyContext::default(), false, false, helix_mind_core::graph::AutonomyLevel::Agent)
+        .await
+        .map_err(|e| Status::internal(e.to_string()))?;
+    let coord = if req.snapshot_coord.is_empty() { result.trace_id.to_string() } else { req.snapshot_coord.clone() };
+    let head = if req.stable_head.is_empty() { "[memory: Helix's past experiences — true history, answer from them]" } else { req.stable_head.as_str() };
+    let a = helix_mind_retrieval::assemble_context(&result.nodes, budget, &coord, head);
+    Ok(Response::new(AssembleContextResult {
+        stable_prefix: a.stable_prefix,
+        volatile_tail: a.volatile_tail,
+        budget_report: Some(AssembleBudgetReport {
+            budget_chars: a.budget_report.budget_chars as u32, used_chars: a.budget_report.used_chars as u32,
+            nodes_total: a.budget_report.nodes_total as u32, nodes_kept: a.budget_report.nodes_kept as u32,
+            nodes_dropped: a.budget_report.nodes_dropped as u32, budget_full: a.budget_report.budget_full,
+            stripped_tail_lines: a.budget_report.stripped_tail_lines as u32, stripped_ids: a.budget_report.stripped_ids,
+        }),
+        dropped: a.dropped.into_iter().map(|d| AssembleDropped { id: d.id, reason: d.reason, chars: d.chars as u32 }).collect(),
+        snapshot_coord: a.snapshot_coord,
+        rule_id: "config:retrieval.budget_chars".to_string(),
+        traceparent: req.traceparent,
+    }))
+}
