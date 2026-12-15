@@ -326,3 +326,27 @@ let experience = n.content.split("\nCycle").next().unwrap_or(&n.content);
 **一次真跑读数**（1 条查询，`/tmp/g1/events4`）：`tail_stripped_nodes=24 · tail_stripped_lines=36 · budget_full=false · total_chars=2241 · injected_chars=729` ⇒ 守恒 `729 + 1512 = 2241` ✓。
 
 **下一步**：(b) G3 代码改动（卸 O-5 盲折叠）——现在能用这份读数量化"卸了盲折叠后节点级截断读数不变"。
+
+## 补 15 · (b) G3 的前置**不在**：Mind 结构化组装与二段出口都还没实装（2026-12-15 · 只读核查）
+
+按已签 G3 的动作逐条核了现状（只读 grep 两仓）：
+
+| G3 动作 | 现状 | 证据 |
+|---|---|---|
+| 身体退回「拿 **Mind 结构化组装结果**送 LLM」 | **不存在**：`stable_prefix` / `volatile_tail` / `budget_report` / `dropped[]` 在 helix-mind 里 **0 命中** | `grep -rn "stable_prefix\|volatile_tail\|budget_report" helix-mind/crates` → 无 |
+| 「保留 **二段出口 `NeedArbitration`**」 | **两仓都没有**（0 命中）⇒ 没有"可保留"的东西 | `grep -rn NeedArbitration helix-mind anaphase-helix` → 无 |
+| 「卸掉 O-5 盲折叠折叠逻辑」 | 可做（`reasoning.rs:157-171`）；但**它同时是唯一的注入路径** ⇒ 卸掉后 Helix 提示里**完全没有记忆** | 见补 1/补 12 |
+| Mind 内 LLM 调用恒 0 | 未核（需要先有"Mind 侧决策路径"才有"恒 0"可言） | — |
+
+**结论（不擅自动）**：**G3 不能作为一个编辑做完**。
+- 卸 O-5 折叠 = 把 anaphase 的注入整个关掉；而接替它的「Mind 结构化组装」**还不存在** ⇒ 现在卸 = Helix 上下文里**没有记忆**（产品级功能回退）；
+- 「保留二段出口」无从"保留"（没有实现）⇒ 判据「二段出口存在性可红」今天无法成立；
+- 所以 (b) 实际包含**两件新东西**：① Mind 侧结构化组装（stable_prefix / volatile_tail / budget_report / dropped[]）② 二段出口 `NeedArbitration`；
+  这两件**超出"改一处"**，属新功能，需要 owner 另给范围（不是 G3 签字能自动推出的）。
+
+**给 owner 的三条选项（我不替选）**
+- **G3-1（只关不建）**：立刻把 anaphase 的注入关掉（`memory_inject_chars` 默认 0 或删 fold 调用），接受"提示里暂时没有记忆"；
+- **G3-2（先建后关）**：先在 Mind 做最小结构化组装（`budget_report`/`dropped[]` 形状 + 谁组装），再卸 O-5；
+- **G3-3（分期）**：先做 Mind 侧只读组装 + 判据，anaphase 侧仍保留折叠但**改成"用 Mind 给的结果"**（若 Mind 不给则 `budget_full=false, injected=0` 并具名）。
+
+**同时**：`(a)` 的 fold_report 已就位、`(b)` 未动一行代码；`(c)` 仍待 (b) 后裁。
