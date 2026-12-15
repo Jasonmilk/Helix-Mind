@@ -455,3 +455,9 @@ helix-mind ff79246 后本轮再追加一条（见下）
 
 **Cellrix 侧已知具名缺口（不阻塞）**：App 级几何读数（`chat_geometry_agrees_in_the_fixture` 已 ignore）、
 `process_max_rows` 作用到思考块的规则（需带活跃轮次的部件级夹具）。
+
+**落地后的 Cellrix 待办（防腐笔记，已在 Cellrix 仓内）**
+`Cellrix/docs/decisions/after-helixmind-lands.md` —— 触发条件、要改的三处协议位置（含 `snapshot.rs:99`
+构造函数 `E0063` 那条）、接入的唯一入口、四条判据怎么翻面、拆 S1 的顺序、**同构棘轮基线要跟着降**、
+以及"别做的四件事"（不恢复直读镜像 / 不 grep Helix-Mind 内部形状 / 不升 `SAP_VERSION` / 不把
+`[chat:unprojected]` 改成空白）。Helix-Mind 侧开工时照它核对即可，不必重新量。
