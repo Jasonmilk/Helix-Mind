@@ -1,5 +1,10 @@
 # 提议：conversation 写方的最小接口（待 owner 签 · 2026-12-16）
 
+> **已被取代（2026-12-17）**：owner 同意 A 后又引入 lodestone 对话方式；
+> 只做 raw append/tail 的形态不再够用。见
+> [`CONCLUSION-lodestone-conversation-2026-12-17.md`](CONCLUSION-lodestone-conversation-2026-12-17.md)。
+> 本文件保留为提议历史，**不要照此直接开工**。
+
 ## 0. 现在缺什么（机器事实）
 
 - owner 已确认写方 **A**：内容由 Mind 写，anaphase 只原样转运。
