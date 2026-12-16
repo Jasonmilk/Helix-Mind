@@ -61,3 +61,27 @@
   已把工具描述改得更明确：“要读状态、概览必须用 `op=read`，不要用 `op=list`”；
   需下一轮真跑复核（此处不把改文案当已验证）。
 - 事件：`/tmp/lode-live-20261217/events2/run-d0aa51eec669cf26-p006b22d163000002.events.jsonl`
+
+## Agnes 3.0 flash 复核（2026-12-17 02:11–02:15 CST，免费上游）
+
+用户提示 3B 可能坑了我们，改用 Agnes 的 flash 免费模型（经 FlowModus 免费供应商 key；
+临时目录 `/tmp/lode-live-agnes-20261217` / `reasoning_model="agnes-3.0-flash"`，
+没有 llama-swap；服务：Tentacle + Helix-Mind + Anaphase）。实际读数：
+
+- **8 步给定计划**（同一份 JSON plan，只是卡片换成 `sessions/agnes-20261217.md`）：
+  `job_id=run-2113556666485284`，`model=agnes-3.0-flash`，`tool/call=8`，
+  `tool/result ok=8`，`verdict=Met`，`success=true`，5.1s；指针
+  `agnes-topic → agnes-slice`、`self_sign` 等 journal 正确。**与 3B 的给定计划结果一致。**
+- **自然语言读取探针**（“读取 … 的 lodes 概览，再回答片 agnes-slice 状态”）：
+  `job_id=run-991129add6844919`：**这次真的调了 `op=read depth=lodes`**
+  （3B 当时错调了 `list`）；结果里 `agnes slice [aligned]` 真实出现。回复是原始工具 JSON，
+  没按“一句中文”转述，但读对了。`verdict=Met`、`success=true`。
+- **自由目标整链**（只给目标、给步骤，不给 JSON）：`job_id=run-2e0c6289deed797d`
+  模型只发了第一步 `add_lode open-topic`，然后自己说“无法在一个回答里把后续步骤全部执行完”；
+  `success=true`（因为那一步工具 ok）。继续一句“继续”后 `job_id=run-7b3003850514bafb`
+  只调了 `list`，仍没把剩余步骤做完。
+  ⇒ **agnes 比 3B 更会按提示选对 read；但“自主一发完成整链”仍未成立**；
+  并且 `success=true` 仍只表示本轮工具执行通过，不等于目标完成。
+
+证据（临时，服务已停止；含 key 的临时 config 已删除）：
+`/tmp/lode-live-agnes-20261217/{events,response_plan.json,response_nl.json,response_open.json,response_open2.json}`。
