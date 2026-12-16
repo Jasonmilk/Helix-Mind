@@ -207,22 +207,8 @@ PY
     printf '▸ 轮次：**#%s**（同号两次=重复/零进展 · 跳号=丢报 · 有号缺段=截断）\n' "$_n"
 
     _report_field_debts
-    # ★★ 必出七段【自证】(D15 补丁 · 2026-10-10)：为什么需要它 ——
-    #   实测翻案：评审说"光/倒计时/USAGE 掉了"，而它们**一直在生成器里**；
-    #   掉的是我的**呈现**（每次都 `head -14` 截断后才贴）⇒ **观察者的取景框造出了假缺口**。
-    #   解法：**生成器自报齐不齐** ⇒ 任何残片贴上时**自暴不全**，无需人去比对字段清单。
-      "$([ -f "$ROOT/docs/helixECO/usage/USAGE-candidate-tools.md" ] && echo ✅ || echo —)" \
-      "$([ -f "$ROOT/docs/helixECO/usage/USAGE-candidate-tools.md" ] && echo ✅ || echo —)" \
-      "$([ -f "$ROOT/docs/helixECO/register/KNOWN_ISSUES.md" ] && echo ✅ || echo —)" \
-      "$([ -n "$SNAP" ] && echo ✅ || echo —)" \
-      "$([ -x "$ROOT/../phyt-DNA/tools/ci-matrix.sh" ] && echo ✅ || echo —)" \
-      "$([ -f "$ROOT/docs/helixECO/DEBTS.md" ] && echo ✅ || echo —)"
-      "$([ -f "$ROOT/../phyt-DNA/VISION.md" ] && echo ✅ || echo ★缺)" \
-      "$([ -f "$ROOT/docs/helixECO/usage/USAGE-candidate-tools.md" ] && echo ✅ || echo ★缺)" \
-      "$([ -f "$ROOT/docs/helixECO/usage/USAGE-candidate-tools.md" ] && echo ✅ || echo ★缺)" \
-      "$([ -f "$ROOT/docs/helixECO/register/KNOWN_ISSUES.md" ] && echo ✅ || echo ★缺)" \
-      "$([ -f "$SNAP" ] && echo ✅ || echo ★缺)" \
-      "$([ -x "$ROOT/../phyt-DNA/tools/ci-matrix.sh" ] && echo ✅ || echo ★缺)"
+    # 七段存在性自证由分支末尾的【派生自证】承担（读 _HEADSELF 逐段核对）。
+    # 手打 printf 在 5d0c1f4 迁走时已撤除；这组旧参数行是遗留死代码（会执行成 command not found）⇒ 删除。
     if [ -x "$ROOT/../phyt-DNA/tools/ci-matrix.sh" ]; then
       echo
       if ! bash "$ROOT/../phyt-DNA/tools/ci-matrix.sh"; then
