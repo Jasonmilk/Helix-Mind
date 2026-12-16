@@ -37,3 +37,8 @@
    `LodestoneRead` / `LodestoneApply`；tool call 仍走 `tool/call`/`tool/result`。
 2. 再让 Helix 实际读 L0/L1/L2 → absorb → converge → self_sign → move_pointer 一条真链。
 3. 之后再谈门槛阈值、长期主题卡、跨会话目录；接口已经按 card id/path 泛化。
+
+> **同日第二刀（anaphase）**：vendored proto 已同步 3 个 RPC，`MemoryAdapter::lodestone`
+> 与 `Pipeline` 的 `lodestone` builtin 已接；记录见
+> `anaphase-helix/docs/observations/lodestone-tool-wiring-2026-12-17.md`。
+> 以上“未改 anaphase”只指第一刀当时；真实 Mind→Tentacle 端到端仍未跑。
