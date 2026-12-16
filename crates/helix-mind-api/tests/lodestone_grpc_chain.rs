@@ -133,7 +133,8 @@ async fn real_grpc_lodestone_chain_converges_self_signs_and_moves_pointer() {
     let mut req = apply("absorb");
     req.slug = slice_handle.clone();
     req.text = "accepted revision: add salt\n".into();
-    client.lodestone_apply(req).await.unwrap();
+    let absorbed = client.lodestone_apply(req).await.unwrap().into_inner();
+    assert_eq!(absorbed.accepted_revisions, 1);
     let mut req = apply("converge");
     req.slug = slice_handle.clone();
     client.lodestone_apply(req).await.unwrap();

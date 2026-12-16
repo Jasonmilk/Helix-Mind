@@ -63,6 +63,8 @@ pub struct LodestoneApplyOutcome {
     pub slug: String,
     /// Short handle (e.g. @r3) for the resolved lode.
     pub handle: String,
+    /// Accepted `absorb` revisions recorded for this lode (journal-derived cue).
+    pub accepted_revisions: u64,
 }
 
 /// One apply request. `op` is one of add_lode / absorb / converge / self_sign /
@@ -221,6 +223,19 @@ impl LodestoneStore {
             .and_then(|x| x.as_str())
             .map(|s| s.to_string())
             .ok_or_else(|| LodestoneError::Io(format!("handle {input} has no slug")))
+    }
+
+    fn count_revisions(&self, card: &str, slug: &str) -> u64 {
+        fs::read_to_string(self.root.join("lodestone-events.jsonl"))
+            .unwrap_or_default()
+            .lines()
+            .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+            .filter(|v| {
+                v.get("kind").and_then(|x| x.as_str()) == Some("absorb")
+                    && v.get("card").and_then(|x| x.as_str()) == Some(card)
+                    && v.get("slug").and_then(|x| x.as_str()) == Some(slug)
+            })
+            .count() as u64
     }
 
     pub fn list_cards(&self) -> Result<Vec<String>, LodestoneError> {
@@ -452,7 +467,7 @@ impl LodestoneStore {
         self.write_text(&path, &text)?;
         let mut event = json!({
             "kind": op,
-            "card": card,
+            "card": card.clone(),
             "slug": effective_slug.clone(),
             "audit": audit,
         });
@@ -464,6 +479,7 @@ impl LodestoneStore {
             event["topic"] = json!(effective_topic);
         }
         let event_seq = self.append_event(&event)?;
+        let accepted_revisions = self.count_revisions(&card, &effective_slug);
         Ok(LodestoneApplyOutcome {
             text,
             audit,
@@ -471,6 +487,7 @@ impl LodestoneStore {
             event_seq,
             slug: effective_slug,
             handle,
+            accepted_revisions,
         })
     }
 }
@@ -588,7 +605,8 @@ mod tests {
         let mut a = r(card, "absorb");
         a.slug = slice.handle.clone();
         a.text = "more".into();
-        s.apply(&a).unwrap();
+        let absorbed = s.apply(&a).unwrap();
+        assert_eq!(absorbed.accepted_revisions, 1, "journal-derived accepted revision cue");
         let lodes = s.read(card, "lodes", None, None).unwrap();
         assert_eq!(lodes.handles.len(), lodes.slugs.len());
         assert!(lodes.handles.contains(&slice.handle));

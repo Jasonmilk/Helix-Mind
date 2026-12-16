@@ -354,6 +354,7 @@ message LodestoneApplyResult {
   uint64 event_seq = 5;
   string slug = 6;                 // resolved slug (the model must not have to parse audit)
   string handle = 7;               // short Mind alias for the resolved lode (e.g. @r3)
+  uint64 accepted_revisions = 8;   // journal-derived accepted absorb count for this lode (cue, not a gate)
 }
 
 // ---------- Service ----------

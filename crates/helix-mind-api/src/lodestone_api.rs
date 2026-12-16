@@ -67,5 +67,6 @@ pub async fn handle_apply(
         event_seq: out.event_seq,
         slug: out.slug,
         handle: out.handle,
+        accepted_revisions: out.accepted_revisions,
     }))
 }
