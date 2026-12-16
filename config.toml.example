@@ -20,6 +20,7 @@ parquet_dir = "./data/parquet"
 deep_cold_dir = "./data/deep_cold"
 human_view_dir = "./data/human_views"
 human_view_max_size_mb = 10
+lodestone_dir = "./data/lodestone"
 topology_max_nodes = 500000
 l3_merge_similarity_threshold = 0.95
 vector_similarity_threshold = 0.85

@@ -315,6 +315,41 @@ message ArbitrationResult {
   string traceparent = 5;
 }
 
+// ---------- Lodestone cards (minimal tool contract, 2026-12-17) ----------
+// A card is one Lodestone document addressed by a stable relative path.
+// Pointer / signer / operation audit live in the Mind side journal, OUTSIDE
+// the Lodestone document. Helix signs its own aligned state; a human co-sign
+// is a separate action path (not this first slice).
+message LodestoneListRequest {}
+message LodestoneListResult { repeated string cards = 1; }
+message LodestoneReadRequest {
+  string card = 1;                 // relative .md path, e.g. sessions/coffee.md
+  string level = 2;                // l0 | l1 | l2
+  string slug = 3;                 // required for l1/l2
+  string anchor = 4;               // optional l2 sub-heading anchor
+}
+message LodestoneReadResult {
+  string text = 1;
+  repeated string diagnostics = 2;
+}
+message LodestoneApplyRequest {
+  string card = 1;
+  string op = 2;                   // add_lode | absorb | converge | self_sign | compress | move_pointer
+  string slug = 3;
+  string title = 4;                // add_lode only
+  string text = 5;                 // body / fragment / summary
+  string topic = 6;                // move_pointer only
+  string signer = 7;               // self_sign only; empty = helix
+  string reason = 8;               // self_sign only
+}
+message LodestoneApplyResult {
+  bool ok = 1;
+  string text = 2;
+  string audit = 3;
+  repeated string diagnostics = 4;
+  uint64 event_seq = 5;
+}
+
 // ---------- Service ----------
 service HelixMind {
   // Layer 1
@@ -337,4 +372,7 @@ service HelixMind {
   rpc SyncHumanView(SyncHumanViewRequest) returns (SyncHumanViewResponse);
   rpc AssembleContext(AssembleContextRequest) returns (AssembleContextResult); // G3-2
   rpc NeedArbitration(ArbitrationRequest) returns (ArbitrationResult); // G3-2 二段出口
+  rpc LodestoneList(LodestoneListRequest) returns (LodestoneListResult); // 2026-12-17
+  rpc LodestoneRead(LodestoneReadRequest) returns (LodestoneReadResult);
+  rpc LodestoneApply(LodestoneApplyRequest) returns (LodestoneApplyResult);
 }

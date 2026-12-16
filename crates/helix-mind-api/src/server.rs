@@ -1,6 +1,7 @@
 use helix_mind_core::config::{ApiConfig, Transport};
 use helix_mind_core::config::Config;
 use helix_mind_storage::StorageEngine;
+use helix_mind_storage::lodestone::LodestoneStore;
 use helix_mind_retrieval::RetrievalEngine;
 use helix_mind_metabolism::MetabolismEngine;
 use helix_mind_cognitive::CognitiveCraft;
@@ -20,6 +21,7 @@ pub struct HelixMindServiceImpl {
     pub federation: Arc<FederationEngine>,
     pub reincarnation: Arc<ReincarnationEngine>,
     pub cognitive: Arc<CognitiveCraft>,
+    pub lodestone: Arc<LodestoneStore>,
 }
 
 impl HelixMindServiceImpl {
@@ -32,6 +34,7 @@ impl HelixMindServiceImpl {
         reincarnation: Arc<ReincarnationEngine>,
         cognitive: Arc<CognitiveCraft>,
     ) -> Self {
+        let lodestone = Arc::new(LodestoneStore::new(config.storage.lodestone_dir.clone()));
         Self {
             config,
             storage,
@@ -40,6 +43,7 @@ impl HelixMindServiceImpl {
             federation,
             reincarnation,
             cognitive,
+            lodestone,
         }
     }
 }
@@ -153,5 +157,14 @@ impl crate::proto::helix_mind_server::HelixMind for HelixMindServiceImpl {
     }
     async fn need_arbitration(&self, request: Request<ArbitrationRequest>) -> Result<Response<ArbitrationResult>, Status> {
         super::layer3::handle_need_arbitration(self, request).await
+    }
+    async fn lodestone_list(&self, request: Request<LodestoneListRequest>) -> Result<Response<LodestoneListResult>, Status> {
+        super::lodestone_api::handle_list(self, request).await
+    }
+    async fn lodestone_read(&self, request: Request<LodestoneReadRequest>) -> Result<Response<LodestoneReadResult>, Status> {
+        super::lodestone_api::handle_read(self, request).await
+    }
+    async fn lodestone_apply(&self, request: Request<LodestoneApplyRequest>) -> Result<Response<LodestoneApplyResult>, Status> {
+        super::lodestone_api::handle_apply(self, request).await
     }
 }

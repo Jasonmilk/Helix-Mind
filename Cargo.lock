@@ -1111,6 +1111,7 @@ dependencies = [
  "chrono",
  "helix-mind-core",
  "helix-mind-wal",
+ "mddag",
  "moka",
  "parquet",
  "petgraph",
@@ -1597,6 +1598,11 @@ name = "matchit"
 version = "0.7.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0e7465ac9959cc2b1404e8e2367b43684a6d13790fe23056cc8c6c5a6b7bcb94"
+
+[[package]]
+name = "mddag"
+version = "2.0.0"
+source = "git+https://github.com/lodestone-protocol/lodestone-md?rev=b1206df2ecc3ba40d30df1df44adb33ce5143b96#b1206df2ecc3ba40d30df1df44adb33ce5143b96"
 
 [[package]]
 name = "memchr"

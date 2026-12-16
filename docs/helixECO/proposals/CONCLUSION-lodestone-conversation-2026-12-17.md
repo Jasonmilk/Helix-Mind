@@ -6,6 +6,8 @@
 >
 > 本结论**取代** `PROPOSAL-conversation-writer-2026-12-16.md` 里“只做 raw append/tail”的形态。
 > 写方 **A 仍然成立**：Mind 写内容，anaphase 原样转运；A 的落点扩为“记录 / 当前态”两条线。
+>
+> **第一刀实现记录（2026-12-17）**：`docs/helixECO/observations/2026-12-17/lodestone-tool-first-slice.md`
 
 ## 1. 定下来的形状
 

@@ -6,6 +6,7 @@ pub mod sleep_review;
 pub mod alarm;
 pub mod health;
 pub mod middleware;
+pub mod lodestone_api;
 
 // Generated proto code — exposed as crate::proto
 pub mod proto {

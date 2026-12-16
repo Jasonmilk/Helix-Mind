@@ -9,6 +9,7 @@ pub mod codec;
 pub mod engine;
 pub mod fts;
 pub mod wal_projector;
+pub mod lodestone;
 
 use helix_mind_core::config::StorageConfig;
 use fts::FtsCommand;

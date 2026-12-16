@@ -23,6 +23,7 @@ async fn create_test_storage() -> Arc<StorageEngine> {
         sqlite_path: base.clone(),
         human_view_dir: format!("{base}.human_view"),
         human_view_max_size_mb: 1,
+        lodestone_dir: format!("{base}.lodestone"),
         node_cache_capacity: 100,
         deep_cold_dir: format!("{base}.deep_cold"),
         deferred_write_interval_sec: 60,

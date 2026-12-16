@@ -128,6 +128,9 @@ pub struct StorageConfig {
     pub human_view_dir: String,
     #[serde(default = "default_human_view_max_size_mb")]
     pub human_view_max_size_mb: u64,
+    /// Lodestone card store (relative paths; cards addressed by card id/path).
+    #[serde(default = "default_lodestone_dir")]
+    pub lodestone_dir: String,
     #[serde(default = "default_topology_max_nodes")]
     pub topology_max_nodes: usize,
     #[serde(default = "default_l3_merge_similarity")]
@@ -155,6 +158,7 @@ impl Default for StorageConfig {
             deep_cold_dir: default_deep_cold_dir(),
             human_view_dir: default_human_view_dir(),
             human_view_max_size_mb: default_human_view_max_size_mb(),
+            lodestone_dir: default_lodestone_dir(),
             topology_max_nodes: default_topology_max_nodes(),
             l3_merge_similarity_threshold: default_l3_merge_similarity(),
             vector_similarity_threshold: default_vector_similarity(),
@@ -417,6 +421,7 @@ fn default_wal_dir() -> String { "./data/wal".into() }
 fn default_parquet_dir() -> String { "./data/parquet".into() }
 fn default_deep_cold_dir() -> String { "./data/deep_cold".into() }
 fn default_human_view_dir() -> String { "./data/human_views".into() }
+fn default_lodestone_dir() -> String { "./data/lodestone".into() }
 fn default_human_view_max_size_mb() -> u64 { 10 }
 fn default_topology_max_nodes() -> usize { 500_000 }
 fn default_l3_merge_similarity() -> f64 { 0.95 }
@@ -516,6 +521,7 @@ impl Config {
         dirs.push(std::path::Path::new(&self.storage.parquet_dir).to_path_buf());
         dirs.push(std::path::Path::new(&self.storage.deep_cold_dir).to_path_buf());
         dirs.push(std::path::Path::new(&self.storage.human_view_dir).to_path_buf());
+        dirs.push(std::path::Path::new(&self.storage.lodestone_dir).to_path_buf());
 
         // Federation parents.
         dirs.push(std::path::Path::new(&self.federation.outgoing_dir).to_path_buf());
