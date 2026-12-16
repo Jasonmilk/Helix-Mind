@@ -43,7 +43,7 @@
 | 6 | **短引用的边界** | 只有 lode `@rN`；card 路径仍需写；time+DAG 的边/事件 id 仍未接。 | card handle、边/事件 handle 若要加，继续用 Mind 侧 alias，不改 Lodestone 协议。 |
 | 7 | **人类补签** | `self_sign` 只接受 `signer=helix`；可选的人类补签没有 action path。 | 人类补签是另一路径，不是 aligned 的前置门；不得伪装人类签名。 |
 | 8 | **真 LLM 验收** | 全在 `/tmp` 的临时运行，非 CI；`success=true` 只意味着工具执行/检查通过，不等于目标完成或答案正确（3B 自然语言探针已抓到反例）。 | 固化成可重复的 live case；区分“给了步骤”“自主计划”“答对”。 |
-| 9 | **工程约束** | 1) mddag git 依赖有一次 GitHub 拉取瞬时失败（重试成功）；2) anaphase `main.rs` 与 `run_cycle/mod.rs` 行预算到顶。 | 依赖要有可复现兜底；下一步续接预算需守 `cycle_cap`/事件流边界。 |
+| 9 | **工程约束** | 1) mddag git 依赖有一次 GitHub 拉取瞬时失败（重试成功）；2) anaphase 行预算到顶；3) 自动接续已无默认轮数上限（owner 纠正），但预算/取消/无进展刹车还没做。 | 依赖要有可复现兜底；补按需预算与显式刹车（不用隐藏常数）；事件流边界仍需收口。 |
 
 ## 建议的下一步顺序
 

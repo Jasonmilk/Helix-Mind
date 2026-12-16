@@ -22,7 +22,8 @@
 - `anaphase-helix/src/run_cycle/mod.rs` 新增 `AgentLoop::run_cycle_continued(input)`：
   先跑一个正常 period；若该轮真的用过工具（`context.calls` 非空），把
   到目前为止的工具结果（`evidence.tool/ok/data`）与原始目标拼进**下一条 user 输入**，
-  再跑一个 period；最多 `cycle_cap` 个 period。
+  再跑一个 period；**直到无工具调用自然停止**。**默认不设固定轮数上限**
+  （owner 2026-12-17 纠正：`cycle_cap=7` 是拍脑袋常数，不能拿来做自动接续的天花板）。
 - 每次续接前清 `context.calls`（判断“这一轮有没有调工具”，不能拿上一轮遗留值）；
   `session_events=None` 让 `run_cycle` 为新 period 开新的事件流。
 - `/v1/chat` 的 JSON 与 SSE 两条路径都调用 `run_cycle_continued`；其它调用方继续用
@@ -37,6 +38,9 @@
   `cargo test --all-features --test run_cycle_pipeline continued_loop` → **1 passed**
   （第一轮发 `numbers` 工具，续接轮返回“全部完成”；断言恰好 1 次续接、
   收尾轮后 `context.calls` 为空。）
+- **无默认轮数上限回归**：
+  `continued_loop_has_no_small_default_turn_cap` → passed：伪模型连续 8 轮都要用工具，
+  第 9 轮才收尾；loop 仍能走完（旧的 7 轮 cap 会提前停）。
 - **真 LLM（Agnes 2.5 flash，免费；无手工“继续”）**：
   `/tmp/lode-live-autoloop-20261217`，目标是一句完整的 Lodestone 收敛 prose。
   - `run-3bcc56211cff4c92-p006b22e89a000001`：第 1 轮，2 个 `add_lode`（2/2 ok）→ loop 自动续。
@@ -52,7 +56,9 @@
 - **period 身份**：续接每次都是新的 period（新的 period id；续接的 user 输入不同，
   `derive_job_id` 也会不同）。`/v1/chat` 返回的外层 `job_id` 仍是原始输入的 job_id，
   `period_id` 是最后一轮。这个血缘/恢复规则需在 UI/账里明确；本轮未改身份协议。
-- `cycle_cap`（默认 7）现在是自动轮数上限；到顶的停止和“完成”要能区分（当前只有 loop
-  结束后最后一个周期 outcome）。
+- **不再用 `cycle_cap` 当自动接续上限**。停止条件是“这一轮没有工具调用”；安全边界
+  应是用户取消 / 预算 / 显式运维刹车，而不是隐藏的小常数（对照：OpenAI Agents SDK
+  新 runtime 默认 `max_turns=None`；LangGraph 默认递归上限 10,007，而不是 7）。
+  目前还没有做基于 token/时长/无进展的预算刹车——这比假装 7 轮足够更诚实，但下一步要补。
 - 真 LLM 仍是**给步骤**的半自主；自动接续解决的是“一轮结果出来后继续”，不是选择目标。
 - live 证据仍不在 CI（确定性回归测试在 CI）。
