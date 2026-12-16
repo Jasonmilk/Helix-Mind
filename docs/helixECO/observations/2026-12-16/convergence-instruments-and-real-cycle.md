@@ -136,3 +136,19 @@ cd phyt-DNA && bash tools/ci-matrix.sh
 ---
 
 *本文件只记录读数与修复；不替代任何人的签字。*
+
+---
+
+## 补 · 2026-12-16 owner 签收/裁决（append-only）
+
+> **授权**：owner（园丁）· 2026-12-16（Asia/Shanghai）· 原文：「我接受你的建议!签!」
+> **已签/已裁**：L2 证轨接入闭合（C-088）；D3 对照按「6 项逐条有交代，缺项具名」收口（C-089，`unselected_reason` 保持具名缺口、不补模型自述）；一屏口径改为「fail=0 ∧ unmeas=0 ∧ 未闭合段=0，且签收读 queue」（C-090）；`conversation` 方向接受（先尾窗 + 水位/`has_more`，写方归 Mind，写方归属的语义确认见后续工作记录）；K15 选 A；K14 先让截断可见；M7 条件 3 轴②按轻口径认。
+> **未签（不代签）**：`web/` 终局验收；写方归属的语义确认（"身体不得传" vs 传输转发）见后续工作记录。
+
+**落地文件**：
+- `execution-queue.md`：删除 L2 / D3 行；`web/` 依赖改为「D3 已闭（C-089）；终局验收待 owner 签」；顶部签收账改为 queue（11-20 裁定）；新增 owner 裁决块。
+- `consensus-ledger.md`：新增 C-088（L2 闭合）、C-089（D3 收口）、C-090（一屏口径）。
+- `tools/convergence-screen.sh`：未闭合段 >0 计入 fail；④ 读 queue、`signoff.toml` 标历史快照；终局文案区分「未闭合段 N 项」。
+- `center/SESSION-DAG-IS-THE-CENTER.md`：M7 条件 3 轴②的轻口径 owner 注记。
+
+**修后一屏读数（2026-12-16T14:18Z）**：未闭合段 **1 项（`web/`）** · 7 仓 dirty=0 · 证轨 D1/D2 OK · 证轨 D3 OK · docgen OK · `SIGNOFF(queue) ★ 未签` · `SIGNOFF(历史) signoff.toml gardener 2026-11-03（历史快照）` · **rc=1，分项判定 ★ 未达标（未闭合段 1 项）**。L2 已签、D3 已按新口径收口；`web/` 的终局验收不自签。
