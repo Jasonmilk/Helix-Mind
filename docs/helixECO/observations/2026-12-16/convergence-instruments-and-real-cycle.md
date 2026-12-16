@@ -152,3 +152,13 @@ cd phyt-DNA && bash tools/ci-matrix.sh
 - `center/SESSION-DAG-IS-THE-CENTER.md`：M7 条件 3 轴②的轻口径 owner 注记。
 
 **修后一屏读数（2026-12-16T14:18Z）**：未闭合段 **1 项（`web/`）** · 7 仓 dirty=0 · 证轨 D1/D2 OK · 证轨 D3 OK · docgen OK · `SIGNOFF(queue) ★ 未签` · `SIGNOFF(历史) signoff.toml gardener 2026-11-03（历史快照）` · **rc=1，分项判定 ★ 未达标（未闭合段 1 项）**。L2 已签、D3 已按新口径收口；`web/` 的终局验收不自签。
+
+---
+
+## 补 2 · 2026-12-16 22:37 owner 补签 `web/` + 确认写方 A（append-only）
+
+> **授权**：owner（园丁）· 2026-12-16（Asia/Shanghai）· 原文：「1. 签web! 2. 接受推荐A! 其它按照你的建议来!」
+> **落地**：`web/` 行删除；队列 mark「三项全部闭合」+「合拢签收」（owner 2026-12-16）；台账 C-091。
+> **写方 A 确认**：`conversation` 由 Mind 写内容，anaphase 原样转运（不代写、不代决）；协议字段仍按「可选 + 尾窗 + 水位/`has_more`」推进（实施未做，归 queue）。
+> **本机一屏读数（22:37Z 后）**：**rc=0** · 未闭合段 0 项（全部闭合）· 7 仓 dirty=0 · 证轨 D1/D2 OK · D3 OK · docgen OK · `SIGNOFF(queue)` = owner 合拢签收 · `SIGNOFF(历史)` = signoff.toml gardener 2026-11-03（历史快照）· 分项判定 = 达标（可判；未闭合段 0；合拢结论由 queue 签收，屏不自签）。
+> 注：`/tmp/l2` 的证轨证据仍是临时目录；清理后需按 §5 重跑，不能把这次 rc=0 当永久绿。
