@@ -320,13 +320,15 @@ message ArbitrationResult {
 // Pointer / signer / operation audit live in the Mind side journal, OUTSIDE
 // the Lodestone document. Helix signs its own aligned state; a human co-sign
 // is a separate action path (not this first slice).
+// Read depth uses the Lodestone CLI names (lodes/lode/body); it is NOT the
+// Helix-Mind memory stack L0/L1/L2/L3 (gene lock/self-portrait/knowledge/episodes).
 message LodestoneListRequest {}
 message LodestoneListResult { repeated string cards = 1; }
 message LodestoneReadRequest {
   string card = 1;                 // relative .md path, e.g. sessions/coffee.md
-  string level = 2;                // l0 | l1 | l2
-  string slug = 3;                 // required for l1/l2
-  string anchor = 4;               // optional l2 sub-heading anchor
+  string depth = 2;                // lodes | lode | body (NOT Helix L0/L1/L2)
+  string slug = 3;                 // required for lode/body
+  string anchor = 4;               // optional body sub-heading anchor
 }
 message LodestoneReadResult {
   string text = 1;

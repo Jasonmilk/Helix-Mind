@@ -31,7 +31,7 @@ pub async fn handle_read(
     let anchor = (!req.anchor.is_empty()).then_some(req.anchor.as_str());
     let out = service
         .lodestone
-        .read(&req.card, &req.level, slug, anchor)
+        .read(&req.card, &req.depth, slug, anchor)
         .map_err(to_status)?;
     Ok(Response::new(LodestoneReadResult {
         text: out.text,

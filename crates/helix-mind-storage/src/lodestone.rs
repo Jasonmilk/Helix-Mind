@@ -189,30 +189,32 @@ impl LodestoneStore {
         Ok(out)
     }
 
+    // `depth` is the Lodestone CLI vocabulary (lodes/lode/body), NOT Helix's
+    // memory layers L0-L3. The two namespaces deliberately do not overlap.
     pub fn read(
         &self,
         card: &str,
-        level: &str,
+        depth: &str,
         slug: Option<&str>,
         anchor: Option<&str>,
     ) -> Result<LodestoneReadOutcome, LodestoneError> {
         let _g = self.lock();
         let (_, text) = self.read_card(card)?;
         let doc = scan(&text);
-        let level = level.trim().to_ascii_lowercase();
-        let out = match level.as_str() {
-            "l0" => project::l0(&doc),
-            "l1" => {
-                let slug = slug.ok_or_else(|| LodestoneError::Invalid("l1 needs slug".into()))?;
+        let depth = depth.trim().to_ascii_lowercase();
+        let out = match depth.as_str() {
+            "lodes" => project::l0(&doc),
+            "lode" => {
+                let slug = slug.ok_or_else(|| LodestoneError::Invalid("lode needs slug".into()))?;
                 project::l1(&doc, slug)
                     .ok_or_else(|| LodestoneError::NotFound(format!("lode not found: {slug}")))?
             }
-            "l2" => {
-                let slug = slug.ok_or_else(|| LodestoneError::Invalid("l2 needs slug".into()))?;
+            "body" => {
+                let slug = slug.ok_or_else(|| LodestoneError::Invalid("body needs slug".into()))?;
                 project::l2(&doc, slug, anchor)
                     .ok_or_else(|| LodestoneError::NotFound(format!("lode or anchor not found: {slug}")))?
             }
-            other => return Err(LodestoneError::Invalid(format!("unknown level: {other}"))),
+            other => return Err(LodestoneError::Invalid(format!("unknown read depth: {other} (use lodes|lode|body)"))),
         };
         Ok(LodestoneReadOutcome { text: out, diagnostics: diag_strings(&doc) })
     }
@@ -415,8 +417,8 @@ mod tests {
         s.apply(&a).unwrap();
         let slice = slugify("片A 先炒蛋还是先炒番茄").unwrap();
 
-        let l0 = s.read(card, "l0", None, None).unwrap().text;
-        assert!(l0.contains("片A 先炒蛋还是先炒番茄  [draft]"), "{l0}");
+        let lodes = s.read(card, "lodes", None, None).unwrap().text;
+        assert!(lodes.contains("片A 先炒蛋还是先炒番茄  [draft]"), "{lodes}");
 
         // self_sign cannot skip converged.
         let mut sign_draft = r(card, "self_sign");
@@ -429,8 +431,8 @@ mod tests {
         converge.slug = slice.clone();
         s.apply(&converge).unwrap();
         s.apply(&sign_draft).unwrap();
-        let l0 = s.read(card, "l0", None, None).unwrap().text;
-        assert!(l0.contains("片A 先炒蛋还是先炒番茄  [aligned]"), "{l0}");
+        let lodes = s.read(card, "lodes", None, None).unwrap().text;
+        assert!(lodes.contains("片A 先炒蛋还是先炒番茄  [aligned]"), "{lodes}");
         let events = fs::read_to_string(dir.join("lodestone-events.jsonl")).unwrap();
         assert!(events.contains("\"kind\":\"self_sign\""), "{events}");
         assert!(events.contains("\"signer\":\"helix\""), "{events}");
@@ -439,8 +441,8 @@ mod tests {
         compress.slug = slice.clone();
         compress.text = "先炒蛋，番茄后下。".into();
         s.apply(&compress).unwrap();
-        let l1 = s.read(card, "l1", Some(&slice), None).unwrap().text;
-        assert!(l1.contains("summary: 先炒蛋，番茄后下。"), "{l1}");
+        let lode = s.read(card, "lode", Some(&slice), None).unwrap().text;
+        assert!(lode.contains("summary: 先炒蛋，番茄后下。"), "{lode}");
 
         let mut pp = r(card, "move_pointer");
         pp.topic = topic.clone();
@@ -450,8 +452,8 @@ mod tests {
         assert_eq!(pointers[card][topic], json!(slice));
         assert_eq!(s.list_cards().unwrap(), vec![card.to_string()]);
 
-        let l2 = s.read(card, "l2", Some(&slice), None).unwrap().text;
-        assert!(l2.contains("[全文]"), "{l2}");
+        let body = s.read(card, "body", Some(&slice), None).unwrap().text;
+        assert!(body.contains("[全文]"), "{body}");
         let _ = fs::remove_dir_all(&dir);
     }
 
@@ -474,7 +476,7 @@ mod tests {
         let mut bad = r("../escape.md", "add_lode");
         bad.title = "x".into();
         assert!(matches!(s.apply(&bad), Err(LodestoneError::Invalid(_))));
-        assert!(matches!(s.read("sessions/missing.md", "l0", None, None), Err(LodestoneError::NotFound(_))));
+        assert!(matches!(s.read("sessions/missing.md", "lodes", None, None), Err(LodestoneError::NotFound(_))));
         let _ = fs::remove_dir_all(&dir);
     }
 }

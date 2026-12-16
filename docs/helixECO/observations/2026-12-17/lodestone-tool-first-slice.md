@@ -8,7 +8,8 @@
 - `crates/helix-mind-storage/src/lodestone.rs`（新）：
   - 卡 = 相对 `.md` 路径（稳定 id/path，拒绝 `..`/绝对路径）；根目录 `storage.lodestone_dir`；
   - 用 **mddag v2.0-draft 参考实现**（git 依赖，pin 到 `b1206df…`，未改 lodestone 两仓）；
-  - 读：`l0` / `l1` / `l2`（带 diagnostics）；列卡 `list_cards`；
+  - 读：`depth=lodes` / `lode` / `body`（带 diagnostics；**Lodestone 读深，不是 Helix 的
+    L0-L3 记忆层**）；列卡 `list_cards`；
   - 写：`add_lode` / `absorb` / `converge` / `self_sign` / `compress` / `move_pointer`；
   - `self_sign` 只允许 `converged → aligned`；`signer` 缺省/只接受 `helix`（人类补签是以后另一条 action path，
     防止模型伪造 human 签名）；成功会写一个 **`lodestone-events.jsonl` 事件**（含 signer/reason）；
@@ -35,7 +36,7 @@
 
 1. 同步 anaphase 的 proto；加一个 builtin（或 tentacle 工具）把 Helix 的 tool call 转到
    `LodestoneRead` / `LodestoneApply`；tool call 仍走 `tool/call`/`tool/result`。
-2. 再让 Helix 实际读 L0/L1/L2 → absorb → converge → self_sign → move_pointer 一条真链。
+2. 再让 Helix 实际读 `lodes`/`lode`/`body` → absorb → converge → self_sign → move_pointer 一条真链。
 3. 之后再谈门槛阈值、长期主题卡、跨会话目录；接口已经按 card id/path 泛化。
 
 > **同日第二刀（anaphase）**：vendored proto 已同步 3 个 RPC，`MemoryAdapter::lodestone`
