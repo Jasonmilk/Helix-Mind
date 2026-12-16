@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # convergence-screen.sh — 合拢验收**一屏**（C-066/C-069）
 #
-# 性质：这不是新工具，是把**已有判据的读数**打成一屏。合拢的定义就是这一屏达标：
-#   一屏读数达标 = 合拢完成；队列尾部项（7 环 READY 之外的事）**不阻塞**合拢。
+# 性质：这不是新工具，是把**已有判据的读数**打成一屏。合拢的判读 = 这一屏达标：
+#   **fail=0 ∧ unmeas=0 ∧ 未闭合段=0**；队列尾部项（7 环 READY 之外的事）**不阻塞**合拢。
+#   签收唯一作数账 = execution-queue（11-20 裁定）；signoff.toml 只作历史快照展示。
 # 已知基线：anaphase 的 K32 两条 caliber 红与 Tuck 的 0 条 forensic 红，**写在这里**，
 #   否则一屏永远带红、判不了"完成"。
 #
@@ -13,6 +14,7 @@ W="$(cd "$(dirname "$0")/../.." && pwd)"     # workspace root
 HERE="$(cd "$(dirname "$0")/.." && pwd)"     # helix-mind
 K="$W/thinking/phyt-DNA的任务编排思路"
 fail=0
+unclosed_n=0
 row(){ printf '  %-30s %s\n' "$1" "$2"; }
 
 echo "═══ 合拢一屏（$(date -u +%Y-%m-%dT%H:%MZ)）════════════════════════════"
@@ -27,14 +29,15 @@ elif ! grep -q '## 当前管道段' "$Q"; then
   row "未闭合段" "★ RED 编排卷里没有「当前管道段」格（判据在，对象不在）"; fail=1
 else
   n=$(grep -c '^| L2 \|^| D3 \|^| `web/`' "$Q")
+  unclosed_n=$n
   if [ "$n" -le 0 ]; then
     # 0 项有两种：真闭合（卷里有闭合标记 + 台账读数）与误删。二者必须可区分。
     if grep -q '三项全部闭合\|全部闭合' "$Q"; then
-      row "未闭合段" "0 项 —— **全部闭合**（已确认；读数见台账 C-086）"
+      row "未闭合段" "0 项 —— **全部闭合**（已确认；读数见台账闭合记录）"
     else
       row "未闭合段" "★ RED 管道段为空且无闭合标记 ⇒ 须人工确认是全闭合还是误删"; fail=1
     fi
-  else row "未闭合段" "$n 项（见 execution-queue.md「当前管道段」，闭合后删行）"; fi
+  else row "未闭合段" "$n 项（见 execution-queue.md「当前管道段」，闭合后删行）"; fail=1; fi
 fi
 
 echo "① 仓状态（head / dirty）"
@@ -122,12 +125,17 @@ echo "③ 两份**不能混**的读数"
 ( cd "$K" && python3 kernel.py --rings queue-rings.json --status 2>/dev/null | grep -E "^ready=|^blocked=" | sed 's/^/  队列（任务）        /' ) || true
 
 echo
-echo "④ 签收（屏不自签：C-069；此段只读 governance/signoff.toml）"
-if grep -qE '^signed *= *true' "$HERE/governance/signoff.toml" 2>/dev/null; then
-  row "SIGNOFF" "$(grep -m1 '^signed_by' "$HERE/governance/signoff.toml" | tr -d ' ' | cut -d= -f2) · $(grep -m1 '^signed_at' "$HERE/governance/signoff.toml" | tr -d ' ' | cut -d= -f2)"
+echo "④ 签收（屏不自签：C-069；唯一作数账 = execution-queue；signoff.toml 仅历史快照）"
+if grep -q '合拢签收' "$Q" 2>/dev/null; then
+  row "SIGNOFF(queue)" "$(grep -m1 '合拢签收' "$Q" | cut -c1-76)"
 else
-  row "SIGNOFF" "★ 未签（分项达标不等于合拢，见 C-069）"
+  row "SIGNOFF(queue)" "★ 未签（queue 无「合拢签收」；分项达标不等于合拢，见 C-069）"
   fail=1
+fi
+if grep -qE '^signed *= *true' "$HERE/governance/signoff.toml" 2>/dev/null; then
+  row "SIGNOFF(历史)" "signoff.toml $(grep -m1 '^signed_by' "$HERE/governance/signoff.toml" | tr -d ' ' | cut -d= -f2) · $(grep -m1 '^signed_at' "$HERE/governance/signoff.toml" | tr -d ' ' | cut -d= -f2)（11-20 裁定：历史快照，不覆盖 queue）"
+else
+  row "SIGNOFF(历史)" "signoff.toml 未签（历史件）"
 fi
 mn=$(grep -m1 '^status *=' "$HERE/governance/signoff.toml" 2>/dev/null | tr -d ' "' | cut -d= -f2)
 mnmode=$(grep -m1 '^mode *=' "$HERE/governance/signoff.toml" 2>/dev/null | tr -d ' "' | cut -d= -f2)
@@ -137,7 +145,11 @@ echo "⑤ 已知基线（不是红，也别读成绿）"
 row "anaphase K32" "实测 ${k32} 条（曾在基线里；现由 ② 行实测，不写死）"
 row "A 组 forensic" "0 条（9→0 靠修好，见 Tuck 的 expected-red）"
 echo
-if [ "$fail" != 0 ]; then echo "── 分项判定: ★ 未达标（rc=1）"; exit 1; fi
+if [ "$fail" != 0 ]; then
+  if [ "$unclosed_n" != 0 ]; then echo "── 分项判定: ★ 未达标（未闭合段 ${unclosed_n} 项；rc=1）"
+  else echo "── 分项判定: ★ 未达标（rc=1）"; fi
+  exit 1
+fi
 if [ "$unmeas" != 0 ]; then echo "── 分项判定: 不可量 $unmeas 项 ⇒ 既不判绿也不判红（rc=2；修好可测性再判）"; exit 2; fi
-echo "── 分项判定: 达标（合拢结论由 governance/signoff.toml 签发，屏不自签 · C-069）"
+echo "── 分项判定: 达标（可判；未闭合段 0；合拢结论由 queue 签收，屏不自签 · C-069）"
 exit 0

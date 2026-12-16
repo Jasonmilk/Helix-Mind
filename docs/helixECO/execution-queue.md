@@ -8,14 +8,14 @@
 
 ⇒ 三者互斥且并集 = 全体。**"已裁未做"过去两边都不装**，所以 11 条裁决只做了 3 条、其余只活在对话里（A4 时效三档已被弄丢过一次）。
 
-> **当前格**：合拢已签（`governance/signoff.toml`）→ HITL 观测/就绪评估态（**不是**实现应答者注册）
+> **当前格**：合拢未完成（未闭合段见表）；签收的唯一作数账 = **本文件**（2026-11-20 裁定），`governance/signoff.toml` 是历史快照（不覆盖 queue）
 > **起跑**：真实任务；撞到不适应 ⇒ 先入册带机械 revisit（记录 ≠ 立刻修）；可逆可观测 ⇒ 当场修带 mutation，不可逆（购买/转账/动历史）⇒ 先验 hazard、不试错
 > **回来判据**：真实授权需求出现 / 某类撞门 ≥50（**前置已落**：hitl 行镜像进落盘流（C-076/C-078）；累计与 cap 边界待真实流量举证）
 > **界面三层（2026-11-05 并入坐标，不新建文件）**：`L1 = Cell-Manifest 索引薄侧栏（不建模板库、默认进最近项目、项目自报即出现）` · `L2 = 选中后才开的 AG-UI additive 出口（只映射真实骨架里有的 RUN_STARTED / TEXT_MESSAGE_* / RUN_FINISHED；metadata **只挂 verdict**（criteria/trace 不进 metadata；验收拆 D1/D2/D3 三层）；CUSTOM 只做自家扩展；TOOL_CALL_* 等到真走工具段的周期再长）` · `L3 = 可删本地偏好（栏宽/展开/最近项目，不写回 manifest 或账本）`。切换属导航层，**不进 AG-UI**（interrupt/resume 是 run 内语义，混用会被客户端误认成对当前 run 的答复）。
 > **脱落触发条件（不是闹钟，是事实）**：任何标了「待脱落」的东西，**触发条件写在自己的死亡证明里**；条件满足 ⇒ 出 `docs/deaths/DEATH-CERT-*.md`（8 字段）+ 留腐殖质 + 写受体，然后才删代码。不满足 ⇒ 坐标里只留一行指针，不预排。
 > **不阻塞**：队尾三条（`risk_tier` 跨仓 · 代码→文档映射 · `upstream-manifest` 空分母）+ 两条依赖人（`EXPECTED-RED` 到期换基线 · signoff 的 successor 阶段）；不新开批，不出现「等你签/等你拍/无法推进」
 
-`last-synced: 2026-11-05`（逐条核过；读数以 §0 三条命令为准，本文件不复述）
+`last-synced: 2026-12-16`（逐条核过；读数以 §0 三条命令为准，本文件不复述）
 
 ## 队列（按依赖排，不按发现顺序）
 
@@ -58,11 +58,20 @@
 
 | 段 | 依赖边 | 闭合判据 |
 |---|---|---|
-| L2 证轨**接入**（接同一条 tape，不新定义） | 无上游阻塞 | **证轨的光（据 Cellrix 文档对齐，2026-11-05）**：① 全历史**白盒**、可查、可审计、**可重放**（`VISION.md:408-410`「既给人类看，也给 Helix 自己看」· 判据：沉淀区/驳回支线如实渲染，不假装完整）② 记的是**抉择**不是调用：案卷四件 = 候选边 / 选中边 / SA-Core 支撑读数 / 未选原因（`ADR-0048:11505`「不是发生了调用，而是选择了什么、以及为什么没成」）③ **同一份 tape 的一个只读 target**，不新增数据源（`ADR-0018:1`「经历与证轨成为同一事件流的两个 target」· `prove_track.js:9-13`「NO data source of its own」——它只是**阶段性形状**，不是定义）④ 删投影 ⇒ 具名 UNMEASURABLE（不是空列表通过）⑤ **展示形制是候选**（泳道时间轴/Span 瀑布），不锁死、不照抄原型 · ⑥ **出口 = 本行的闭合证据（未闭合）**：真上游一轮能产出标准事件 **且** 经证轨可查可重放才算闭合；`src/agui.rs`/`bin/agui` 存在**不算**、桩通路（`model=stub`）**不算**、`schema 快照`替代**不算**、冻结 baseline 对照**不算新提取**。D1 可红可绿✅；D2=替代（不算闭合）；D3=冻结对照（不算新提取）。**★ 2026-11-18 首个全绿周期（verdict=Met）读数齐备**：真上游(coder-3b) → tool/call calc → tool/result ok=true 55ms → exec_ok/answer.delivered 双过 → `verdict=Met` · `success=true` · `hitl allowed_once=1`；同 tape：`bin/agui` 5 条标准事件 · D1/D2 rc=0 · 案卷重放 diff=0。详见 `observations/2026-11-18/first-green-cycle.md`（含复现三条命令与三个真原因）。**闭合仍待园丁签（C-069）** |
-| D3 对照 | 卡在 L2（需要对照物） | **有对象了（2026-11-05）**：`Cellrix/tools/d3_compare.js` 从 `web/assets/prove_track.js` 机检提取对照物（sha 269f2b7e · derived 15/helpers 4/renderers 3），落 `docs/observations/d3-baseline.json`；6 项逐条比较：4 项对得上 + 2 项**具名缺口**（候选选择/重复检测 = tape 未记录）。⇒ D3 未闭合的原因已收敛为「记录面缺字段」，补法走门。★ **D1/D2 已各有能红判据**：D1 删 turn/end ⇒ RED（末条不是 RUN_FINISHED）；D2 metadata 加未钉定键 ⇒ RED。D2 的"钉定 SDK"由 schema 快照 `agui-1.0-min/2026-11-05` **替代（具名，不假装等价）**。反样本：对照表缺失 ⇒ `UNMEASURABLE` rc=4；L2 静默缺项 ⇒ RED rc=1。**冻结声明**：`web/` 已删 ⇒ `--baseline` 现为 `UNMEASURABLE rc=4`，对照物冻结在 `269f2b7e`，**不算"新提取"**（要重新提取必须先恢复 web/，属回滚，需园丁开口） |
-| `web/` **已删待验收**（原「待删」） | 卡在 D3 | **信息面已量（2026-11-05）**：`Cellrix/tools/web_removal_probe.js` 对 web 侧 15 个派生字段逐个查"重建需要哪类 tape 事件"，再与真实 events 的 type 集合对 ⇒ rebuildable 8 · UI 态 7（本就不是 tape 事实）· **缺 tape 来源 0** ⇒ 删 web 只丢渲染代码，不丢信息。反样本：空 events ⇒ UNMEASURABLE(4)；基线缺失 ⇒ UNMEASURABLE(4)。**边界**：信息面读数 0 丢失；**已于 2026-11-05 删除**（`Cellrix 725c66f`，1396→0，`git ls-files web \| wc -l` = 0）⇒ 现状态是「已删，**终局待园丁验收**」，DEATH-CERT 身份仍为「待确认」 |
+| `web/` **已删待验收**（原「待删」） | D3 已闭（C-089）；**终局验收待 owner 签** | **信息面已量（2026-11-05）**：`Cellrix/tools/web_removal_probe.js` 对 web 侧 15 个派生字段逐个查"重建需要哪类 tape 事件"，再与真实 events 的 type 集合对 ⇒ rebuildable 8 · UI 态 7（本就不是 tape 事实）· **缺 tape 来源 0** ⇒ 删 web 只丢渲染代码，不丢信息。反样本：空 events ⇒ UNMEASURABLE(4)；基线缺失 ⇒ UNMEASURABLE(4)。**边界**：信息面读数 0 丢失；**已于 2026-11-05 删除**（`Cellrix 725c66f`，1396→0，`git ls-files web \| wc -l` = 0）⇒ 现状态是「已删，**终局待园丁验收**」，DEATH-CERT 身份仍为「待确认」 |
 
 > 闭合由**读数**签，不由交接语签：删行前把机检读数（命令 + rc + 关键行）追加进台账。
+
+### 2026-12-16 · owner 签收/裁决（原文保全）
+
+> **授权**：owner（园丁）· 2026-12-16（Asia/Shanghai）· 原文：「我接受你的建议!签!」
+> **已签/已裁**：L2 证轨接入闭合（台账 C-088）；D3 对照以「6 项逐条有交代，缺项具名」收口（C-089），`unselected_reason` 保持具名缺口、**不补模型自述**；一屏口径按「可判 / 已收口」分开且签收读 queue（C-090）；`conversation` 方向接受（先尾窗 + 水位/`has_more`，写方归 Mind）；K15 选 A（纯视图消费）；K14 先让截断可见；M7 条件 3 轴②按轻口径认。
+> **未签（不代签）**：`web/` 终局验收仍待 owner 终签（D3 已不再阻塞它）；`governance/signoff.toml` 保持历史快照（11-20 裁定）。
+> **已裁未做（本轮新增，非合拢阻塞）**：
+> - `conversation` 可选协议字段（尾窗 + 水位/`has_more`；写方 Mind）——完成判据：Cellrix 消费后 `[chat:unprojected]` 消失且 `s1_removal_loses_no_conversation` 红→绿；写方归属确认前不落代码。
+> - K15 A 展示层消费 —— 完成判据：同一 `conversation_id` 的 N 个 period 在侧栏/列表显示一行。
+> - K14 显式截断 —— 完成判据：`/api/sessions` 截断时给出 `has_more`/总数，不再静默；真分页等有消费者。
+> - M7 条件 3 轴② —— 完成判据：锚文档写入 `slice_consumption.rs` + `--slice-file` 的现量坐标与能红判据；不宣称 M7 全绿。
 
 ### L2 真跑撞出的缺口（2026-11-05，读数来自 `Cellrix/tools/l2_casefile.js`）
 

@@ -143,6 +143,7 @@ UI 无**主动启动权**。四条件**全可判定**且按 2026-12-03 重裁口
       · **当前代码坐标**：`convergence.rs:627`(`slice_of`) · `:704`(`slice_from`) · `main.rs:176`(`GET /v1/sessions?root=`)；
       · **历史佐证（非当轮现量）**：`queue:216` · `observations/2026-11-16/m7-gate-readings.md:12`；
    ② **展示层消费该切片**：现状 **0**（`Cellrix` 仅消费 `/v1/agent/snapshot`）⇒ **未满足**。
+   **2026-12-16 owner 接受建议（轻口径）**：`Cellrix/ui/tests/slice_consumption.rs`（6 条，读真端点的 slice 并走绘制）+ `cellrix-cli --slice-file`（真实展示路径）⇒ **轴② 记「已满足（轻口径）」**；**不使 M7 全绿**（条件 1 的 M4 全量变异清单 / K-132 CI 调用点、条件 4 仍按原文不判绿）。
       · *（2026-12-03 重裁 · owner 授权：**允许**在既有 `cellrix-ui` crate 内消费 `slice_of` / `slice_from`；不借 AG-UI / dsh-desktop / `tentacle_widget` 绕 F1；承载不得新开端口 / route / 常驻进程，新增文件按 `CONVERGENCE:123` 登记制。*
       ***授权 ≠ 判据变绿**：消费点仍 0 ⇒ 仍记「未满足」。承载现状：`web/` 不存在、`web-ui/` 2 文件无构建入口。）*
    *（2026-12-02 消自指：旧写法「在展示层可用」要求先动展示层，而 F1/M7 未开前展示层不得动 ⇒ 判据自我锁死。拆轴后**两轴都不涂绿、闸门仍关**。）*
