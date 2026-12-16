@@ -31,3 +31,22 @@
 - time+DAG 的边/事件 id 还未接；设计原则同样适用：LLM 只选语义/短引用，哈希与长 id
   由工具解析。将来若要加 handle，仍用 Mind-side alias，不改 Lodestone 协议。
 - `handles.json` 是追短链的登记表；如果手改文档/外部删除 lode，handle 会如实 NotFound。
+
+## 真 LLM 验证：Agnes 2.5 flash（免费，2026-12-17 02:58–03:01 CST）
+
+用另一个免费远程模型 `agnes-2.5-flash`（`agnes-2.5-pro-alpha` 返回 403 insufficient
+quota，未用）+ 临时库 `/tmp/lode-live-agnes25-20261217`：
+
+1. `job_id=run-0b02cf14acc0a294`：模型先 `read lodes`，卡还不存在 → `card not found`、
+   `Unmet`。正常探测，不是 bug。
+2. `job_id=run-9976500713de0c47`：纠正后一轮发出 2 个 `add_lode`，返回
+   **`@r1`（agnes25-topic）与 `@r2`（agnes25-slice）**；`2/2 ok`、`Met`。
+3. `job_id=run-388fed92805fdb00`：再把 `@r1/@r2` 原样交给它，**一轮 6 个调用全部 ok**：
+   `absorb slug=@r2` → `converge slug=@r2` → `self_sign slug=@r2` →
+   `compress slug=@r2` → `move_pointer topic=@r1, slug=@r2` → `read lodes`。
+   `verdict=Met`、`success=true`；最终 `agnes25-slice` aligned、summary `Settled.`，
+   指针 `agnes25-topic → agnes25-slice`；journal seq 3–7。
+
+**真 LLM 用了 @r1/@r2，没有背长 slug；工具解析正确。**  
+模型它自己说“工具调用配额已用完”所以 2 个 add_lode 后停了一下（要再一句“继续”）；
+是否模型配额/协议细节未查，至少结果是真实 2+6 调用、全 ok。
