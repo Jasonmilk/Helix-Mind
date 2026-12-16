@@ -22,16 +22,20 @@
   真 LLM（Agnes 2.5 flash）实测：用 `@r1/@r2` 完成 6 个调用、`verdict=Met`。
 - **门槛读数**：`LodestoneApplyResult.accepted_revisions`（journal 成功 `absorb` 条数）。
   只是读数，不是门，未改状态机。
+- **自动接续（2026-12-17 晚）**：`AgentLoop::run_cycle_continued` 按 ReAct /
+  Agents-SDK 循环结构，在工具结果出来后自动再推理；`/v1/chat` 的 JSON 与 SSE 都接。
+  真 Agnes 2.5 flash 实测：2 个 add_lode → 自动续 6 个调用 → 无工具调用即停，无需手工
+  “继续”，约 20s、`success=true`、`impasse=false`。见 `lodestone-auto-continuation.md`。
 - **真 LLM 记录（临时环境、非 CI）**：coder-3b、agnes-3.0-flash、 Agnes-2.5-flash、
   本地 Qwen3.8-27B；都有 8 步/6 步全 ok 的轮次；换模型与换提示的读数都保存了。
-- **本次盘点的代码快照**：`helix-mind c7b64cd`、`anaphase-helix 192a4ee`；
-  合拢屏 rc=0、未闭合段 0、7 仓 dirty=0；两仓 CI success。
+- **本次盘点的代码快照**：`helix-mind c7b64cd`、`anaphase-helix 8118b86`（含自动接续）；
+  合拢屏 rc=0、未闭合段 0、7 仓 dirty=0；两仓 CI success（自动接续前的最近一次）。
 
 ## 未完成 / 需要收口
 
 | # | 缺口 | 现在到哪 | 收口判据 |
 |---|---|---|---|
-| 1 | **多步自动接续** | `/v1/chat` 仍只跑一个 period；模型常发完一组工具就停，要用户再说“继续”。提示词两次加“可多发 calls”也没有解决。 | 一个目标在一轮请求里能由引擎有界地走完 `工具→结果→下一步`，保留 period/job 身份与证据；不能靠人催。 |
+| 1 | **自动接续的血缘规则** | 续接每一轮都是新 period、不同 job 派生；外层 `/v1/chat` 仍返回原 job_id + 最后 period_id。需要 UI/恢复约定。 | 明确自动续接的 period 血缘与恢复入口；不让中间轮变成散落的根。 |
 | 2 | **conversation 写方 A** | Mind 里还没有 conversation 实体/写路径；`SemanticSnapshot.conversation` 仍 `None`，Cellrix 屏仍是 `[chat:unprojected]`。 | Mind 写、anaphase 只转运；对话线（给人看）与 Lodestone 线（给模型用）分开。 |
 | 3 | **阈值后的动作** | 只有 `accepted_revisions` 读数；没有“达到阈值提示”或可配置门槛。 | 读数可见；门槛是 Helix 提示，不是硬门；不自动 `converge`。 |
 | 4 | **跨会话 / 长期主题卡** | C-093 只有结论与 §5，没有 `library`/index、没有自画像/人物/工作/爱好的实际卡、没有跨会话召回。 | 人被选定 → 直读；自忆走候选/索引；长期主题卡按 card id/path 可寻址。 |
@@ -39,12 +43,11 @@
 | 6 | **短引用的边界** | 只有 lode `@rN`；card 路径仍需写；time+DAG 的边/事件 id 仍未接。 | card handle、边/事件 handle 若要加，继续用 Mind 侧 alias，不改 Lodestone 协议。 |
 | 7 | **人类补签** | `self_sign` 只接受 `signer=helix`；可选的人类补签没有 action path。 | 人类补签是另一路径，不是 aligned 的前置门；不得伪装人类签名。 |
 | 8 | **真 LLM 验收** | 全在 `/tmp` 的临时运行，非 CI；`success=true` 只意味着工具执行/检查通过，不等于目标完成或答案正确（3B 自然语言探针已抓到反例）。 | 固化成可重复的 live case；区分“给了步骤”“自主计划”“答对”。 |
-| 9 | **工程约束** | 1) mddag git 依赖有一次 GitHub 拉取瞬时失败（重试成功）；2) anaphase `main.rs` 与 `run_cycle/mod.rs` 行预算到顶。 | 依赖要有可复现兜底；下一步引擎级接续前先留结构/预算，不然会被迫压缩代码。 |
+| 9 | **工程约束** | 1) mddag git 依赖有一次 GitHub 拉取瞬时失败（重试成功）；2) anaphase `main.rs` 与 `run_cycle/mod.rs` 行预算到顶。 | 依赖要有可复现兜底；下一步续接预算需守 `cycle_cap`/事件流边界。 |
 
 ## 建议的下一步顺序
 
-1. **多步自动接续（P1）**：先把引擎级“收到工具结果后继续下一轮”的机制设计并实现。
-   这是 Helix 能否“自己推进”的瓶颈，不是换模型能解决的。
+1. **自动接续血缘收口（P1）**：自动 loop 已跑通；先把中间 period 的 parent/恢复约定说清。
 2. **conversation 写方 A（P1，独立欠账）**：把已确认的 Mind 写方补上，清掉 UI 的
    `[chat:unprojected]`；它和 Lodestone 线可分开做。
 3. **阈值提示 + 接进真实记忆层（P2）**：在 `accepted_revisions` 上补门槛提示；

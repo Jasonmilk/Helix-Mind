@@ -118,4 +118,5 @@ thinking disabled，临时目录 `/tmp/lode-live-qwen27b-20261217`）。
 - 又把“一轮的 calls 数组可以放多个调用；下一步已确定就一次发出”加入系统工具说明后复测：
   同一提示仍只发 1 个调用（`/tmp/lode-live-qwen27b-20261217/events/run-1a7124f829b21a85-…`）。
   ⇒ **改提示只能改善，不够做自动接续**；真正需要引擎级 caller loop
-  （或一个能记住计划并逐轮推进的状态机）。这一步尚未实现。
+  （或一个能记住计划并逐轮推进的状态机）。同日后来已实现最小 caller loop：
+  见 `lodestone-auto-continuation.md`。
