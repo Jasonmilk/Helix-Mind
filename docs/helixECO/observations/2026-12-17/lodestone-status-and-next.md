@@ -1,0 +1,55 @@
+# Lodestone 对话线 · 现状与下一步（2026-12-17）
+
+> 这是一次盘点，不是新裁决。决定仍以 `consensus-ledger.md` C-092…C-095 和
+> `PROPOSAL`/`CONCLUSION` 为准。**这条线没有全部做完**；下面把“已真做”和“还差”分开。
+
+## 已落地（有代码 / 有测试）
+
+- **方向**：一次经历会话 = 一张 Lodestone 卡；话题/片为根磁石；历史=WAL/time+DAG，
+  当前态=Lodestone，读深=`lodes`/`lode`/`body`（**不是** Helix 记忆层 L0–L3）。
+  `aligned` 由 Helix 自签；阈值只是提示；确定性 ops 由 Mind 工具执行。见 C-092/C-094。
+- **Mind 卡存储**（`helix-mind-storage/src/lodestone.rs`）：
+  `add_lode` / `absorb` / `converge` / `self_sign` / `compress` / `move_pointer`；
+  `lodes` 做 journal 审计，`pointers.json` 放指针；Lodestone 文档本身不改协议。
+  mddag v2.0-draft 参考实现，git 依赖 pin 到 `b1206df…`。
+- **gRPC 最小契约**：`LodestoneList/Read/Apply`；`storage.lodestone_dir` 默认
+  `./data/lodestone`；真服务 + 真 store 的整链测试通过。
+- **anaphase 接入**：`MemoryAdapter::lodestone` → `GrpcMindAdapter`；pipeline 的
+  `lodestone` builtin；工具调用走普通 `tool/call`、`tool/result` 证据；
+  不新增端口。
+- **短引用（C-095）**：lode 有 Mind 侧 `@rN` handle（`handles.json` 是别名表，
+  非事实源）；`add_lode`/`read lodes` 回 handles；后续 `slug`/`topic` 可原样填。
+  真 LLM（Agnes 2.5 flash）实测：用 `@r1/@r2` 完成 6 个调用、`verdict=Met`。
+- **门槛读数**：`LodestoneApplyResult.accepted_revisions`（journal 成功 `absorb` 条数）。
+  只是读数，不是门，未改状态机。
+- **真 LLM 记录（临时环境、非 CI）**：coder-3b、agnes-3.0-flash、 Agnes-2.5-flash、
+  本地 Qwen3.8-27B；都有 8 步/6 步全 ok 的轮次；换模型与换提示的读数都保存了。
+- **本次盘点的代码快照**：`helix-mind c7b64cd`、`anaphase-helix 192a4ee`；
+  合拢屏 rc=0、未闭合段 0、7 仓 dirty=0；两仓 CI success。
+
+## 未完成 / 需要收口
+
+| # | 缺口 | 现在到哪 | 收口判据 |
+|---|---|---|---|
+| 1 | **多步自动接续** | `/v1/chat` 仍只跑一个 period；模型常发完一组工具就停，要用户再说“继续”。提示词两次加“可多发 calls”也没有解决。 | 一个目标在一轮请求里能由引擎有界地走完 `工具→结果→下一步`，保留 period/job 身份与证据；不能靠人催。 |
+| 2 | **conversation 写方 A** | Mind 里还没有 conversation 实体/写路径；`SemanticSnapshot.conversation` 仍 `None`，Cellrix 屏仍是 `[chat:unprojected]`。 | Mind 写、anaphase 只转运；对话线（给人看）与 Lodestone 线（给模型用）分开。 |
+| 3 | **阈值后的动作** | 只有 `accepted_revisions` 读数；没有“达到阈值提示”或可配置门槛。 | 读数可见；门槛是 Helix 提示，不是硬门；不自动 `converge`。 |
+| 4 | **跨会话 / 长期主题卡** | C-093 只有结论与 §5，没有 `library`/index、没有自画像/人物/工作/爱好的实际卡、没有跨会话召回。 | 人被选定 → 直读；自忆走候选/索引；长期主题卡按 card id/path 可寻址。 |
+| 5 | **接进 Helix 真正的记忆层** | 当前 Lodestone store 是单独新存储；还没接 SA-Core/检索、也没和 L0–L3 既有数据/自画像/知识库真正合流。 | 明确哪一层由谁读、谁写、如何进 `AssembleContext`；不能只活在测试卡里。 |
+| 6 | **短引用的边界** | 只有 lode `@rN`；card 路径仍需写；time+DAG 的边/事件 id 仍未接。 | card handle、边/事件 handle 若要加，继续用 Mind 侧 alias，不改 Lodestone 协议。 |
+| 7 | **人类补签** | `self_sign` 只接受 `signer=helix`；可选的人类补签没有 action path。 | 人类补签是另一路径，不是 aligned 的前置门；不得伪装人类签名。 |
+| 8 | **真 LLM 验收** | 全在 `/tmp` 的临时运行，非 CI；`success=true` 只意味着工具执行/检查通过，不等于目标完成或答案正确（3B 自然语言探针已抓到反例）。 | 固化成可重复的 live case；区分“给了步骤”“自主计划”“答对”。 |
+| 9 | **工程约束** | 1) mddag git 依赖有一次 GitHub 拉取瞬时失败（重试成功）；2) anaphase `main.rs` 与 `run_cycle/mod.rs` 行预算到顶。 | 依赖要有可复现兜底；下一步引擎级接续前先留结构/预算，不然会被迫压缩代码。 |
+
+## 建议的下一步顺序
+
+1. **多步自动接续（P1）**：先把引擎级“收到工具结果后继续下一轮”的机制设计并实现。
+   这是 Helix 能否“自己推进”的瓶颈，不是换模型能解决的。
+2. **conversation 写方 A（P1，独立欠账）**：把已确认的 Mind 写方补上，清掉 UI 的
+   `[chat:unprojected]`；它和 Lodestone 线可分开做。
+3. **阈值提示 + 接进真实记忆层（P2）**：在 `accepted_revisions` 上补门槛提示；
+   让 `AssembleContext` 真能读 Lodestone 卡，而不是测试卡。
+4. **跨会话 / 长期主题卡（P2）**：library/index、稳定 card id、自画像/人物/工作/爱好。
+5. **短引用扩展、人类补签、live 验收固化（P3）**。
+
+**待 owner 裁决：0。** 这些都是工程实施与验证项；没有新的项目级规则需要 owner 签。

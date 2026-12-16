@@ -9,6 +9,8 @@
 >
 > **第一刀实现记录（2026-12-17）**：`docs/helixECO/observations/2026-12-17/lodestone-tool-first-slice.md`
 >
+> **现状与下一步（2026-12-17）**：`docs/helixECO/observations/2026-12-17/lodestone-status-and-next.md`
+>
 > **术语纠正（owner 2026-12-17 提醒）**：Helix-Mind 的记忆层是 **L0 基因锁 / L1 自画像 /
 > L2 知识 / L3 经历**，不可被别的层级名占用。Lodestone 原文也把自己的读深叫 L0/L1/L2；
 > 本结论先前跟随它，造成了混称。从此项目文档/工具中，Lodestone 读深一律写
