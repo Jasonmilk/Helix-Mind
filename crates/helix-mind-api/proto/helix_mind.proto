@@ -333,6 +333,7 @@ message LodestoneReadRequest {
 message LodestoneReadResult {
   string text = 1;
   repeated string diagnostics = 2;
+  repeated string slugs = 3;        // depth=lodes: same order as the text; use as lode/body slug
 }
 message LodestoneApplyRequest {
   string card = 1;
@@ -350,6 +351,7 @@ message LodestoneApplyResult {
   string audit = 3;
   repeated string diagnostics = 4;
   uint64 event_seq = 5;
+  string slug = 6;                 // resolved slug (the model must not have to parse audit)
 }
 
 // ---------- Service ----------

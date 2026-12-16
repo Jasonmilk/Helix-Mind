@@ -48,6 +48,8 @@ fn diag_strings(doc: &mddag::Doc) -> Vec<String> {
 pub struct LodestoneReadOutcome {
     pub text: String,
     pub diagnostics: Vec<String>,
+    /// Same order as the `lodes` text; empty for `lode`/`body` reads.
+    pub slugs: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -56,6 +58,7 @@ pub struct LodestoneApplyOutcome {
     pub audit: String,
     pub diagnostics: Vec<String>,
     pub event_seq: u64,
+    pub slug: String,
 }
 
 /// One apply request. `op` is one of add_lode / absorb / converge / self_sign /
@@ -216,7 +219,8 @@ impl LodestoneStore {
             }
             other => return Err(LodestoneError::Invalid(format!("unknown read depth: {other} (use lodes|lode|body)"))),
         };
-        Ok(LodestoneReadOutcome { text: out, diagnostics: diag_strings(&doc) })
+        let slugs = if depth == "lodes" { doc.lodestones.iter().map(|l| l.slug.clone()).collect() } else { Vec::new() };
+        Ok(LodestoneReadOutcome { text: out, diagnostics: diag_strings(&doc), slugs })
     }
 
     #[allow(unused_assignments)]
@@ -368,7 +372,7 @@ impl LodestoneStore {
         let mut event = json!({
             "kind": op,
             "card": req.card,
-            "slug": effective_slug,
+            "slug": effective_slug.clone(),
             "audit": audit,
         });
         if op == "self_sign" {
@@ -384,6 +388,7 @@ impl LodestoneStore {
             audit,
             diagnostics: after_diags,
             event_seq,
+            slug: effective_slug,
         })
     }
 }
@@ -409,13 +414,15 @@ mod tests {
         let card = "sessions/coffee.md";
         let mut a = r(card, "add_lode");
         a.title = "话题 番茄炒蛋".into();
-        s.apply(&a).unwrap();
+        let added_topic = s.apply(&a).unwrap();
         let topic = slugify("话题 番茄炒蛋").unwrap();
+        assert_eq!(added_topic.slug, topic, "add_lode returns the resolved slug");
         let mut a = r(card, "add_lode");
         a.title = "片A 先炒蛋还是先炒番茄".into();
         a.text = "## 思考\n先炒蛋或先炒番茄。\n## 结论\n先炒蛋，番茄后下。\n".into();
-        s.apply(&a).unwrap();
+        let added_slice = s.apply(&a).unwrap();
         let slice = slugify("片A 先炒蛋还是先炒番茄").unwrap();
+        assert_eq!(added_slice.slug, slice);
 
         let lodes = s.read(card, "lodes", None, None).unwrap().text;
         assert!(lodes.contains("片A 先炒蛋还是先炒番茄  [draft]"), "{lodes}");

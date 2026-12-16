@@ -36,6 +36,7 @@ pub async fn handle_read(
     Ok(Response::new(LodestoneReadResult {
         text: out.text,
         diagnostics: out.diagnostics,
+        slugs: out.slugs,
     }))
 }
 
@@ -63,5 +64,6 @@ pub async fn handle_apply(
         audit: out.audit,
         diagnostics: out.diagnostics,
         event_seq: out.event_seq,
+        slug: out.slug,
     }))
 }

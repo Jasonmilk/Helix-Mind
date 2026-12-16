@@ -43,3 +43,17 @@
 > 与 `Pipeline` 的 `lodestone` builtin 已接；记录见
 > `anaphase-helix/docs/observations/lodestone-tool-wiring-2026-12-17.md`。
 > 以上“未改 anaphase”只指第一刀当时；真实 Mind→Tentacle 端到端仍未跑。
+
+## 同日追加：真 gRPC 链（2026-12-17）
+
+- 新测试 `crates/helix-mind-api/tests/lodestone_grpc_chain.rs`：起真实
+  `HelixMindServer` + 生成的 `HelixMindClient`，经 gRPC 做完整一条：
+  `LodestoneList`（空）→ `add_lode` 话题/片 → `read depth=lodes` → `absorb` →
+  `converge` → `self_sign`（helix）→ `compress` → `move_pointer` →
+  `read depth=lode` / `body`，并读 `lodestone-events.jsonl` + `pointers.json`。
+  **1 passed**。这条覆盖了真实 handler / 真实 `mddag` store / 真实 journal。
+- 为此补了模型可用的两个返回字段：`LodestoneApplyResult.slug = 6`（`add_lode`
+  解析出的 slug，不必从 audit 猜）；`LodestoneReadResult.slugs = 3`（`depth=lodes`
+  与 text 同序，供下一步 `lode`/`body` 用）。
+- 上文“gRPC 端到端还没跑”是当时状态；**已由本测试补上**。
+  **真实 LLM 回合**（Helix 自己推理并发出工具调用）仍未跑。
