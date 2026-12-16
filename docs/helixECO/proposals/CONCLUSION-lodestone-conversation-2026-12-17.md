@@ -38,6 +38,9 @@
    `add-lode` / `absorb` / `advance-status` / `compress` / 指针移动，校验合法性并留审计。
    工具执行器归 Mind（记忆层）；anaphase 只送工具调用、拿回执，仍不是写方。
    工具调用进入既有 `tool/call` / `tool/result` 事件，证轨可查；不新增端口/协议。
+7. **短引用（short handle）**：LLM 不背哈希/长 id；工具返回 `@rN` 这类短别名
+   （2026-12-17 已落 lode handle），下一次调用可原样回填，由 Mind 解析成真 slug。
+   **别名是短链，不是事实**：真值仍是 slug / WAL / 文档；`handles.json` 只是登记表。
 
 ## 2. 这对手工原型的证据
 

@@ -334,6 +334,7 @@ message LodestoneReadResult {
   string text = 1;
   repeated string diagnostics = 2;
   repeated string slugs = 3;        // depth=lodes: same order as the text; use as lode/body slug
+  repeated string handles = 4;      // depth=lodes: short Mind aliases (e.g. @r3), same order as slugs
 }
 message LodestoneApplyRequest {
   string card = 1;
@@ -352,6 +353,7 @@ message LodestoneApplyResult {
   repeated string diagnostics = 4;
   uint64 event_seq = 5;
   string slug = 6;                 // resolved slug (the model must not have to parse audit)
+  string handle = 7;               // short Mind alias for the resolved lode (e.g. @r3)
 }
 
 // ---------- Service ----------

@@ -97,12 +97,14 @@ async fn real_grpc_lodestone_chain_converges_self_signs_and_moves_pointer() {
     req.title = TOPIC_TITLE.into();
     let added_topic = client.lodestone_apply(req).await.unwrap().into_inner();
     assert_eq!(added_topic.slug, TOPIC, "add_lode must return the resolved slug");
+    assert!(added_topic.handle.starts_with("@r"), "handle: {}", added_topic.handle);
 
     let mut req = apply("add_lode");
     req.title = SLICE_TITLE.into();
     req.text = "## 思考\nfirst thought\n## 结论\nfirst conclusion\n".into();
     let added_slice = client.lodestone_apply(req).await.unwrap().into_inner();
     assert_eq!(added_slice.slug, SLICE);
+    assert!(added_slice.handle.starts_with("@r"));
 
     let cards = client
         .lodestone_list(LodestoneListRequest {})
@@ -124,13 +126,16 @@ async fn real_grpc_lodestone_chain_converges_self_signs_and_moves_pointer() {
         .into_inner();
     assert!(lodes.text.contains("slice a  [draft]"), "{}", lodes.text);
     assert_eq!(lodes.slugs, vec![TOPIC.to_string(), SLICE.to_string()]);
+    assert_eq!(lodes.handles, vec![added_topic.handle.clone(), added_slice.handle.clone()]);
+    let slice_handle = added_slice.handle.clone();
+    let topic_handle = added_topic.handle.clone();
 
     let mut req = apply("absorb");
-    req.slug = SLICE.into();
+    req.slug = slice_handle.clone();
     req.text = "accepted revision: add salt\n".into();
     client.lodestone_apply(req).await.unwrap();
     let mut req = apply("converge");
-    req.slug = SLICE.into();
+    req.slug = slice_handle.clone();
     client.lodestone_apply(req).await.unwrap();
     let con = client
         .lodestone_read(LodestoneReadRequest {
@@ -145,25 +150,25 @@ async fn real_grpc_lodestone_chain_converges_self_signs_and_moves_pointer() {
     assert!(con.text.contains("slice a  [converged]"), "{}", con.text);
 
     let mut req = apply("self_sign");
-    req.slug = SLICE.into();
+    req.slug = slice_handle.clone();
     req.signer = "helix".into();
     req.reason = "this is the conclusion I stand on now".into();
     let signed = client.lodestone_apply(req).await.unwrap().into_inner();
     assert!(signed.event_seq > 0);
     let mut req = apply("compress");
-    req.slug = SLICE.into();
+    req.slug = slice_handle.clone();
     req.text = "just the conclusion".into();
     client.lodestone_apply(req).await.unwrap();
     let mut req = apply("move_pointer");
-    req.topic = TOPIC.into();
-    req.slug = SLICE.into();
+    req.topic = topic_handle;
+    req.slug = slice_handle.clone();
     client.lodestone_apply(req).await.unwrap();
 
     let lode = client
         .lodestone_read(LodestoneReadRequest {
             card: CARD.into(),
             depth: "lode".into(),
-            slug: SLICE.into(),
+            slug: slice_handle.clone(),
             anchor: String::new(),
         })
         .await

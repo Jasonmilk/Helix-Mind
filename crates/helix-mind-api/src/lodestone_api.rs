@@ -37,6 +37,7 @@ pub async fn handle_read(
         text: out.text,
         diagnostics: out.diagnostics,
         slugs: out.slugs,
+        handles: out.handles,
     }))
 }
 
@@ -65,5 +66,6 @@ pub async fn handle_apply(
         diagnostics: out.diagnostics,
         event_seq: out.event_seq,
         slug: out.slug,
+        handle: out.handle,
     }))
 }

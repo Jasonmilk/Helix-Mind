@@ -50,6 +50,8 @@ pub struct LodestoneReadOutcome {
     pub diagnostics: Vec<String>,
     /// Same order as the `lodes` text; empty for `lode`/`body` reads.
     pub slugs: Vec<String>,
+    /// Short handles (same order as `slugs`): mind-side aliases, not Lodestone protocol.
+    pub handles: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -59,6 +61,8 @@ pub struct LodestoneApplyOutcome {
     pub diagnostics: Vec<String>,
     pub event_seq: u64,
     pub slug: String,
+    /// Short handle (e.g. @r3) for the resolved lode.
+    pub handle: String,
 }
 
 /// One apply request. `op` is one of add_lode / absorb / converge / self_sign /
@@ -164,6 +168,61 @@ impl LodestoneStore {
         }
     }
 
+    fn read_handles(&self) -> Result<Value, LodestoneError> {
+        let path = self.root.join("handles.json");
+        match fs::read_to_string(&path) {
+            Ok(s) => {
+                let v: Value = serde_json::from_str(&s)
+                    .map_err(|e| LodestoneError::Io(format!("handles.json invalid: {e}")))?;
+                if v.is_object() { Ok(v) } else { Err(LodestoneError::Io("handles.json is not an object".into())) }
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(json!({})),
+            Err(e) => Err(io_err(e)),
+        }
+    }
+
+    fn write_handles(&self, handles: &Value) -> Result<(), LodestoneError> {
+        fs::create_dir_all(&self.root).map_err(io_err)?;
+        serde_json::to_string_pretty(handles)
+            .map_err(|e| LodestoneError::Io(e.to_string()))
+            .and_then(|s| fs::write(self.root.join("handles.json"), s).map_err(io_err))
+    }
+
+    fn handle_for(handles: &mut Value, card: &str, slug: &str) -> String {
+        let obj = handles.as_object_mut().expect("handles object");
+        if let Some((k, _)) = obj.iter().find(|(_, v)| {
+            v.get("card").and_then(|x| x.as_str()) == Some(card)
+                && v.get("slug").and_then(|x| x.as_str()) == Some(slug)
+        }) {
+            return k.clone();
+        }
+        let mut n = 1;
+        loop {
+            let h = format!("@r{n}");
+            if !obj.contains_key(&h) {
+                obj.insert(h.clone(), json!({"card": card, "slug": slug}));
+                return h;
+            }
+            n += 1;
+        }
+    }
+
+    fn resolve_handle(handles: &Value, card: &str, input: &str) -> Result<String, LodestoneError> {
+        if !input.starts_with("@r") {
+            return Ok(input.to_string());
+        }
+        let Some(v) = handles.get(input) else {
+            return Err(LodestoneError::Invalid(format!("unknown handle: {input}")));
+        };
+        if v.get("card").and_then(|x| x.as_str()) != Some(card) {
+            return Err(LodestoneError::Invalid(format!("handle {input} belongs to a different card")));
+        }
+        v.get("slug")
+            .and_then(|x| x.as_str())
+            .map(|s| s.to_string())
+            .ok_or_else(|| LodestoneError::Io(format!("handle {input} has no slug")))
+    }
+
     pub fn list_cards(&self) -> Result<Vec<String>, LodestoneError> {
         fn walk(base: &Path, dir: &Path, out: &mut Vec<String>) -> std::io::Result<()> {
             if !dir.exists() {
@@ -204,30 +263,44 @@ impl LodestoneStore {
         let _g = self.lock();
         let (_, text) = self.read_card(card)?;
         let doc = scan(&text);
+        let mut handles = self.read_handles()?;
+        let slug = match slug {
+            Some(s) => Some(Self::resolve_handle(&handles, card.trim(), s)?),
+            None => None,
+        };
         let depth = depth.trim().to_ascii_lowercase();
         let out = match depth.as_str() {
             "lodes" => project::l0(&doc),
             "lode" => {
-                let slug = slug.ok_or_else(|| LodestoneError::Invalid("lode needs slug".into()))?;
+                let slug = slug.as_deref().ok_or_else(|| LodestoneError::Invalid("lode needs slug".into()))?;
                 project::l1(&doc, slug)
                     .ok_or_else(|| LodestoneError::NotFound(format!("lode not found: {slug}")))?
             }
             "body" => {
-                let slug = slug.ok_or_else(|| LodestoneError::Invalid("body needs slug".into()))?;
+                let slug = slug.as_deref().ok_or_else(|| LodestoneError::Invalid("body needs slug".into()))?;
                 project::l2(&doc, slug, anchor)
                     .ok_or_else(|| LodestoneError::NotFound(format!("lode or anchor not found: {slug}")))?
             }
             other => return Err(LodestoneError::Invalid(format!("unknown read depth: {other} (use lodes|lode|body)"))),
         };
         let slugs = if depth == "lodes" { doc.lodestones.iter().map(|l| l.slug.clone()).collect() } else { Vec::new() };
-        Ok(LodestoneReadOutcome { text: out, diagnostics: diag_strings(&doc), slugs })
+        let mut handle_list = Vec::new();
+        if depth == "lodes" {
+            for l in &doc.lodestones {
+                handle_list.push(Self::handle_for(&mut handles, card.trim(), &l.slug));
+            }
+            self.write_handles(&handles)?;
+        }
+        Ok(LodestoneReadOutcome { text: out, diagnostics: diag_strings(&doc), slugs, handles: handle_list })
     }
 
     #[allow(unused_assignments)]
     pub fn apply(&self, req: &LodestoneApplyRequest) -> Result<LodestoneApplyOutcome, LodestoneError> {
         let op = req.op.trim().to_ascii_lowercase();
-        let path = self.card_path(&req.card)?;
+        let card = req.card.trim().to_string();
+        let path = self.card_path(&card)?;
         let _g = self.lock();
+        let mut handles = self.read_handles()?;
 
         let existed = path.exists();
         let mut text = if existed {
@@ -236,11 +309,15 @@ impl LodestoneStore {
             String::new()
         };
         if !existed && op != "add_lode" {
-            return Err(LodestoneError::NotFound(format!("card not found: {}", req.card)));
+            return Err(LodestoneError::NotFound(format!("card not found: {card}")));
         }
 
         let mut audit = String::new();
+        let mut effective_topic = req.topic.trim().to_string();
         let mut effective_slug = req.slug.trim().to_string();
+        if !effective_slug.is_empty() {
+            effective_slug = Self::resolve_handle(&handles, &card, &effective_slug)?;
+        }
         let mut op_diags: Vec<String> = Vec::new();
 
         match op.as_str() {
@@ -263,7 +340,7 @@ impl LodestoneStore {
                 effective_slug = s;
             }
             "absorb" => {
-                let s = req.slug.trim();
+                let s = effective_slug.as_str();
                 let r = ops::absorb(&text, s, &req.text);
                 op_diags = r.diagnostics.iter().map(|d| format!("{:?} {}:{} {}", d.severity, d.code, d.line, d.message)).collect();
                 if r.diagnostics.iter().any(|d| d.severity == mddag::Severity::Error) {
@@ -273,7 +350,7 @@ impl LodestoneStore {
                 audit = r.audit;
             }
             "converge" => {
-                let s = req.slug.trim();
+                let s = effective_slug.as_str();
                 let doc = scan(&text);
                 let Some(lode) = doc.lodestones.iter().find(|l| l.slug == s) else {
                     return Err(LodestoneError::NotFound(format!("lode not found: {s}")));
@@ -290,7 +367,7 @@ impl LodestoneStore {
                 audit = r.audit;
             }
             "self_sign" => {
-                let s = req.slug.trim();
+                let s = effective_slug.as_str();
                 let signer = if req.signer.trim().is_empty() { "helix" } else { req.signer.trim() };
                 if signer != "helix" {
                     // A model must not fabricate a human signature. Human co-sign is a
@@ -314,7 +391,7 @@ impl LodestoneStore {
                 effective_slug = s.to_string();
             }
             "compress" => {
-                let s = req.slug.trim();
+                let s = effective_slug.as_str();
                 let r = ops::compress(&text, s, &req.text);
                 op_diags = r.diagnostics.iter().map(|d| format!("{:?} {}:{} {}", d.severity, d.code, d.line, d.message)).collect();
                 if !r.diagnostics.is_empty() {
@@ -324,8 +401,9 @@ impl LodestoneStore {
                 audit = r.audit;
             }
             "move_pointer" => {
-                let topic = req.topic.trim();
-                let s = req.slug.trim();
+                let topic = Self::resolve_handle(&handles, &card, req.topic.trim())?;
+                let topic = topic.as_str();
+                let s = effective_slug.as_str();
                 if topic.is_empty() || s.is_empty() {
                     return Err(LodestoneError::Invalid("move_pointer needs topic and slug".into()));
                 }
@@ -344,7 +422,7 @@ impl LodestoneStore {
                     pointers = json!({});
                 }
                 let obj = pointers.as_object_mut().unwrap();
-                let card_entry = obj.entry(req.card.clone()).or_insert_with(|| json!({}));
+                let card_entry = obj.entry(card.clone()).or_insert_with(|| json!({}));
                 if !card_entry.is_object() {
                     *card_entry = json!({});
                 }
@@ -357,6 +435,7 @@ impl LodestoneStore {
                     return Err(LodestoneError::NotFound("store root missing".into()));
                 }
                 audit = format!("pointer {topic} -> {s}");
+                effective_topic = topic.to_string();
                 effective_slug = s.to_string();
             }
             other => return Err(LodestoneError::Invalid(format!("unknown op: {other}"))),
@@ -368,10 +447,12 @@ impl LodestoneStore {
             return Err(LodestoneError::Invalid(after_diags.join("; ")));
         }
 
+        let handle = Self::handle_for(&mut handles, &card, &effective_slug);
+        self.write_handles(&handles)?;
         self.write_text(&path, &text)?;
         let mut event = json!({
             "kind": op,
-            "card": req.card,
+            "card": card,
             "slug": effective_slug.clone(),
             "audit": audit,
         });
@@ -380,7 +461,7 @@ impl LodestoneStore {
             event["reason"] = json!(req.reason);
         }
         if op == "move_pointer" {
-            event["topic"] = json!(req.topic.trim());
+            event["topic"] = json!(effective_topic);
         }
         let event_seq = self.append_event(&event)?;
         Ok(LodestoneApplyOutcome {
@@ -389,6 +470,7 @@ impl LodestoneStore {
             diagnostics: after_diags,
             event_seq,
             slug: effective_slug,
+            handle,
         })
     }
 }
@@ -484,6 +566,45 @@ mod tests {
         bad.title = "x".into();
         assert!(matches!(s.apply(&bad), Err(LodestoneError::Invalid(_))));
         assert!(matches!(s.read("sessions/missing.md", "lodes", None, None), Err(LodestoneError::NotFound(_))));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn short_handles_alias_lodes_and_are_resolved_across_reopen() {
+        let dir = root("handles");
+        let s = LodestoneStore::new(&dir);
+        let card = "sessions/handle.md";
+        let mut a = r(card, "add_lode");
+        a.title = "Handle Topic".into();
+        let topic = s.apply(&a).unwrap();
+        assert!(topic.handle.starts_with("@r"));
+        let mut a = r(card, "add_lode");
+        a.title = "Handle Slice".into();
+        a.text = "## 思考\nx\n## 结论\ny\n".into();
+        let slice = s.apply(&a).unwrap();
+        assert!(slice.handle.starts_with("@r"), "handle: {}", slice.handle);
+
+        // A model may copy the short handle instead of the long slug.
+        let mut a = r(card, "absorb");
+        a.slug = slice.handle.clone();
+        a.text = "more".into();
+        s.apply(&a).unwrap();
+        let lodes = s.read(card, "lodes", None, None).unwrap();
+        assert_eq!(lodes.handles.len(), lodes.slugs.len());
+        assert!(lodes.handles.contains(&slice.handle));
+        let lode = s.read(card, "lode", Some(&slice.handle), None).unwrap();
+        assert!(lode.text.contains("Handle Slice"), "{}", lode.text);
+
+        let reopened = LodestoneStore::new(&dir);
+        assert!(reopened.read(card, "lode", Some(&slice.handle), None).is_ok());
+        let mut other = r("sessions/other.md", "add_lode");
+        other.title = "Other".into();
+        s.apply(&other).unwrap();
+        let mut bad = r("sessions/other.md", "absorb");
+        bad.slug = slice.handle.clone();
+        bad.text = "x".into();
+        assert!(matches!(s.apply(&bad), Err(LodestoneError::Invalid(_))));
+        assert!(matches!(s.read(card, "lode", Some("@r999"), None), Err(LodestoneError::Invalid(_))));
         let _ = fs::remove_dir_all(&dir);
     }
 }
