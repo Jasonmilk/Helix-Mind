@@ -51,15 +51,25 @@
     `autoloop2-slice` 为 aligned、摘要 `Settled.`、指针移动。
 - live 事件：`/tmp/lode-live-autoloop-20261217/events/`（3 个 period 文件）。
 
+## 按需刹车：不重复同一轮
+
+- loop 记录每轮的 signature：**这轮工具调用（含 args） + 这轮工具结果**。
+- 若 signature 之前出现过 ⇒ 没有新进展：停止，`success=false`、`impasse=true`，
+  并把理由写进 `reasoning_output`（“同样的工具调用与结果重复，无法看到新进展”）。
+- 这不是固定轮数上限；参数不同或结果变化都算新观察。确定性测试
+  `continued_loop_stops_on_repeated_tool_rounds_without_new_result` 通过。
+- 还没有：token / 时长预算、用户取消、非重复型循环（A→B→A）的检测。
+
 ## 边界（仍要处理）
 
 - **period 身份（2026-12-17 补链）**：续接每次仍是新 period；续接前设置
   `context.resume_period = 上一轮 period_id`，所以该轮的 `context/inject.resume_from`
   指向前一轮，**续接 period 不再各自成根**。`/v1/chat` 返回的外层 `job_id` 仍是
   原始输入的 job_id，`period_id` 是最后一轮；UI/恢复是否按 period 链取，仍需确认。
-- **不再用 `cycle_cap` 当自动接续上限**。停止条件是“这一轮没有工具调用”；安全边界
+- **不再用 `cycle_cap` 当自动接续上限**。停止条件是“这一轮没有工具调用”（或重复无进展）；
+  安全边界
   应是用户取消 / 预算 / 显式运维刹车，而不是隐藏的小常数（对照：OpenAI Agents SDK
   新 runtime 默认 `max_turns=None`；LangGraph 默认递归上限 10,007，而不是 7）。
-  目前还没有做基于 token/时长/无进展的预算刹车——这比假装 7 轮足够更诚实，但下一步要补。
+  token/时长/用户取消还没做；无进展刹车已做（见上）。
 - 真 LLM 仍是**给步骤**的半自主；自动接续解决的是“一轮结果出来后继续”，不是选择目标。
 - live 证据仍不在 CI（确定性回归测试在 CI）。
