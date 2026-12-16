@@ -58,10 +58,11 @@ opaque 字段由字段名参与一致性。
 ## 证据
 
 - anaphase CI（`e117562`）：**success**（含 K18、memory_budget、run_cycle_snapshot）。
-- Cellrix CI（`6102d8b`）：失败于 hash-domain 未归类（已补；`3f2106b` 重跑）。
+- Cellrix CI（`3f2106b`）：**success**（补归类后；`6102d8b` 的 hash-domain 红已关闭）。
+- helix-mind CI（`6bf00e9`）：**success**。
 - 本地：`cargo check -p cellrix-ui --tests` rc=0（17m19s，冷编译）；
   `cargo test --all-features --test run_cycle_snapshot a_whole_cycle_matches_the_snapshot` rc=0。
-- 合拢屏仍应按 22:37 的签收读法为 rc=0；本轮不改签收、不重开合拢段。
+- 合拢屏复跑（Cellrix `3f2106b` · helix-mind observation 前头）：**rc=0**；未闭合段 0；本轮不改签收、不重开合拢段。
 
 ## 尚未做 / 具名缺口
 
