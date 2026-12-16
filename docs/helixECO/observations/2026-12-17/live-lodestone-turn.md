@@ -85,3 +85,26 @@
 
 证据（临时，服务已停止；含 key 的临时 config 已删除）：
 `/tmp/lode-live-agnes-20261217/{events,response_plan.json,response_nl.json,response_open.json,response_open2.json}`。
+
+## 本地 Qwen3.8-27B 复核（2026-12-17 02:22–02:27 CST）
+
+用户提到 35B-a3b；本机 llama-swap 当前只有 `coder-3b/7b/14b`、`qwen3.8-27b`、
+`bonsai-27b`，**没有 35B-a3b**。于是用现有本地 **Qwen3.8-27B**（llama-swap @8080，
+thinking disabled，临时目录 `/tmp/lode-live-qwen27b-20261217`）。
+
+- 首轮只给目标（没写 JSON 计划，也没逐条提醒 card）：`job_id=run-3159acec59490e52`，
+  模型发了 1 个 lodestone 调用但 **args 漏了 `card`** → `card is empty`、`verdict=Unmet`。
+  （模型自己的文本还声称做了整链，实际只有 1 个坏调用；不能信自述。）
+- 纠正：“每个 args 都必须包含 card” → `job_id=run-9409f836d2c58d6a`：
+  成功发出 2 个 add_lode（topic+slice），`Met`；仍未发后续步骤。
+- “继续剩余步骤” → `job_id=run-c0cb7e0aff52dd75`：一轮 6 个调用
+  （absorb → converge → self_sign → compress → move_pointer → read），全 ok、`Met`；
+  `qwen-slice` aligned，指针 `qwen-topic → qwen-slice`。约 69s。
+- **再开新卡，并在开头写明“每个 args 必须带 card”+ 步骤（仍不是 JSON 计划）**：
+  `job_id=run-9d4d915b25ce8321`：**一轮 8 个调用全部成功，`verdict=Met`、`success=true`**；
+  `qwen2-slice` aligned、summary `Settled.`、指针 `qwen2-topic → qwen2-slice`；耗时约 92s。
+
+结论：本地 27B 明显比 3B 强，能在清楚的步骤说明下**自己拼出并一次发完 8 个 tool call**
+（不需要我们给 JSON 计划）。但仍是以“我们给了步骤”为前提；不是自主设阈值/选题。
+另一个实测教训：**卡字段要写成硬要求，否则 27B 也会漏**；已把“每个调用的 args 必须带 card”
+加进 anaphase 的工具描述。
