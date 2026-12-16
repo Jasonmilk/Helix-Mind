@@ -300,11 +300,12 @@ def derived(blocks):
 
 ready, waiting = [], []
 # ★ 三分桶（2026-10-10 修）：**"人类冻结"不许被列成"能做"** —— 那是指南针指反。
-ready, waiting, frozen = [], [], []
+ready, waiting, frozen, closed = [], [], [], []
 for kid, deps, decl, cls, blocks in items:
     if '禁行' in cls: frozen.append((kid,'禁行')); continue
     if '冻结' in cls: frozen.append((kid,'人类冻结')); continue
     if '升级' in cls: waiting.append((kid, deps, cls)); continue
+    if '已修' in cls or '结案' in cls: closed.append((kid, cls)); continue
     ready.append((kid, derived(blocks), decl, blocks, deps))
 ready.sort(key=lambda r: ({'high':0,'medium':1,'low':2}[r[1]], r[0]))
 
@@ -321,6 +322,8 @@ if not (ready or waiting or frozen):
     print('\n（无就绪项）—— 登记册里没有可解析的声明行 ⇒ **这不是"全做完了"，是"没找到数据"**')
 print('\n▸ ⛔ 不许动（人类冻结 / 禁行）—— **不在你的清单里**')
 for kid, why in frozen: print('  %-5s （%s）' % (kid, why))
+print('\n▸ ✅ 已结案（不计入可做）—— 只在登记册留档')
+for kid, why in closed: print('  %-5s （%s）' % (kid, why))
 print('\n▸ 注意事项（按类别，来自 docs/helixECO/canon/DIAGNOSIS-METHODS.md）')
 print('  · 改判据/加测试 ⇒ 绿必须带 run 收据（red-lifecycle ①）')
 print('  · 排查 flaky   ⇒ 先问『这个仪器死掉时输出长什么样』（silent-family）')
