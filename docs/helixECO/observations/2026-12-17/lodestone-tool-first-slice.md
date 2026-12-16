@@ -56,4 +56,5 @@
   解析出的 slug，不必从 audit 猜）；`LodestoneReadResult.slugs = 3`（`depth=lodes`
   与 text 同序，供下一步 `lode`/`body` 用）。
 - 上文“gRPC 端到端还没跑”是当时状态；**已由本测试补上**。
-  **真实 LLM 回合**（Helix 自己推理并发出工具调用）仍未跑。
+  **真实 LLM 回合**随后已跑（2026-12-17 01:58 CST，`coder-3b`；计划由 prompt 给定）：
+  见 `live-lodestone-turn.md`。**自主决定计划仍未验证**。
