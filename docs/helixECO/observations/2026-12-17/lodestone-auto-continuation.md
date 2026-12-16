@@ -53,9 +53,10 @@
 
 ## 边界（仍要处理）
 
-- **period 身份**：续接每次都是新的 period（新的 period id；续接的 user 输入不同，
-  `derive_job_id` 也会不同）。`/v1/chat` 返回的外层 `job_id` 仍是原始输入的 job_id，
-  `period_id` 是最后一轮。这个血缘/恢复规则需在 UI/账里明确；本轮未改身份协议。
+- **period 身份（2026-12-17 补链）**：续接每次仍是新 period；续接前设置
+  `context.resume_period = 上一轮 period_id`，所以该轮的 `context/inject.resume_from`
+  指向前一轮，**续接 period 不再各自成根**。`/v1/chat` 返回的外层 `job_id` 仍是
+  原始输入的 job_id，`period_id` 是最后一轮；UI/恢复是否按 period 链取，仍需确认。
 - **不再用 `cycle_cap` 当自动接续上限**。停止条件是“这一轮没有工具调用”；安全边界
   应是用户取消 / 预算 / 显式运维刹车，而不是隐藏的小常数（对照：OpenAI Agents SDK
   新 runtime 默认 `max_turns=None`；LangGraph 默认递归上限 10,007，而不是 7）。
