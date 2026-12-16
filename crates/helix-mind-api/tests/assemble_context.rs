@@ -12,7 +12,17 @@ use helix_mind_reincarnation::ReincarnationEngine;
 use helix_mind_retrieval::RetrievalEngine;
 use helix_mind_storage::StorageEngine;
 use std::sync::Arc;
+use std::sync::OnceLock;
+use tokio::sync::Mutex;
 use tonic::Request;
+
+/// The two "live table" cases below bump the process-wide LLM counter. Run
+/// in parallel they contaminate each other's readings; one test lock keeps
+/// them serial (this test binary only).
+fn llm_counter_guard() -> &'static Mutex<()> {
+    static LOCK: OnceLock<Mutex<()>> = OnceLock::new();
+    LOCK.get_or_init(|| Mutex::new(()))
+}
 
 async fn build_service() -> HelixMindServiceImpl {
     let config = Config::default();
@@ -143,6 +153,7 @@ async fn a9_same_input_same_decision() {
 /// 自证：计数器是活的（bump 一次必然 +1），否则"不变"是死表(= 静音仪器)。
 #[tokio::test]
 async fn a4_a7_no_llm_call_on_either_path_and_the_counter_is_alive() {
+    let _guard = llm_counter_guard().lock().await;
     let svc = build_service().await;
     let before = helix_mind_core::counters::llm_calls();
     let _ = helix_mind_api::layer3::handle_assemble_context(&svc, Request::new(req("水果", 10))).await.unwrap();
@@ -187,6 +198,7 @@ async fn a6_stable_prefix_is_identical_across_two_independent_services() {
 /// 组装本身不增计数（两次调用同值），但把计数先 bump 一次后，返回值也必须跟着变（活表自证，不是恒 0 的死表）。
 #[tokio::test]
 async fn a4_mind_llm_calls_is_reported_and_the_table_is_alive() {
+    let _guard = llm_counter_guard().lock().await;
     let svc = build_service().await;
     let r1 = helix_mind_api::layer3::handle_assemble_context(&svc, Request::new(req("水果", 10))).await.unwrap().into_inner();
     let before = helix_mind_core::counters::llm_calls();
