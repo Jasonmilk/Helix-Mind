@@ -105,3 +105,4 @@ cellrix-cli serve --mode stdio --exec <agent> [--bind 127.0.0.1:50062]
 - 旧 `/chat` + `--serve-port` 测试文件没有删除历史；文件已改写，旧判据不再有效。
 - 此时仍**未**完成：Web 的流式推送 / 页面交互体验、里程碑表最终状态更新；
   `cargo test --all-features` 全量由 CI 再确认。
+- **CI 状态**：改写后首跑 #569 失败（旧的 `s1_is_labelled_a_temporary_bridge` 仍要求已不存在的临时桥标记）；按 `after-helixmind-lands` 3.4 删掉该旧判据，**#570 success（commit `ff5b30b`）**。改写后的 `chat_reaches...` 与 `chat_geometry...` 均在 CI 全量中通过。
