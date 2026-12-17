@@ -126,3 +126,14 @@ cellrix-cli serve --mode stdio --exec <agent> [--bind 127.0.0.1:50062]
   `last_response/prove_track/error/thinking_tail` 仍保留（unprojected 三态/状态栏）。
   **未做**：这些镜像的彻底移除，不硬降基线。
 - **CI 573 success**（commit `c97dbbe`）确认以上改动通过全量；当前基线 `chat_history` 4→2。
+
+## 2026-12-17 深夜：实际起 WebUI 看了一眼（mock 投影）
+
+- 起 `cellrix-cli serve --mode stdio --exec target/debug/mock-agent --bind 127.0.0.1:50162`
+  并带 `MOCK_CONVERSATION=1 MOCK_LONG=1`；用 headless Chrome（1440×900）实际打开并截图。
+- 屏上可见：顶部状态（状态/节点/动作/用时/对话水位 #2）、两条投影消息
+  （`#1 · driver`, `#2 · helix`）、可折叠的过程行（System State / Trajectory / 工具 / 对话）、
+  贴底输入框与“发送”按钮。
+- 这只证明**当前原生 Web 骨架真实可渲染、对话来自投影**；仍是半成品：
+  没有侧栏会话列表，`serve` 每次请求重取快照（非流式），离 DSH 式完整体验还有薄层工作。
+- 截图：`cellrix-web-ui-mock-2026-12-17.png`（同目录）。这不是人工验收；是自动化/助手看屏证据。
