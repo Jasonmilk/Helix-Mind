@@ -178,4 +178,7 @@ impl crate::proto::helix_mind_server::HelixMind for HelixMindServiceImpl {
     async fn conversation_tail(&self, request: Request<ConversationTailRequest>) -> Result<Response<ConversationTailResult>, Status> {
         super::conversation_api::handle_tail(self, request).await
     }
+    async fn conversation_card(&self, request: Request<ConversationCardRequest>) -> Result<Response<ConversationCardResult>, Status> {
+        super::conversation_api::handle_card(self, request).await
+    }
 }

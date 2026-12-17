@@ -40,7 +40,7 @@
 | 1 | **自动接续的血缘规则** | 已把续接 period 的 `context/inject.resume_from` 指向上一轮（`resume_period`）；外层 `/v1/chat` 仍返回原 job_id + 最后 period_id，UI/恢复未验。 | 验证 UI 按 period 链取；不让中间轮变成散落的根。 |
 | 2 | **conversation 写方 A** | **Mind + anaphase 接线已落，真服务 smoke 通过**：`/v1/agent/snapshot` 的 `projection.conversation` 已带 driver/helix 两条；`/v1/chat` 可传可选 `turn_key`；Cellrix 自己的 `unprojected_marks` 测试也证明有投影后该标记消失；**只剩完整 TUI/前端人工看屏**。见 `conversation-writer-anaphase-wiring.md`。 | 人工启动完整 Cellrix UI 看一次 `[chat:unprojected]` 消失。 |
 | 3 | **阈值后的动作** | 只有 `accepted_revisions` 读数；没有“达到阈值提示”或可配置门槛。 | 读数可见；门槛是 Helix 提示，不是硬门；不自动 `converge`。 |
-| 4 | **跨会话 / 长期主题卡** | C-093 只有结论与 §5，没有 `library`/index、没有自画像/人物/工作/爱好的实际卡、没有跨会话召回。 | 人被选定 → 直读；自忆走候选/索引；长期主题卡按 card id/path 可寻址。 |
+| 4 | **跨会话 / 长期主题卡** | **P0 第一刀已落**：conversation → 一张 card 的 1:1 绑定 + `ConversationCard` 最小查询（见 `conversation-card-binding.md`）；仍没有 `library`/index、长期卡和跨会话召回。 | 人被选定 → 直读；自忆走候选/索引；长期主题卡按 card id/path 可寻址。 |
 | 5 | **接进 Helix 真正的记忆层** | 当前 Lodestone store 是单独新存储；还没接 SA-Core/检索、也没和 L0–L3 既有数据/自画像/知识库真正合流。 | 明确哪一层由谁读、谁写、如何进 `AssembleContext`；不能只活在测试卡里。 |
 | 6 | **短引用的边界** | 只有 lode `@rN`；card 路径仍需写；time+DAG 的边/事件 id 仍未接。 | card handle、边/事件 handle 若要加，继续用 Mind 侧 alias，不改 Lodestone 协议。 |
 | 7 | **人类补签** | `self_sign` 只接受 `signer=helix`；可选的人类补签没有 action path。 | 人类补签是另一路径，不是 aligned 的前置门；不得伪装人类签名。 |

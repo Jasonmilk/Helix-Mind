@@ -8,7 +8,7 @@
 use helix_mind_api::proto::helix_mind_client::HelixMindClient;
 use helix_mind_api::proto::helix_mind_server::HelixMindServer;
 use helix_mind_api::proto::{
-    ConversationAppendRequest, ConversationEntry, ConversationTailRequest, LodestoneApplyRequest,
+    ConversationAppendRequest, ConversationCardRequest, ConversationEntry, ConversationTailRequest, LodestoneApplyRequest,
     LodestoneListRequest, LodestoneReadRequest,
 };
 use helix_mind_api::HelixMindServiceImpl;
@@ -222,6 +222,7 @@ async fn real_grpc_conversation_append_tail_roundtrip() {
             conversation_id: "run-abc-p1".into(),
             turn_key: "turn-1".into(),
             entries: entries.clone(),
+            card: "sessions/abc.md".into(),
         })
         .await
         .unwrap()
@@ -234,12 +235,21 @@ async fn real_grpc_conversation_append_tail_roundtrip() {
             conversation_id: "run-abc-p1".into(),
             turn_key: "turn-1".into(),
             entries,
+            card: "sessions/abc.md".into(),
         })
         .await
         .unwrap()
         .into_inner();
     assert_eq!(repeated.as_of_seq, 2);
     assert!(repeated.entries.is_empty(), "same turn_key must not duplicate entries");
+
+    let card = client
+        .conversation_card(ConversationCardRequest { conversation_id: "run-abc-p1".into() })
+        .await
+        .unwrap()
+        .into_inner();
+    assert!(card.found);
+    assert_eq!(card.card, "sessions/abc.md");
 
     let tail = client
         .conversation_tail(ConversationTailRequest { conversation_id: "run-abc-p1".into(), limit: 1 })

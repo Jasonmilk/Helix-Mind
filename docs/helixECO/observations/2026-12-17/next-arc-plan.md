@@ -40,6 +40,9 @@
 
 ### P0 — conversation ↔ card 的绑定与最小枚举
 
+> **2026-12-17 夜状态**：第一刀已落，见 `conversation-card-binding.md`。
+> 只绑“这一轮恰好唯一用到的一张 lodestone card”；P1 仍未做。
+
 没有这一行，日志在对话线、当前态在卡线，下一轮不知道该读哪张卡。
 
 - 一次经历会话 = 一张经历卡；先按 **1:1** 走。对话链根（period 链根，不是 job digest）

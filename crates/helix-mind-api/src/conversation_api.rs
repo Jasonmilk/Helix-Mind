@@ -22,6 +22,12 @@ pub async fn handle_append(
     request: Request<ConversationAppendRequest>,
 ) -> Result<Response<ConversationAppendResult>, Status> {
     let req = request.into_inner();
+    if !req.card.trim().is_empty() {
+        service
+            .conversation
+            .bind_card(&req.conversation_id, &req.card)
+            .map_err(to_status)?;
+    }
     let inputs = req
         .entries
         .into_iter()
@@ -34,6 +40,21 @@ pub async fn handle_append(
     Ok(Response::new(ConversationAppendResult {
         as_of_seq: out.as_of_seq,
         entries: out.entries.into_iter().map(to_proto).collect(),
+    }))
+}
+
+pub async fn handle_card(
+    service: &HelixMindServiceImpl,
+    request: Request<ConversationCardRequest>,
+) -> Result<Response<ConversationCardResult>, Status> {
+    let req = request.into_inner();
+    let card = service
+        .conversation
+        .card_for(&req.conversation_id)
+        .map_err(to_status)?;
+    Ok(Response::new(ConversationCardResult {
+        found: card.is_some(),
+        card: card.unwrap_or_default(),
     }))
 }
 

@@ -369,6 +369,7 @@ message ConversationAppendRequest {
   string conversation_id = 1;      // existing period-chain root, not a job digest
   string turn_key = 2;             // idempotency key for retrying one turn
   repeated ConversationEntry entries = 3; // seq ignored on input
+  string card = 4;                 // optional: the single card used this turn; 1:1 binding
 }
 message ConversationAppendResult {
   uint64 as_of_seq = 1;
@@ -383,6 +384,8 @@ message ConversationTailResult {
   uint64 as_of_seq = 2;
   bool has_more = 3;
 }
+message ConversationCardRequest { string conversation_id = 1; }
+message ConversationCardResult { bool found = 1; string card = 2; }
 
 // ---------- Service ----------
 service HelixMind {
@@ -411,4 +414,5 @@ service HelixMind {
   rpc LodestoneApply(LodestoneApplyRequest) returns (LodestoneApplyResult);
   rpc ConversationAppend(ConversationAppendRequest) returns (ConversationAppendResult); // 2026-12-17
   rpc ConversationTail(ConversationTailRequest) returns (ConversationTailResult);
+  rpc ConversationCard(ConversationCardRequest) returns (ConversationCardResult); // 2026-12-17
 }

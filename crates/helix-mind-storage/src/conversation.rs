@@ -10,6 +10,7 @@
 //! bounded tail read with a watermark. No timestamps are projected.
 
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use std::fs;
 use std::fs::OpenOptions;
 use std::io::Write;
@@ -88,6 +89,23 @@ fn valid_role(role: &str) -> bool {
     matches!(role, "driver" | "helix" | "system")
 }
 
+fn validate_card(card: &str) -> Result<String, ConversationError> {
+    let card = card.trim();
+    let p = std::path::Path::new(card);
+    let comps: Vec<_> = p.components().collect();
+    if card.is_empty()
+        || p.is_absolute()
+        || comps.is_empty()
+        || comps.iter().any(|c| !matches!(c, std::path::Component::Normal(_)))
+        || p.extension().and_then(|s| s.to_str()) != Some("md")
+    {
+        return Err(ConversationError::Invalid(format!(
+            "card must be a plain relative .md path (no '..'): {card}"
+        )));
+    }
+    Ok(card.to_string())
+}
+
 impl ConversationStore {
     pub fn new(root: impl Into<PathBuf>) -> Self {
         Self { root: root.into(), lock: Mutex::new(()) }
@@ -115,6 +133,48 @@ impl ConversationStore {
             entries.push(e);
         }
         Ok(entries)
+    }
+
+    fn load_bindings(&self) -> Result<BTreeMap<String, String>, ConversationError> {
+        let path = self.root.join("bindings.json");
+        if !path.exists() {
+            return Ok(BTreeMap::new());
+        }
+        let text = fs::read_to_string(&path).map_err(io_err)?;
+        serde_json::from_str(&text).map_err(|e| ConversationError::Io(format!("corrupt bindings.json: {e}")))
+    }
+
+    /// Bind one conversation root to its one experience card. 1:1; a second
+    /// different card is a conflict, never a silent overwrite.
+    pub fn bind_card(&self, conversation_id: &str, card: &str) -> Result<(), ConversationError> {
+        let _g = self.lock.lock().map_err(|_| ConversationError::Io("lock poisoned".into()))?;
+        validate_id(conversation_id)?;
+        let card = validate_card(card)?;
+        let mut bindings = self.load_bindings()?;
+        if let Some(existing) = bindings.get(conversation_id) {
+            return if existing == &card {
+                Ok(())
+            } else {
+                Err(ConversationError::Conflict(format!(
+                    "conversation is already bound to {existing}, not {card}"
+                )))
+            };
+        }
+        bindings.insert(conversation_id.to_string(), card);
+        fs::create_dir_all(&self.root).map_err(io_err)?;
+        fs::write(
+            self.root.join("bindings.json"),
+            serde_json::to_string_pretty(&bindings).map_err(|e| ConversationError::Io(e.to_string()))?,
+        )
+        .map_err(io_err)?;
+        Ok(())
+    }
+
+    /// The minimal resolution: conversation root -> bound card path (or absent).
+    pub fn card_for(&self, conversation_id: &str) -> Result<Option<String>, ConversationError> {
+        let _g = self.lock.lock().map_err(|_| ConversationError::Io("lock poisoned".into()))?;
+        validate_id(conversation_id)?;
+        Ok(self.load_bindings()?.get(conversation_id).cloned())
     }
 
     pub fn append(
@@ -271,5 +331,20 @@ mod tests {
         let retried = store.append("c1", "t3", &[input("driver", "q3"), input("helix", "a3")]).unwrap();
         assert_eq!(retried.entries.len(), 1);
         assert_eq!(retried.as_of_seq, 6);
+    }
+
+    #[test]
+    fn conversation_card_binding_is_one_to_one_and_readable() {
+        let store = ConversationStore::new(tmp("bind"));
+        assert_eq!(store.card_for("c1").unwrap(), None);
+        store.bind_card("c1", "sessions/c1.md").unwrap();
+        assert_eq!(store.card_for("c1").unwrap().as_deref(), Some("sessions/c1.md"));
+        store.bind_card("c1", "sessions/c1.md").unwrap(); // idempotent
+        assert!(matches!(
+            store.bind_card("c1", "sessions/other.md"),
+            Err(ConversationError::Conflict(_))
+        ));
+        assert_eq!(store.card_for("c1").unwrap().as_deref(), Some("sessions/c1.md"));
+        assert!(matches!(store.bind_card("c1", "../x.md"), Err(ConversationError::Invalid(_))));
     }
 }
