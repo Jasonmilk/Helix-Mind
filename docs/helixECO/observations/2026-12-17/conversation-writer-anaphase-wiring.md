@@ -30,6 +30,10 @@
   `ConversationAppend` 的幂等键，无则仍用最终 period id。相同 `turn_key` 的重试
   不会重复 append（不同内容则 conflict，由 Mind 拒）。
   测试 `client_turn_key_overrides_period_id_for_conversation_append` 通过。
+- **Cellrix 自己的门也验了**：`cellrix-ui` 测试
+  `projected_conversation_clears_the_chat_unprojected_mark` 通过 ——
+  有本地 chat_history 且投影无 conversation 时 `[chat:unprojected]` 在；
+  投影带入 live 形状的 conversation 后，该标记消失。
 
 ## 真服务 smoke（Mind + anaphase，不是 mock）
 
@@ -44,8 +48,8 @@
 
 ## 未验证 / 风险
 
-- **还没真跑 Cellrix UI**；`[chat:unprojected]` 是否消失，要在真 UI 读取这个 projection
-  后才知道（数据源已经证实有 conversation）。
+- **还没启动完整 Cellrix TUI/前端看屏**；但 Cellrix 自己的 `unprojected_marks` 逻辑
+  已用 live 形状的 conversation 通过测试（见上）。剩最后一层人工看一眼。
 - 默认 `turn_key` 仍用最终 period id：一次请求内唯一，但客户端重试会生成新 period；
   跨请求重试要客户端显式传同一个 `turn_key` 才幂等。
 - 根 id 取 `list_periods(usize::MAX)`，每次一轮结束扫全部；先正确后谈省。
