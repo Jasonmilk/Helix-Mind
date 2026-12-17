@@ -2,6 +2,8 @@
 
 > 这是一次盘点，不是新裁决。决定仍以 `consensus-ledger.md` C-092…C-095 和
 > `PROPOSAL`/`CONCLUSION` 为准。**这条线没有全部做完**；下面把“已真做”和“还差”分开。
+> **2026-12-17 晚的生态进度与下一程计划**：`next-arc-plan.md`（P0 先做
+> conversation ↔ card 绑定，再做当前卡进入 `AssembleContext`）。
 
 ## 已落地（有代码 / 有测试）
 
@@ -45,14 +47,9 @@
 | 8 | **真 LLM 验收** | 全在 `/tmp` 的临时运行，非 CI；`success=true` 只意味着工具执行/检查通过，不等于目标完成或答案正确（3B 自然语言探针已抓到反例）。 | 固化成可重复的 live case；区分“给了步骤”“自主计划”“答对”。 |
 | 9 | **工程约束** | 1) mddag git 依赖有一次 GitHub 拉取瞬时失败（重试成功）；2) anaphase 行预算到顶；3) 自动接续默认无轮数上限（owner 纠正），已有“任意已见 signature 重复”（含 A→B→A）无进展刹车；token/时长/用户取消还没做。 | 依赖要有可复现兜底；补按需预算与取消（不用隐藏常数）；事件流边界仍需收口。 |
 
-## 建议的下一步顺序
+## 下一步（见 `next-arc-plan.md`）
 
-1. **自动接续血缘收口（P1）**：自动 loop 已跑通；先把中间 period 的 parent/恢复约定说清。
-2. **conversation 写方 A（P1，独立欠账）**：把已确认的 Mind 写方补上，清掉 UI 的
-   `[chat:unprojected]`；它和 Lodestone 线可分开做。
-3. **阈值提示 + 接进真实记忆层（P2）**：在 `accepted_revisions` 上补门槛提示；
-   让 `AssembleContext` 真能读 Lodestone 卡，而不是测试卡。
-4. **跨会话 / 长期主题卡（P2）**：library/index、稳定 card id、自画像/人物/工作/爱好。
-5. **短引用扩展、人类补签、live 验收固化（P3）**。
+**P0 conversation ↔ card 绑定 + 最小枚举 → P1 当前卡进 `AssembleContext` →
+真实用过 → P2 library + 第一张长期卡 → 阈值/安全/补签。**
 
 **待 owner 裁决：0。** 这些都是工程实施与验证项；没有新的项目级规则需要 owner 签。
