@@ -32,7 +32,7 @@
 | 来源 | 形状 | 我们采用的结论 |
 |---|---|---|
 | [MemGPT](https://arxiv.org/html/2310.08560) | 主上下文之外有分层记忆，按需换页/检索 | 主上下文小、外部记忆大是对的；**不**把我们的 L0–L3 改造成它的 OS 模拟器。当前卡应能被下一轮取到，而不把全文塞进 prompt。 |
-| [Generative Agents](https://arxiv.org/html/2304.03442v2) | 记忆流 + 近因/重要性/相关性取回 + reflection | 取回不能只看相似度；用现有 SA-Core/索引。**不**再造一个 memory stream/打分器。 |
+| [Generative Agents](https://arxiv.org/html/2304.03442v2) | 记忆流 + 近因/重要性/相关性取回 + reflection | 取回不能只看相似度；**SA-Core 熟路权重是否该这样用，owner 2026-12-17 已质疑，未裁**（`sa-core-habit-open-question.md`）。不另造 memory stream/打分器。 |
 | [Anthropic: effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) | just-in-time 取回、压缩，避免上下文 rot | 不把整段聊天/整张卡倒进去；先取一个小 seed，再按需读 `lodes`/`lode`/`body`。 |
 | [OpenAI: Conversations state](https://developers.openai.com/api/docs/guides/conversation-state) · [Agents SDK Sessions](https://openai.github.io/openai-agents-python/beta/sessions) | 会话对象独立、run 边界写会话 items | 已在写方 A 采用；不新增框架。 |
 
@@ -70,7 +70,8 @@
 - 长期主题卡：**自画像就是 L1 的一张长期卡**，不是新层；人物、工作、爱好各自稳定
   id/path，不自造内容哈希 id，不带丢审计。
 - **只在我们真的需要时建第一张长期卡**；不先造一堆空卡。
-- 跨会话召回：沿用 SA-Core / 索引给候选，结果标“候选/未确认”，不冒充人选定。
+- 跨会话召回：先做 library 的静态枚举；**候选检索是否沿用 SA-Core 未裁**，
+  未裁前不新增对它的依赖；结果仍标“候选/未确认”，不冒充人选定。
 
 ### 并行，不抢主线
 
