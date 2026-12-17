@@ -9,8 +9,8 @@
 - 7 个临时事件目录、**35 个 period**，包含不同模型/提示/短链测试。
 - 可读字段：`turn/end.impasse` / `.verdict` / `.success`、`context/inject.choice.top`、
   `injected_chars`、`tool/call`。
-- **`mode` / `impasse_depth` 不在事件里**，目前无法从事件统计 Skilled/Anchor/Imagination
-  的实际分布——这是一个工具缺口，不是结论。
+- **当时 `mode` / `impasse_depth` 不在事件里**，无法统计 Skilled/Anchor/Imagination
+  的实际分布——这是一个工具缺口，不是结论。**2026-12-17 晚已补只读观测，见下。**
 
 ## 原始读数
 
@@ -37,3 +37,15 @@
 - 不按 35 个测试 period 的 top-1 59% 去增加探索比例——样本/夹具不配。
 - 不在没有 mode/impasse_depth 记录前，宣称三档模式“已经有效”。
 - 不把这项统计当真实行为基准；它只是验证了可从事件里读到哪些数。
+
+## 2026-12-17 晚补：观测已就位
+
+- anaphase 的 `context/inject.choice` 现带只读遥测：
+  `memory_impasse_level`、`memory_effective_mode`、`memory_suggested_mode`。
+  来源是 `QueryResult.impasse_level` 和其 `provenance`（不是估算值）；
+  没有查询结果时字段不出现（不是伪造 0）。
+- 没有改变检索、排序、升档或预算；golden 快照测试未变。
+- 之后的真实运行才能回答：impasse 是否太少、是否该升档、路径集中度是否过高。
+- 证据：`completed_turn_is_recorded_as_conversation_tail` 断言事件里有
+  `memory_impasse_level: 2` 与 `memory_effective_mode: "Anchor"`；
+  `run_cycle_pipeline` 22 passed、snapshot golden 5 passed、行预算 rc=0。
