@@ -92,3 +92,4 @@ cellrix-cli serve --mode stdio --exec <agent> [--bind 127.0.0.1:50062]
   改写为 `/api/state` 与 TUI 同源，再验。
 - 本地 `cargo test --all-features`（600s 上限）跑到 `docs_vocab_gate` 时超时，
   未完成；不把它写成全量绿，等 CI/单靶重跑再判。
+- 补：Cellrix CI **#567 success**（run 50074131974，commit `bca3479`）。
