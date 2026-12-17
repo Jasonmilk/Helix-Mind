@@ -114,3 +114,14 @@ cellrix-cli serve --mode stdio --exec <agent> [--bind 127.0.0.1:50062]
   `think_summary_cap_comes_from_the_setting` 3 passed。
 - `after-helixmind-lands` 的“2.5 待办”已更正；**目前清单只剩第 4 项**（同构棘轮基线）
   待做，不能先硬降：`unprojected_marks` 等仍需要本地镜像来区分“本地有、投影无”。
+
+## 2026-12-17 夜：棘轮开始下降（chat_history 4→2）
+- `ui/src/app.rs` 的滚动上限不再读本地 `state.chat_history()`，改为读
+  `presentation::conversation_from_projection` 的条数；
+- `view_identity` 现在也以投影 conversation 为输入（同源），不再把本地镜像混进身份；
+- `APP_BASELINE` 的 `state.chat_history()` 4→2（只降不升），新增
+  `projected_conversation_is_part_of_view_identity` 回归：
+  `render_on_demand` 55 passed、isomorphism 4 passed；
+- 剩余直读：`state.chat_history()` 2（其中 1 行是注释）用于 unprojected 检测；
+  `last_response/prove_track/error/thinking_tail` 仍保留（unprojected 三态/状态栏）。
+  **未做**：这些镜像的彻底移除，不硬降基线。
