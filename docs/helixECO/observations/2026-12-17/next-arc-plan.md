@@ -3,6 +3,9 @@
 > 2026-12-17。不是新裁决；方向仍以各仓 VISION、`helixECO/center/SESSION-DAG-IS-THE-CENTER.md`
 > 和 C-092…C-095 为准。只做盘点与排期，不把计划当新规则。
 
+> **SA-Core 熟路未裁**：owner 2026-12-17 提出路径依赖/老顽固疑问。前沿研究与
+> 可撤形状见 `sa-core-exploration-frontier.md`；未确认前不新增对 SA-Core 的依赖。
+
 ## 0. 生态进度（此时）
 
 - 合拢屏：**rc=0，未闭合段 0，7 仓 dirty=0**；合拢由 queue 签收，不是这轮自己签的。

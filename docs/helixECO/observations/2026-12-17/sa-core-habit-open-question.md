@@ -55,3 +55,9 @@
 - 不在未确认前新增依赖 SA-Core 的取回/排序改动；P2 的 library 枚举与第一张
   长期卡（事实/目录/稳定 path）可以先做，它们不需要先裁 SA-Core。
 - 先和 owner 讨论上面的问题，再决定“熟路”在 Helix 里的位置。
+
+## 前沿研究跟进
+
+2026-12-17 晚补了 `sa-core-exploration-frontier.md`：把 Generative Agents、MemGPT、
+A-MEM、Agent Workflow Memory、ReasoningBank、PATH-Bench、exploration/exploitation
+errors 等放在一起，得到“不造探索层、只用现有 mode 开关、先量再建”的形状。
