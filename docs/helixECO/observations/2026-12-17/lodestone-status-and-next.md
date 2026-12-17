@@ -41,7 +41,7 @@
 | 2 | **conversation 写方 A** | **Mind + anaphase 接线已落，真服务 smoke 通过**：`/v1/agent/snapshot` 的 `projection.conversation` 已带 driver/helix 两条；`/v1/chat` 可传可选 `turn_key`；Cellrix 自己的 `unprojected_marks` 测试也证明有投影后该标记消失；**只剩完整 TUI/前端人工看屏**。见 `conversation-writer-anaphase-wiring.md`。 | 人工启动完整 Cellrix UI 看一次 `[chat:unprojected]` 消失。 |
 | 3 | **阈值后的动作** | 只有 `accepted_revisions` 读数；没有“达到阈值提示”或可配置门槛。 | 读数可见；门槛是 Helix 提示，不是硬门；不自动 `converge`。 |
 | 4 | **跨会话 / 长期主题卡** | **P0 第一刀已落**：conversation → 一张 card 的 1:1 绑定 + `ConversationCard` 最小查询（见 `conversation-card-binding.md`）；仍没有 `library`/index、长期卡和跨会话召回。 | 人被选定 → 直读；自忆走候选/索引；长期主题卡按 card id/path 可寻址。 |
-| 5 | **接进 Helix 真正的记忆层** | 当前 Lodestone store 是单独新存储；还没接 SA-Core/检索、也没和 L0–L3 既有数据/自画像/知识库真正合流。 | 明确哪一层由谁读、谁写、如何进 `AssembleContext`；不能只活在测试卡里。 |
+| 5 | **接进 Helix 真正的记忆层** | **P1 第一刀已落**：有 binding 的当前卡 `lodes` 作为合成节点进既有 `AssembleContext`（同预算，不取正文；见 `assemble-context-current-card.md`）；仍没接 SA-Core 旧记忆/L2/更老 L3 跨会话取回，也未做真服务双轮 smoke。 | 真双轮不调工具也能看见卡概览；再打通跨会话取回与 SA-Core 的边界。 |
 | 6 | **短引用的边界** | 只有 lode `@rN`；card 路径仍需写；time+DAG 的边/事件 id 仍未接。 | card handle、边/事件 handle 若要加，继续用 Mind 侧 alias，不改 Lodestone 协议。 |
 | 7 | **人类补签** | `self_sign` 只接受 `signer=helix`；可选的人类补签没有 action path。 | 人类补签是另一路径，不是 aligned 的前置门；不得伪装人类签名。 |
 | 8 | **真 LLM 验收** | 全在 `/tmp` 的临时运行，非 CI；`success=true` 只意味着工具执行/检查通过，不等于目标完成或答案正确（3B 自然语言探针已抓到反例）。 | 固化成可重复的 live case；区分“给了步骤”“自主计划”“答对”。 |

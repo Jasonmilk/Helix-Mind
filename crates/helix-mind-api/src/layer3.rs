@@ -436,13 +436,31 @@ pub async fn handle_assemble_context(
 ) -> Result<Response<AssembleContextResult>, Status> {
     let req = request.into_inner();
     let budget = if req.budget_chars == 0 { service.config.retrieval.budget_chars } else { req.budget_chars as usize };
-    let result = service
+    let mut result = service
         .retrieval
         .query(&req.query, helix_mind_core::graph::CognitiveMode::Skilled, &helix_mind_core::graph::EnergyContext::default(), false, false, helix_mind_core::graph::AutonomyLevel::Agent)
         .await
         .map_err(|e| Status::internal(e.to_string()))?;
     let coord = if req.snapshot_coord.is_empty() { result.trace_id.to_string() } else { req.snapshot_coord.clone() };
     let head = if req.stable_head.is_empty() { "[memory: Helix's past experiences — true history, answer from them]" } else { req.stable_head.as_str() };
+    if !req.card.trim().is_empty() {
+        match service.lodestone.read(req.card.trim(), "lodes", None, None) {
+            Ok(read) => {
+                let mut node = helix_mind_core::graph::Node::default();
+                node.id = uuid::Uuid::new_v5(
+                    &uuid::Uuid::NAMESPACE_URL,
+                    format!("lodestone:{}", req.card.trim()).as_bytes(),
+                );
+                node.content = helix_mind_core::graph::NodeContent::Text(format!(
+                    "[current card: {} — lodes]\n{}",
+                    req.card.trim(),
+                    read.text
+                ));
+                result.nodes.insert(0, node);
+            }
+            Err(e) => tracing::warn!("assemble_context: current card unreadable: {e}"),
+        }
+    }
     let a = helix_mind_retrieval::assemble_context(&result.nodes, budget, &coord, head);
     Ok(Response::new(AssembleContextResult {
         stable_prefix: a.stable_prefix,

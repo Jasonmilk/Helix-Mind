@@ -25,11 +25,12 @@ fn llm_counter_guard() -> &'static Mutex<()> {
 }
 
 async fn build_service() -> HelixMindServiceImpl {
-    let config = Config::default();
+    let mut config = Config::default();
     let db = std::env::temp_dir().join(format!("helix_assemble_{}.db", uuid::Uuid::new_v4()));
+    config.storage.sqlite_path = db.to_string_lossy().to_string();
+    config.storage.wal_dir = db.with_extension("wal").to_string_lossy().to_string();
+    config.storage.lodestone_dir = db.with_extension("lodestone").to_string_lossy().to_string();
     let storage_config = helix_mind_core::config::StorageConfig {
-        sqlite_path: db.to_string_lossy().to_string(),
-        wal_dir: db.with_extension("wal").to_string_lossy().to_string(),
         ..config.storage.clone()
     };
     let storage = StorageEngine::new(&storage_config).await.unwrap();
@@ -47,7 +48,7 @@ async fn build_service() -> HelixMindServiceImpl {
 }
 
 fn req(q: &str, budget: u32) -> AssembleContextRequest {
-    AssembleContextRequest { query: q.into(), job_id: "job-1".into(), budget_tier: 0, budget_chars: budget, stable_head: "H".into(), snapshot_coord: "snap-1".into(), traceparent: "tp-1".into() }
+    AssembleContextRequest { query: q.into(), job_id: "job-1".into(), budget_tier: 0, budget_chars: budget, stable_head: "H".into(), snapshot_coord: "snap-1".into(), traceparent: "tp-1".into(), card: String::new() }
 }
 
 /// A10：`budget_chars = 0` ⇒ 用 config 的默认（单一源）；显式值 ⇒ 跟显式值。
@@ -208,4 +209,28 @@ async fn a4_mind_llm_calls_is_reported_and_the_table_is_alive() {
     helix_mind_core::counters::bump_llm_calls();
     let r3 = helix_mind_api::layer3::handle_assemble_context(&svc, Request::new(req("水果", 10))).await.unwrap().into_inner();
     assert_eq!(r3.mind_llm_calls, before + 1, "活表自证：bump 一次 ⇒ 读数必须 +1（否则是死表）");
+}
+
+#[tokio::test]
+async fn bound_card_lodes_enter_assembly_inside_the_same_budget() {
+    let svc = build_service().await;
+    svc.lodestone
+        .apply(&helix_mind_storage::lodestone::LodestoneApplyRequest {
+            card: "sessions/c1.md".into(),
+            op: "add_lode".into(),
+            title: "topic c1".into(),
+            text: "first lode".into(),
+            ..Default::default()
+        })
+        .unwrap();
+    let mut r = req("水果", 2000);
+    r.card = "sessions/c1.md".into();
+    let out = helix_mind_api::layer3::handle_assemble_context(&svc, Request::new(r))
+        .await
+        .unwrap()
+        .into_inner();
+    assert!(out.volatile_tail.contains("[current card: sessions/c1.md"), "{}", out.volatile_tail);
+    assert!(out.volatile_tail.contains("topic c1"), "{}", out.volatile_tail);
+    let br = out.budget_report.expect("budget report");
+    assert!(br.used_chars <= br.budget_chars);
 }

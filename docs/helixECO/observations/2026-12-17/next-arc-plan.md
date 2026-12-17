@@ -54,6 +54,10 @@
 
 ### P1 — 把当前卡的 `lodes` 接进 `AssembleContext`
 
+> **2026-12-17 夜状态**：第一刀已落，见 `assemble-context-current-card.md`。
+> Mind 直调测试绿；anaphase 全测试编译 + run_cycle_pipeline 22 passed；
+> **未做真服务双轮 smoke**（第一轮绑定→第二轮不调工具看见 lodes）。
+
 - 每轮开始（已有 conversation_id 时）确定性读当前卡的 `lodes` 概览，在既有
   context 注入预算里占位；**不自动读整张卡**，模型仍可用 `lode`/`body` 按需下钻。
 - 无卡/无绑定 ⇒ 完全保持旧行为；不因新增记忆层多调 LLM。
