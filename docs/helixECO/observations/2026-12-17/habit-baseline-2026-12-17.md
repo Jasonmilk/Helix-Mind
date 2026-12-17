@@ -49,3 +49,9 @@
 - 证据：`completed_turn_is_recorded_as_conversation_tail` 断言事件里有
   `memory_impasse_level: 2` 与 `memory_effective_mode: "Anchor"`；
   `run_cycle_pipeline` 22 passed、snapshot golden 5 passed、行预算 rc=0。
+- **真服务 smoke（2026-12-17 晚）**：`/tmp/lode-live-telemetry-20261217`，
+  真 Mind + anaphase + 一次 `/v1/chat`（`agnes-2.5-flash`，1.25s）。
+  `context/inject.choice` 实际读到：`memory_impasse_level=0`、
+  `memory_effective_mode=ANCHOR`、`memory_suggested_mode=ANCHOR`（2 个 period 都一样）。
+  注意：这两个 mode 字段来自 **`MemoryAdapter::query` 的 provenance**，不是
+  `handle_assemble_context` 的 `Skilled` 调用；不要把两者混读。
