@@ -70,3 +70,16 @@
 所以看到 `memory_impasse_level=0` 不能推断“没问题”；它只说明这次不是空结果。
 下一步的可测信号必须包含“复用前再验”（条件不符/反证/结果偏差），
 不能只靠 impasse 升档。
+
+更进一步（同一静态读）：
+
+- `is_impasse_triggered()` 在非空但 `<3` 个节点时也返回 true；
+  但它只是让查询**不提前 return、继续 Stage 2/3**，没有调用 `adjust_impasse(1)`。
+- 因为 Stage 1 的节点已经在 `all_node_ids` 里，最后 `all_node_ids.is_empty()` 为
+  false ⇒ 仍返回 `impasse_level=None` 并 `adjust_impasse(-1)`。
+- 所以“结果太少”这个检查目前不会让遥测进入非零 impasse，也基本不会让
+  `current_impasse` 上升；它只是多试后面的阶段。
+
+**结论：现有 impasse 读数只能用来看“最终是不是 0 个节点”，不能当质量评估。**
+如果要让它成为“该探索/该升档”的信号，需要改行为（待 owner 确认），
+或者另做“再验证/反证”信号——现在两者都没做。
