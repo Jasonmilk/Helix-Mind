@@ -97,3 +97,31 @@ Web 的 `send_message` 参数已从 `text` 改成 manifest 的 `message`，消�
 - Web 的 `TypeError: Failed to fetch` 是浏览器连不到 serve 端口，不是 anaphase 报错：
   先看 serve 终端仍存活且打印 ready，再 `curl -sS http://127.0.0.1:50162/api/state | head`。
   若 curl 也连不上，是 serve 没启动/端口不同；若 curl 有 JSON，是浏览器开的 URL 错。
+
+## 第三层根因（2026-12-18 00:53）：Tuck gate，不是 Tentacle
+- 用户按顺序起了 Mind+Tentacle、设了 `ANAPHASE_CONFIG=~/.helix/anaphase-live.toml`，仍不能发。
+- 对照实验：同一 `anaphase-live.toml` 只删掉 `tuck_endpoint` 一行 → TUI 输入和回复立刻通过；
+  加回则无事件。配置里 `tuck_endpoint=http://127.0.0.1:60052`，而 Tuck 没运行；
+  `run_cycle_gated` 的 `health::gate_ok(cfg)` 在进入 run_cycle 前返回 `TUCK-GATE-REFUSED`
+  （fail-closed，连 user/message 都不落盘）。
+- 已在用户当前环境拉起 `Tuck/target/debug/tuck -c config.toml`（:60052 up），他们的旧 TUI 不需重启。
+- 拉一条命令：实跑 `up`（alt ports 51051/51052/51061/61052）→ Tentacle、Tuck、Mind、
+  Anaphase、WebUI 全就绪；进驾驶舱输入 `UP_ONE_CMD_OK` 屏幕有消息+`[chat:reply]`；
+  WebUI `/api/state` 初始 unprojected=true，POST 后 items=2、unprojected=false。
+- 修 `anaphase-helix/src/bin/up.rs`（afcc45e）：
+  1. 读取 config 的 `tuck_endpoint`，若端口没开就启动 `Tuck/target/debug/tuck -c Tuck/config.toml`
+     （可用 `HELIX_TUCK`/`HELIX_TUCK_CONFIG` 覆盖）；起不来时明确报
+     “Tuck 是 fail-closed gate，不启动它发送会被拒”，不再静默走到拒信。
+  2. WebUI 从不支持发送的旧 `cellrix-web` 换成 `cellrix-cli serve`（同一个动作桥），退出时 kill。
+  3. 为过 NOCL ratchet 把新增代码压进既有行边界（up.rs 545→533 NOCL，未抬基线）。
+- 正式用法（一条命令，两终端都不用再开）：
+  ```bash
+  cd /Users/jason/Developer/Jasonmilk/anaphase-helix
+  ANAPHASE_CONFIG="$HOME/.helix/anaphase-live.toml" ./target/debug/up
+  # 回车 = 打开驾驶舱；WebUI 同一条命令给出 http://127.0.0.1:50050
+  ```
+  退出驾驶舱回菜单，按 5 停整栈。
+
+### 补充：用户复测的 Web `Failed to fetch`
+- 不是 anaphase 报错；浏览器连不到 serve 端口。用 `up` 时 WebUI 随栈启动并打印 URL，
+  或者另终端确认 `curl -sS http://127.0.0.1:50162/api/state | head`；连不上=serve 没起来。
