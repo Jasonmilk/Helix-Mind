@@ -78,3 +78,17 @@ cellrix-cli serve --mode stdio --exec <agent> [--bind 127.0.0.1:50062]
 - **可行顺序**：先做“同构判据”（验同一份事实/动作，非重画 UI）→ 再打磨原生 Web
   薄层（流式、过程折叠、输入/回执）→ 得到 DSH 类完整前端。
   不要倒过来用“看起来一样”作为同构，那会走回已降级的 `/frame`。
+
+## 2026-12-17 晚：同构验收的一小步
+
+- 已解 `chat_geometry_agrees_in_the_fixture` 的 `#[ignore]`：
+  `mock-agent` 在 `MOCK_CONVERSATION=1` 时提供协议级 `conversation`（两条，含 400 字长消息）；
+  该 App 级几何判据重新进 CI。
+- 实跑：`cargo test --all-features --test chat_geometry_agrees_in_the_fixture`
+  ⇒ **1 passed / 0 ignored**。
+- Cellrix 提交 `bca3479` 已推送；CI 当前在跑，尚未读出结论。
+- 仍待办：`chat_reaches_the_browser_face` 仍是旧 S1 的 `/chat` 面判据（现在 CLI 已无
+  `--serve-port`），不是解 ignore 就能绿；应按 `after-helixmind-lands.md` 2.2
+  改写为 `/api/state` 与 TUI 同源，再验。
+- 本地 `cargo test --all-features`（600s 上限）跑到 `docs_vocab_gate` 时超时，
+  未完成；不把它写成全量绿，等 CI/单靶重跑再判。
