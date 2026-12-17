@@ -106,3 +106,11 @@ cellrix-cli serve --mode stdio --exec <agent> [--bind 127.0.0.1:50062]
 - 此时仍**未**完成：Web 的流式推送 / 页面交互体验、里程碑表最终状态更新；
   `cargo test --all-features` 全量由 CI 再确认。
 - **CI 状态**：改写后首跑 #569 失败（旧的 `s1_is_labelled_a_temporary_bridge` 仍要求已不存在的临时桥标记）；按 `after-helixmind-lands` 3.4 删掉该旧判据，**#570 success（commit `ff5b30b`）**。改写后的 `chat_reaches...` 与 `chat_geometry...` 均在 CI 全量中通过。
+
+## 2026-12-17 晚：2.5 已不是欠账
+- `thinking_max_rows_is_a_widget_rule` 的注释与实现已是 App 级不可达后的部件级判据
+  （2026-12-15 落地）：`max_rows=2` 只画 2 行且说出隐藏行数；`max_rows=6` 多画。
+- 本轮实跑：该文件 1 passed；`expanded_thinking_is_capped` 1 passed；
+  `think_summary_cap_comes_from_the_setting` 3 passed。
+- `after-helixmind-lands` 的“2.5 待办”已更正；**目前清单只剩第 4 项**（同构棘轮基线）
+  待做，不能先硬降：`unprojected_marks` 等仍需要本地镜像来区分“本地有、投影无”。
