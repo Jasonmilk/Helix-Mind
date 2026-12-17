@@ -61,3 +61,21 @@ Web 的 `send_message` 参数已从 `text` 改成 manifest 的 `message`，消�
 页面仍显示 `[chat:unprojected]`。这是下一项（持久 serve 连接或启动读取 conversation），
 不能说 Web 已通过。
 - 修正后 CI：Anaphase #177 **success**（`3b6931c`）。
+
+## Web 后续修复（同一夜）：serve 改为长连接 agent 会话
+- 根因：`serve` 每次 HTTP 请求都 `create_transport→connect` 新起一个 anaphase；新进程
+  `context.conversation=None` ⇒ `/api/state` 永远 `[chat:unprojected]`；
+  且请求结束即 drop transport ⇒ console 打印 `[stdio] … early eof`。
+- 修：`Ctx.live: tokio::sync::Mutex<Option<Arc<Live>>>` 持有**一个** anaphase 连接
+  （同子进程、同事件流），`/api/state`、`/state`、`/frame`、`/api/action` 共用；
+  action 用同一 transport 的 `send_action`，后台任务接收 Snapshot 更新 latest；断线才重连。
+- 同时修多轮会话：每个 send action 前，把上一期 period 设为 `resume_period` 并清
+  `session_events`，让新事件流挂到上一期；否则 `record_conversation_turn` 会开新会话，
+  第二条消息把第一条覆盖。
+- 真链路实测（同一临时栈、stub 推理、真 anaphase+Mind）：
+  1. 初始 `/api/state`：`unprojected=true`, items=0
+  2. POST `WEB_PERSIST_OK` → `/api/state` 出现该消息 + Helix 回复（items=2）
+  3. 再 POST `WEB_MULTI_1`、`WEB_MULTI_2` → `/api/state` items=4，两条都在
+  4. 服务日志只有 ready 行，**没有 early eof**
+- 所以 Web 也通过；这是同一条持久连接上的 3 个动作、4 条消息。
+- 回归测试：`serve_is_loopback_read_only` 12 passed（长连接改造后）；实际双向验证如上。
