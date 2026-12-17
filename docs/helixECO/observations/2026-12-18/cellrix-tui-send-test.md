@@ -60,3 +60,4 @@ Web 的 `send_message` 参数已从 `text` 改成 manifest 的 `message`，消�
 但 `serve` 每次 `/api/state` 都新起一个 anaphase 进程 → 新进程 `conversation=None`，
 页面仍显示 `[chat:unprojected]`。这是下一项（持久 serve 连接或启动读取 conversation），
 不能说 Web 已通过。
+- 修正后 CI：Anaphase #177 **success**（`3b6931c`）。
