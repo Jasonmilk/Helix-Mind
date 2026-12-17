@@ -87,9 +87,21 @@ cellrix-cli serve --mode stdio --exec <agent> [--bind 127.0.0.1:50062]
 - 实跑：`cargo test --all-features --test chat_geometry_agrees_in_the_fixture`
   ⇒ **1 passed / 0 ignored**。
 - Cellrix 提交 `bca3479` 已推送；CI 当前在跑，尚未读出结论。
-- 仍待办：`chat_reaches_the_browser_face` 仍是旧 S1 的 `/chat` 面判据（现在 CLI 已无
-  `--serve-port`），不是解 ignore 就能绿；应按 `after-helixmind-lands.md` 2.2
-  改写为 `/api/state` 与 TUI 同源，再验。
+- `chat_reaches_the_browser_face` 原是旧 S1 的 `/chat` 面判据（CLI 已无 `--serve-port`）；
+  已按 `after-helixmind-lands.md` 2.2 改写（见下）。
 - 本地 `cargo test --all-features`（600s 上限）跑到 `docs_vocab_gate` 时超时，
   未完成；不把它写成全量绿，等 CI/单靶重跑再判。
 - 补：Cellrix CI **#567 success**（run 50074131974，commit `bca3479`）。
+
+## 2026-12-17 晚：2.2 也已改写
+
+- `chat_reaches_the_browser_face.rs` 不再是旧 S1 的 `/chat` 判据：
+  现起 `cellrix-cli serve`（`GET /api/state`）和 `cellrix-cli run`（TUI），
+  两者都用同一个 `mock-agent` + `MOCK_CONVERSATION=1` 的快照；
+  断言两面都出现 `PROJECTION_ONE_OK` / `PROJECTION_TWO_OK` 两条投影消息；
+  不比较像素/布局（同构 ≠ 同形）。
+- 实跑：`cargo test --all-features --test chat_reaches_the_browser_face`
+  ⇒ **1 passed / 0 ignored**；`chat_geometry_agrees_in_the_fixture` 同时仍 1 passed。
+- 旧 `/chat` + `--serve-port` 测试文件没有删除历史；文件已改写，旧判据不再有效。
+- 此时仍**未**完成：Web 的流式推送 / 页面交互体验、里程碑表最终状态更新；
+  `cargo test --all-features` 全量由 CI 再确认。
