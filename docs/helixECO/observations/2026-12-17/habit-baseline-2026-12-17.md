@@ -1,0 +1,39 @@
+# 只读习惯基线（临时测试运行，非真实用量）
+
+> 根据 `PROPOSAL-sa-core-cost-aware-paths-2026-12-17.md` 的“先量再建”：
+> 先对已有的 session-events 做一次只读统计，不改行为。
+> 数据来自 2026-12-17 的 `/tmp/lode-live-*` 调试运行，**不是真实生活**。
+
+## 数据覆盖
+
+- 7 个临时事件目录、**35 个 period**，包含不同模型/提示/短链测试。
+- 可读字段：`turn/end.impasse` / `.verdict` / `.success`、`context/inject.choice.top`、
+  `injected_chars`、`tool/call`。
+- **`mode` / `impasse_depth` 不在事件里**，目前无法从事件统计 Skilled/Anchor/Imagination
+  的实际分布——这是一个工具缺口，不是结论。
+
+## 原始读数
+
+- `turn/end`：`impasse=true` **1 / 35**；其余 34 个无 impasse。
+- `verdict`：Met 24 · Unmet 3 · None 8。
+- `context/inject`：35 次；有 top 激活的 27 次，top-1 节点 ID 只有 8 个不同值；
+  出现最多的同一个 top-1 ID 出现 16 / 27 次（约 59%）。
+  - 这些测试常重复用同一批 fixture 记忆/同一类任务，**不能拿 59% 当真实路径依赖证据**。
+- `injected_chars` 均值约 300–530（分目录），波动来自注入预算/旧节点。
+
+按目录粗看：`lode-live-autoloop-20261217` 11 个 period 中 1 个 impasse；
+其余目录 0 个。没有一次 Anchor/Imagination 的分布可读（因为没记录 mode）。
+
+## 能得出的结论
+
+1. **目前没有足够数据证明“Helix 已经因为熟路变老顽固”**，也没有数据证明没有。
+2. 最值得担心的出口信号（impasse）在调试样本里极少出现，但我们没有 mode/depth，
+   不能判断是“确实没过困境”还是“困境识别器太钝”。
+3. 先补的应是 **只读观测字段**（如 mode / impasse_depth 的既有值进事件），
+   而不是马上改 SA-Core 的检索/升档规则。这符合“先量再建”。
+
+## 不建议的做法
+
+- 不按 35 个测试 period 的 top-1 59% 去增加探索比例——样本/夹具不配。
+- 不在没有 mode/impasse_depth 记录前，宣称三档模式“已经有效”。
+- 不把这项统计当真实行为基准；它只是验证了可从事件里读到哪些数。
