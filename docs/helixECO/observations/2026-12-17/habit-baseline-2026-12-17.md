@@ -55,3 +55,18 @@
   `memory_effective_mode=ANCHOR`、`memory_suggested_mode=ANCHOR`（2 个 period 都一样）。
   注意：这两个 mode 字段来自 **`MemoryAdapter::query` 的 provenance**，不是
   `handle_assemble_context` 的 `Skilled` 调用；不要把两者混读。
+
+## 静态阅读补充：当前 impasse 只认“空结果”
+
+`helix-mind-retrieval/src/lib.rs` 的查询结束时：
+
+- `all_node_ids.is_empty()` ⇒ 调 `adjust_impasse(1)`，返回非零 impasse；
+- **只要有任意节点** ⇒ 调 `adjust_impasse(-1)`，`impasse_level = None`。
+
+也就是说，现有 `memory_impasse_level` 只能发现“没有任何 retrievable 节点”，
+**发现不了“节点有、但内容错了/互相矛盾/语境变了”**。这与我们前面说的
+“老顽固不是没有路，而是旧路仍被选中”是同一个盲区。
+
+所以看到 `memory_impasse_level=0` 不能推断“没问题”；它只说明这次不是空结果。
+下一步的可测信号必须包含“复用前再验”（条件不符/反证/结果偏差），
+不能只靠 impasse 升档。
