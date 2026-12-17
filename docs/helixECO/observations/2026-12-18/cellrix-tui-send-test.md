@@ -80,3 +80,20 @@ Web 的 `send_message` 参数已从 `text` 改成 manifest 的 `message`，消�
 - 所以 Web 也通过；这是同一条持久连接上的 3 个动作、4 条消息。
 - 回归测试：`serve_is_loopback_read_only` 12 passed（长连接改造后）；实际双向验证如上。
 - 最终 CI：Cellrix #577 **success**（长连接 serve / 两轮）；Anaphase #178 **success**（resume + 事件流重开）。
+
+## 用户复测仍失败时的查因（2026-12-18 00:33）
+- 用户 TUI 截图显示 `Ecosystem total=3, up=0`，三个探针全灭；且最新 anaphase stderr 的
+  identity 只有 142 字符（无 gene lock），说明 **不是** 用 `~/.helix/anaphase-live.toml`
+  启动的完整配置。此时 anaphase 能启动（默认值），但没有 `session_events_path`，
+  所以 `record_conversation_turn` 早退，conversation 永远不写入，正符合“出现
+  chat:reply 但 unprojected”。
+- 正确最少启动：Mind（50052）、Tentacle（50051）、能用的 LLM；然后
+  `export ANAPHASE_CONFIG="$HOME/.helix/anaphase-live.toml"`（它已含
+  session_events_path、gene_lock_path、reasoning_endpoint）。只在真正默认 config
+  恰好正确时才能省略。`ANAPHASE_SESSION_EVENTS_PATH` 可不设（config 内有）；
+  若设，它只是 override。
+- `export` 后启动 `cellrix-cli run ...`/`serve ...`。在一个 terminal 里直接设变量
+  不会影响另一个 terminal，Web 和 TUI 各自都要有它。
+- Web 的 `TypeError: Failed to fetch` 是浏览器连不到 serve 端口，不是 anaphase 报错：
+  先看 serve 终端仍存活且打印 ready，再 `curl -sS http://127.0.0.1:50162/api/state | head`。
+  若 curl 也连不上，是 serve 没启动/端口不同；若 curl 有 JSON，是浏览器开的 URL 错。
