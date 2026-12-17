@@ -79,3 +79,4 @@ Web 的 `send_message` 参数已从 `text` 改成 manifest 的 `message`，消�
   4. 服务日志只有 ready 行，**没有 early eof**
 - 所以 Web 也通过；这是同一条持久连接上的 3 个动作、4 条消息。
 - 回归测试：`serve_is_loopback_read_only` 12 passed（长连接改造后）；实际双向验证如上。
+- 最终 CI：Cellrix #577 **success**（长连接 serve / 两轮）；Anaphase #178 **success**（resume + 事件流重开）。
