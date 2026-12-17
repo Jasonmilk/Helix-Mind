@@ -1,7 +1,7 @@
 # 写方 A · Mind 半段已落（2026-12-17）
 
-> 形状参照：`conversation-writer-shapes.md`。**只落 Mind side**；anaphase 还没接线，
-> 所以 UI 的 `[chat:unprojected]` 这轮不会消失。
+> 形状参照：`conversation-writer-shapes.md`。本页是 Mind 半段；随后 anaphase 接线
+> 见 `conversation-writer-anaphase-wiring.md`。
 
 ## 已落
 

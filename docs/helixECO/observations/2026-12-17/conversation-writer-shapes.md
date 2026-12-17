@@ -2,7 +2,8 @@
 
 > Owner：多学习大厂的形状，少闭门造车；大厂不够优雅时再看研究。
 > 这里只记**可采用的形状**。这不是新裁决，A 的方向仍按 C-092 / 结论。
-> 后续：Mind 半段已落，见 `conversation-writer-mind-slice.md`；anaphase 仍未接线。
+> 后续：Mind 半段见 `conversation-writer-mind-slice.md`；anaphase 接线见
+> `conversation-writer-anaphase-wiring.md`。真 UI 验证仍待做。
 
 ## 可借的四个形状
 
