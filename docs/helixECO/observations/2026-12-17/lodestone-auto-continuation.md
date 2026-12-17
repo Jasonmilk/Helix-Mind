@@ -56,9 +56,11 @@
 - loop 记录每轮的 signature：**这轮工具调用（含 args） + 这轮工具结果**。
 - 若 signature 之前出现过 ⇒ 没有新进展：停止，`success=false`、`impasse=true`，
   并把理由写进 `reasoning_output`（“同样的工具调用与结果重复，无法看到新进展”）。
-- 这不是固定轮数上限；参数不同或结果变化都算新观察。确定性测试
-  `continued_loop_stops_on_repeated_tool_rounds_without_new_result` 通过。
-- 还没有：token / 时长预算、用户取消、非重复型循环（A→B→A）的检测。
+- 这不是固定轮数上限；参数不同或结果变化都算新观察。`seen` 记录**整段 loop 的历史**
+  （不是只比相邻两轮）：A→B→A 的重复同样会被抓住；测试
+  `continued_loop_stops_on_repeated_tool_rounds_without_new_result` 和
+  `continued_loop_stops_on_a_b_a_cycle_too` 通过（后者在第 3 次推理停止，不是轮数上限）。
+- 还不够：token / 时长预算、用户取消；“不断产生全新 signature”的无限新调用仍无刹车。
 
 ## 边界（仍要处理）
 
