@@ -32,3 +32,6 @@
 
 - `unprojected_marks`、`last_response` / `prove_track` / `error` / `thinking_tail`
   基线等均未动（和发送无关）。
+
+- **CI**：修复提交后 #574 红在无关的 `transport::p3_real_tui`（20s 等 nano 超时），
+  本地同测 1.04s 绿；文档重跑 **#575 success**（commit `d37a51d` 的前一提交 `d3a9bfa` 为代码修复）。
