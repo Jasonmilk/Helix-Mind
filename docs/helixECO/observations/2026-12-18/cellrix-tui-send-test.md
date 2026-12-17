@@ -125,3 +125,4 @@ Web 的 `send_message` 参数已从 `text` 改成 manifest 的 `message`，消�
 ### 补充：用户复测的 Web `Failed to fetch`
 - 不是 anaphase 报错；浏览器连不到 serve 端口。用 `up` 时 WebUI 随栈启动并打印 URL，
   或者另终端确认 `curl -sS http://127.0.0.1:50162/api/state | head`；连不上=serve 没起来。
+- up 修复 CI：Anaphase **#179 success**（`afcc45e`）。
