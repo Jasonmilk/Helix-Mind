@@ -10,6 +10,7 @@ pub mod engine;
 pub mod fts;
 pub mod wal_projector;
 pub mod lodestone;
+pub mod conversation;
 
 use helix_mind_core::config::StorageConfig;
 use fts::FtsCommand;

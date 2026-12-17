@@ -8,7 +8,8 @@
 use helix_mind_api::proto::helix_mind_client::HelixMindClient;
 use helix_mind_api::proto::helix_mind_server::HelixMindServer;
 use helix_mind_api::proto::{
-    LodestoneApplyRequest, LodestoneListRequest, LodestoneReadRequest,
+    ConversationAppendRequest, ConversationEntry, ConversationTailRequest, LodestoneApplyRequest,
+    LodestoneListRequest, LodestoneReadRequest,
 };
 use helix_mind_api::HelixMindServiceImpl;
 use helix_mind_core::config::Config;
@@ -197,6 +198,60 @@ async fn real_grpc_lodestone_chain_converges_self_signs_and_moves_pointer() {
     )
     .unwrap();
     assert_eq!(pointers[CARD][TOPIC], serde_json::json!(SLICE));
+
+    server.abort();
+}
+
+#[tokio::test]
+async fn real_grpc_conversation_append_tail_roundtrip() {
+    let (service, root) = build_service().await;
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    let incoming = TcpListenerStream::new(listener);
+    let server = tokio::spawn(async move {
+        Server::builder().add_service(HelixMindServer::new(service)).serve_with_incoming(incoming).await.unwrap();
+    });
+    let mut client = HelixMindClient::connect(format!("http://{addr}")).await.unwrap();
+
+    let entries = vec![
+        ConversationEntry { seq: 0, role: "driver".into(), text: "hello".into() },
+        ConversationEntry { seq: 0, role: "helix".into(), text: "hi".into() },
+    ];
+    let added = client
+        .conversation_append(ConversationAppendRequest {
+            conversation_id: "run-abc-p1".into(),
+            turn_key: "turn-1".into(),
+            entries: entries.clone(),
+        })
+        .await
+        .unwrap()
+        .into_inner();
+    assert_eq!(added.as_of_seq, 2);
+    assert_eq!(added.entries.into_iter().map(|e| e.seq).collect::<Vec<_>>(), vec![1, 2]);
+
+    let repeated = client
+        .conversation_append(ConversationAppendRequest {
+            conversation_id: "run-abc-p1".into(),
+            turn_key: "turn-1".into(),
+            entries,
+        })
+        .await
+        .unwrap()
+        .into_inner();
+    assert_eq!(repeated.as_of_seq, 2);
+    assert!(repeated.entries.is_empty(), "same turn_key must not duplicate entries");
+
+    let tail = client
+        .conversation_tail(ConversationTailRequest { conversation_id: "run-abc-p1".into(), limit: 1 })
+        .await
+        .unwrap()
+        .into_inner();
+    assert_eq!(tail.as_of_seq, 2);
+    assert!(tail.has_more);
+    assert_eq!(tail.entries.len(), 1);
+    assert_eq!(tail.entries[0].role, "helix");
+    assert_eq!(tail.entries[0].text, "hi");
+    assert!(root.join("conversations").join("run-abc-p1.jsonl").exists());
 
     server.abort();
 }

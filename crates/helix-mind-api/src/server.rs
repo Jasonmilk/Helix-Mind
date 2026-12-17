@@ -1,6 +1,7 @@
 use helix_mind_core::config::{ApiConfig, Transport};
 use helix_mind_core::config::Config;
 use helix_mind_storage::StorageEngine;
+use helix_mind_storage::conversation::ConversationStore;
 use helix_mind_storage::lodestone::LodestoneStore;
 use helix_mind_retrieval::RetrievalEngine;
 use helix_mind_metabolism::MetabolismEngine;
@@ -22,6 +23,7 @@ pub struct HelixMindServiceImpl {
     pub reincarnation: Arc<ReincarnationEngine>,
     pub cognitive: Arc<CognitiveCraft>,
     pub lodestone: Arc<LodestoneStore>,
+    pub conversation: Arc<ConversationStore>,
 }
 
 impl HelixMindServiceImpl {
@@ -35,6 +37,8 @@ impl HelixMindServiceImpl {
         cognitive: Arc<CognitiveCraft>,
     ) -> Self {
         let lodestone = Arc::new(LodestoneStore::new(config.storage.lodestone_dir.clone()));
+        let conversation_root = std::path::Path::new(&config.storage.lodestone_dir).with_file_name("conversations");
+        let conversation = Arc::new(ConversationStore::new(conversation_root));
         Self {
             config,
             storage,
@@ -44,6 +48,7 @@ impl HelixMindServiceImpl {
             reincarnation,
             cognitive,
             lodestone,
+            conversation,
         }
     }
 }
@@ -166,5 +171,11 @@ impl crate::proto::helix_mind_server::HelixMind for HelixMindServiceImpl {
     }
     async fn lodestone_apply(&self, request: Request<LodestoneApplyRequest>) -> Result<Response<LodestoneApplyResult>, Status> {
         super::lodestone_api::handle_apply(self, request).await
+    }
+    async fn conversation_append(&self, request: Request<ConversationAppendRequest>) -> Result<Response<ConversationAppendResult>, Status> {
+        super::conversation_api::handle_append(self, request).await
+    }
+    async fn conversation_tail(&self, request: Request<ConversationTailRequest>) -> Result<Response<ConversationTailResult>, Status> {
+        super::conversation_api::handle_tail(self, request).await
     }
 }

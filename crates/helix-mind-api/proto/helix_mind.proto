@@ -357,6 +357,33 @@ message LodestoneApplyResult {
   uint64 accepted_revisions = 8;   // journal-derived accepted absorb count for this lode (cue, not a gate)
 }
 
+// ---------- Conversation record (writer A, 2026-12-17) ----------
+// Human-facing record written ONLY by Mind. anaphase sends completed-turn raw
+// entries and carries the tail to the UI; this is NOT model context.
+message ConversationEntry {
+  uint64 seq = 1;
+  string role = 2;                 // driver | helix | system
+  string text = 3;
+}
+message ConversationAppendRequest {
+  string conversation_id = 1;      // existing period-chain root, not a job digest
+  string turn_key = 2;             // idempotency key for retrying one turn
+  repeated ConversationEntry entries = 3; // seq ignored on input
+}
+message ConversationAppendResult {
+  uint64 as_of_seq = 1;
+  repeated ConversationEntry entries = 2; // the entries added by this call
+}
+message ConversationTailRequest {
+  string conversation_id = 1;
+  uint32 limit = 2;                // 0 = 50; ceiling 200
+}
+message ConversationTailResult {
+  repeated ConversationEntry entries = 1;
+  uint64 as_of_seq = 2;
+  bool has_more = 3;
+}
+
 // ---------- Service ----------
 service HelixMind {
   // Layer 1
@@ -382,4 +409,6 @@ service HelixMind {
   rpc LodestoneList(LodestoneListRequest) returns (LodestoneListResult); // 2026-12-17
   rpc LodestoneRead(LodestoneReadRequest) returns (LodestoneReadResult);
   rpc LodestoneApply(LodestoneApplyRequest) returns (LodestoneApplyResult);
+  rpc ConversationAppend(ConversationAppendRequest) returns (ConversationAppendResult); // 2026-12-17
+  rpc ConversationTail(ConversationTailRequest) returns (ConversationTailResult);
 }
