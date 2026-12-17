@@ -59,3 +59,22 @@ cellrix-cli serve --mode stdio --exec <agent> [--bind 127.0.0.1:50062]
 （`<agent>` 可以是 mock-agent 先看界面；真链需按 anaphase 的 transport 配置接上。）
 前一版说的“只有 TUI / 没有已批 Web 线”**作废**：那是旧 README 与 11-05 死亡证明，
 不包含 12-16 的 owner 改向与后续代码。
+
+## 同构 ≠ 同形（回应 owner 2026-12-17 晚）
+
+- **不是“TUI 和 WebUI 长得一样”。** 2026-12-16 的 owner 判词已经明确：
+  `/frame`（浏览器里模拟 TUI）降级，WebUI 要原生 Web 对话体验。
+  TUI = 字符网格（SSH / 给 Agent 看）；Web = 时间轴。外观不同是**设计结果**。
+- **同构 = 同一份事实、同一组动作、两种视图。** 完成判据应是：
+  1. 同一 `SemanticSnapshot` 下，两边展示的对话条目（seq / role / text）、
+     过程、状态读数一致；
+  2. 两边都不持有第二事实源（TUI 不能靠本地 chat 镜像，Web 不能前端自算）；
+  3. 同一动作走同一 `ActionRequest` + `CapabilityManifest` 白名单；
+  4. 对应判据必须去掉 `#[ignore]` 并实际跑绿；
+  5. 呈现形态可以不同——不要求像素一致。
+- **当前缺口**：`chat_reaches_the_browser_face`、`chat_geometry_agrees_in_the_fixture`
+  仍是 `#[ignore]`；里程碑表未随 conversation 落地更新；`serve` 目前是
+  `refresh_ms` 轮询、每请求重连取快照，不是原生流式推送 → 离 DSH 式体验还需薄层打磨。
+- **可行顺序**：先做“同构判据”（验同一份事实/动作，非重画 UI）→ 再打磨原生 Web
+  薄层（流式、过程折叠、输入/回执）→ 得到 DSH 类完整前端。
+  不要倒过来用“看起来一样”作为同构，那会走回已降级的 `/frame`。
