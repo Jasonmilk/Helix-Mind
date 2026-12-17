@@ -46,6 +46,13 @@
 
 ## 建议的形状：用已有接口，不新增“探索模块”
 
+### 先看一个实现事实（静态阅读）
+
+当前 `handle_assemble_context` 调 `retrieval.query(..., CognitiveMode::Skilled, ...)`
+是**写死建议 Skilled** 的；也就是说在这条组装路径上，三档的自动升档仍可能由
+impasse 内部触发，但调用方没有“建议 Anchor/Imagination”的入口。若最后决定
+要允许按需离开熟路，先确认这里是不是实际生效的开关；否则讨论会停在规格上。
+
 ### 最小可撤形状
 
 - **只借现有的三档模式开关**：Skilled / Anchor / Imagination + impasse 升档，
