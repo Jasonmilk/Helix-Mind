@@ -36,7 +36,7 @@
 | # | 缺口 | 现在到哪 | 收口判据 |
 |---|---|---|---|
 | 1 | **自动接续的血缘规则** | 已把续接 period 的 `context/inject.resume_from` 指向上一轮（`resume_period`）；外层 `/v1/chat` 仍返回原 job_id + 最后 period_id，UI/恢复未验。 | 验证 UI 按 period 链取；不让中间轮变成散落的根。 |
-| 2 | **conversation 写方 A** | **Mind + anaphase 接线已落，真服务 smoke 通过**：`/v1/agent/snapshot` 的 `projection.conversation` 已带 driver/helix 两条（as_of_seq=2）；**Cellrix 真 UI 仍未启动验证**。见 `conversation-writer-anaphase-wiring.md`。 | 启动 Cellrix UI 确认 `[chat:unprojected]` 消失；再处理跨请求重试幂等。 |
+| 2 | **conversation 写方 A** | **Mind + anaphase 接线已落，真服务 smoke 通过**：`/v1/agent/snapshot` 的 `projection.conversation` 已带 driver/helix 两条（as_of_seq=2）；`/v1/chat` 可传可选 `turn_key` 做跨请求重试幂等（默认用 period id）；**Cellrix 真 UI 仍未启动验证**。见 `conversation-writer-anaphase-wiring.md`。 | 启动 Cellrix UI 确认 `[chat:unprojected]` 消失。 |
 | 3 | **阈值后的动作** | 只有 `accepted_revisions` 读数；没有“达到阈值提示”或可配置门槛。 | 读数可见；门槛是 Helix 提示，不是硬门；不自动 `converge`。 |
 | 4 | **跨会话 / 长期主题卡** | C-093 只有结论与 §5，没有 `library`/index、没有自画像/人物/工作/爱好的实际卡、没有跨会话召回。 | 人被选定 → 直读；自忆走候选/索引；长期主题卡按 card id/path 可寻址。 |
 | 5 | **接进 Helix 真正的记忆层** | 当前 Lodestone store 是单独新存储；还没接 SA-Core/检索、也没和 L0–L3 既有数据/自画像/知识库真正合流。 | 明确哪一层由谁读、谁写、如何进 `AssembleContext`；不能只活在测试卡里。 |

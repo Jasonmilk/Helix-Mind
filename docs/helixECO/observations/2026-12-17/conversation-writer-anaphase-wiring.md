@@ -26,6 +26,10 @@
 - `projected_snapshot_carries_conversation_tail` → passed
   （`AgentSnapshot.conversation` 真进 `SemanticSnapshot` 的 wire JSON）。
 - 自动续接 4 个测试仍 passed；`ci/check_line_budget.py` rc=0（压缩后）。
+- **跨请求幂等（2026-12-17 补）**：`/v1/chat` 可带可选 `turn_key`；有则用它写
+  `ConversationAppend` 的幂等键，无则仍用最终 period id。相同 `turn_key` 的重试
+  不会重复 append（不同内容则 conflict，由 Mind 拒）。
+  测试 `client_turn_key_overrides_period_id_for_conversation_append` 通过。
 
 ## 真服务 smoke（Mind + anaphase，不是 mock）
 
@@ -42,7 +46,7 @@
 
 - **还没真跑 Cellrix UI**；`[chat:unprojected]` 是否消失，要在真 UI 读取这个 projection
   后才知道（数据源已经证实有 conversation）。
-- `turn_key` 用最终 period id：一次请求内唯一，但客户端重试会生成新 period，
-  因而 idempotency 对跨请求重试还没闭环。
+- 默认 `turn_key` 仍用最终 period id：一次请求内唯一，但客户端重试会生成新 period；
+  跨请求重试要客户端显式传同一个 `turn_key` 才幂等。
 - 根 id 取 `list_periods(usize::MAX)`，每次一轮结束扫全部；先正确后谈省。
 - 对话是 **display record**，不注入 prompt；模型仍读 Lodestone 当前态。
