@@ -1,5 +1,7 @@
 # SA-Core、熟路与性格：先留问题，不先裁（2026-12-17）
 
+> **收敛提议（待 owner 确认）**：`proposals/PROPOSAL-sa-core-cost-aware-paths-2026-12-17.md`
+
 > Owner 问：SA-Core 是否只是给走过路加热度、让 LLM 优先生“熟路”，从而省事？
 > 优点反面是不是路径依赖，会让 Helix 变老顽固？这是人类性格形成的底层逻辑吗？
 > **这是待研讨的问题，不是已裁的路线。** 在 owner 确认前，不再把 SA-Core 当作
