@@ -125,3 +125,4 @@ cellrix-cli serve --mode stdio --exec <agent> [--bind 127.0.0.1:50062]
 - 剩余直读：`state.chat_history()` 2（其中 1 行是注释）用于 unprojected 检测；
   `last_response/prove_track/error/thinking_tail` 仍保留（unprojected 三态/状态栏）。
   **未做**：这些镜像的彻底移除，不硬降基线。
+- **CI 573 success**（commit `c97dbbe`）确认以上改动通过全量；当前基线 `chat_history` 4→2。
