@@ -4,6 +4,10 @@
 > **按需、最小、可撤**——如果未来取消，接口不能变成永久冗余。
 > 这是研究笔记，**不是决定**；SA-Core 路线仍按 `sa-core-habit-open-question.md` 挂起。
 
+> **Owner 2026-12-17 晚补**：过马路的躲车、Boss 举剑后的端侧反应属于**反射弧**，
+> 不是 SA-Core 的熟路检索，也不是“探索策略”。见
+> `fast-slow-reflex-architecture.md`；不要把这两层混成一件事。
+
 ## 前沿研究实际在做什么
 
 不是“大厂没这个烦恼”；最近几年的 agent memory / self-improvement 研究，

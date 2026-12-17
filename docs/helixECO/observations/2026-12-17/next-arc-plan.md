@@ -5,6 +5,8 @@
 
 > **SA-Core 熟路未裁**：owner 2026-12-17 提出路径依赖/老顽固疑问。前沿研究与
 > 可撤形状见 `sa-core-exploration-frontier.md`；未确认前不新增对 SA-Core 的依赖。
+> **反射弧另论**：端侧“肌肉记忆”与 SA-Core 熟路不是一回事，见
+> `fast-slow-reflex-architecture.md`。
 
 ## 0. 生态进度（此时）
 
