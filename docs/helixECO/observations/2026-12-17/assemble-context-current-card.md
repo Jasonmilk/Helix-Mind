@@ -29,11 +29,18 @@
   `ci/check_line_budget.py` rc=0。
 - 注意：上一轮测试污染过 `crates/helix-mind-api/data/lodestone`（build_service 沿用默认
   lodestone_dir）；已删除，并把 build_service 改成 per-test 临时 lodestone dir。
+- **真服务双轮 smoke（2026-12-17 晚）**：`/tmp/lode-live-p1-20261217`，真 Mind +
+  anaphase + Tentacle + `agnes-2.5-flash`：
+  - 第 1 轮：`sessions/p1-live-20261217.md` 建话题 `p1 live topic`，read lodes；
+    conversation 根 `run-00d88864b2f9c128-p006b23b7d5000001` 绑定该卡。
+  - 第 2 轮：带上一轮 period 继续；**0 次工具调用**。
+    `reasoning.jsonl` 的实际 prompt 含
+    `[current card: sessions/p1-live-20261217.md — lodes]\n# p1 live topic  [draft]`；
+    回复正确说出该话题，`context/inject.injected_chars=690`。
+  - 这说明：**不调 `lodestone` 工具，第二轮的上下文也看得到当前卡的 lodes**。
 
 ## 未做 / 边界
 
-- **没做真服务双轮 smoke**：Mind 组装直调已绿，anaphase 编译+回归已绿；
-  “第一轮绑定 → 第二轮不调工具看到 lodes” 还没真实跑一轮。
 - 只有当前这一张卡；SA-Core 旧记忆、L2、更老 L3 的跨会话取回仍是后续。
 - 合成 Node 会计入 budget_report 的 nodes_total/nodes_kept；这是有意让预算如实，
   但 UI 若把 `nodes_total` 当真实记忆条数会多 1。

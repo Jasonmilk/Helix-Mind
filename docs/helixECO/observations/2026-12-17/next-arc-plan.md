@@ -56,7 +56,7 @@
 
 > **2026-12-17 夜状态**：第一刀已落，见 `assemble-context-current-card.md`。
 > Mind 直调测试绿；anaphase 全测试编译 + run_cycle_pipeline 22 passed；
-> **未做真服务双轮 smoke**（第一轮绑定→第二轮不调工具看见 lodes）。
+> **真服务双轮 smoke 已过**（第一轮绑定→第二轮 0 工具调用，prompt 里看见 lodes）。
 
 - 每轮开始（已有 conversation_id 时）确定性读当前卡的 `lodes` 概览，在既有
   context 注入预算里占位；**不自动读整张卡**，模型仍可用 `lode`/`body` 按需下钻。
