@@ -197,3 +197,22 @@ Owner 指出 Step 1 实现里的 `out.truncate(8)` 是武断上限。它没有�
   并出现对应 conversation 文件；测试后删除临时 root/conversation。
 - 回归：ci144_transport 7 passed；run_cycle_pipeline 22 passed；line budget rc=0。
 - legacy backfill CI：Anaphase **#185 success**（`b0cc15e`）。
+
+## 修 · 鼠标选经历后视图跳、无滚动条/对话不能滚（2026-12-18 14:18）
+- 现象：滚到下面后点可见经历会跳到"可见最后一行"；经历卡无滚动指示；对话页无滚动条、滚不动。
+- 根因 1：`sessions_scroll` 每帧按 `sel` 重算 `sel+1-inner`（不管当前视口）⇒ 滚动后再点任意可见行就重对齐。
+  改：保留当前 scroll，仅在 sel 在窗口外时最小滚动（向上/向下各一步）。
+- 根因 2：聊天 `scroll` 原以「条数」计并 clamp 到 `len - record_rows`；10 条长回复折行可超屏，但条数 < 行数
+  ⇒ clamp=0，PgUp/滚轮没反应，也没滚动条。改：**按行滚动**，全部消息先折行，再取
+  `[len-scroll-record_rows, len-scroll)` 窗口；`scroll_max` 单元格把真实最大行数回馈给 App 夹紧。
+  设 `scroll=0` 于选中经历/发出消息；`scroll_back` 按 5 行。
+- 根因 3：history 命中 `node_content_hash` 缓存（scroll 不在 hash）⇒ PgUp 改了状态但不重画。
+  改：history 不参与复用（sessions 已如此）；`scroll_max` 不被 input_only 的 send_message 副本清零。
+- 加：经历列表右边框滚动条（thumb 按 scroll/total）；对话记录区右边框滚动条；
+  鼠标在对话区滚轮（up=+1 行，down=-1 行）。
+- 实测：10 条真实长对话 `run-a672…` 渲染 36 行、可视 ~25 行、max=11：选定后贴底；
+  PgUp 后顶行从旧区段换到 `你 #5`，再滚轮向上继续变化（此前均 no-op）。
+  12 条 synthetic 经历：箭头/滚轮滚到底，点击可见中间行后视口不跳、点击行仍是选中；`█` 出现。
+- 回归：cellrix-ui lib 238 passed；受影响 7 个 integration files（errors_live、expanded_thinking、
+  history_text、think_summary、thinking_max_rows、verbose、assembly_cost_ignored）均 pass。
+- 修：Cellrix `43209b6`（待 CI 读数）。
