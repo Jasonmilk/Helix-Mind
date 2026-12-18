@@ -126,3 +126,17 @@ Web 的 `send_message` 参数已从 `text` 改成 manifest 的 `message`，消�
 - 不是 anaphase 报错；浏览器连不到 serve 端口。用 `up` 时 WebUI 随栈启动并打印 URL，
   或者另终端确认 `curl -sS http://127.0.0.1:50162/api/state | head`；连不上=serve 没起来。
 - up 修复 CI：Anaphase **#179 success**（`afcc45e`）。
+
+## 2026-12-18 10:35 · TUI 空闲 40s 后刷界面（心跳缺口）
+- 现象：启动约 40s 后 `[cellrix] 心跳超时：40s 内没有收到 agent 的心跳` 每秒一次，
+  TUI 被 stderr 冲刷；根因是 |anaphase CI-144 从未发送 `AgentEvent::Heartbeat`。
+  `HEARTBEAT_INTERVAL_SECS=19` 只在常量里，无发送点；TUI 只认 Heartbeat，不认 Snapshot。
+- 实测前：空闲 51s → 11 次「心跳超时」；后：空闲 55s → 0 次，仍可发送并得到回复。
+- 修两处（互不依赖）：
+  1. anaphase `src/ci144/server.rs`：加入 19s heartbeat ticker（第一次在 19s 后，不抢首帧 Manifest→Snapshot）；
+     `AgentEvent::Heartbeat { epoch }`；为 NOCL 预算把既有 `run_stdio` 的四行初始化合并。
+  2. Cellrix `ui/src/app.rs` Snapshot 分支：成功收到快照即记 `last_heartbeat=now`。
+     快照本身就是对端活着的证据；否则只认 Heartbeat 会在空闲 40s 后每秒误报。
+- 验证：`cargo test -p cellrix-ui --lib` **238 passed**；`anaphase ci144_transport` **7 passed**；
+  55s idle 后发 `AFTER_IDLE_2` 的屏幕出现消息 + `[chat:reply]`；line budget rc=0。
+- 修前心跳证据：`/tmp/tui-heartbeat-before.err`；修后：`/tmp/tui-heartbeat-after2.err`。
