@@ -118,4 +118,4 @@ gate=none 改 reject 后，读实际 `~/.helix/tuck/config.toml` 发现没有 `a
   - scope=anaphase, tool=gt_access_check（未登记）→ `decision=reject, effect=Deny, rule=default_action`；
   - 测试后进程停止。
 - 新工具（例如 MCP maps）**不会**被默认放行；需要添加显式准入规则后才可调用。
-- Tuck `rs@<reason-fix>`：装表且 observe_only=false 的 reason 不再前缀 `observe_mode;`；测试通过。
+- Tuck `rs@7bcd861`：装表且 observe_only=false 的 reason 不再前缀 `observe_mode;`；测试通过。
