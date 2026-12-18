@@ -131,3 +131,17 @@ Step 0 改默认 + Step 1 经历列表/选择完成为止，是这条线的第�
 - 未做（仍 Step2/3）：主题卡写入/自画像卡、library 双清单界面；不碰 SA-Core。
 - Step 0 CI：Anaphase **#182 success**（`657349d`）。
 - Step 1 CI：Anaphase **#183 success**（`1d23411`）· Cellrix **#579 success**（`c35a6f4`）。
+
+## 更正（2026-12-18 12:32）· 8 条上限没有依据，已删
+
+Owner 指出 Step 1 实现里的 `out.truncate(8)` 是武断上限。它没有数据依据，是为了塞进侧栏高度的
+临时妥协——违反「不静默截断」。已改：
+- **数据层不再截断**：`experience_rows` 返回全部分组（只保留显示用的 80 字标签截取，不丢记录）；
+  snapshot 的 `branches`/`conversation_ids` 全部对齐；Web `<select>` 全量。
+- **TUI 显示层做滚动**，不是数据上限：`sessions` 节点不再走可复用缓存（选择变化必须重画），
+  当 `session_sel` 超过可见行数时把视图滚动到选中项，整行选中标记同步。
+- 实测：在 temp session 造 11 个 conversation root（共 12 行含“＋新会话”）：
+  旧实现只能看到前 8 行；现在 `session_sel` 走到最后一行时显示
+  `NO_TUCK_CHECK / KNOWN_GOOD_CHECK`，`▶` 落在选中行，`session:12`。
+  TUI UI lib 238 passed；synthetic fixtures 已从 /tmp 删除。
+- commits：anaphase `1a6a43c`（删 cap）· Cellrix `c5f71f9`（滚动 + 强制重画）。
