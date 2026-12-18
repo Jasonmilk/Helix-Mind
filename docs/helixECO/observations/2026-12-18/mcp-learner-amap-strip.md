@@ -74,3 +74,27 @@ const result = { ok: true, data: { tool, params, serverConfig,
   Cellrix。Tentacle 的 ProcessTool 启用的是占位 proxy（现在会 fail-closed）；需要真正 relay 或加载 MCP client。
 - 需人工修：requirements/env、permissions.network、`maps_geo` UNKNOWN 风险。
 - 未动 Glove / 进度感（本回合优先把 MCP 这条从"计划"推成实测）。
+
+## 追加：通过 Tentacle 走真实 MCP client（2026-12-18 16:08）
+
+按 owner 的边界要求：正式 MCP 执行必须经 Tentacle，不经 `mcp-learner call`。
+
+- 修 MCP-Learner 生成的 `mcp_proxy.js`：改成 Node 内置模块实现的**真实 MCP JSON-RPC client**
+  （spawn server → initialize → notifications/initialized → tools/call → 检查 isError），
+  不再占位。`MCP-Learner 3a4782a`。
+- 修 `helix-tentacle` 的 ProcessTool：从同目录 `<manifest.name>.manifest.json` 读 `ci144`
+  并作为第 4 个 argv 传给 proxy（不猜 command / key）。`helix-tentacle b0bd878`。
+- 实测（在 `/tmp` 重学 12 个）：
+  - **stable**：Tentacle 扫描 3/3 成功；`amap-maps.maps_text_search`（keywords=北京大学）
+    从 stdin `{"tool":...}` 进入 → Tentacle → proxy → MCP server → 高德；
+    返回外层 `ok:true`，内层是 `status:0 / INVALID_USER_KEY`（占位 key）。
+  - **staging**：Tentacle 扫描 9/9 **跳过**，原因
+    `invalid manifest JSON: unknown variant "unknown", expected "normal" or "critical"` —
+    MCP-Learner 的 `security_level:"unknown"` 与 Tentacle 的 SecurityLevel 枚举不兼容。
+    ⇒ maps_geo 等 9 个根本不会注册；不是"已审核未启用"。
+- 另：社区 AMap server 不把 `status:0` 标 isError ⇒ Tentacle 外层 `ok:true` 但业务失败。
+  下游必须查 payload status，不能把 `ok` 当"成功"。
+
+**仍未做到**：有效 key 的成功调用；经 Anaphase→Tuck 的完整路径（本轮只测了 Tentacle stdio 直接输入）；
+UNKNOWN 风险如何接入 Tentacle 而不丢安全语义。下一步：决定 Unknown 的显式执行语义（阻止/需确认）
+并补 `permissions.network`/env 要求；不该直接把它映射成 normal；再测 Cellrix/Anaphase。

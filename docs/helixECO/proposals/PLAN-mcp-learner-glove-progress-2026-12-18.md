@@ -232,3 +232,13 @@ Helix 有明确的三分——**思考**（模型内、不可执行）/ **说**�
   9 条 UNKNOWN 风险需人工/物理事实复核；MCP 工具返回只能进 evidence，不能当指令或回答。
 - 下一步：在 Tentacle 里实现 MCP client 执行器并挂 CI-144 manifest；然后走上述同一 safety_gate。
   在那之前只报“剥皮/诊断通”，不报“MCP 调用端到端通”。
+
+## D3 执行记录（2026-12-18 16:08）
+
+- 落实"正式走 Tentacle"：MCP-Learner proxy 改真实 Node JSON-RPC client（`3a4782a`）；
+  Tentacle ProcessTool 传 manifest `ci144` 的 mcp_server 配置（`b0bd878`）。
+- Tentacle stdio 实测：stable 3 个加载，maps_text_search 已走到高德（占位 key → INVALID_USER_KEY）。
+- 新 blocker：staging 9 个 `security_level: "unknown"` 被 Tentacle 的 SecurityLevel 枚举拒绝
+  （normal/critical only），**一个都注册不上**；maps_geo 在其中。
+- 仍需：Unknown 的安全语义/需要确认的表示、network/env 权限补全、有效 key 的成功调用、
+  Anaphase→Tuck 完整路径测试。未把 Tentacle 直通说成 Tuck 端到端。
