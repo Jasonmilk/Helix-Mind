@@ -1,0 +1,70 @@
+# MCP A/B 摘除对照 + 可控故障注入 — 2026-12-19 (Asia/Shanghai)
+
+**边界**：没有申请/设置真实 `AMAP_MAPS_API_KEY`。全部调用使用 `AMAP_MAPS_API_KEY=placeholder`；
+**真实第三方成功返回语义、凭证 egress 端到端安全 = UNMEASURED**，不算成功，不据此继续造层。
+
+**同一个真实 MCP Server**：`@amap/amap-maps-mcp-server@0.0.8`（npm 官方包，已构建到 /tmp/amap-official/package）。
+- **A**：MCP-Learner 生成 CI-144 manifest → Tentacle ProcessTool → 生成的 `mcp_proxy.js` → server。
+- **B**：把上述层摘掉：官方 `@modelcontextprotocol/sdk@1.0.1` Client → 同一 server。
+- 可控故障注入器：`mcp_ab/fault_proxy.py` 包在同一 server 外，`AB_FAULT` 可选
+  `is_error` / `rpc_error` / `change_desc`；`AB_ARGS_LOG` 记录到达 server 的 `tools/call` 参数。
+  A/B 两路使用同一个 wrapper。
+
+## 被测版本（branch@commit）
+
+| 仓 | 测试时 HEAD |
+|---|---|
+| anaphase-helix（仅上下文） | `rs@b0cc15e` |
+| helix-tentacle | `rs@b0bd878` |
+| Helix-MCP-Learner | `main@3a4782a` |
+| Tuck | `rs@69742b4` |
+| helix-mind | `rs@0ee0586` |
+| amap MCP | `@amap/amap-maps-mcp-server@0.0.8` |
+
+## 四格结果（每格有判据、能红）
+
+| 格 | 能红的判据 | A | B | 结果 |
+|---|---|---|---|---|
+| **字段保真** | 任一工具 name/description/inputSchema 不等于 raw tools/list，或源有字段丢失 | 12/12 manifest 的 description、parameters_schema 与 raw 逐项相等，mcp_name 保留原名 | 12/12 raw 工具 | **PASS**；注：amap 源本身只有 name/description/inputSchema，无 annotations/outputSchema，故“富字段丢失”在这台 server 上不可观测 |
+| **失败传播** | MCP error / isError 被当作成功 | 无效 key → 顶层 `ok:false`，原因带嵌套 isError；注入 `rpc_error` → 顶层 `ok:false` | 无效 key → `call.isError=true`；注入 `rpc_error` → SDK 抛 `MCP error -32001: AB_INJECTED_RPC_ERROR` | **PASS**（官方 server）。社区 amap server 占位 key 曾返回 status0 而**不标 isError**（另一份记录），这份风险不由本结果覆盖 |
+| **参数填充** | wrapper 看到的 tools/call name/arguments 与传入不一致 | wrapper log：`maps_text_search {keywords:北京大学, region:北京}` | 同 A | **PASS**（两路日志逐字相同） |
+| **变更响应** | 源 tools/list 变后，调用方能看见新 schema | **FAIL**：A 的 manifest 仍是旧 description；手动重跑 `mcp-learner learn` 后才看到新 description | **PASS**（fresh tools/list 见 `[AB_CHANGED]`） | **A FAIL / B PASS**；未测 `tools/list_changed` 通知（该 server 无此能力证据） |
+
+## gate=none→pass 反样本
+
+判据（fail-closed）：`gate=none`（没有准入表）时 **不得** 答复 `decision=pass`。
+实测反例：Tuck README 已写 observation-only；源码 `crates/tuck-gateway/src/lib.rs::security_gate`
+在没装 gate 时 `verdict="pass"`；已有测试：
+`crates/tuck-gateway/tests/security_gate_test.rs:57` 断言 `decision=="pass"`，`:67` 断言 `reason` 含
+`gate=none`。本场景已用命令跑绿：`cargo test --workspace --all-features --test security_gate_test`
+`gate_endpoint_exists_and_answers_the_agreed_shape -- --exact` → **1 passed**。
+⇒ 这个测试把错误行为钉成正例（**按 fail-closed 判据，本格是红/FAIL**）；未修代码，不将它说成安全门。
+
+## 复现命令（节选，环境均为 placeholder）
+
+```bash
+# 安装/构建官方 amap server 后（/tmp/amap-official/package）
+# B: raw list
+AB_MODE=list AB_SERVER_CMD=/tmp/mcp_ab/run_wrapped_amap.sh AB_SERVER_ARGS='[]' node /tmp/mcp_ab/b_probe.mjs
+# A: learn
+mcp-learner learn --command /tmp/mcp_ab/run_wrapped_amap.sh --name ab-amap --output /tmp/mcp_ab/A_plugins
+# A: call via Tentacle (maps_text_search; placeholder)
+echo '{"tool":"ab-amap.maps_text_search","params":{"keywords":"北京大学"}}' | \
+  AB_SERVER_CMD=/tmp/mcp_ab/run_wrapped_amap.sh AB_SERVER_ARGS='[]' \
+  tentacle --transport stdio --plugins-dir /tmp/mcp_ab/A_plugins/stable
+# B: call
+AB_MODE=call AB_TOOL=maps_text_search AB_PARAMS='{"keywords":"北京大学"}' \
+  AB_SERVER_CMD=/tmp/mcp_ab/run_wrapped_amap.sh AB_SERVER_ARGS='[]' node /tmp/mcp_ab/b_probe.mjs
+# 注入: AB_FAULT=rpc_error | change_desc; 参数日志: AB_ARGS_LOG=/tmp/... 
+```
+
+产物：`mcp_ab/b_probe.mjs`（B 探针）、`mcp_ab/fault_proxy.py`（故障注入 wrapper）、
+`mcp_ab/run_wrapped_amap.sh`、`mcp_ab/summary.json`。完整输出在 /tmp/mcp_ab/*.json|out|log。
+
+## 结论（只到本批证据）
+
+- 字段保真/失败传播/参数填充：**本台真实 MCP Server 上通过**（占位 key，不是成功调用）。
+- 变更响应：**A 这格红**；把转换层摘掉后的标准 SDK 客户端在 fresh tools/list 能见新描述；
+  A 必须手动重学才更新。这个差异是后面裁 MCP-Learner/CI-144 的输入，**不是现在直接归档的授权**。
+- gate=none→pass：**verified counterexample**；在真正门装好前不得宣称安全。
+- 真实第三方成功返回语义 / 凭证 egress 端到端安全：**UNMEASURED**。

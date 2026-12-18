@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-19 (Asia/Shanghai)",
+  "server": "@amap/amap-maps-mcp-server@0.0.8 (npm official)",
+  "credential": "AMAP_MAPS_API_KEY unset; placeholder used; real success UNMEASURED",
+  "branches": {
+    "anaphase-helix": "rs@b0cc15e",
+    "helix-tentacle": "rs@b0bd878",
+    "Helix-MCP-Learner": "main@3a4782a",
+    "Tuck": "rs@69742b4",
+    "helix-mind": "rs@0ee0586"
+  },
+  "a": "mcp-learner manifest -> Tentacle ProcessTool -> generated mcp_proxy.js -> server",
+  "b": "official @modelcontextprotocol/sdk Client 1.0.1 -> same server (no CI-144 / Learner)",
+  "cells": {
+    "field_fidelity": {
+      "result": "PASS",
+      "evidence": "12/12 tools: description & inputSchema identical; source only has name/description/inputSchema (no annotations/outputSchema to lose)"
+    },
+    "failure_propagation": {
+      "result": "PASS",
+      "evidence": "invalid key: B isError=true; A outer ok=false; injected JSON-RPC error: B throws, A ok=false"
+    },
+    "argument_fill": {
+      "result": "PASS",
+      "evidence": "both wrapper logs equal: maps_text_search {keywords:北京大学, region:北京}"
+    },
+    "change_response": {
+      "result": "A FAIL / B PASS",
+      "evidence": "changed description seen by B fresh tools/list; A manifest old until mcp-learner learn rerun (then updated)"
+    }
+  },
+  "gate_none_counterexample": {
+    "result": "RED against fail-closed",
+    "evidence": "Tuck rust test asserts decision=pass when gate=none and name; existing test passes"
+  },
+  "unmeasured": [
+    "valid AMAP success semantics",
+    "credential egress end-to-end safety"
+  ]
+}
