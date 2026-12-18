@@ -158,3 +158,15 @@ Owner 指出 Step 1 实现里的 `out.truncate(8)` 是武断上限。它没有�
   屏幕出现消息 + `[chat:reply]`，无 ✗；alt+r 路径同样通过（`AFTER_RESUME_TYPE_EXTERNAL`）。
 - 回归：cellrix-ui lib 238 passed。
 - 焦点修复 CI：Cellrix **#581 success**（`ffdbe97`）。
+
+## 修 · 经历列表的键盘/滚轮（2026-12-18 13:08）
+- Owner：alt+J/K 无法操作，经历也不滚动；记忆里"只支持鼠标"。
+- 真因：`alt+j/k` 是现有 keymap，但 macOS Terminal 的 Option 键默认可能发 `∆/˚` 而不是
+  Meta 组合；pty 发 `ESC j` 时可通，真实键盘不通。旧状态栏只提示 alt+j/k，没提示已存在的
+  **↑/↓ 选择**（只要侧栏焦点）；鼠标滚轮也没接处理。
+- 修：`ui/src/app.rs`（待 CI 读数）
+  - 鼠标在经历区域滚轮上/下 → `session_sel` 移动并滚到可见行（复用滚动逻辑）；
+  - 状态提示改为 `点击或 ↑↓/alt+j/k 选 · Enter 继续`。
+- 实测：12 行 synthetic 会话，鼠标滚轮 12 下 → 选到最后一行、滚动到 `KNOWN_GOOD_CHECK`、
+  `session:12`；Ctrl+B×2 后 ↑/↓ 12 下同样滚到末行。alt+j/k pty（ESC j）也可用。
+- 未改：其他区域不响应滚轮导航（目前滚轮只作用于经历列表）；不改已有 keymap。
