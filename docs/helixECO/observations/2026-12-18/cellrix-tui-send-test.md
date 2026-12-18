@@ -152,3 +152,4 @@ Web 的 `send_message` 参数已从 `text` 改成 manifest 的 `message`，消�
   `AFTER_IDLE_2`；随后发送 `RESUME_APPEND_OK` → conversation `run-ff17...jsonl` 从 2 条变 4 条
   （旧 driver/helix 仍在），没有新开 root。测试后已有旧数据未丢。
 - 自动化：ci144_transport 7 passed；run_cycle_pipeline 22 passed；line budget rc=0。
+- 启动恢复 conversation 的 CI：Anaphase **#181 success**（`0f687c6`）。
