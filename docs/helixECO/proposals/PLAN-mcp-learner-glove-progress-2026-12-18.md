@@ -203,3 +203,15 @@
 - manifest 实测缺陷：`permissions.network=[]`（12/12）、无 env 字段、args 为 /tmp 绝对路径。
 - **尚未做到**：有效 key 的调用、经由 Tentacle/Anaphase/Cellrix 的端到端、A3 提醒/刷新、Glove、进度感。
   详细证据见 `observations/2026-12-18/mcp-learner-amap-strip.md`。
+
+## D2 执行记录（2026-12-18 15:28 追加）
+
+- Glove 基线 60 tests passed；源码只有 adapter 库，Tentacle server 没有 Glove loader。
+- 新增 `HelixECO-Glove/gloves/macos/examples/self_intro_write.rs`：用真实 `MacOSGlove::execute`
+  `macos.fs.write_file`（dry_run=true 后 false）写 `Cellrix/target/glove-smoke/自我介绍.txt`，
+  再用 `macos.fs.read_file` 读回。实测 rc0：
+  dry_run=true / exists_after_dry=false / write_success=true bytes_written=92 /
+  read_success=true，读回与写入完全相等。**没有用 process.execute，也没有用 std::fs 直接写正文**。
+- 该文件在 Cellrix 的 target（不脏 git），中文文件名和内容通过；未覆盖已有文件。
+- 还没做：经 Cellrix 聊天 → Anaphase → Tentacle 的 live 调用（缺 loader/最短 relay）；
+  这一步仍是后续，不把 adapter 直测说成端到端。
