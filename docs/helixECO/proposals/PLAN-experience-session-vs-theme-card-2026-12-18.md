@@ -129,3 +129,5 @@ Step 0 改默认 + Step 1 经历列表/选择完成为止，是这条线的第�
   - 自动化：ci144_transport 7 passed；run_cycle_pipeline 22 passed；cellrix-ui lib 238 passed；
     serve_is_loopback_read_only 12 passed；line budget rc=0。
 - 未做（仍 Step2/3）：主题卡写入/自画像卡、library 双清单界面；不碰 SA-Core。
+- Step 0 CI：Anaphase **#182 success**（`657349d`）。
+- Step 1 CI：Anaphase **#183 success**（`1d23411`）· Cellrix **#579 success**（`c35a6f4`）。
