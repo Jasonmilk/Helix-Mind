@@ -196,3 +196,4 @@ Owner 指出 Step 1 实现里的 `out.truncate(8)` 是武断上限。它没有�
   `resume_session` → `/api/state` `items=2, unprojected=false`（旧 `STEP0_NEW_SESSION` + 回复），
   并出现对应 conversation 文件；测试后删除临时 root/conversation。
 - 回归：ci144_transport 7 passed；run_cycle_pipeline 22 passed；line budget rc=0。
+- legacy backfill CI：Anaphase **#185 success**（`b0cc15e`）。
