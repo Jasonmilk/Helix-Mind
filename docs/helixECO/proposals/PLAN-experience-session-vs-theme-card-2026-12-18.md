@@ -216,3 +216,5 @@ Owner 指出 Step 1 实现里的 `out.truncate(8)` 是武断上限。它没有�
 - 回归：cellrix-ui lib 238 passed；受影响 7 个 integration files（errors_live、expanded_thinking、
   history_text、think_summary、thinking_max_rows、verbose、assembly_cost_ignored）均 pass。
 - 修：Cellrix `43209b6`（待 CI 读数）。
+- CI：Cellrix #584 failure——`cli/tests/no_byte_slices_on_text` 判 `lines[visible_start..visible_end]` 为文本字节切
+  （假阳性但必须遵门）；改 `lines.get(range).unwrap_or(&[]).to_vec()`，Cellrix **#585 success**（`9914790`）。
