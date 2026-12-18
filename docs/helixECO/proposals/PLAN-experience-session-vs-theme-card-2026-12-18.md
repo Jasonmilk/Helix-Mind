@@ -100,3 +100,32 @@
 Step 0 改默认 + Step 1 经历列表/选择完成为止，是这条线的第一个可验收闭环；
 在那之前不启动长期主题卡和 library 的实现。若 Step 1 需要新 RPC/新快照字段，
 先量现有 `sessions` 契约与 `/v1/sessions` 能否复用，避免造第二套。
+
+## 执行记录（2026-12-18 12:10 CST）
+
+- **Step 0 已落（anaphase `657349d`）**
+  - `run_stdio_mode` 去掉启动 `resume_last_conversation()`：默认新会话。
+  - `run_cycle_continued` 不再把本轮碰过的唯一 Lodestone 卡传给 conversation append
+    （统一传 None）；测试改为 `a_turn_using_one_theme_card_does_not_set_the_experience_card`。
+  - 真链路：带旧 history 的临时库启动新 TUI → 首帧无旧消息；发 `STEP0_NEW_SESSION` 后
+    `conversations/*.jsonl` 7→8，新建 root。
+- **Step 1 已落（anaphase `1d23411`, Cellrix `c35a6f4`）**
+  - 读模型：从 session events 按 conversation_id 分组（`group_into_conversations`）取最近 8 条；
+    快照塞入既有 `sessions` 节点：`branches`（显示）+ `conversation_ids`（与 branches 同序）。
+    `＋ 新会话` 是 branch 0 / conversation_id 空串。
+  - manifest 增声明 `resume_session(conversation_id)`；stdio handler 用稳定 id，
+    `select_experience("")` = 清 conversation/period/resume + 清本会话瞬态；
+    非空 = 从该 conversation 的 tail + 最新 period 恢复 `conversation/resume_period`。
+  - TUI：既有休眠 `sessions` 侧栏接上；`send_resume_session` 改发 **conversation_id**
+    （不再发 index）；初次按 alt+j 从 0 开始选，不再跳过第一项。
+  - Web：`/api/state` 的同一节点 → 顶部 `<select id=exp>`；选 `＋ 新会话` / 旧经历都走
+    同一 `POST /api/action {action_id:"resume_session", parameters:{conversation_id}}`。
+  - 真链路（同一临时库）：
+    - TUI 启动：新会话空、经历列表显示 5 条旧经历；Ctrl+B×2 → alt+j×2 → alt+r 选中旧
+      conversation，顶部显示 `STEP0_NEW_SESSION`（旧 driver+reply）。
+    - Web `/api/state` 初始 unprojected=true items=0；`resume_session` 旧 id → items=2；
+      再发 `RESUME_NEXT_OK` → items=4，conversation 文件 seq 1..4 同一 root（无新 root）。
+      `resume_session("")` → unprojected=true items=0（新会话）。
+  - 自动化：ci144_transport 7 passed；run_cycle_pipeline 22 passed；cellrix-ui lib 238 passed；
+    serve_is_loopback_read_only 12 passed；line budget rc=0。
+- 未做（仍 Step2/3）：主题卡写入/自画像卡、library 双清单界面；不碰 SA-Core。
