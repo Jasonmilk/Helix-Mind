@@ -145,3 +145,4 @@ Owner 指出 Step 1 实现里的 `out.truncate(8)` 是武断上限。它没有�
   `NO_TUCK_CHECK / KNOWN_GOOD_CHECK`，`▶` 落在选中行，`session:12`。
   TUI UI lib 238 passed；synthetic fixtures 已从 /tmp 删除。
 - commits：anaphase `1a6a43c`（删 cap）· Cellrix `c5f71f9`（滚动 + 强制重画）。
+- 删 8 条上限 + 滚动修复 CI：Anaphase **#184 success**（`1a6a43c`）· Cellrix **#580 success**（`c5f71f9`）。
