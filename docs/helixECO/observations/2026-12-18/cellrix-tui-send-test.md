@@ -141,3 +141,14 @@ Web 的 `send_message` 参数已从 `text` 改成 manifest 的 `message`，消�
   55s idle 后发 `AFTER_IDLE_2` 的屏幕出现消息 + `[chat:reply]`；line budget rc=0。
 - 修前心跳证据：`/tmp/tui-heartbeat-before.err`；修后：`/tmp/tui-heartbeat-after2.err`。
 - 心跳修复 CI：Anaphase **#180 success**（`8ffdc39`）· Cellrix **#578 success**（`693c1f0`）。
+
+## 2026-12-18 11:00 · 下一步第一刀：重开窗口恢复上一段 conversation
+- 缺口：TUI/Web 每次新起 anaphase 时 `context.conversation=None`（旧对话还在 Mind，但首帧显示“还没有对话”）。
+- 修：stdio 启动在 `build_agent` 后调用 `AgentLoop::resume_last_conversation` → `list_periods` 取最新
+  带 conversation_id 的 period → `memory.conversation_tail(root)` 填 `context.conversation` 并设
+  `context.resume_period = 该 period`；下一步会给新 period 接上父子链，append 同一个 root。
+  只对 stdio（TUI/Web via up）启用，不改 `/v1/chat` 的 HTTP 语义。
+- 真链路验证（temp session `/tmp/agent-configfile-events`）：新 TUI 进程首帧直接显示旧消息
+  `AFTER_IDLE_2`；随后发送 `RESUME_APPEND_OK` → conversation `run-ff17...jsonl` 从 2 条变 4 条
+  （旧 driver/helix 仍在），没有新开 root。测试后已有旧数据未丢。
+- 自动化：ci144_transport 7 passed；run_cycle_pipeline 22 passed；line budget rc=0。
