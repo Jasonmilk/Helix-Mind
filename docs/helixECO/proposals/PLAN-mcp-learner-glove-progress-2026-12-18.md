@@ -215,3 +215,20 @@
 - 该文件在 Cellrix 的 target（不脏 git），中文文件名和内容通过；未覆盖已有文件。
 - 还没做：经 Cellrix 聊天 → Anaphase → Tentacle 的 live 调用（缺 loader/最短 relay）；
   这一步仍是后续，不把 adapter 直测说成端到端。
+
+## 执行边界更正（owner 2026-12-18 15:39）
+
+Owner 指出：CI-144 + Tuck 不是复刻 MCP 的装饰，它让 Helix 的 MCP **更安全**。对：
+Helix 有明确的三分——**思考**（模型内、不可执行）/ **说**（输出、不是动作）/ **做**（结构化行动、
+经 Tentacle 执行）。Tuck 可以识别并审的正是「做」。
+
+因此：
+- **MCP 的正式执行也必须走 Tentacle**：`Cellrix → Anaphase 结构化 action → safety_gate::admit`
+  （现源码顺序：HITL → SafetyAdapter/Tuck）→ `Tentacle execute_tool` → MCP client 执行 → evidence 回执。
+  MCP-Learner 只负责 tools/list → CI-144 manifest；不拥有执行权。
+- 本轮加的 `mcp-learner call` **只是诊断探针**：它绕过 Tentacle/Tuck，不是 Helix 动作路径，绝不能
+  作为端到端成功的证据；已在 CLI 帮助和 stderr 明文标注。以后 Anaphase 也不得加这条直连。
+- 必须补的事实：`permissions.network=[]` 和 `env` 缺失会让 Tuck 看不到真实 egress/凭据需求；
+  9 条 UNKNOWN 风险需人工/物理事实复核；MCP 工具返回只能进 evidence，不能当指令或回答。
+- 下一步：在 Tentacle 里实现 MCP client 执行器并挂 CI-144 manifest；然后走上述同一 safety_gate。
+  在那之前只报“剥皮/诊断通”，不报“MCP 调用端到端通”。
