@@ -170,3 +170,14 @@ Owner 指出 Step 1 实现里的 `out.truncate(8)` 是武断上限。它没有�
 - 实测：12 行 synthetic 会话，鼠标滚轮 12 下 → 选到最后一行、滚动到 `KNOWN_GOOD_CHECK`、
   `session:12`；Ctrl+B×2 后 ↑/↓ 12 下同样滚到末行。alt+j/k pty（ESC j）也可用。
 - 未改：其他区域不响应滚轮导航（目前滚轮只作用于经历列表）；不改已有 keymap。
+
+## 追修 · 鼠标选经历后输入框仍是「Send message」而非「输入中」（2026-12-18 13:18）
+- 上一条只把 `focus_domain` 调回 Main；但鼠标点击经 `InputHandler::handle_mouse` 把
+  `focus_user_set=true`、焦点管理器 active=sessions。`FocusManager::rebuild` 会保留
+  "仍合法" 的旧焦点 ⇒ 清 focus_user_set 也不足以回到输入框；输入能用但 UI 不显示
+  「输入中」，和用户看到的不一致。
+- 修：`focus_chat_input()` 在三条选经历路径（Enter/alt+r/双击）调用，显式把
+  focus_manager.active_focus_id 指回带 needs_input 的 action node；同时清 focus_user_set。
+- 实测（鼠标 SGR 点击真实经历行 → Enter）：屏幕变「Send message · 输入中」，发送
+  `AFTER_MOUSE_FOCUS_FIX` + Enter → marker + `[chat:reply]` 均出现。
+- 回归：cellrix-ui lib 238 passed。
