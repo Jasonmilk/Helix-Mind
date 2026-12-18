@@ -68,3 +68,15 @@ AB_MODE=call AB_TOOL=maps_text_search AB_PARAMS='{"keywords":"北京大学"}' \
   A 必须手动重学才更新。这个差异是后面裁 MCP-Learner/CI-144 的输入，**不是现在直接归档的授权**。
 - gate=none→pass：**verified counterexample**；在真正门装好前不得宣称安全。
 - 真实第三方成功返回语义 / 凭证 egress 端到端安全：**UNMEASURED**。
+
+## 追加 · gate=none 已改 fail-closed（2026-12-19 01:30）
+
+- Tuck `rs@9c904a3`（ADR-0008）：无准入表/无 access feature ⇒ `decision=reject`,
+  `observe_only=false`，reason 仍含 `gate=none`；装了表且显式 `observe_only=true` 的观察态保留。
+  原 `decision=pass` 的正例测试改为 reject，并新增 `observe_only=false` 断言。
+- Anaphase `rs@e75670e`：`empty_gate_rejection_is_not_observed` 断言该 shape 到消费端为
+  `GateVerdict::Reject`、`permits()==false`；既有 `reject_gate_blocks_and_records_blocked`
+  证明 reject 后不调用 Tentacle 且写一条 blocked ledger。
+- 验证：`cargo test -p tuck-gateway --all-features`（全 pass）；
+  `cargo test --workspace --all-features`（rc0）；`cargo test --test security_gate`（13 passed）。
+- 未做：真实 key 的端到端、观察态重新收紧的配置、其它 VISION 副本。

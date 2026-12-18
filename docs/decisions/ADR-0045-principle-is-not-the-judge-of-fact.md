@@ -60,3 +60,12 @@ anaphase-helix/Tuck/helix-tentacle/lodestone-md 等，等各自 ② 授权，不
 - 若 A 的变更响应失败被后续独立复现并确认不是测试假象，才进入「MCP-Learner / CI-144 该留多少」的裁决；
   不在本 ADR 中预判。
 - 回退：N 句原文可从 git 取回；本 ADR 与 A 测量可按 §7 标 cull 后只留指针。
+
+
+## 追加（2026-12-19 01:30）— 反样本已修
+
+本 ADR 中「gate=none 尚未修门」的异常见 Tuck `rs@9c904a3`（ADR-0008）与
+Anaphase `rs@e75670e`：没有准入表时 `decision=reject` + `observe_only=false`；
+消费端映射为不可放行的 `GateVerdict::Reject`；既有 reject-block test 证明不执行工具并记 blocked。
+`cargo test -p tuck-gateway --all-features`、`cargo test --workspace --all-features`、
+Anaphase `cargo test --test security_gate`（13 passed）通过。原记录保留作 before。
