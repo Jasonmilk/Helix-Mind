@@ -140,3 +140,4 @@ Web 的 `send_message` 参数已从 `text` 改成 manifest 的 `message`，消�
 - 验证：`cargo test -p cellrix-ui --lib` **238 passed**；`anaphase ci144_transport` **7 passed**；
   55s idle 后发 `AFTER_IDLE_2` 的屏幕出现消息 + `[chat:reply]`；line budget rc=0。
 - 修前心跳证据：`/tmp/tui-heartbeat-before.err`；修后：`/tmp/tui-heartbeat-after2.err`。
+- 心跳修复 CI：Anaphase **#180 success**（`8ffdc39`）· Cellrix **#578 success**（`693c1f0`）。
