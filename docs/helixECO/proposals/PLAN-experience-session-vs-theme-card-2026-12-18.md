@@ -181,3 +181,5 @@ Owner 指出 Step 1 实现里的 `out.truncate(8)` 是武断上限。它没有�
 - 实测（鼠标 SGR 点击真实经历行 → Enter）：屏幕变「Send message · 输入中」，发送
   `AFTER_MOUSE_FOCUS_FIX` + Enter → marker + `[chat:reply]` 均出现。
 - 回归：cellrix-ui lib 238 passed。
+- 滚轮/箭头修复：Cellrix `607162e`，CI **#582 success**。
+- 输入焦点显式回落修复：Cellrix `1d21579`，CI **#583 success**。
