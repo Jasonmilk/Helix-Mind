@@ -183,3 +183,16 @@ Owner 指出 Step 1 实现里的 `out.truncate(8)` 是武断上限。它没有�
 - 回归：cellrix-ui lib 238 passed。
 - 滚轮/箭头修复：Cellrix `607162e`，CI **#582 success**。
 - 输入焦点显式回落修复：Cellrix `1d21579`，CI **#583 success**。
+
+## 修 · 选旧经历却是空白：补 legacy conversation（2026-12-18 13:30）
+- Owner：选择经历后应加载之前经历。实测真实 session_events 有 **221 个 conversation root**，
+  但 Mind conversation store 只有 **4 个文件**（10 个文件含测试 id）；今天之前的 217 个经历
+  (user/message + assistant/reply) 从未写 conversation writer ⇒ 选中后 tail=[]，界面空白。
+- 修（anaphase `b0cc15e`）：`select_experience` 发现 `conversation_tail.entries` 为空时，
+  按该 conversation 的 period 顺序 `read_period`；`user/message`→driver、
+  `assistant/reply`→helix，用 `turn_key=period_id` 幂等 `conversation_append` 回填 Mind，
+  再取 tail。已有 conversation 的不动；0 条也不造。
+- 真链路：新造一个只有 session events、无 Mind conversation 的 `run-feedface…` 根 →
+  `resume_session` → `/api/state` `items=2, unprojected=false`（旧 `STEP0_NEW_SESSION` + 回复），
+  并出现对应 conversation 文件；测试后删除临时 root/conversation。
+- 回归：ci144_transport 7 passed；run_cycle_pipeline 22 passed；line budget rc=0。
