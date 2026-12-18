@@ -146,3 +146,14 @@ Owner 指出 Step 1 实现里的 `out.truncate(8)` 是武断上限。它没有�
   TUI UI lib 238 passed；synthetic fixtures 已从 /tmp 删除。
 - commits：anaphase `1a6a43c`（删 cap）· Cellrix `c5f71f9`（滚动 + 强制重画）。
 - 删 8 条上限 + 滚动修复 CI：Anaphase **#184 success**（`1a6a43c`）· Cellrix **#580 success**（`c5f71f9`）。
+
+## 修 · 选中经历后输入不发送（2026-12-18 12:48）
+- 现象（owner）：鼠标选中经历 → Enter 打开旧对话 → 输入内容 → Enter 没有任何反馈。
+- 根因：点选/选经历时 `focus_domain = Sidebar`；Enter 先命中「侧栏 Enter = 恢复所选经历」，
+  **复用后没有把焦点送回 Main**。输入的字虽然进 buffer，但 Enter 再次被当成 resume_session，
+  永远不会进 `send_message`。
+- 修（Cellrix `ffdbe97`）：三处选中经历后（侧栏 Enter / alt+r / 鼠标双击）调用
+  `send_resume_session` 后把 `focus_domain` 设回 `Main`；修改 3 行。
+- 实测：Ctrl+B×2 → alt+j 选旧经历 → Enter 恢复 → 输入 `ENTER_RESUME_TYPE` → Enter；
+  屏幕出现消息 + `[chat:reply]`，无 ✗；alt+r 路径同样通过（`AFTER_RESUME_TYPE_EXTERNAL`）。
+- 回归：cellrix-ui lib 238 passed。
