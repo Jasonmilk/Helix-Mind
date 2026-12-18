@@ -80,3 +80,15 @@ AB_MODE=call AB_TOOL=maps_text_search AB_PARAMS='{"keywords":"北京大学"}' \
 - 验证：`cargo test -p tuck-gateway --all-features`（全 pass）；
   `cargo test --workspace --all-features`（rc0）；`cargo test --test security_gate`（13 passed）。
 - 未做：真实 key 的端到端、观察态重新收紧的配置、其它 VISION 副本。
+
+### 实机 HTTP 检查（2026-12-19 01:43）
+
+隔离 Tuck 服务：`Tuck rs@9c904a3`，临时 config（`server.host=127.0.0.1`, `port=60054`，
+`[gateway] enabled=true`，**无 [access] 表**），`target/debug/tuck --config /tmp/tuck-live-test.toml`。
+`POST /v1/security/gate` 返回：
+
+```json
+{"decision":"reject","effect":"None","observe_only":false,"reason":"gate=none — 本构建未启用 access feature；fail-closed 拒绝（I7：没有装门不得看起来像门通过了）; tool=probe job=live-gate-fix-20261219 index=0 args_len=2 labels=0; audit=none"}
+```
+
+⇒ 从源码 / 单测的判定变成了实机 HTTP 的判定。该临时服务已停止（60054 已关）。
