@@ -103,3 +103,19 @@ allow rule（scope=probe, capability=probe_tool）：
 
 ⇒ 并非「一律拒绝」的常量；已有 allow 与 default-deny 都能区分。临时服务已停止（60054 关闭）。
 （注：reason 前缀仍写 `observe_mode;` 是旧文案，即使 observe_only=false；可读性残债，不影响判定字段。）
+
+### 实机总装：实际 Tuck 配置补上最小明确的准入表（2026-12-19 02:18）
+
+gate=none 改 reject 后，读实际 `~/.helix/tuck/config.toml` 发现没有 `access_rules_path`；如果不补，
+生产会全部被拒（这正是 fail-closed 后必须显式准入的意思）。已做：
+
+- 备份：`/tmp/tuck-config-before-access-20261219.toml`
+- 新增 `~/.helix/tuck/access_rules.json`：scope=anaphase，仅 5 个当前已装 Tentacle 工具
+  （calc / weather / web_search / numbers / rate）的 allow rule；
+- `config.toml` 增 `access_rules_path=...` + `access_observe_only=false`（未改其他字段）；
+- 实机用真配置启 Tuck（60052）：
+  - scope=anaphase, tool=calc → `decision=pass, effect=Allow, observe_only=false`，rule=allow-anaphase-calc；
+  - scope=anaphase, tool=gt_access_check（未登记）→ `decision=reject, effect=Deny, rule=default_action`；
+  - 测试后进程停止。
+- 新工具（例如 MCP maps）**不会**被默认放行；需要添加显式准入规则后才可调用。
+- Tuck `rs@<reason-fix>`：装表且 observe_only=false 的 reason 不再前缀 `observe_mode;`；测试通过。
