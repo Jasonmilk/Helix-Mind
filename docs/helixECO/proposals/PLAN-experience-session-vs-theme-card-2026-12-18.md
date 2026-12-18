@@ -157,3 +157,4 @@ Owner 指出 Step 1 实现里的 `out.truncate(8)` 是武断上限。它没有�
 - 实测：Ctrl+B×2 → alt+j 选旧经历 → Enter 恢复 → 输入 `ENTER_RESUME_TYPE` → Enter；
   屏幕出现消息 + `[chat:reply]`，无 ✗；alt+r 路径同样通过（`AFTER_RESUME_TYPE_EXTERNAL`）。
 - 回归：cellrix-ui lib 238 passed。
+- 焦点修复 CI：Cellrix **#581 success**（`ffdbe97`）。
