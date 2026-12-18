@@ -92,3 +92,14 @@ AB_MODE=call AB_TOOL=maps_text_search AB_PARAMS='{"keywords":"北京大学"}' \
 ```
 
 ⇒ 从源码 / 单测的判定变成了实机 HTTP 的判定。该临时服务已停止（60054 已关）。
+
+### 实机 HTTP 两侧检查（2026-12-19 01:45）
+
+同一隔离 Tuck 服务，加了 `[gateway] access_rules_path=...json access_observe_only=false` 与一条
+allow rule（scope=probe, capability=probe_tool）：
+
+- scope=probe, tool=probe_tool → `decision="pass"`, `effect="Allow"`, `observe_only=false`, audit seq=0
+- scope=probe, tool=other_tool → `decision="reject"`, `effect="Deny"`, rule=`default_action`, observe_only=false, audit seq=1
+
+⇒ 并非「一律拒绝」的常量；已有 allow 与 default-deny 都能区分。临时服务已停止（60054 关闭）。
+（注：reason 前缀仍写 `observe_mode;` 是旧文案，即使 observe_only=false；可读性残债，不影响判定字段。）
