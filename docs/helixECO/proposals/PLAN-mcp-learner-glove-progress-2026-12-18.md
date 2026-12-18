@@ -187,3 +187,19 @@
 
 不做的：不购买付费套餐、不自动替换官方高德 MCP、不自动装全局 npm、不写 key 到 manifest/日志/git、
 不复开重复的过程带、不在没有事件时造进度。
+
+## D1 执行记录（2026-12-18 15:11 追加）
+
+已执行（无真实 key，未花额度）：
+
+- 目标 repo 构建成功（commit 841202e，npm ci + npm run build）；**README 的 npx 路径仍 404**。
+- 社区与官方两套 server 的 tools/list 都 = 12 个同名工具；**inputSchema 不同**（参数数量多处不同，
+  例如 driving 社区 12 vs 官方 2；公交社区要求 city1、官方 city+cityd）。不能把官方包当静默替代。
+- MCP-Learner 对两套都 12/12 剥出 manifest；L1：stable=3、staging=9（9 条全 R005 UNKNOWN）、rejected=0。
+- 发现并修了假成功：原生成 mcp_proxy.js 返回 `{ok:true}` 但不启动 MCP；现在 **fail-closed**；
+  另补 `mcp-learner call`（真实 McpClient JSON-RPC 调用）。MCP-Learner `7f696a2`/`3210102`，71 tests passed。
+- 占位 key：社区 server 走通到高德，返回 `status=0 / INVALID_USER_KEY / infocode=10001`，但**没有 isError**；
+  官方 server 同一错误标 isError。调用层要查 payload，不只看 MCP isError。
+- manifest 实测缺陷：`permissions.network=[]`（12/12）、无 env 字段、args 为 /tmp 绝对路径。
+- **尚未做到**：有效 key 的调用、经由 Tentacle/Anaphase/Cellrix 的端到端、A3 提醒/刷新、Glove、进度感。
+  详细证据见 `observations/2026-12-18/mcp-learner-amap-strip.md`。
