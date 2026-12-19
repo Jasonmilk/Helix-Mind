@@ -505,3 +505,14 @@
   - 点击第二个 root 后 only 它 open，加载 5 个 turn；第一个 root 仍 0 行。
   - 临时 50056/headless 已停；用户 50050/50052/50061 未动（仍是旧二进制）。
 - 仍未做：TUI 的懒加载折叠（它仍 root-only、无选轮入口，只有后端 API）；重新启动用户栈才见新 WebUI。
+
+## 2026-12-20 00:04 按 DSH 约束落地：WebUI C5 + TUI 懒折叠
+
+- 先写 `Cellrix/docs/PLAN-panel-tree-lazy.md`（Step0）；Step1 基线 C1-C4=绿（2 roots/0
+  turn/0 请求；expand 1 请求 5 turns；折叠重开不重取；stable state 时 DOM __mark 保留）。
+- C5 WebUI（临时 store 50063+50057+headless）：展开 root、点第2轮、发送 →
+  `context/inject.resume_from == p2`；note=已选择这一轮。
+- `Cellrix c548fa4`：TUI 同构 lazy tree：root expand via `/v1/sessions?root=`，本地注入
+  `period_ids`（view only）；turn 行 resume period；cache+send 失效；--anaphase-endpoint 入 App。
+  实测 6 个 turns 展开、折叠 0、再展开 6；UI 238 / CLI 7 pass。
+- 仍待：C6 错误态量化、TUI 缓存请求数直接计数、三模式全量回归；用户栈未重启（旧二进制）。
