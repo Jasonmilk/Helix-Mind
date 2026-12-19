@@ -132,3 +132,15 @@
 - `cargo test --test run_cycle_pipeline`: 22 passed; line budget 0; `cargo build --bin anaphase` ok。
 - 仍在：已运行进程没重启，新二进制未生效；原始 Met 行作为历史保留（append-only），读取方必须看 last；
   两步内的 `pipeline` 事件没有追加第二次 stage6 事件；这些明示未清。
+
+## 真实两轮续接测试（2026-12-19 16:35）— 发现新的残留
+
+- 隔离栈新 Anaphase（/tmp/finalize-context.toml, port 50063），真实模型：
+  t1「请记住…最喜欢的数字是 77，只回复：记住了」→ reply 记住了；
+  t2 带 job_id 再问「刚才我最喜欢的数字是多少？用 calc 算它加 1…」。
+- 结果：模型初次 Reasoning 却说「根据记忆…911」并调用 calc(911+1)→912；finalize 回复知道 77/78，
+  指出 calc 结果 912 不对（说明 finalize 上下文修复起作用），但最终 `verdict/status Met, success true`。
+  还出现额外的「继续上一目标」period（run-177…）——`run_cycle_continued` 工具后又开了一段。
+- 结论：finalize 上下文修复可见；但模型在初次 Reasoning 的 77→911 错误、答案与证据矛盾未被 check 拦住，
+  及 continued 多开一段，仍是真实缺陷。不能宣称 P0 全绿。
+- 测试栈 50055/50063 已停；Tuck 60052 保留（此前修复的）。
