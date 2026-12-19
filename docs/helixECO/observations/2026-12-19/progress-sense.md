@@ -144,3 +144,12 @@
 - 结论：finalize 上下文修复可见；但模型在初次 Reasoning 的 77→911 错误、答案与证据矛盾未被 check 拦住，
   及 continued 多开一段，仍是真实缺陷。不能宣称 P0 全绿。
 - 测试栈 50055/50063 已停；Tuck 60052 保留（此前修复的）。
+
+## P0 续 · short numeric evidence contradiction（2026-12-19 16:40）
+
+- 定位：`contract::contradicts_evidence` 以 `digits_only(...).len() < 4` 为门槛，所以
+  `calc` 912 vs 回复 78 完全没检查。`anaphase e340de9` 把门槛改为 `want.is_empty()`（只空才跳过），
+  并加回归：912/78 → Some；12/"twelve" → Some。
+- 只能抓「最终答复没有携带该标量」。实测另一形态：「答案说 calc 返回 912 是错的，正确是 78」
+  因为文本含 912，仍会通过 check — 这个语义矛盾还没解，不冒充已解决。
+- `cargo test --lib contract`：31 passed；line budget rc0；build 沿用（仅测试行和条件改动）。
