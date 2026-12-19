@@ -488,3 +488,20 @@
 - 验证：pipeline 24 pass；`cargo check -p cellrix-ui` ok；三棵树 clean。
 - 正确表述：kth-resume 的核心 API 有判据，但「从侧栏选第 k 轮」在默认 UI 里**目前没有入口**。
   下一步先做 DSH 式懒加载折叠树，再谈此功能完成。
+
+## WebUI 懒加载折叠树（2026-12-19 23:30）
+
+- `Cellrix 729c44d`（接 dcd5c92 的 root-only 回退）:
+  - `/api/state` 仍只带 roots（一行一条经历）；WebUI 左栏现在用 `<details>` root 列表，**默认折叠**。
+  - 展开某 root 才 GET `/api/sessions?root=<root>`（Cellrix serve 转发 Anaphase 同名端点的
+    slice，只该 root 的 periods）；turn 行懒填充。
+  - 点 turn 发 `resume_session{conversation_id, period_id}` → 真正选第 k 轮。
+  - `--anaphase-endpoint` 可选；缺省从 `ANAPHASE_CONFIG` 的 `cap_http_port` 读（serve 的 env 已有）。
+  - tick 只在 stable payload（status/nodes/actions/messages，忽略 took_ms）变化时重建 DOM；
+    旧逻辑每次 tick 因 took_ms 变化都会全量 innerHTML 重建。
+  - 新增 page guard 测试；`cargo test -p cellrix-cli --bin cellrix-cli`: 7 pass。
+- 真实浏览器验证（临时 50056 + headless Chrome/CDP + 真实 50061 数据）：
+  - 2 个 root，default open=0，turn 行=0；
+  - 点击第二个 root 后 only 它 open，加载 5 个 turn；第一个 root 仍 0 行。
+  - 临时 50056/headless 已停；用户 50050/50052/50061 未动（仍是旧二进制）。
+- 仍未做：TUI 的懒加载折叠（它仍 root-only、无选轮入口，只有后端 API）；重新启动用户栈才见新 WebUI。
