@@ -224,3 +224,20 @@
   conversation incremental model, not terminal repaint strategy.
 - 仍然是用 `last_screen` 整帧副本重建（为了 ratatui buffer 一致性），非真正的单行 cell patch；
   「按需」只指没变化不 draw。若需真 cell patch，需改渲染架构，不能假称已做。
+
+## 渲染架构改造：UI 循环不再 await 业务响应（2026-12-19 17:13）
+
+- 旧：`handle_key → send_action → await response`，循环冻结 ⇒ last_screen 整帧副本的权宜补丁。
+- `Cellrix 2e7890d`：`CapTransport` 增 `start_action` / `try_take_action_response` /
+  `supports_pending_action`；StdioTransport 实现（send_action 仍兼容）。`InputHandler`
+  拆 `begin_input_send` + `complete_send_response`（旧阻塞路径共用同一完成函数）。
+- run_loop：Enter 时 `begin_input_send`→ pending_action；50ms guardian 轮询 response；
+  等待期间继续选 event_rx（Snapshot/Heartbeat）；`request_in_flight` 只作状态/心跳；
+  删除 `await_with_busy_screen` 与 `last_screen` 复制；状态条 `[working Ns · activity]`
+  从 activity watch + 本地 started_at 读取，由状态哈希/强制 dirty 触发正常按需重绘。
+- `anaphase d954bbc`：busy 时 snapshot 改用最近一次成功 `SemanticSnapshot` 的 clone
+  （保留 conversation），再加 activity（否则 UI 在等待中处理 snapshot 会把对话清空→chats:unprojected）。
+- 实测慢 stub（TUI）：等待 1.2s 状态条 `[working 1s · Reasoning]`，**FIRST_OK 仍在**；
+  第二回复出现后 working 消失。238 UI tests pass。
+- 仍欠：pending 路径没有等价 action_timeout 计时（原来 stdio send_action 有 15s timeout）；
+  轮询粒度 50ms；activity 仍只是当前 StageEvent；非 stdio transports 仍走旧阻塞路径。
