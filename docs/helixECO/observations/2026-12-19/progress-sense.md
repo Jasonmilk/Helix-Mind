@@ -418,3 +418,12 @@
     随后公开索引查询返回 no_results（索引波动/限流，不加假的成功）。
   - 没有把它加入 Tentacle fixtures / Tuck allow，也没有改正式工具。只是外部试测。
 - 地图工具按用户意见暂不推进；AMap 仍 UNMEASURED。
+
+## 经历全部清空（2026-12-19 22:20，按用户指示）
+
+- 用户明确：经历都可以删，不要再花 token 区分「该不该保留」。
+- 通过 /v1/sessions?limit=1000 取当前 269 条，全部 POST /v1/periods/tombstone
+  （reason user-authorized cleanup 2026-12-19: all histories may be removed），269/269 ok。
+- 复读 /v1/sessions：total 0，visible 0。临时 50061 已停。
+- 之前被保护的 8 条真实对话也一并在内，不再保留；append-only tombstone，文件没删。
+- 结论：以后清理历史不做「先判是不是真人」的分类。满足工作才留，否则不留。
