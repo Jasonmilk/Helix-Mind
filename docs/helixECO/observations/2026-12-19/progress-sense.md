@@ -121,3 +121,14 @@
 - **未清**：早先写入的 `pipeline.ledger` 里的 Verdict 记录仍是 `Met`（现在的 Unmet 是 context/session 层追加），
   `outcome.ledger` 仍含旧记录；必须再统一（别把“success=false”当全部收口）。
 - 用户正在跑的 Anaphase/TUI 仍是旧二进制，尚未重启；新 up 后生效。
+
+## P0 收口：finalize 失败也修正 ledger（2026-12-19 16:26）
+
+- `anaphase ac9e708`：finalize fallback 除 `last_verdict=Unmet` + session Check/Verdict 外，还
+  append 第二条 LedgerRecord::Verdict（status=Unmet，check_reports 含 answer.final=false）到
+  `pipeline.ledger`。append-only 所以原先那条 Met 行仍在，但 **最后一条 verdict 是 Unmet，
+  `outcome.success=false`**；测试断言 `out.ledger.last()` 为 Unmet。
+- 旧 `full_chain_met/unmet` 测试改用 finalize-aware stub（计划+自然语言），不再依赖旧的 raw fallback。
+- `cargo test --test run_cycle_pipeline`: 22 passed; line budget 0; `cargo build --bin anaphase` ok。
+- 仍在：已运行进程没重启，新二进制未生效；原始 Met 行作为历史保留（append-only），读取方必须看 last；
+  两步内的 `pipeline` 事件没有追加第二次 stage6 事件；这些明示未清。
