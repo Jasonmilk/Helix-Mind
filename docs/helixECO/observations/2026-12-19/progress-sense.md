@@ -153,3 +153,12 @@
 - 只能抓「最终答复没有携带该标量」。实测另一形态：「答案说 calc 返回 912 是错的，正确是 78」
   因为文本含 912，仍会通过 check — 这个语义矛盾还没解，不冒充已解决。
 - `cargo test --lib contract`：31 passed；line budget rc0；build 沿用（仅测试行和条件改动）。
+
+## 清理测试污染（2026-12-19 16:42）
+
+- 对我在 16:01 修后验证写入真实会话的两条 period 做 tombstone（append-only，不删文件）：
+  `run-ff41d65dca431d3d-p006b2639dd000001`、`run-ecf22f1d4da2a917-p006b2639e1000002`；
+  reason 标注「测试污染：2026-12-19 16:01 修后验证的 calc 请求，非用户对话」。
+- 使用 `anaphase::session_events::tombstone_period`，只对这两条 id；其他历史未动。
+- 另：截图里重复的「继续上一目标…」条目来自 `run_cycle_continued` 在工具后仍再开一个 period；
+  这是行为待修，不是同一桩测试污染。
