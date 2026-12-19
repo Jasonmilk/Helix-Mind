@@ -320,3 +320,13 @@
 - 全套 transport 再跑（300s）在 p3_pty_contracts 之前所有 suite 都 ok：103 passed/1 ignored 等，
   无失败断言；整体仍未跑完，所以只是“无已知红”，不是全绿。
 - 不修正代码。不把 timeout 当失败。
+
+## 18.9s 根因找到：reqwest 建 client 时查系统代理（2026-12-19 19:58）
+
+- 计时 probe：`HttpAnaphaseClient::new()` 单次耗了 ~19s（有一次 >60s），health_check 之后 0ms；
+  即 `tokio::time::timeout(4s)` 包不住同步的 `reqwest::Client::new()`（系统代理查找）。
+- `Cellrix` 修复：本地 Anaphase HTTP client 用 `reqwest::Client::builder().no_proxy().build()`；
+  计时变为 client_new_ms=0 / health_done_ms=0。`cargo test -p cellrix-transport --all-features
+  --test anaphase_live` 现在 0.00s、打印 NEEDS-INPUT、1 passed（之前 18.9s）。
+- 更正上一段：不是 harness 挂死/慢，是 sync 构造器在 timeout 外。transport 全套仍未在 300s 完
+  （之后还有若干慢套件），但至少不再虚耗在 client_new。
