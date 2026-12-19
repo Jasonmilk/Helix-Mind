@@ -217,7 +217,7 @@
 - 上一条写「全屏重绘」不准确：TUI 的 `terminal.draw` 提供完整逻辑帧给 ratatui，
   ratatui 用 double-buffer diff 只把 changed cells 发到终端；不是擦屏重画。
   但等待 helper 每 250ms 都调用 draw、即使显示串没变，确实不按需。
-- `Cellrix ...`：新增 `shown: Option<String>`；只有状态文本（activity 或 elapsed 秒）变化才 draw，
+- `Cellrix 2031c81`：新增 `shown: Option<String>`；只有状态文本（activity 或 elapsed 秒）变化才 draw，
   250ms tick 只是检查；相同秒内的 4 次 tick 不再 clone/draw。
   238 UI tests pass；build ok。
 - 未验证 DSH / Claude Code 终端渲染实现细节；不再声称「一样」。DSH docs only confirms
