@@ -330,3 +330,11 @@
   --test anaphase_live` 现在 0.00s、打印 NEEDS-INPUT、1 passed（之前 18.9s）。
 - 更正上一段：不是 harness 挂死/慢，是 sync 构造器在 timeout 外。transport 全套仍未在 300s 完
   （之后还有若干慢套件），但至少不再虚耗在 client_new。
+
+## proxy-block 同类点清理（2026-12-19 20:14）
+
+- Cellrix `2ad5167`: `TuckAuditClient::new` 和 live-agent 的 local snapshot/chat `reqwest::Client::new()`
+  改为 `Client::builder().no_proxy().build()`；
+- Anaphase `9975aa3`: `HttpSecurityGate`（本地 Tuck）builder 加 `.no_proxy()`，timeout 原样保留。
+- 没有改外部 LLM clients（http_reasoning / judge）：它们可能确实需代理。
+- build ok；line budget 0；`anaphase_live` 复测 1 passed 0.00s（初始 compile 19s 后）。
