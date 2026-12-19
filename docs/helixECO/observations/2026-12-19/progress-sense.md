@@ -462,3 +462,11 @@
   ⇒ 下一步可考虑让 conversation_tail 失败时降级（读 session events），否则 Mind 已读不可用时
   连「选经历」都做不到——一条独立的韧性缺口。
 - 本轮后 50052/50055/50063 已停；临时 store 仅在 /tmp，不动真实经历（真实 store 仍为空）。
+
+## Mind 不可用也能选经历（2026-12-19 22:52）
+
+- 真实 E2E 初败因：Mind 50052 不在 → select_experience 的 conversation_tail(...)? 报错。
+- `Anaphase 51ebcde`：select_experience 的 conversation_tail 失败改为空 tail，继续走 session-events fallback；
+  新测 select_experience_at_does_not_require_mind_tail（Noop memory，conversation_tail Err）→ 成功选 p1。
+- 之后：pipeline 24 pass、lib 341 pass、line budget 0；Mind 在时真实 TUI p2 选择也成功（parent=p2）。
+- 已知限制不变：flat UI（root + 每轮）而非折叠树；三模式完整矩阵未重跑；Panel 局部渲染沿用已有 238 UI tests。
