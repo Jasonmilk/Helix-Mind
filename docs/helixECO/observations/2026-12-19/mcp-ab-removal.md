@@ -176,3 +176,17 @@ CI-144 / 「母语」仍待裁；AMap 成功语义仍 UNMEASURED。
   - 这次走的是 **官方 SDK → Tentacle**（不是旧 hand-rolled JSON-RPC）。
 - 尚未做的：把它挂进真实 Anaphase→Tuck 路径（需显式准入规则、Tentacle registry reset 等），
   以及 AMap 成功调用（无 key，UNMEASURED）。
+
+## 追加 · 标准 SDK bridge 接入真实 fixtures 与 Tuck allowlist（2026-12-19 13:xx）
+
+- `helix-tentacle/fixtures` 增加 3 个 read-only MCP 工具（read_text_file / list_directory /
+  list_allowed_directories）；allowed root=fixtures/mcp_files；fixtures 共 8 个工具（原 5 + 3）。
+- 依赖 `@modelcontextprotocol/server-filesystem@2.5.0` 安装到 bridge node_modules；Manifest
+  `ci144.mcp_server.args` 指到该入口 + allowed root。
+- 实际 `tentacle --transport stdio --plugins-dir fixtures`：8 注册、8 实例化；
+  `fs-mcp.read_text_file` → `ok:true` 且 content 正确（hello）。
+- 实际 Tuck config 的 allowlist 加了 3 条 scope=anaphase 规则；实际 Tuck gate 实测
+  `scope=anaphase, tool=fs-mcp.read_text_file` → decision=pass, effect=Allow, observe_only=false;
+  测试后 Tuck 停止。
+- 还是 **不是完整 Anaphase 端到端**：Anaphase 进程/UI 未发一次实际调用（现有 Tentacle 进程
+  10545 还是启动前加载的 5 fixture；等 `up` 重启才见 8）。未新增写/删工具、未扩大 allowed root。
