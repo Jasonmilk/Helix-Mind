@@ -108,3 +108,16 @@
   **verdict/success 仍是 Met**（因 `last_verdict` 来自工具 checks）；这一条未改革，不能算 P0 完成。
 - 验证：`cargo test --test run_cycle_pipeline` 22 passed；line budget rc0；
   `cargo build --bin anaphase` ok。**没有重启用户正在跑的 Anaphase/TUI 会话**，新二进制下次 up 生效。
+
+## P0 续：finalize 降级不再算 Met（2026-12-19 16:22）
+
+- `anaphase b5eedd5`：Reflection 的 finalize 最终仍 None 时：
+  - `last_verdict = "Unmet"` ⇒ `CycleOutcome.success=false`（`run_cycle` 的本轮结论不再说成功）；
+  - 追加 session events：`check/status`（check=`answer.final`, passed=false, reason=`finalize failed: no natural-language answer`）
+    和 `verdict/status`（status=Unmet, reason 同）。后写者覆盖读方的“最新 verdict”。
+  - 原文回显仍带“未生成可用的自然语言答复”的说明。
+- 回归：`finalize_never_leaks_a_tool_plan_as_the_reply` 断言 outcome.success=false；22 tests passed；line budget rc0；
+  `cargo build --bin anaphase` ok。
+- **未清**：早先写入的 `pipeline.ledger` 里的 Verdict 记录仍是 `Met`（现在的 Unmet 是 context/session 层追加），
+  `outcome.ledger` 仍含旧记录；必须再统一（别把“success=false”当全部收口）。
+- 用户正在跑的 Anaphase/TUI 仍是旧二进制，尚未重启；新 up 后生效。
