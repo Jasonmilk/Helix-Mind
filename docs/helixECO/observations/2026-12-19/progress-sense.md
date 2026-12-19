@@ -470,3 +470,10 @@
   新测 select_experience_at_does_not_require_mind_tail（Noop memory，conversation_tail Err）→ 成功选 p1。
 - 之后：pipeline 24 pass、lib 341 pass、line budget 0；Mind 在时真实 TUI p2 选择也成功（parent=p2）。
 - 已知限制不变：flat UI（root + 每轮）而非折叠树；三模式完整矩阵未重跑；Panel 局部渲染沿用已有 238 UI tests。
+
+## 三模式矩阵（2026-12-19 22:58）
+
+- 在 `resume_from_kth_period_makes_the_next_period_its_child` 里加上 Drive/Partner/Survive 三种 mode
+  各造一个 agent 并选 p2，`resume_period == p2` 全部通过。
+- 不是完整三模式端到端矩阵，只证明这一条选轮契约不按 mode 分支；其余三模式兼容性仍沿用已有测试。
+- 全量 pipeline 测试 24 pass；line budget 0。
