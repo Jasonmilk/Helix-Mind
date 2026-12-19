@@ -241,3 +241,11 @@
   第二回复出现后 working 消失。238 UI tests pass。
 - 仍欠：pending 路径没有等价 action_timeout 计时（原来 stdio send_action 有 15s timeout）；
   轮询粒度 50ms；activity 仍只是当前 StageEvent；非 stdio transports 仍走旧阻塞路径。
+
+## 非阻塞等待补 timeout（2026-12-19 17:17）
+
+- `Cellrix` 新增：pending_action 超过 `cellrix_transport::protocol::action_timeout_ms()`
+  则清 pending、request_in_flight=false、写 `UiError::RequestTimeout`；
+  同一 deadline 语义与旧 blocking send_action 一致；lifecycles.close_all。
+- `cargo test -p cellrix-ui --lib` 238 passed; build ok。
+- 没对 timeout 做 pty 实测（本轮只 build/unit）；遗留：50ms 轮询粒度。
