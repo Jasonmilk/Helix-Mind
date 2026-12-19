@@ -358,3 +358,11 @@
 - 这不是 NLU：按句号类标点切句 + 词面否定，未覆盖同义改写/跨句/反问；
   是比 substring 更窄的短语 guard，不宣称语义矛盾彻底解决。
 - `cargo test --lib`: 340 passed；line budget 0（contract 532 NOCL）；build ok。
+
+## activity 细化：工具名可见（2026-12-19 21:10）
+
+- `Anaphase rs@`：`event::activity_text` 的 `"tool"` 分支从 StageEvent detail 读 `tool`，
+  返回 `tool: calc`（读不到才退回 `tool`）。SSE / CI-144 snapshot / TUI 共用此函数，所以全链自动生效。
+- 测试：tool 活动 → `Some("tool: calc")`；end → None。`cargo test --lib` 341 passed（新 1 条）；
+  line budget 0；build 未改。
+- 这只是「当前活动」更具体；**还没有把 activity 持久到 session 经历回放**。事实边界要分开说。
