@@ -398,3 +398,23 @@
 - 该 activity 的 steps = ['Perception','PreAssessment','MemoryRetrieval','Reasoning','Reflection','Perception','HITL']。
   证明新持久化在真实周期里生效（不只是手造 stub 测试）。
 - 本轮后 50055/50063 已停；Tuck 60052 保留。没有改代码。
+
+## 经历清理 + 淘宝 MCP 试测（2026-12-19 22:15）
+
+- 用户授权清理旧 smoke 历史。通过真实 Anaphase 50061 `/v1/sessions?limit=1000` 核对 311 条：
+  43 条 preview = "Calculate 2 to the power of 10"。
+  其中 1 条是真实长对话的根（conv run-8bba24c5ee368a4a-p006b24a393000000，共 8 条，
+  后续有「我是Jason…」「12的21次方?」「今天广州的天气?」等），**保护不动**。
+  其余 42 条 standalone、无 parent/name/children → 通过 `/v1/periods/tombstone` 写 tombstone，
+  reason = "user-authorized cleanup 2026-12-19: startup smoke history noise (standalone only)"。
+- 清理后 `/v1/sessions` total 311→269；42 条全部 ok；没有删除文件，只有 append-only tombstone。
+  tombstone 行总数 44（42 + 16:01 的 2 条测试污染）。清完停止临时 50061。
+- 淘宝 MCP：
+  - 官方「淘宝桌面版」MCP 暂停；zen-studio-labs/taobao-tmall-mcp 的 hosted 入口要 Apify Bearer token
+    （实际 initialize 返回 401），本环境没有 token，未使用。
+  - 采用登录免 key 的 `Subwoofer91/cn-ecommerce-mcp`（只读、公开索引）作为替代试测：
+    clone 到 /tmp，Python3.12 venv /tmp，`--live-test "淘宝 静音鼠标"` 得到 pdd ok 2 / jd ok 3 / taobao ok 3。
+  - 用现有官方 Node SDK bridge（mcp_sdk_proxy.js）调用 search_products：返回 `ok:true`；
+    随后公开索引查询返回 no_results（索引波动/限流，不加假的成功）。
+  - 没有把它加入 Tentacle fixtures / Tuck allow，也没有改正式工具。只是外部试测。
+- 地图工具按用户意见暂不推进；AMap 仍 UNMEASURED。
