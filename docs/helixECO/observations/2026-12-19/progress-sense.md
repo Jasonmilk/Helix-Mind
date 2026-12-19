@@ -427,3 +427,24 @@
 - 复读 /v1/sessions：total 0，visible 0。临时 50061 已停。
 - 之前被保护的 8 条真实对话也一并在内，不再保留；append-only tombstone，文件没删。
 - 结论：以后清理历史不做「先判是不是真人」的分类。满足工作才留，否则不留。
+
+## P0：从第 k 轮继续 — 垂直切片（2026-12-19 22:35）
+
+- Anaphase `887d980`:
+  - `resume_session` 新 optional `period_id`（manifest 声明；空 = 旧行为 resume last）。
+  - 新 `select_experience_at`: 先验证 period 属于该 conversation root 的组，再选旧的 select、随后
+    `resume_period = selected`。验证失败时不 mutate context。
+  - `experience_rows` 改 triple (root conv, period id, label)：
+    root 行 period 空（保持旧「续最近」），下面每轮 `  ↳ n. preview` 行携带真实 period id；
+    snapshot sessions content 并行数组加 `period_ids`。
+- Cellrix `e80c7da`:
+  - state 加 `session_period_at(idx)`；3 个会话选择入口（Enter / session_resume / 双击）都传
+    conversation_id + 选中的 period_id；send_resume_session 参数带 period_id。
+  - TUI 侧栏现在会显示 root + 每轮行（平铺点名），不再只 root。
+- 判据 `resume_from_kth_period_makes_the_next_period_its_child`:
+  3 个合成 period（p1→p2→p3，root 标错会被测出）；选 p2 后新周期
+  context/inject.resume_from == p2；并断言 rows: root + 3 turns，root period 为空。
+- 测试：anaphase lib 341 pass；run_cycle_pipeline 23 pass；cellrix-ui lib 238 pass；
+  line budget 0；ui/anaphase build ok。
+- 未做/未验：没有做真实 UI 点击 + 真模型 kth E2E（经历已清空；需新建），没有重跑三模式矩阵；
+  「可展开」目前是平铺展示所有轮，不是折叠树。证轨 parent 判据过，UI 局部渲染没有新加测量。
