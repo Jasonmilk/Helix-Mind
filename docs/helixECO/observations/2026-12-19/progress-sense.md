@@ -310,3 +310,13 @@
   未找到原因，不算 case 失败也不能算通过。
 - `cargo test --workspace --all-features` 同样未在 300s 内完；编译完后第一段 CLI 6 tests pass。
   不再拿这个当作全绿证据。
+
+## 更正：anaphase_live 不是挂起，是慢（2026-12-19 19:45）
+
+- 单独运行 `cargo test -p cellrix-transport --all-features --test anaphase_live -- --nocapture`
+  最终打印 `NEEDS-INPUT: Anaphase unreachable at http://127.0.0.1:50061`，
+  `live_snapshot_roundtrip ... ok`，result: 1 passed，耗时 18.89s。
+  上一轮 30s timeout 内没出结果 / 300s 整套未结束，是这套 PTY/真实等待测试本身很慢，不是 harness 死锁。
+- 全套 transport 再跑（300s）在 p3_pty_contracts 之前所有 suite 都 ok：103 passed/1 ignored 等，
+  无失败断言；整体仍未跑完，所以只是“无已知红”，不是全绿。
+- 不修正代码。不把 timeout 当失败。
