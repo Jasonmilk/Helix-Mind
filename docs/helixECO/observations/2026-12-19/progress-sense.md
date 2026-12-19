@@ -185,3 +185,15 @@
   「你不是可以用mcp吗?mcp有!」——这是**最新句作标题**，不等于把同链的每个 period 都当独立经历。
 - ⇒ 「auto-continuation 多开 经历」证伪；分组数据正确。loop 不改。
 - 仍存：同一组里现在的可见链只有 root 行 + 展开后的历史（UI 是否折叠），但数据分组通过。
+
+## 「经历」垃圾根的真实来源：启动 smoke 写进了真实历史（2026-12-19 16:49）
+
+- 数据：`anaphase-sessions` 有 231 groups / 311 periods；大量单根都是输入
+  「Calculate 2 to the power of 10」——恰是 `src/main.rs` 的非 stdio 启动 smoke 默认输入
+  （`DEFAULT_SMOKE_INPUT`）。每次 daemon 启动都跑一轮 smoke，`session_events_dir` 指向真实目录，
+  于是每个 boot 都新增一条「经历」根（跨 12-09..12-19）。
+- 修 `anaphase 2b...`（见 git）：非 stdio 模式下，未显式传 `--input` 的启动 smoke 设置
+  `agent.session_events_dir = None`，不再把 smoke 写进用户经历；显式 --input / stdio / 真正的
+  /v1/chat 不受影响。
+- 旧 smoke 根未批量 delete；是否清理要按名字「Calculate...」逐条表决（避免误删人真的问过）。
+- 同一数据还证实：主对话 8 periods 一条链，grouping 不是 bug；乱象来自这些 smoke 根。
