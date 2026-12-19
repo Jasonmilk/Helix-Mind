@@ -289,3 +289,15 @@
 - 重跑 7s timeout / 10s stub：working 消失但仍未在 140 列屏里找到「等待 agent 响应超时」，
   底部也没有 chat:reply 状态。仍未定位（可能是状态栏 pack/drop 或后续 snapshot）。build ok；238 UI tests 上一轮通过，本轮只 build。
 - 不能再声称 timeout UI 已验。下一步该直接读 `state.last_response()` 的运行时值，而非猜屏面。
+
+## timeout 不可见的真因：状态栏只画 `[` 开头的 last_response（2026-12-19 18:23）
+
+- 代码：status bar 的 last_response 条件只看 `starts_with('[')`；`record_failure` 产生的是
+  `✗ 发送失败: 等待 agent 响应超时`，因此从未被绘制。不是 timeout 分支没跑。
+- `Cellrix 6e28bee`（接 3d45ec1）把 `✗` failure line 也允许进入状态栏。
+- pty（7s timeout / 10s stub）终于看见：
+  `SENSORS: [anaphase-helix] ✗ 发送失败: 等待 agent 响应超时`
+  working 消失，第一轮 `[chat:reply]` 仍出现过。
+- 全量 `cargo test -p cellrix-ui --lib`: 238 passed (16.94s)。之前一次 600s 超时是机器上
+  其他等待/测试时序；单测单跑也用 16s（测试包含计时等待），非代码死锁。
+- 这是继 DSH 研究后的非阻塞架构闭环之一：超时事实现在可见。
