@@ -301,3 +301,12 @@
 - 全量 `cargo test -p cellrix-ui --lib`: 238 passed (16.94s)。之前一次 600s 超时是机器上
   其他等待/测试时序；单测单跑也用 16s（测试包含计时等待），非代码死锁。
 - 这是继 DSH 研究后的非阻塞架构闭环之一：超时事实现在可见。
+
+## 测试边界（2026-12-19 19:35）
+
+- `cargo test -p cellrix-transport --all-features`: 103 passed / 1 ignored，多处集成测试 pass。
+- 但 `--test anaphase_live` 单独运行时只打印 `running 1 test` 后挂住，连测试名行都不出；
+  chain.json 的 anaphase 端口 50061 是 down，按理应 NEEDS-INPUT pass。当前是测试 harness/环境挂起，
+  未找到原因，不算 case 失败也不能算通过。
+- `cargo test --workspace --all-features` 同样未在 300s 内完；编译完后第一段 CLI 6 tests pass。
+  不再拿这个当作全绿证据。
