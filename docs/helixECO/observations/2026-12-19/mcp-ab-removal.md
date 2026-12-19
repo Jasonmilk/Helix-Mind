@@ -119,3 +119,32 @@ gate=none 改 reject 后，读实际 `~/.helix/tuck/config.toml` 发现没有 `a
   - 测试后进程停止。
 - 新工具（例如 MCP maps）**不会**被默认放行；需要添加显式准入规则后才可调用。
 - Tuck `rs@7bcd861`：装表且 observe_only=false 的 reason 不再前缀 `observe_mode;`；测试通过。
+
+## 追加 · 第二台真实 MCP Server：官方文件系统服务器（2026-12-19 02:44）
+
+为了检验 amap server 没有的 rich fields，用 `@modelcontextprotocol/server-filesystem@2.5.0`
+（npm 官方，无需 key；工作目录 `/tmp/mcp_fs_work`；A/B 同一 server / 同一 wrapper）；
+A/B 仍同前（A: Learner manifest → Tentacle → proxy；B: official SDK client）。
+
+**字段保真这次是 A FAIL / B PASS**（18 个工具）：
+
+- 源 tools/list 每个工具都有 `title`、`annotations`、`outputSchema` 和 `inputSchema.$schema`；
+  A 的 manifest **18/18 丢掉了 title、annotations、outputSchema**（manifest 顶层键没有这些）。
+- `inputSchema` 原样比较 0/18 相等，因为 18/18 的 `$schema` 键被去掉；去掉 `$schema` 后 17/18
+  语义相同，`list_allowed_directories` 多出 `required: []`（类型上无害，仍非逐字段相同）。
+- 这与 amap 的“3 个字段全等、源无 rich fields”不同：在真 rich server 上，YB 的“字段损耗”是真的。
+
+**成功调用**：`read_text_file` 读 `/tmp/mcp_fs_work/hello.txt`（无 key）
+
+- B: `content[0].text = "hello from filesystem MCP\n"`，`structuredContent.content` 同；
+- A: `ok:true`，data 包着同样的 content/structuredContent；
+- ⇒ 这条不需要 key 的真实 server 已经成功走通 A 和 B（仍然不是 AMap 的语义 / 也不是 Tuck 端到端）。
+
+**失败传播**：不存在的 path
+
+- B: `isError:true`，text=ENOENT...；
+- A: `ok:false`，error 里保留 MCP isError 的 ENOENT 文本。
+
+**结论**：在第二台真实 server 上，A 三条过（失败/参数/成功）但字段保真明显失败：丢掉
+`title/annotations/outputSchema/$schema`。这给后续裁 MCP-Learner 又添一格真实证据；
+仍未直接归档（等 owner 依结果裁决），也不改变 AMap 成功语义 = UNMEASURED。
