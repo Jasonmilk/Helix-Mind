@@ -22,3 +22,22 @@
 - 验收：慢 response 期间屏上 must show working/tool; 真实模型 etc.
 
 以上是「先放事实出去」的一半；不是已交付进度感。
+
+## 第二片：TUI 现在能看见「还在等」＋真实秒数（2026-12-19 14:00）
+
+- `Cellrix rs@4c2e741`：`run_loop` 在 await key-triggered action 时用
+  `await_with_busy_screen(terminal, handle_key_future)`；future 仍被并发轮询，
+  timer 250ms 触发（首次立即）→ 全屏 busy：`Helix 工作中 · 已等待 {n}s`。
+  响应回来即退出 busy，原路径的 `reliability_dirty` 全屏重绘恢复。
+- pty 实测（慢 stub，6s 延迟）：
+  - 发送后 1.2s 屏上：`Helix 工作中 · 已等待 1s`
+  - 2.8s：`Helix 工作中 · 已等待 2s`
+  - 最终回复 `PROGRESS_E2E_OK` 出现，busy 消失
+  - 路径经过真实 Tuck→Tentacle→MCP filesystem；服务在测试后全停。
+- `cargo test -p cellrix-ui --lib`：238 passed。
+- 还没有：当前只有 elapsed/working，没有 phase/tool 名称；要读 snapshot/event ring
+  的 activity 投影仍在后面。服务端现在的快照在等 action 时会排队（TUI 暂时不消费），
+  不丢但可能会消耗内存。
+
+⇒ 进度感现在已不再是空白：用户能在最终回复前看到「Helix 在工作 + 实际经过秒数」。
+离「思考 / 调 Tuck / 调哪个工具」的阶段线还有一段。
