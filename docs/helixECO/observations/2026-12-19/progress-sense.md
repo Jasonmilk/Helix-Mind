@@ -272,3 +272,12 @@
   且 timeout 后是在 top-of-loop 设置 reliability_dirty 但随后立即进 select，若后续没有事件，画面不刷新。
   这是下一步要修的（timeout branch 应 continue/直接进入绘制）——
   **发现一个真实刷新缺口，不是硬说已好**。
+
+## 17:37 timeout 后立刻画（仍没看到提示）
+
+- `Cellrix dd3172f`：run_loop 顶部处理 response/timeout 后设 `just_finished`；
+  select 增加 `std::future::ready(())` 分支，避免设置 dirty 后立即卡在 select 等下一个事件。
+- 238 UI tests pass; build ok。
+- 再跑 7s timeout / 10s stub pty：第一轮 `[chat:reply]` 正常；7.6s 时 working 消失，
+  但屏幕 `超时` 文本仍未出现，状态栏也没有 `[chat:reply]` —— 可能被状态栏打包丢/被后续快照覆盖，
+  没定位到。只确认 working 清掉；不宣称超时提示 UI 已修好。
