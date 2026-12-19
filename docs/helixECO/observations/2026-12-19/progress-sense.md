@@ -59,3 +59,16 @@
   - activity 来自 EventRing 最近一条 StageEvent；不包含 tool 名（在 state=Execution 时只是
     Execution），也未写进 session_events 的「经历」回放。
   - 时长大致是 stage 粒度，不是 DSH 级别的完整过程记录。
+
+## 第四片：TUI 与 Web 的 activity 来自同一 EventRing（2026-12-19 15:56）
+
+- `anaphase acfd8df`：CI-144 stdio 的 snapshot closure 在 agent 忙（try_lock 失败）时，
+  把 `events::activity_text(ring)` 写进 `SemanticSnapshot.metrics["activity"]`。
+  不新增字段/协议；用上一片同一个 helper，Web SSE 与 snapshot 得同一字符串。
+- `Cellrix b9ec553`：App 新增 activity watch；dispatcher 收到 Snapshot 时发 activity，
+  若 event 队列满就 try_send 丢过时快照（watch 仍更新）。TUI busy 画面现在显示
+  `Helix 工作中 · Reasoning · 已等待 1s`（之前只有 elapsed）。测试 fixture 加字段，238 UI tests pass。
+- 慢 stub pty 实测：1.2s 与 2.8s 都显示 `Reasoning` + elapsed；最终 reply 出现后 busy 消失。
+- 成功路径与 `acfd8df` 的 anaphase build 均通过；line budget rc0。
+- 仍缺：activity 没写 session_events（经历回放不含）；没有工具名（state=Execution 只是“执行”）；
+  阶段只有最近 StageEvent 的单行；没有「等待 Tuck」。这不是 DSH 完整折线。
