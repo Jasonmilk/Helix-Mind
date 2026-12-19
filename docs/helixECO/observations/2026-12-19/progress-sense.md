@@ -547,3 +547,20 @@
   Helix 回忆时读的是 Mind，所以仍然能捞到旧的 77 和新的 1219。
 - 没有做任何删除/标记；`forget` API 也只 mark_recessive（且所有 favorite 节点 is_recessive=0），
   若要清，应另立「记忆清理」动作，明确范围（按节点 id / FTS 查询），不能冒充经历清理。
+
+## 2026-12-20 01:45 残留记忆清掉（用户授权「不必保留」）
+
+- 停 Mind 50052；备份后执行：
+  - `helix_mind.db`: nodes 799→11（只保留与清后 live periods 关联的 11 个），
+    nodes_fts 799→11；edges 10643→7（删掉触达被删节点的边）；VACUUM + WAL truncate。
+    清理后 `favorite_77 = 0`、`favorite_1219 = 1`（live 1219 留下）；FTS match '77'=0。
+  - `data/conversations`: 41→3（3 个含 live turn_key 的保留）；38 个旧 conversation 删除。
+  - `~/.helix/anaphase-sessions`: 313 个 tombstoned stream 按 gc.rs 的
+    SURVIVING_KEYS 语义清掉内容（2814 行 destroyed），并删除旧 sidecar 390 个；
+    324 files 保留（313 个仅剩 destruction/tombstone 壳 + 11 live）。
+    旧 favorite 命中在 sessions 中从 37 tombstoned 文件降为 0（仅 3 live 新文件含 1219）。
+  - 删除本次备份（含旧内容）与临时 e2e store，避免备份本身成为残留。
+- 重启 Mind 50052；当前 50050/50061 仍停（用户没起）。
+- 备份已不保留（用户「不必保留」）。
+- 注意：保留的 11 nodes 是清后最新对话的记忆（含 1219）；如果目标是全清空
+  记忆，还要再删这 11（本次未删）。
