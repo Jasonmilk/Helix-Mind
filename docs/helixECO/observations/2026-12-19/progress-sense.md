@@ -41,3 +41,21 @@
 
 ⇒ 进度感现在已不再是空白：用户能在最终回复前看到「Helix 在工作 + 实际经过秒数」。
 离「思考 / 调 Tuck / 调哪个工具」的阶段线还有一段。
+
+## 第三片：WebUI 首次能看到运行中的 activity（2026-12-19 15:47）
+
+- 之前只是 TUI 本地 busy，**没有进共享投影**。本轮改了 Web 的 SSE 通道：
+  - `anaphase-helix` rs@1c1f207：`events::activity_text(EventRing)` 从最近一条
+    StageEvent 读当前 phase；`/v1/chat` SSE 在 done 前发 `{"activity":"Reasoning"}` /
+    `{"activity":"Reflection"}`；activity 每 200ms 检查，值变才发。
+  - `helix-window/server.js`（非 git 目录）收到 activity 后把状态行改为
+    `工作中 · Reasoning`。没有改 Web 的请求/响应协议。
+- 真 HTTP 实测（临时 config + 慢 stub）：
+  `curl -N ... /v1/chat` 输出顺序含 `activity: Reasoning` → `delta` → `activity: Reflection`
+  → `done`；done 前至少有 activity 帧。临时 50061/50055/60052/8089 均已停。
+- 仍未做/仍是短版：
+  - 这是 Web live 的通路；`SemanticSnapshot` 里还没有 activity，TUI 仍只有本地 elapsed
+    busy，两个前端尚未同源同内容。
+  - activity 来自 EventRing 最近一条 StageEvent；不包含 tool 名（在 state=Execution 时只是
+    Execution），也未写进 session_events 的「经历」回放。
+  - 时长大致是 stage 粒度，不是 DSH 级别的完整过程记录。
