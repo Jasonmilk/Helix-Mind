@@ -287,6 +287,5 @@
 - 发现此前 `record_failure(..., recoverable=true)` 在“上一轮有答案文本”时会把这次超时改写成
   `[chat:stream] 答案由事件流提供`；`Cellrix 3d45ec1` 已把 RequestTimeout 改为 `recoverable=false`。
 - 重跑 7s timeout / 10s stub：working 消失但仍未在 140 列屏里找到「等待 agent 响应超时」，
-  底部也没有 chat:reply 状态。仍未定位（可能是状态栏 pack/drop 或后续 snapshot）。build ok；
-  UI 348? no — 238 tests previously pass，本轮只 build。
+  底部也没有 chat:reply 状态。仍未定位（可能是状态栏 pack/drop 或后续 snapshot）。build ok；238 UI tests 上一轮通过，本轮只 build。
 - 不能再声称 timeout UI 已验。下一步该直接读 `state.last_response()` 的运行时值，而非猜屏面。
