@@ -94,3 +94,17 @@
 实际 `POST 127.0.0.1:50061/v1/chat`（真实 agnes-2.5-flash）问「用 calc 算 2 的 10 次方」→
 `tool/result ok:true result:"1024"`，`verdict/status Met`，回复 `2 的 10 次方等于 1024`。
 → 证明实际 launcher Tuck 已加载 access table，工具重新可执行；不是只 curl gate 通过。
+
+## P0：finalize 丢上下文（2026-12-19 16:15）— 局部修复 + 回归
+
+- 根因证据：`reflection.rs` 的 finalize prompt 之前只有 `Original question:<当前 user_input>` + `Tool results:`；
+  没有 Reasoning 所用的 conversation skeleton / resume 摘要。故工具之后 #12/#14 说“没有上一轮上下文”，
+  而 #10 工具之前能列出前文。（非模型突然失忆。）
+- 修复 `anaphase rs@3edff8f`：finalize 两个分支都注入与 Reasoning 同源的
+  `skeleton_for_prompt(session_events_dir, resume_period, ...)`；无 skeleton 时用 `context.resume`。
+  新增回归：`run_cycle_pipeline::continued_loop_feeds_tool_results...` 要求 finalize prompt 含 prior context。
+- 仍留的降级：finalize 仍失败时，原始工具回执还会返回，但在前面加了
+  「工具已执行，但本轮未能生成可用的自然语言答复；以下是原始工具回执，仅供核对」。
+  **verdict/success 仍是 Met**（因 `last_verdict` 来自工具 checks）；这一条未改革，不能算 P0 完成。
+- 验证：`cargo test --test run_cycle_pipeline` 22 passed；line budget rc0；
+  `cargo build --bin anaphase` ok。**没有重启用户正在跑的 Anaphase/TUI 会话**，新二进制下次 up 生效。
