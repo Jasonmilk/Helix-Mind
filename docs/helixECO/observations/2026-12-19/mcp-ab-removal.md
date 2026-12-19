@@ -209,3 +209,18 @@ CI-144 / 「母语」仍待裁；AMap 成功语义仍 UNMEASURED。
 ⇒ 这条是 **TUI → Anaphase → Tuck → Tentacle → 官方 SDK → MCP 文件读** 的真实成功路径。
 限制：LLM 由 stub 代替（工具选择是 stub 写死）；这不是 AMap 成功语义（AMap 仍 UNMEASURED），
 也不是对真实模型选择准确率的测量。权限只允许 fixtures 下三个 read-only 工具。
+
+## 追加 · 真实模型（非 stub）跑通同一路径（2026-12-19 13:02）
+
+- 隔离栈：Tentacle 50055 (fixtures, 8 tools) · Tuck 60052 (真实 config，8 allow) ·
+  真实 reasoning endpoint/model（从用户配置拷贝；未打印 key）。临时 session 路径。
+- 用户消息：`Please read /Users/.../fixtures/mcp_files/hello.txt and tell me what it says.`
+  （**没提工具名**）
+- 结果：真实模型 `agnes-2.5-flash` 自己 `assistant/attempt = "planned calls: fs-mcp.read_text_file"` →
+  `tool/call fs-mcp.read_text_file` → `tool/result ok:true` → `verdict Met` →
+  `assistant/reply: The file says: "hello from the official MCP filesystem server"` → `turn/end success`。
+  `run-734df7b6525f8bd8-p006b260f35000000`。
+- Tuck audit chain seq 47：decision=pass, effect=Allow, rule=allow-anaphase-fs-mcp-read_text_file。
+- 测试后 50055/60052 已停，用户 50051 保持原样。
+- **这是第一条真实模型、真实工具选择、经过 Tuck gate 与 Tentacle 的成功 MCP 调用**；
+  AMap 成功调用语义仍 UNMEASURED（无 AMAP key）；没测长期稳定性/选择准确率（n=1）。
