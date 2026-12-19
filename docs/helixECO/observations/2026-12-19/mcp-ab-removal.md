@@ -148,3 +148,10 @@ A/B 仍同前（A: Learner manifest → Tentacle → proxy；B: official SDK cli
 **结论**：在第二台真实 server 上，A 三条过（失败/参数/成功）但字段保真明显失败：丢掉
 `title/annotations/outputSchema/$schema`。这给后续裁 MCP-Learner 又添一格真实证据；
 仍未直接归档（等 owner 依结果裁决），也不改变 AMap 成功语义 = UNMEASURED。
+
+## 追加 · 依赖面扫描（2026-12-19 02:45）
+
+`rg -i 'mcp[-_ ]learner|mcp_learner'` 的工作区结果：非本仓命中主要是
+文档/README/ADR 叙述（ECOSYSTEM、PLAN、ADR-0009、Glove 计划），**未发现任何外部 Rust/Cargo 代码依赖**。
+⇒ 将 MCP-Learner 降级为研究档案不会直接断生产代码；但这仍是所有权/方向级裁决（等 owner），
+本轮不删仓、不改「母语」叙事。
