@@ -531,3 +531,19 @@
   通过 CDP 发 WEBUI_NEW_OK，新回复出现并写入 session；/api/state messages 有 driver+helix；
   node --check pass；cellrix-cli bin tests 7 pass；临时 50057/50063/Chrome 已停；用户栈未动。
 - 未做：WebUI 流式（仍 polling）、工具卡、markdown、动作按钮；Survive 暂不开发（用户指示）。
+
+## 2026-12-20 01:30 排查：清了 经历 为什么 Helix 还记得 77/1219
+
+- 直接证据在长期记忆库，不在 经历 列表：
+  - `helix-mind/data/helix_mind.db` nodes=799；含「最喜欢的数字」=61；其中含 77 的=19、含 1219 的=2；
+    这些 node 的 `is_recessive` 全部 0（没有任何 forget/correction）。
+  - 例：de235770…（L3，08:33:22，77）与 53791647…（L3，15:01:52，1219）都在；access_count 17/14。
+  - `data/conversations/` 41 个文件，6 个含 1219 或「最喜欢的数字」。
+- 经历侧：~/.helix/anaphase-sessions 324 个 .events.jsonl；313 个已 tombstone，11 个为清后新对话；
+  37 个 tombstone 文件仍含「最喜欢」。tombstone 只是从 list_periods 隐藏，**文件字节还在**。
+  其中 2 个非 tombstone 文件含 1219（用户清后新对话，正常）。
+- `~/.helix/events.jsonl` 无 1219 命中；Tuck audit 无 1219 命中。不是这两处。
+- 根因：上一轮只把 经历（session events）tombstone，没有清 Helix-Mind 的 memory nodes / conversation 记录；
+  Helix 回忆时读的是 Mind，所以仍然能捞到旧的 77 和新的 1219。
+- 没有做任何删除/标记；`forget` API 也只 mark_recessive（且所有 favorite 节点 is_recessive=0），
+  若要清，应另立「记忆清理」动作，明确范围（按节点 id / FTS 查询），不能冒充经历清理。
