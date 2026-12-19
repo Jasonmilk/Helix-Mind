@@ -155,3 +155,10 @@ A/B 仍同前（A: Learner manifest → Tentacle → proxy；B: official SDK cli
 文档/README/ADR 叙述（ECOSYSTEM、PLAN、ADR-0009、Glove 计划），**未发现任何外部 Rust/Cargo 代码依赖**。
 ⇒ 将 MCP-Learner 降级为研究档案不会直接断生产代码；但这仍是所有权/方向级裁决（等 owner），
 本轮不删仓、不改「母语」叙事。
+
+## 裁决执行（2026-12-19 02:46）
+
+依据上面的两次 A/B，MCP-Learner 默认路径退役：`Helix-MCP-Learner` 增加 `DEPRECATE.md` 与 README
+横幅（commit `2fc67e3`），定位「研究档案」；不删仓、不拓展学习器、不改 CI-144/母语叙事。
+后续 MCP：官方 MCP client SDK + Tentacle 薄驱动，执行经 Anaphase safety gate → Tuck。
+CI-144 / 「母语」仍待裁；AMap 成功语义仍 UNMEASURED。
