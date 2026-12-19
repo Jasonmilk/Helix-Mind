@@ -477,3 +477,14 @@
   各造一个 agent 并选 p2，`resume_period == p2` 全部通过。
 - 不是完整三模式端到端矩阵，只证明这一条选轮契约不按 mode 分支；其余三模式兼容性仍沿用已有测试。
 - 全量 pipeline 测试 24 pass；line budget 0。
+
+## 23:10 纠错：默认平铺所有轮次挤压其它经历 → 回退 root-only
+
+- 用户指出 4 个问题：默认展开全部轮次淹没其它经历；布局缺 DSH 设计逻辑；按需加载/局部渲染
+  未被真正验证（只在 TUI 部分）；WebUI 未触及。接受，不回嘴。
+- 收尾按最小动作：Anaphase `dcd5c92` 把 `experience_rows` / `with_experiences` 恢复为
+  **一条经历一行（root-only）**；默认展开的 `↳` 行撤下。保留 `select_experience_at` API 和
+  `resume_session.period_id` 后端（暂无 UI 入口），避免倒掉已通过判据的能力。
+- 验证：pipeline 24 pass；`cargo check -p cellrix-ui` ok；三棵树 clean。
+- 正确表述：kth-resume 的核心 API 有判据，但「从侧栏选第 k 轮」在默认 UI 里**目前没有入口**。
+  下一步先做 DSH 式懒加载折叠树，再谈此功能完成。
