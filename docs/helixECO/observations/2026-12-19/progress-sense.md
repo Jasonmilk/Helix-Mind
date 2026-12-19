@@ -349,7 +349,7 @@
 
 ## P0：912 是错的（语义矛盾）— 窄词面 guard（2026-12-19 21:00）
 
-- `Anaphase rs@` 新提交：`contract::contradicts_evidence` 现在不仅看数字是否出现；
+- `Anaphase rs@96ba0c2` 新提交：`contract::contradicts_evidence` 现在不仅看数字是否出现；
   同一句若明确否定权威值（`错`/`不对`/`有误`/`不准确`/`wrong`/`incorrect`/`不是`），
   仍判矛盾。先剔除 `没错/没有错/不错/无误`，避免正常句。
 - 回归：真实句 `你最喜欢的数字是 77，77+1=78。calc 返回的 912 是错的。` → Some(912)；
