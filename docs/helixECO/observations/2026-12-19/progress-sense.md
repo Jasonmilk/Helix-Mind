@@ -171,3 +171,17 @@
 这本身不该被“修掉”。问题在展示：`experience_rows` 应经 group_into_conversations 归到 root，
 但截图里的续接轮次仍像独立「经历」；需复查 lineage/分组的实际读数，不能改 loop。
 另一个真问题是续接时 context/日期等 label 复制；待查。
+
+## 「经历」分组实测（2026-12-19 16:46）
+
+- 读全部 session events 的 `context/inject.resume_from` 建父链（按 root 分组），
+  并排除 tombstoned：
+  - 主对话：root `run-ee296ad9...`（「我是Jason…」）下 8 个 period，包括
+    `49ad79…→3f937c…→02b5cb…→3ece6c…→cbd5f8…→72afb2…→77fd3d…`；
+    它们是一条链，不是 7 条根。
+  - 我的两条 calc 测试是独立 root（resume_from=null），已 tombstone；侧栏不再出现。
+  - 其他单条 `Calculate 2 to the power of 10` 根是更早的旧测试历史（未动）。
+- `experience_rows` 标签取 group 最后一个 period 的 name/preview；所以根行会显示
+  「你不是可以用mcp吗?mcp有!」——这是**最新句作标题**，不等于把同链的每个 period 都当独立经历。
+- ⇒ 「auto-continuation 多开 经历」证伪；分组数据正确。loop 不改。
+- 仍存：同一组里现在的可见链只有 root 行 + 展开后的历史（UI 是否折叠），但数据分组通过。
