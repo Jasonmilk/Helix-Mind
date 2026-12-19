@@ -88,3 +88,9 @@
   `decision=pass, effect=Allow, observe_only=false, rule=allow-anaphase-calc, audit=seq55`。
 - 预防：以 `up.rs` 的 `HELIX_TUCK_CONFIG`/默认 `Tuck/config.toml` 为唯一实际入口；以后验证
   gate 必须打印进程命令行 + config 路径 + 实际响应，不用临时配置当部署证据。
+
+### 修后真实请求复核（16:02）
+
+实际 `POST 127.0.0.1:50061/v1/chat`（真实 agnes-2.5-flash）问「用 calc 算 2 的 10 次方」→
+`tool/result ok:true result:"1024"`，`verdict/status Met`，回复 `2 的 10 次方等于 1024`。
+→ 证明实际 launcher Tuck 已加载 access table，工具重新可执行；不是只 curl gate 通过。
