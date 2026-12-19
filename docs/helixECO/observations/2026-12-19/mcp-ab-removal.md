@@ -190,3 +190,22 @@ CI-144 / 「母语」仍待裁；AMap 成功语义仍 UNMEASURED。
   测试后 Tuck 停止。
 - 还是 **不是完整 Anaphase 端到端**：Anaphase 进程/UI 未发一次实际调用（现有 Tentacle 进程
   10545 还是启动前加载的 5 fixture；等 `up` 重启才见 8）。未新增写/删工具、未扩大 allowed root。
+
+## 追加 · 全路径实测：真实 TUI → Anaphase → Tuck → Tentacle → 官方 MCP SDK → filesystem（2026-12-19 13:02）
+
+隔离栈（不碰用户的 50051）：Tentacle grpc 50055（fixtures，8 工具）、Tuck 60052（真实 config、
+8 条 allow rule）、reasoning stub 8089（只做工具选择，不调 LLM）。TUI 通过
+`ANAPHASE_CONFIG=/tmp/mcp-fs-e2e.toml` 跑临时 session 路径。
+
+- 用户消息（经 TUI 输入）：`please call fs-mcp.read_text_file on hello.txt and tell me content`
+- session events（run-65b6a7406fdf2ea0-p006b260d6a000000）：
+  `assistant/attempt → "planned calls: fs-mcp.read_text_file"` → `tool/call` →
+  `tool/result ok:true`（content = "hello from the official MCP filesystem server\n"）→
+  `verdict/status Met` → `assistant/reply "REAL_TUI_MCP_OK: ..."` → `turn/end success`
+- Tuck audit chain seq 46：`source=security_gate, decision=pass, effect=Allow,
+  rule=allow-anaphase-fs-mcp-read_text_file, tool=fs-mcp.read_text_file` ⇒ gate 真被调用、不是缺席。
+- TUI 屏显示成功回复；之后临时 50055 / 60052 / 8089 服务全部停止，用户 50051 保持原样。
+
+⇒ 这条是 **TUI → Anaphase → Tuck → Tentacle → 官方 SDK → MCP 文件读** 的真实成功路径。
+限制：LLM 由 stub 代替（工具选择是 stub 写死）；这不是 AMap 成功语义（AMap 仍 UNMEASURED），
+也不是对真实模型选择准确率的测量。权限只允许 fixtures 下三个 read-only 工具。
