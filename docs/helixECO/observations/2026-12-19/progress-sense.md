@@ -249,3 +249,15 @@
   同一 deadline 语义与旧 blocking send_action 一致；lifecycles.close_all。
 - `cargo test -p cellrix-ui --lib` 238 passed; build ok。
 - 没对 timeout 做 pty 实测（本轮只 build/unit）；遗留：50ms 轮询粒度。
+
+## 超时后的两种坑（2026-12-19 17:20）
+
+- `Cellrix 0cdfc71`：
+  - `UiError::RequestTimeout` 现在单独说「等待 agent 响应超时」，不再笼统说“无法连接 agent”
+    （两种不同事实不能同一句话）。
+  - 重开新 action 前先 drain `try_take_action_response()` 的过时响应（否则超时后迟到的
+    旧回复会被当成新请求的恢复）。
+- `cargo test -p cellrix-ui --lib` 238 passed；build ok。
+- 超时 pty 实测未完成：两次把 CELLRIX_ACTION_TIMEOUT_MS 调到 500/3000，第一轮都来不及完成
+  （说明第一轮真实耗时 >3s），所以不说“已验证 UI 超时提示”；仍待用足够大的阈值做。
+- 共享 activity / snapshot / 非阻塞 loop 的架构改动仍有效。
