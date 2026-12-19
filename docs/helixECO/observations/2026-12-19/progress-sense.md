@@ -448,3 +448,17 @@
   line budget 0；ui/anaphase build ok。
 - 未做/未验：没有做真实 UI 点击 + 真模型 kth E2E（经历已清空；需新建），没有重跑三模式矩阵；
   「可展开」目前是平铺展示所有轮，不是折叠树。证轨 parent 判据过，UI 局部渲染没有新加测量。
+
+## kth-turn 真实 TUI E2E（2026-12-19 22:48）— 成功
+
+- 临时 store `/tmp/e2e-kth-events`、真实模型、Tuck 60052：第一轮 TUI 连发 3 句，生成
+  p1 → p2 → p3（context/inject.resume_from 正确）。
+- 第二次启动 TUI，看得到 root + 3 个 `↳ n` 轮行；按 alt+j 选到 p2 行（会话两组合后 index=5），
+  alt+r → key trace `Ok("Success { message: \"experience selected\" }")`。
+- 再发「请只回复：KTH_FROM_2_OK」→ 新 period 的 context/inject.resume_from == p2 的 period id
+  (`run-84eeae...p006b2698bc000001`)，而不是 p3/last。
+- 初次尝试失败的原因（真因）：隔离环境 Mind 50052 没起，select_experience 的
+  memory.conversation_tail(...)? 报错 → ActionResponse Failure。起 Mind 后同一选择即成功。
+  ⇒ 下一步可考虑让 conversation_tail 失败时降级（读 session events），否则 Mind 已读不可用时
+  连「选经历」都做不到——一条独立的韧性缺口。
+- 本轮后 50052/50055/50063 已停；临时 store 仅在 /tmp，不动真实经历（真实 store 仍为空）。
