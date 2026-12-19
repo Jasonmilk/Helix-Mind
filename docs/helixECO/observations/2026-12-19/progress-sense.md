@@ -281,3 +281,12 @@
 - 再跑 7s timeout / 10s stub pty：第一轮 `[chat:reply]` 正常；7.6s 时 working 消失，
   但屏幕 `超时` 文本仍未出现，状态栏也没有 `[chat:reply]` —— 可能被状态栏打包丢/被后续快照覆盖，
   没定位到。只确认 working 清掉；不宣称超时提示 UI 已修好。
+
+## 17:40 timeout 仍然不可见（不假称已解）
+
+- 发现此前 `record_failure(..., recoverable=true)` 在“上一轮有答案文本”时会把这次超时改写成
+  `[chat:stream] 答案由事件流提供`；`Cellrix 3d45ec1` 已把 RequestTimeout 改为 `recoverable=false`。
+- 重跑 7s timeout / 10s stub：working 消失但仍未在 140 列屏里找到「等待 agent 响应超时」，
+  底部也没有 chat:reply 状态。仍未定位（可能是状态栏 pack/drop 或后续 snapshot）。build ok；
+  UI 348? no — 238 tests previously pass，本轮只 build。
+- 不能再声称 timeout UI 已验。下一步该直接读 `state.last_response()` 的运行时值，而非猜屏面。
