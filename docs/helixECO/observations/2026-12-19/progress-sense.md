@@ -378,3 +378,11 @@
   line budget 0（contract 532 等）。为守 ratchet 把 helper 压到行内，并合并两条已有语句腾 1 行。
 - 影响：`/v1/events` 这类通用时间线会自动列出 activity 行；还没有专门 UI 样式。
   活动持久化是 period 末的一次 flush，不是逐事件实时流。
+
+## activity 的 UI 呈现（2026-12-19 21:45）
+
+- `helix-window/server.js` 的 `loadTimeline()`：`type === activity` 时 summary 显示 `activity · N steps`，
+  body 把 `data.steps` 逐行编号（而不是 JSON 原样）；行加 `.ev.activity summary` 紫色。
+- 验证：`node --check server.js`；从 PAGE 提取 `<script>` 用 `vm.Script` 验证嵌入脚本语法；
+  `HELIX_WINDOW_PORT=50123 ... node server.js` 启后 `/selftest` 1 行、`/` grep 到 2 处 activity 标记。
+- helix-window 不在任何 git 仓库内（无 .git），所以是工作树修改，无 commit hash；不谎称已提交。
