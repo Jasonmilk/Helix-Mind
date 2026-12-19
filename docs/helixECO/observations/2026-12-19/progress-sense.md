@@ -162,3 +162,12 @@
 - 使用 `anaphase::session_events::tombstone_period`，只对这两条 id；其他历史未动。
 - 另：截图里重复的「继续上一目标…」条目来自 `run_cycle_continued` 在工具后仍再开一个 period；
   这是行为待修，不是同一桩测试污染。
+
+## 更正：auto-continuation 不是 bug（2026-12-19 16:44）
+
+我上一段把截图里多出的「继续上一目标…」period 当成 bug 准备关掉；读了
+`observations/2026-12-17/lodestone-auto-continuation.md` 后更正：**run_cycle_continued 是
+2026-12-17 有意落地的 ReAct caller loop**，每轮工具后自动再开一个 period，直到无工具调用。
+这本身不该被“修掉”。问题在展示：`experience_rows` 应经 group_into_conversations 归到 root，
+但截图里的续接轮次仍像独立「经历」；需复查 lineage/分组的实际读数，不能改 loop。
+另一个真问题是续接时 context/日期等 label 复制；待查。
