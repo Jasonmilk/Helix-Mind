@@ -338,3 +338,11 @@
 - Anaphase `9975aa3`: `HttpSecurityGate`（本地 Tuck）builder 加 `.no_proxy()`，timeout 原样保留。
 - 没有改外部 LLM clients（http_reasoning / judge）：它们可能确实需代理。
 - build ok；line budget 0；`anaphase_live` 复测 1 passed 0.00s（初始 compile 19s 后）。
+
+## 20:35 验证：transport 所有 suite 实际已过（总墙钟仍 >600s）
+
+- `cargo test -p cellrix-transport --all-features` 到 600s 时已经跑完所有 unit/integration suite、
+  进入 doc-tests；所有已打印的 test result 均 ok（103 passed/1 ignored 等），无 failed。
+- 单独 `--doc`: 1 passed（9.33s）。
+- 之前总时长的来源是多个慢 suite 的累积；no_proxy 之后 anaphase_live 从 18.9s → 0.00s。
+- 结论：transport 未发现红；尚未拿到“单条命令 rc=0”的完整绿，因为包装用 timeout 了。
