@@ -516,3 +516,18 @@
   `period_ids`（view only）；turn 行 resume period；cache+send 失效；--anaphase-endpoint 入 App。
   实测 6 个 turns 展开、折叠 0、再展开 6；UI 238 / CLI 7 pass。
 - 仍待：C6 错误态量化、TUI 缓存请求数直接计数、三模式全量回归；用户栈未重启（旧二进制）。
+
+## 2026-12-20 01:20 WebUI 可读化首版
+
+- 研究 Codex TUI 的 chatwidget（committed transcript + in-flight active cell）、bottom_pane
+  （composer + 派生 task running indicator + hints）；与 DSH target assembly/CC cell diff 一起写成
+  `Cellrix/docs/PLAN-webui-frontend.md`。
+- `Cellrix 8e62d02` 重写 serve.rs 的 page():
+  - 左经历树（root-only 默认，点 root 懒加载），中 transcript 气泡，上 status/activity，
+    transcript 顶部「工作过程 N 项」默认关闭（raw nodes 不再默认显示）；composer textarea + ShiftEnter；
+    发送中 disabled + 本地 echo；错误具名。
+  - `/api/state` 增加 activity；稳定 payload 比较忽略 took_ms；仍保留 root→period 的 selectTurn。
+- 验证：1280x820 headless 截图布局成立（2 roots/0 turn；点 root→7 turns）；
+  通过 CDP 发 WEBUI_NEW_OK，新回复出现并写入 session；/api/state messages 有 driver+helix；
+  node --check pass；cellrix-cli bin tests 7 pass；临时 50057/50063/Chrome 已停；用户栈未动。
+- 未做：WebUI 流式（仍 polling）、工具卡、markdown、动作按钮；Survive 暂不开发（用户指示）。
