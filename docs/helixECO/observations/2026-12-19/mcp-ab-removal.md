@@ -162,3 +162,17 @@ A/B 仍同前（A: Learner manifest → Tentacle → proxy；B: official SDK cli
 横幅（commit `2fc67e3`），定位「研究档案」；不删仓、不拓展学习器、不改 CI-144/母语叙事。
 后续 MCP：官方 MCP client SDK + Tentacle 薄驱动，执行经 Anaphase safety gate → Tuck。
 CI-144 / 「母语」仍待裁；AMap 成功语义仍 UNMEASURED。
+
+## 追加 · 退役后的替代路径：官方 SDK 1.32.3 薄驱动进 Tentacle（2026-12-19 02:47）
+
+- 新文件：`helix-tentacle/scripts/mcp-sdk-bridge/{mcp_sdk_proxy.js,package.json,package-lock.json,README.md}`。
+  Node 22 + 官方 `@modelcontextprotocol/sdk@1.32.3`；不再用 Learner proxy。
+- ProcessTool 的 sidecar 查找改为**插件目录**（`<manifest.name>.manifest.json`），因此 bridge
+  可以独立于 plugin 目录；`helix-tentacle` rs@177b3fd（`[large]`）。
+- 实测（还是同一 official filesystem server）：
+  - 16 个 stable manifests 由 Tentacle scanner 注册；
+  - `fs-mcp.read_text_file` 读 `/tmp/mcp_fs_work/hello.txt` → top-level ok，content 正确；
+  - 不存在路径 → `ok:false`，保留 ENOENT/isError 文本；
+  - 这次走的是 **官方 SDK → Tentacle**（不是旧 hand-rolled JSON-RPC）。
+- 尚未做的：把它挂进真实 Anaphase→Tuck 路径（需显式准入规则、Tentacle registry reset 等），
+  以及 AMap 成功调用（无 key，UNMEASURED）。
