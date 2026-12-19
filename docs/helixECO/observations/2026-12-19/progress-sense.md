@@ -197,3 +197,17 @@
   /v1/chat 不受影响。
 - 旧 smoke 根未批量 delete；是否清理要按名字「Calculate...」逐条表决（避免误删人真的问过）。
 - 同一数据还证实：主对话 8 periods 一条链，grouping 不是 bug；乱象来自这些 smoke 根。
+
+## 等待界面改为不擦对话（2026-12-19 16:54）
+
+- 依 DSH 的「durable event + transient live」原则：等待中不能把已显示的对话清掉。
+- `Cellrix e32c03c`：主循环保存上一帧 `CompletedFrame.buffer`；等待 helper 每 250ms
+  重画「上一帧 + 底部状态行」，不再 `Clear` 全屏。耗时行沿用 shared activity。
+- pty 实测（慢 stub）：
+  - 第一轮回复 `FIRST_OK`；发送第二轮进入等待后 1.2s：
+    屏上 `Helix 工作中 · Reasoning · 已等待 1s`，**同时 FIRST_OK 仍可见**；
+  - 第二轮 `SECOND_OK` 回来，status 消失；`cargo test -p cellrix-ui --lib` 238 passed。
+- 仍非 DSH 完整：没有 tool by tool 时间线/可点折叠，只是不再遮对话的底部状态行；
+  等 next 做。
+
+（注：此前的等待实现是全屏 Clear —— 不是 DSH 做法，已被本提交替换。）
