@@ -346,3 +346,15 @@
 - 单独 `--doc`: 1 passed（9.33s）。
 - 之前总时长的来源是多个慢 suite 的累积；no_proxy 之后 anaphase_live 从 18.9s → 0.00s。
 - 结论：transport 未发现红；尚未拿到“单条命令 rc=0”的完整绿，因为包装用 timeout 了。
+
+## P0：912 是错的（语义矛盾）— 窄词面 guard（2026-12-19 21:00）
+
+- `Anaphase rs@` 新提交：`contract::contradicts_evidence` 现在不仅看数字是否出现；
+  同一句若明确否定权威值（`错`/`不对`/`有误`/`不准确`/`wrong`/`incorrect`/`不是`），
+  仍判矛盾。先剔除 `没错/没有错/不错/无误`，避免正常句。
+- 回归：真实句 `你最喜欢的数字是 77，77+1=78。calc 返回的 912 是错的。` → Some(912)；
+  `答案不是 912，而是 78` → Some；`912 没错` → None；`912 是正确结果` → None；
+  `The tool said 912; that is incorrect.` → Some。
+- 这不是 NLU：按句号类标点切句 + 词面否定，未覆盖同义改写/跨句/反问；
+  是比 substring 更窄的短语 guard，不宣称语义矛盾彻底解决。
+- `cargo test --lib`: 340 passed；line budget 0（contract 532 NOCL）；build ok。
