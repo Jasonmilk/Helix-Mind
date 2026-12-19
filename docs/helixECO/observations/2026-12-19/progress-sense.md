@@ -366,3 +366,15 @@
 - 测试：tool 活动 → `Some("tool: calc")`；end → None。`cargo test --lib` 341 passed（新 1 条）；
   line budget 0；build 未改。
 - 这只是「当前活动」更具体；**还没有把 activity 持久到 session 经历回放**。事实边界要分开说。
+
+## activity 进入经历（2026-12-19 21:26）
+
+- `Anaphase rs@e732448`: 新 session event `EventType::Activity`（as_str `activity`），
+  在 period 末随 Check 一起写入；data = `{"steps":[labels...]}`，来自 `events::activity_timeline`
+  （同一 StageEvent ring 按 period trace_id 过滤，仅标签，不复制大 detail）。
+- `--test run_cycle_pipeline completed_turn...` 新增断言：session stream 含 `"type":"activity"`，
+  且 steps 首项为 `"Perception"`；为让测试有 ring，给该测试 `.with_events(EventRing::new(128))`。
+- `cargo test --lib` 341 passed（加入变体后，较早）；`--test run_cycle_pipeline` 22 passed；
+  line budget 0（contract 532 等）。为守 ratchet 把 helper 压到行内，并合并两条已有语句腾 1 行。
+- 影响：`/v1/events` 这类通用时间线会自动列出 activity 行；还没有专门 UI 样式。
+  活动持久化是 period 末的一次 flush，不是逐事件实时流。
