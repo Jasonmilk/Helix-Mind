@@ -72,3 +72,19 @@
 - 成功路径与 `acfd8df` 的 anaphase build 均通过；line budget rc0。
 - 仍缺：activity 没写 session_events（经历回放不含）；没有工具名（state=Execution 只是“执行”）；
   阶段只有最近 StageEvent 的单行；没有「等待 Tuck」。这不是 DSH 完整折线。
+
+## 事故复盘：工具有被 gate=none 拦住（2026-12-19 16:00）
+
+- 用户现象：Helix 回复「这轮我只发出了工具请求，没有实际执行」。
+- 读取 `~/.helix/anaphase-sessions/run-3f937cf1...events.jsonl`：
+  assistant/attempt=tool web_search → tool/result ok=false, `blocked by security gate: gate=none — 未装配任何准入表`
+- 实况：`up` 的 Tuck 是 `tuck -c .../Tuck/config.toml`（PID 4357），不是
+  `~/.helix/tuck/config.toml`。我 02:18 只改了后者，实际启动路径没有 access_rules_path ⇒
+  08-12-19 上午起所有未获 gate 的调用都被 fail-closed 拒绝。**是我改错配置路径，不是 progress 代码。**
+- 已修：备份 `/tmp/Tuck-config-before-access-rules-20261219.toml`；给实际 `Tuck/config.toml` 增加
+  `access_rules_path=~/.helix/tuck/access_rules.json`、`access_observe_only=false`；只重启 Tuck
+  （PID 4844, 60052），未动 Anaphase/Cellrix。
+- 修后实测：POST gate `scope=anaphase, tool=calc` →
+  `decision=pass, effect=Allow, observe_only=false, rule=allow-anaphase-calc, audit=seq55`。
+- 预防：以 `up.rs` 的 `HELIX_TUCK_CONFIG`/默认 `Tuck/config.toml` 为唯一实际入口；以后验证
+  gate 必须打印进程命令行 + config 路径 + 实际响应，不用临时配置当部署证据。
