@@ -211,3 +211,16 @@
   等 next 做。
 
 （注：此前的等待实现是全屏 Clear —— 不是 DSH 做法，已被本提交替换。）
+
+## 更正「全屏重绘」措辞 + 按需等待刷新（2026-12-19 16:58）
+
+- 上一条写「全屏重绘」不准确：TUI 的 `terminal.draw` 提供完整逻辑帧给 ratatui，
+  ratatui 用 double-buffer diff 只把 changed cells 发到终端；不是擦屏重画。
+  但等待 helper 每 250ms 都调用 draw、即使显示串没变，确实不按需。
+- `Cellrix ...`：新增 `shown: Option<String>`；只有状态文本（activity 或 elapsed 秒）变化才 draw，
+  250ms tick 只是检查；相同秒内的 4 次 tick 不再 clone/draw。
+  238 UI tests pass；build ok。
+- 未验证 DSH / Claude Code 终端渲染实现细节；不再声称「一样」。DSH docs only confirms
+  conversation incremental model, not terminal repaint strategy.
+- 仍然是用 `last_screen` 整帧副本重建（为了 ratatui buffer 一致性），非真正的单行 cell patch；
+  「按需」只指没变化不 draw。若需真 cell patch，需改渲染架构，不能假称已做。
