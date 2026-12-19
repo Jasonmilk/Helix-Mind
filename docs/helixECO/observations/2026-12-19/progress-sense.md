@@ -261,3 +261,14 @@
 - 超时 pty 实测未完成：两次把 CELLRIX_ACTION_TIMEOUT_MS 调到 500/3000，第一轮都来不及完成
   （说明第一轮真实耗时 >3s），所以不说“已验证 UI 超时提示”；仍待用足够大的阈值做。
 - 共享 activity / snapshot / 非阻塞 loop 的架构改动仍有效。
+
+## 超时 pty 观测（2026-12-19 17:26）
+
+- 用 7s timeout、10s 慢响应 stub 的隔离 TUI：
+  - 第一轮在 0.5s 内出现 `[chat:reply]` 状态行（响应被非阻塞路径正确消费）；
+  - 第二轮等待 7.6s 后 `working` 状态消失（timeout 分支被执行）；
+  - 但本次屏幕行扫描**没有找到**「等待 agent 响应超时」文本；因此不能宣称超时提示已可见验证。
+- 原因是临时 config 的 Mind 不可用 ⇒ conversation 投影为空（`chat:unprojected`），状态扫描可能找不到；
+  且 timeout 后是在 top-of-loop 设置 reliability_dirty 但随后立即进 select，若后续没有事件，画面不刷新。
+  这是下一步要修的（timeout branch 应 continue/直接进入绘制）——
+  **发现一个真实刷新缺口，不是硬说已好**。
