@@ -386,3 +386,15 @@
 - 验证：`node --check server.js`；从 PAGE 提取 `<script>` 用 `vm.Script` 验证嵌入脚本语法；
   `HELIX_WINDOW_PORT=50123 ... node server.js` 启后 `/selftest` 1 行、`/` grep 到 2 处 activity 标记。
 - helix-window 不在任何 git 仓库内（无 .git），所以是工作树修改，无 commit hash；不谎称已提交。
+
+## 真实模型 E2E 收尾（2026-12-19 22:03）
+
+- 隔离栈：Tuck 60052（保留）+ Tentacle 50055（临时，fixtures）+ Anaphase 50063（临时 cap_http），
+  配置 `/tmp/e2e-activity.toml`（session_events_path=/tmp/e2e-activity-events），真实模型；
+  Cellrix TUI 走 stdio；环境 CELLRIX_ACTION_TIMEOUT_MS=600000。
+- 发「请只回复：E2E_ACTIVITY_OK」→ 3 秒内 `[chat:reply] 17 字`；真实模型周期完成。
+- session 行 type 统计含：turn/start, user/message, context/inject, assistant/usage, assistant/think,
+  assistant/attempt, assistant/reply, turn/end, check/status, **activity**（1 行）。
+- 该 activity 的 steps = ['Perception','PreAssessment','MemoryRetrieval','Reasoning','Reflection','Perception','HITL']。
+  证明新持久化在真实周期里生效（不只是手造 stub 测试）。
+- 本轮后 50055/50063 已停；Tuck 60052 保留。没有改代码。
