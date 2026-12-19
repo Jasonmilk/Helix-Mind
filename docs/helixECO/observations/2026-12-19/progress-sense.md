@@ -192,7 +192,7 @@
   「Calculate 2 to the power of 10」——恰是 `src/main.rs` 的非 stdio 启动 smoke 默认输入
   （`DEFAULT_SMOKE_INPUT`）。每次 daemon 启动都跑一轮 smoke，`session_events_dir` 指向真实目录，
   于是每个 boot 都新增一条「经历」根（跨 12-09..12-19）。
-- 修 `anaphase 2b...`（见 git）：非 stdio 模式下，未显式传 `--input` 的启动 smoke 设置
+- 修 `anaphase d3cbba5`：非 stdio 模式下，未显式传 `--input` 的启动 smoke 设置
   `agent.session_events_dir = None`，不再把 smoke 写进用户经历；显式 --input / stdio / 真正的
   /v1/chat 不受影响。
 - 旧 smoke 根未批量 delete；是否清理要按名字「Calculate...」逐条表决（避免误删人真的问过）。
