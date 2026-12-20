@@ -572,3 +572,9 @@
 - Cellrix WebUI: turn 按钮「证轨」→ /api/trace 代理 /v1/events → 抽屉显示节点 details、边、meta。
 - tests: anaphase lib 343 pass; gRPC mock edge 断言 pass; Cellrix CLI 7 pass; line budget pass.
 - 用户栈 50050/61 未重启（仍旧二进制）；临时 50057 验。未改 records path / 不上传 github 已确认。
+
+## 2026-12-20 11:46 证轨抽屉空白根因与修复
+
+- 发现 memory_retrieval 实际嵌套在 context/inject.data.choice.memory_retrieval；UI 找的是 data.memory_retrieval。
+- 修 Cellrix serve 页面：data.memory_retrieval || data.choice.memory_retrieval；真实最新轮验证 6 nodes / 15 Temporal edges / query，截图确认。
+- 需要重启 50050 serve 页面；50061 anaphase 数据已经正确。
