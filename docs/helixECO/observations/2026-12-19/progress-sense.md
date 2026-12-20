@@ -592,3 +592,8 @@
 - StreamDelta.reset + stdio gate drops plan JSON per attempt; now final answer streams.
 - Isolated calc 5+6: tool start/end; final stream \n\n11; ActionResponse 5553ms; WebUI saw tool pill, 13, durable, live cleared.
 - tests pass (lib 343, ci144 9); budget pass. Remaining: TUI capture, TextMessageStart, run events, markdown.
+
+## 2026-12-20 13:00 committed process (不随 final 消失)
+- WebUI live 的 think/tools 在 final 时进 processByAnchor，消息正文前 `<details class=mproc>` 默认收起；localStorage 缓存刷新可读。
+- 证轨抽屉加思考过程 + 工具调用 from session events；无 memory_retrieval 也显示过程。
+- CDP 实测 calc 7+8 final 后过程可展开；reload 后仍在；真实事件 renderTrace 有 think/tool/memory。
