@@ -131,6 +131,10 @@ impl crate::proto::helix_mind_server::HelixMind for HelixMindServiceImpl {
     async fn helix_query(&self, request: Request<HelixQueryRequest>) -> Result<Response<HelixQueryResult>, Status> {
         super::layer3::handle_helix_query(self, request).await
     }
+    async fn query_keywords(&self, request: Request<QueryKeywordsRequest>) -> Result<Response<QueryKeywordsResponse>, Status> {
+        let req = request.into_inner();
+        Ok(Response::new(QueryKeywordsResponse { keywords: self.retrieval.keywords_for_query(&req.query) }))
+    }
     async fn helix_consolidate(&self, request: Request<HelixConsolidateRequest>) -> Result<Response<HelixConsolidateResult>, Status> {
         super::layer3::handle_helix_consolidate(self, request).await
     }

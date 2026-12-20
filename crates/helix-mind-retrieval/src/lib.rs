@@ -134,6 +134,13 @@ impl RetrievalEngine {
         }
     }
 
+    /// Exact FTS tokens for this query under the engine's current stopwords.
+    /// Front-end may display them; it must not re-tokenize on its own when this is returned.
+    pub fn keywords_for_query(&self, query: &str) -> Vec<String> {
+        let (cleaned, _) = sanitize_query(query);
+        fts_extractor::tokenize_query(cleaned.trim(), &self.config.stopwords)
+    }
+
     /// Main query entry — implements the five-stage impasse escalation model.
     pub async fn query(
         &self,

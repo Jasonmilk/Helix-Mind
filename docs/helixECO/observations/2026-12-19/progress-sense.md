@@ -635,3 +635,8 @@
 ## 2026-12-20 14:10 证轨整理 + 关键词
 - WebUI 证轨顶部显示 query + 检索关键词（queryTokens 默认 Mind stopwords）；「我最喜欢的数字是多少?」→ 我最喜欢/数字/多少。
 - 证轨 sections/记忆来源组全部折叠；focus deep-link 自动展开祖先并定位。
+
+## 2026-12-20 15:20 retrieval keywords are now a first-class fact
+- HelixQueryResult reserved 15..max: do NOT add. Added standalone QueryKeywords RPC (QueryKeywordsRequest.query -> keywords) using RetrievalEngine::keywords_for_query (same tokenizer + current stopwords).
+- QueryResponse field 9 retrieval_keywords for Layer1/2; layer1/layer2 fill it.
+- Anaphase memory_retrieval.keywords propagated from RPC; UI source=mind else fallback.

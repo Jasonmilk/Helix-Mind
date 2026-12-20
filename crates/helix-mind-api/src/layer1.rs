@@ -30,6 +30,7 @@ pub async fn handle_query(
         // that ran cannot audit its own reasoning (see the field comments in the proto).
         effective_mode: result.effective_mode as i32,
         mode_negotiation: result.mode_negotiation.unwrap_or_default(),
+        retrieval_keywords: service.retrieval.keywords_for_query(&req.query),
     };
 
     Ok(Response::new(response))
