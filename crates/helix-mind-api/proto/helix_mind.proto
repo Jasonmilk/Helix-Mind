@@ -270,6 +270,7 @@ message Node {
   string subject_dependency = 17;   // "high" | "low"
   string concentration = 18;        // "dissolved" | "colloidal" (liquid meta)
   double tension = 19;              // liquid meta tension
+  string abstract_provenance = 20;  // e.g. craft#<job_id>; a display/source link, not an experience id
 }
 
 message Edge {

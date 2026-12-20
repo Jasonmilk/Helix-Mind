@@ -175,6 +175,7 @@ pub(crate) fn convert_node(node: helix_mind_core::graph::Node) -> Node {
         subject_dependency: format!("{:?}", node.subject_dependency).to_lowercase(),
         concentration: format!("{:?}", node.meta.concentration).to_lowercase(),
         tension: node.meta.tension,
+        abstract_provenance: node.abstract_provenance.unwrap_or_default(),
     }
 }
 
