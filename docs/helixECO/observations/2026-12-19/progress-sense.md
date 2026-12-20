@@ -614,3 +614,15 @@
 ## 2026-12-20 13:50 memory grouped by source experience
 - Memory chips now grouped by source root from session_index (/v1/sessions -> conversation_id + root preview); timestamps visible; 证轨 groups too. Fallback named when source period not in current list. Same hover/click contract (memory data-focus node, tool data-focus tool#i).
 - Weather follow-up: 汕头 direct geocode was empty; add 市 suffix fallback; drop resolved_area (wttr coord nearest labels Changxiacun); 汕头 now 15C.
+
+## 2026-12-20 14:00 为什么「最喜欢的数字」召回 8 条（含无关）
+- 实测 context/inject.choice.memory_retrieval.query = "我最喜欢的数字是多少?"，nodes_returned=8。
+- 默认 stopword tokenizer 实际关键词（代码复算）：["我最喜欢","数字","多少"]（的/是被停用、? 被 sanitize）。
+  没有 "Jason" 这个搜索词。
+- 8 条里前 5 条 activation=0.5：Calculate 2^10×3、GROUPCHECK_OK、你都知道了还问我!? —
+  都是 recent_tail（HELIX_RECENT_TAIL_N 默认 5；只有非纯问句 L3，merge_recent_tail 放最前）。
+  其余 3 条约 0.30/0.21：3^15、最喜欢的数字1219、TCL — FTS/同对话邻近；
+  其中 3 条来自 root preview「你好,我是Jason,你是?」的同一经历 → 所以看到 Jason 来源标题。
+  解释：Jason 是来源经历根标题，不是搜索关键词。
+- 可调：HELIX_RECENT_TAIL_N=0 关闭 recent tail（需要重启 Mind）；max_nodes_per_query=20/max_hops=3
+  也影响召回量。recent_tail_n 目前是环境变量而非 config.toml 字段。
