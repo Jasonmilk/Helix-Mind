@@ -610,3 +610,7 @@
 - anaphase ToolCall event now carries args; execution still emits result/outcome/duration. (Old events show args absent.)
 - Cellrix 证轨 tool disclosure now shows 参数/expect/结果/duration/outcome_sha; process tool chips hover shows detail, click opens focused tool.
 - Markdown renderer added (esc first, safe subset GFM); assistant durable+live; e2e heading/code/table/list passed.
+
+## 2026-12-20 13:50 memory grouped by source experience
+- Memory chips now grouped by source root from session_index (/v1/sessions -> conversation_id + root preview); timestamps visible; 证轨 groups too. Fallback named when source period not in current list. Same hover/click contract (memory data-focus node, tool data-focus tool#i).
+- Weather follow-up: 汕头 direct geocode was empty; add 市 suffix fallback; drop resolved_area (wttr coord nearest labels Changxiacun); 汕头 now 15C.
