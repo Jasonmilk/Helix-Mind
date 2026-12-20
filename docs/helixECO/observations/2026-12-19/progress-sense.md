@@ -597,3 +597,8 @@
 - WebUI live 的 think/tools 在 final 时进 processByAnchor，消息正文前 `<details class=mproc>` 默认收起；localStorage 缓存刷新可读。
 - 证轨抽屉加思考过程 + 工具调用 from session events；无 memory_retrieval 也显示过程。
 - CDP 实测 calc 7+8 final 后过程可展开；reload 后仍在；真实事件 renderTrace 有 think/tool/memory。
+
+## 2026-12-20 13:05 memory fragments in committed process
+- WebUI process = {think,tools,memory,period}; final enrich via /api/latest-trace (latest period events; assistant/reply must match).
+- memory chips: hover custom .memtip (fixed clipping by .mlabel), click showTrace(period,node) → focused/expanded node.
+- 实测 23 memory nodes, 23 chips, hover 520px tip extends, click focus 1, reload persists. Cellrix CLI 7 pass.
