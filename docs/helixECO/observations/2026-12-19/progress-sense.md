@@ -585,3 +585,10 @@
 - Cellrix serve: Live broadcasts AgentEvent; GET /api/events SSE; WebUI EventSource + live bubble + rAF + thinking details; durable messages from /api/state replace live.
 - 实测 isolated mind copy: first delta 1121ms vs ActionResponse 1226ms; 10 content/end events; 16 answer chars, 119 think; state after has driver+helix message. WebUI live cleared after ~1.75s and no duplicate.
 - tests: ci144 9 pass incl new ordering test; anaphase lib 343 pass; Cellrix CLI 7 pass; line budget pass. No user live stack restart; 50050/50061 still need restart.
+
+## 2026-12-20 12:45 流式 next slice：tool events + finalize streaming + plan gate
+- AgentLoop.agent_events; Execution emits ToolCallStart/End; stdio bridge passes.
+- Reflection finalize now uses reason_stream; previously post-tool answer only arrived in ActionResponse.
+- StreamDelta.reset + stdio gate drops plan JSON per attempt; now final answer streams.
+- Isolated calc 5+6: tool start/end; final stream \n\n11; ActionResponse 5553ms; WebUI saw tool pill, 13, durable, live cleared.
+- tests pass (lib 343, ci144 9); budget pass. Remaining: TUI capture, TextMessageStart, run events, markdown.
