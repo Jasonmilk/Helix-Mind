@@ -564,3 +564,11 @@
 - 备份已不保留（用户「不必保留」）。
 - 注意：保留的 11 nodes 是清后最新对话的记忆（含 1219）；如果目标是全清空
   记忆，还要再删这 11（本次未删）。
+
+## 2026-12-20 11:35 证轨记忆检索 P1/P2
+
+- Anaphase: QueryResult 接 Mind edges/trace/latency/partial/reason；AgentContext 保留；
+  context/inject 的 memory_retrieval 写 query/全节点/edges/assembly 摘要。
+- Cellrix WebUI: turn 按钮「证轨」→ /api/trace 代理 /v1/events → 抽屉显示节点 details、边、meta。
+- tests: anaphase lib 343 pass; gRPC mock edge 断言 pass; Cellrix CLI 7 pass; line budget pass.
+- 用户栈 50050/61 未重启（仍旧二进制）；临时 50057 验。未改 records path / 不上传 github 已确认。
