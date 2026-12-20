@@ -578,3 +578,10 @@
 - 发现 memory_retrieval 实际嵌套在 context/inject.data.choice.memory_retrieval；UI 找的是 data.memory_retrieval。
 - 修 Cellrix serve 页面：data.memory_retrieval || data.choice.memory_retrieval；真实最新轮验证 6 nodes / 15 Temporal edges / query，截图确认。
 - 需要重启 50050 serve 页面；50061 anaphase 数据已经正确。
+
+## 2026-12-20 12:20 流式输出/实时渲染：Anaphase stdio → SSE → WebUI live cell
+
+- Anaphase main/stdi: send_message sets stream_tx → bridge → AgentEvent::TextMessageContent(id=stream|thinking) through run_loop outbound; TextMessageEnd before ActionResponse; transient only.
+- Cellrix serve: Live broadcasts AgentEvent; GET /api/events SSE; WebUI EventSource + live bubble + rAF + thinking details; durable messages from /api/state replace live.
+- 实测 isolated mind copy: first delta 1121ms vs ActionResponse 1226ms; 10 content/end events; 16 answer chars, 119 think; state after has driver+helix message. WebUI live cleared after ~1.75s and no duplicate.
+- tests: ci144 9 pass incl new ordering test; anaphase lib 343 pass; Cellrix CLI 7 pass; line budget pass. No user live stack restart; 50050/50061 still need restart.
