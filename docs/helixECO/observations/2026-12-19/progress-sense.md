@@ -626,3 +626,8 @@
   解释：Jason 是来源经历根标题，不是搜索关键词。
 - 可调：HELIX_RECENT_TAIL_N=0 关闭 recent tail（需要重启 Mind）；max_nodes_per_query=20/max_hops=3
   也影响召回量。recent_tail_n 目前是环境变量而非 config.toml 字段。
+
+## 2026-12-20 14:10 memory scopes: 本经历 / 本经历外 / 来源未知
+- currentRoot from latest-trace period -> session-index conversation root; set on selectTurn and after enrich; reset on newChat.
+- New period missing from cached index -> refresh once.
+- memory process + 证轨 grouped in order local/external/unknown; summary counts; tested SCOPE3→SCOPE4: local 1, external21.
