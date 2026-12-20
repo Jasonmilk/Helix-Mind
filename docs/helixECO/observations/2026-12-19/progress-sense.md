@@ -631,3 +631,7 @@
 - currentRoot from latest-trace period -> session-index conversation root; set on selectTurn and after enrich; reset on newChat.
 - New period missing from cached index -> refresh once.
 - memory process + 证轨 grouped in order local/external/unknown; summary counts; tested SCOPE3→SCOPE4: local 1, external21.
+
+## 2026-12-20 14:10 证轨整理 + 关键词
+- WebUI 证轨顶部显示 query + 检索关键词（queryTokens 默认 Mind stopwords）；「我最喜欢的数字是多少?」→ 我最喜欢/数字/多少。
+- 证轨 sections/记忆来源组全部折叠；focus deep-link 自动展开祖先并定位。
