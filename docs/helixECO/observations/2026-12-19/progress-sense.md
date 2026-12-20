@@ -602,3 +602,11 @@
 - WebUI process = {think,tools,memory,period}; final enrich via /api/latest-trace (latest period events; assistant/reply must match).
 - memory chips: hover custom .memtip (fixed clipping by .mlabel), click showTrace(period,node) → focused/expanded node.
 - 实测 23 memory nodes, 23 chips, hover 520px tip extends, click focus 1, reload persists. Cellrix CLI 7 pass.
+
+## 2026-12-20 13:25 weather / tool detail / markdown
+- weather bug root: wttr.in bare "广州"/"Guangzhou" resolved by IP to Shekpai, China; with coords or ",China" => Guangzhou.
+  Fix helix-tentacle: Open-Meteo geocode -> wttr by explicit coordinates; no geocode => ok:false city not found.
+  Manifest hash updated; direct and Anaphase/Tentacle E2E returned 广州, 广东, 中国 10C.
+- anaphase ToolCall event now carries args; execution still emits result/outcome/duration. (Old events show args absent.)
+- Cellrix 证轨 tool disclosure now shows 参数/expect/结果/duration/outcome_sha; process tool chips hover shows detail, click opens focused tool.
+- Markdown renderer added (esc first, safe subset GFM); assistant durable+live; e2e heading/code/table/list passed.
