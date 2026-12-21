@@ -30,3 +30,7 @@ mddag = { git = "https://github.com/lodestone-protocol/lodestone-md", rev = "b12
 parquet = "53"
 arrow-array = "53"
 arrow-schema = "53"
+
+[dev-dependencies]
+ed25519-dalek = "2.2"
+hex = "0.4"

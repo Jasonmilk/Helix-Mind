@@ -430,7 +430,7 @@ pub struct EdgeCandidate {
     #[serde(default)] pub premises: Vec<PremiseRef>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ClaimEvent {
     Claim(ClaimVersion),
     Source(SourceRecord),
@@ -461,6 +461,22 @@ pub struct ClaimLedger { events: Vec<ClaimEvent>, signers: SignerDirectory }
 
 impl ClaimLedger {
     pub fn with_directory(d: SignerDirectory) -> Self { Self { events: Vec::new(), signers: d } }
+    pub fn events(&self) -> &[ClaimEvent] { &self.events }
+    /// Rebuild a ledger from ordered, persisted events. Every claim is re-validated
+    /// against the supplied trusted signer directory; no stored phase is trusted.
+    pub fn replay(events: &[ClaimEvent], directory: SignerDirectory) -> Result<Self, String> {
+        let mut l = Self::with_directory(directory);
+        for e in events {
+            match e {
+                ClaimEvent::Claim(c) => l.add_claim(c.clone())?,
+                ClaimEvent::Source(s) => l.add_source(s.clone())?,
+                ClaimEvent::Edge(e) => l.add_edge(e.clone()),
+                ClaimEvent::Admit { edge_id, actor } => l.admit(edge_id, actor),
+                ClaimEvent::Withdraw { edge_id, reason } => l.withdraw(edge_id, reason),
+            }
+        }
+        Ok(l)
+    }
     fn claim_version(&self, id: &str, version: u32) -> Option<&ClaimVersion> {
         self.events.iter().find_map(|e| match e { ClaimEvent::Claim(c) if c.claim_id == id && c.version == version => Some(c), _ => None })
     }

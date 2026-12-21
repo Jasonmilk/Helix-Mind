@@ -9,7 +9,8 @@
 - 已做：纯 Rust `l2_claim`（AST、量纲、alias、证书校验、ledger phase）
 - 已做：Claim 名称/别名、必填门与 null 政策、渐进披露规则
 - 已做：署名与 HonorStamp（Ed25519、角色、L0→公钥目录、旧作者保留；`l2_claim` 8 tests）
-- 未做：持久化、API、Anaphase 注入、UI、真实 wiki SourceRecord；AdmissionEvent 的 verifier 签名仍待接
+- 已做：P3 持久化核心（`ClaimEventStore`、hash chain、replay）；storage 2 tests
+- 未做：存储接入 StorageEngine/API、Anaphase 注入、UI、真实 wiki SourceRecord；AdmissionEvent 的 verifier 签名仍待接
 
 ## 工作流（按顺序，不双写事实源）
 
@@ -28,10 +29,13 @@
 - [ ] AdmissionEvent 的 verifier 署名另议（P5）；人类稳定账户 id 仍是后续迁移
 - 出口：`l2_claim` 8 tests 全绿
 
-### P3 — 持久化
-- 新增 append-only claim event 表（或同源事件日志）；claim versions、sources、edges、admissions、withdrawals
-- 启动重放折叠当前态；不修改现有 `Node.phase_state` 枚举，不自动迁移旧 L2 节点
-- 出口：重启后同 hash/同 phase；重复 admission 不改结果；ledger hash chain 可查
+### P3 — 持久化（core done）
+- [x] `claim_events(seq, prev_hash, event_hash, event_json)`；append-only；hash chain `sha256(prev_hash + "\n" + event_json)`
+- [x] `ClaimLedger::replay` 重放并重新验签；不存 phase/coverage；不修改 `Node.phase_state`
+- [x] 测试：重开同 phase；重复 admit 不改 phase；篡改 event_json → `CLAIM_EVENT_CHAIN_BROKEN`
+- [ ] 接进 StorageEngine/启动路径（当前可独立打开同一 sqlite 文件；尚未自动初始化 claim 表）
+- [ ] admission/withdraw 事件自身签名（verifier 身份）仍待 P5
+- 出口：storage `18 + 22` tests 全绿（本轮）
 
 ### P4 — 只读 API + 注入
 - Mind gRPC：list/get_claim、sources、phase、supported/N（新方法，非破坏）

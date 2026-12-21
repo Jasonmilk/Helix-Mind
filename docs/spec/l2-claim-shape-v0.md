@@ -103,6 +103,14 @@ supersedes         optional: 上一版本/被替代claim_id
 - 搜索无匹配 ⇒ 返回空结果 / `null` 结果，不是一条“名为 null 的 claim”。
 - 当前 v0 强制：非空 `claim_id/name/gloss/scope/slots`、每 slot 有 id 和 requirement 且不重复、非空 `retraction_condition`、有效署名。
 
+### 持久化 v0（P3）
+
+- 事件表 `claim_events(seq INTEGER PK, prev_hash TEXT, event_hash TEXT, event_json TEXT)`；表里没有 phase / supported / concentration 列。
+- `event_hash = sha256(prev_hash + "\n" + event_json)`；第一条的 prev 为固定 `CLAIM_CHAIN_GENESIS`。任何旧 event_json 被改 → `CLAIM_EVENT_CHAIN_BROKEN`。
+- 加载流程：验证 hash chain → 反序列化 `ClaimEvent` → `ClaimLedger::replay(events, SignerDirectory)` 重新验证每条 claim 的签名/角色/旧作者链 → 由 ledger 折叠 phase。
+- SignerDirectory 不写进 claim_events；加载时必须由调用方提供可信目录（身份信任不在事件表里自证）。
+- 当前实现：`crates/helix-mind-storage/src/l2_claim_store.rs`，`ClaimEventStore::{open,append,load_events,load_ledger}`。尚未接入 StorageEngine 启动/API。
+
 ### SlotDef
 
 ```text

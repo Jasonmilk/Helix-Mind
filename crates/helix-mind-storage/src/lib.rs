@@ -1,4 +1,5 @@
 pub mod sqlite_pool;
+pub mod l2_claim_store;
 pub mod topology;
 pub mod parquet_store;
 pub mod deep_cold;
