@@ -14,7 +14,8 @@
 - 已做：P3 接进 StorageEngine 启动；P4 只读 gRPC `L2ClaimList`/`L2ClaimGet`（签名 sidecar 信任目录）
 - 已做：Anaphase Citable L2 claim 注入（GrpcMindAdapter → MemoryRetrieval → reasoning prompt；355 lib + 18 integration tests）
 - 已做：P5 推导验证核心：`ClaimLedger.verify_derivation` + 只读 gRPC `L2VerifyDerivation`；`admitted=false` 候选
-- 未做：Anaphase 工具暴露、UI 展示、真实 wiki SourceRecord；AdmissionEvent 的 verifier 签名、UI 验收仍待接
+- 已做：Anaphase `verify_derivation` builtin → L2VerifyDerivation RPC；355 lib + 19 integration 
+- 未做：UI 展示、真实 wiki SourceRecord；AdmissionEvent 的 verifier 签名、UI 验收仍待接
 
 ## 工作流（按顺序，不双写事实源）
 
@@ -53,7 +54,8 @@
 - [x] core `verify_derivation(premises, target, certificate)` → GREEN/RED + used + 具名 reason
 - [x] 只读 gRPC `L2VerifyDerivation`；始终 `admitted=false`；不写 edge/phase；前提须 Crystal、slot covered
 - [x] 符号表存入 ledger（Symbol events）；证书校验读同一符号表
-- [ ] Anaphase 工具调用；独立 AdmissionEvent 后计入 slot
+- [x] Anaphase `verify_derivation` builtin（read-only；green → admitted=false；未写 edge/phase）
+- [ ] 独立 AdmissionEvent 后计入 slot + verifier 签名
 - [ ] Cellrix/Anaphase 主卡：展开证明链；UI 验收
 - 出口：C1+C3→Q=ΔU+PΔV 判绿；撤回 C3 后 target 掉级且不可引用
 
