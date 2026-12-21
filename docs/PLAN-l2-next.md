@@ -1,0 +1,32 @@
+# PLAN — L2 next（成立后的增量；v2 仍不启动）
+
+> 2026-12-21 后半；前置：`PLAN-l2-usable.md` 已标工程完成，待用户验收。
+> 原则：一次只推一段；每段先测试后提交；不把未验证的 UI/LLM 链路写成绿。
+
+## 现状（已完成，不重做）
+
+形状/必填门、HonorStamp+Ed25519、持久化 hash chain、只读 API、Anaphase Citable 注入、
+`verify_derivation` 工具 + `proof_chain`、签名准入 RPC、签名撤回、真实 wiki oldid 基例、静态 UI 预览。
+
+## 三段计划（按顺序）
+
+### A. 形状补齐：`language` + `claim_kind`
+- ClaimVersion 新增必填 `language`（如 zh/en）与 `claim_kind`（law/model/definition/observation/derived）。
+- 必填门同步；旧缺省不再悄悄通过；测试：缺/非法 claim_kind、缺 language 红；现有 fixtures 带上。
+- 出口：`cargo test -p helix-mind-core l2_claim` 全绿；contract 文档更新。
+
+### B. Cellrix 专用推导链 UI
+- 目标：`verify_derivation` 结果在 Cellrix 有一个真正名为 proof 的块（可折叠），不只是正文文字。
+- 先核对 AgentEvent/Block 渲染的最小改动与 line budget；能复用现有 TextMessageContent 就不新增协议；
+  若需要新增事件，则先登记接口决策并保持 Anaphase vendored copy 一致。
+- 出口：UI 测试/静态预期；Anaphase 仍默认 `admitted=false`，无自动准入。
+
+### C. 真实全链路验收
+- 在可用的真实设置下跑：wiki SourceRecord → 签名 claim → 对话中出现 → verify_derivation → 签名准入（如人工）。
+- 若没有真实 LLM 凭据：明确写“未跑真实模型”，只做确定性的 mock/手工链路，不冒充。
+- 出口：一条可复核的验收记录；用户验收后再考虑 v2。
+
+## 红线
+
+- 不改旧 ADR / 不启动 v2；不把静态预览或 mock 说成真实 LLM。
+- 不扩大证据面：切到 B/C 前 A 必须闭；若 B 触雷，记录并只做可验证的最小增量。
