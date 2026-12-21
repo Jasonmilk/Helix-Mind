@@ -16,11 +16,11 @@
 - [x] L2ClaimSummary 增加 language / claim_kind。
 - 出口：`cargo test -p helix-mind-core l2_claim` + API/storage l2 tests 全绿；contract 文档更新。
 
-### B. Cellrix 专用推导链 UI
-- 目标：`verify_derivation` 结果在 Cellrix 有一个真正名为 proof 的块（可折叠），不只是正文文字。
-- 先核对 AgentEvent/Block 渲染的最小改动与 line budget；能复用现有 TextMessageContent 就不新增协议；
-  若需要新增事件，则先登记接口决策并保持 Anaphase vendored copy 一致。
-- 出口：UI 测试/静态预期；Anaphase 仍默认 `admitted=false`，无自动准入。
+### B. Cellrix 专用推导链 UI（done）
+- [x] 复用 TextMessageContent；`l2-proof#*` 消息在 Cellrix 路由为 `Block::Proof`，不再混入模型正文。
+- [x] 默认折叠一行；已有 `alt+t` 展开状态可展开完整链（包括完成后）。
+- [x] `Block::Proof` 不进入 `Blocks::text()`；新增 Blocks 单测；`cellrix-ui --lib` 239 passed。
+- 出口：Cellrix UI 专用 Proof 块完成；Anaphase 仍默认 `admitted=false`，无自动准入。
 
 ### C. 真实全链路验收
 - 在可用的真实设置下跑：wiki SourceRecord → 签名 claim → 对话中出现 → verify_derivation → 签名准入（如人工）。
