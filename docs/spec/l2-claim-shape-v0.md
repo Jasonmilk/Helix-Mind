@@ -103,6 +103,14 @@ supersedes         optional: 上一版本/被替代claim_id
 - 搜索无匹配 ⇒ 返回空结果 / `null` 结果，不是一条“名为 null 的 claim”。
 - 当前 v0 强制：非空 `claim_id/name/gloss/scope/slots`、每 slot 有 id 和 requirement 且不重复、非空 `retraction_condition`、有效署名。
 
+### Verifier 签名的 Admission v0（P5）
+- `ClaimEvent::AdmitSigned { edge_id, verifier: HonorStamp }`；verifier 的 `contributor_role = verifier`，不占用 originator/registrar。
+- `edge_candidate_cid = sha256("helix-l2-edge-v1\0" || canonical_json(EdgeCandidate))`。
+- 签名消息 = `"helix-l2-admission-v1\0" || edge_candidate_cid || 0 || canonical_json(verifier 清空 signature/original_cid)`；`verifier.original_cid` 必须等于 edge_cid。
+- `SignerDirectory.verify_admission` 验证签名、角色、类型、l0_hash（Helix必须有，Human无）以及“l0_hash/名字 → 公钥”的注册绑定。
+- `ClaimLedger::admit_signed(edge_id, verifier)` 验证通过才写事件、才可能计入 covered slot；`replay` 同样重新验证。
+- `ClaimEvent::Admit` 旧的无签名字段只保留给旧测试/遗留数据；正式准入应使用 `AdmitSigned`。
+
 ### 推导验证 v0（P5 core）
 
 - ledger 事件增 `Symbol(SymbolDef)`；`symbol_table()` 从事件重建；符号/量纲是唯一来源，不在请求里临时猜。

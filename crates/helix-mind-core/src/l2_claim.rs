@@ -229,6 +229,33 @@ impl SignerDirectory {
         claim.validate_required()?;
         claim.validate_authorship(self)
     }
+    /// Verify an admission signature against the trusted directory. Verifier is a
+    /// separate HonorStamp role: not an author, not originator/registrar.
+    pub fn verify_admission(&self, edge: &EdgeCandidate, verifier: &HonorStamp) -> Result<(), String> {
+        if verifier.contributor_role != Some(ContributorRole::Verifier) { return Err("VERIFIER_ROLE_REQUIRED".into()); }
+        if verifier.contributor_name.trim().is_empty() { return Err("REQUIRED_FIELD_EMPTY: verifier.contributor_name".into()); }
+        match verifier.contributor_type {
+            ContributorType::Helix => if verifier.l0_hash.as_deref().is_none_or(|x| x.trim().is_empty()) { return Err("HELIX_L0_HASH_REQUIRED".into()); },
+            ContributorType::Human => if verifier.l0_hash.is_some() { return Err("HUMAN_MUST_NOT_HAVE_L0_HASH".into()); },
+            ContributorType::Unknown => return Err("UNKNOWN_CONTRIBUTOR_TYPE".into()),
+        }
+        let cid = edge_candidate_cid(edge)?;
+        if verifier.original_cid != cid { return Err("ADMISSION_ORIGINAL_CID_MISMATCH".into()); }
+        let pk = parse_verifying_key(verifier.public_key.as_deref().ok_or("VERIFIER_PUBLIC_KEY_MISSING")?)?;
+        let msg = admission_signing_message(edge, verifier)?;
+        let sig_hex = verifier.signature.trim_start_matches("ed25519:");
+        let sig_bytes = hex::decode(sig_hex).map_err(|_| "ADMISSION_SIGNATURE_INVALID: malformed hex".to_string())?;
+        let sig_arr: [u8; 64] = sig_bytes.try_into().map_err(|_| "ADMISSION_SIGNATURE_INVALID: length".to_string())?;
+        pk.verify_strict(&msg, &Signature::from_bytes(&sig_arr)).map_err(|_| "ADMISSION_SIGNATURE_INVALID".to_string())?;
+        let registered = match verifier.contributor_type {
+            ContributorType::Helix => self.helix.get(verifier.l0_hash.as_deref().unwrap_or("")),
+            ContributorType::Human => self.human.get(&verifier.contributor_name),
+            ContributorType::Unknown => None,
+        }.ok_or("VERIFIER_NOT_REGISTERED")?;
+        if registered.to_bytes() != pk.to_bytes() { return Err("VERIFIER_KEY_MISMATCH".into()); }
+        Ok(())
+    }
+
     /// Sidecar trust file shape: {"helix":[{"l0_hash","public_key"}],"human":[{"name","public_key"}]}
     pub fn from_json(text: &str) -> Result<Self, String> {
         #[derive(Deserialize)]
@@ -457,6 +484,27 @@ pub struct EdgeCandidate {
     #[serde(default)] pub premises: Vec<PremiseRef>,
 }
 
+/// Content CID for an edge candidate. Signature/admission binds this exact claim
+/// target, slot, evidence kind, source ref and premises.
+pub fn edge_candidate_cid(edge: &EdgeCandidate) -> Result<String, String> {
+    let canon = canonical_json_string(edge)?;
+    let mut payload = b"helix-l2-edge-v1\0".to_vec();
+    payload.extend_from_slice(canon.as_bytes());
+    Ok(format!("sha256:{}", crate::sha256_digest(&payload)))
+}
+
+/// Bytes a verifier signs. Binds both the edge candidate and the verifier's
+/// public HonorStamp metadata (signature/original_cid blanked).
+pub fn admission_signing_message(edge: &EdgeCandidate, verifier: &HonorStamp) -> Result<Vec<u8>, String> {
+    let cid = edge_candidate_cid(edge)?;
+    let mut meta = verifier.clone();
+    meta.signature.clear(); meta.original_cid.clear();
+    let m = canonical_json_string(&meta)?;
+    let mut msg = b"helix-l2-admission-v1\0".to_vec();
+    msg.extend_from_slice(cid.as_bytes()); msg.push(0); msg.extend_from_slice(m.as_bytes());
+    Ok(msg)
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ClaimEvent {
     Claim(ClaimVersion),
@@ -464,6 +512,7 @@ pub enum ClaimEvent {
     Source(SourceRecord),
     Edge(EdgeCandidate),
     Admit { edge_id: String, actor: String },
+    AdmitSigned { edge_id: String, verifier: HonorStamp },
     Withdraw { edge_id: String, reason: String },
 }
 
@@ -539,6 +588,7 @@ impl ClaimLedger {
                 ClaimEvent::Source(s) => l.add_source(s.clone())?,
                 ClaimEvent::Edge(e) => l.add_edge(e.clone()),
                 ClaimEvent::Admit { edge_id, actor } => l.admit(edge_id, actor),
+                ClaimEvent::AdmitSigned { edge_id, verifier } => l.admit_signed(edge_id, verifier.clone())?,
                 ClaimEvent::Withdraw { edge_id, reason } => l.withdraw(edge_id, reason),
             }
         }
@@ -565,6 +615,13 @@ impl ClaimLedger {
     pub fn add_symbol(&mut self, s: SymbolDef) { self.events.push(ClaimEvent::Symbol(s)); }
     pub fn add_edge(&mut self, e: EdgeCandidate) { self.events.push(ClaimEvent::Edge(e)); }
     pub fn admit(&mut self, edge_id: &str, actor: &str) { self.events.push(ClaimEvent::Admit { edge_id: edge_id.to_string(), actor: actor.to_string() }); }
+    /// Verifier-signed admission: the signature binds this exact EdgeCandidate.
+    pub fn admit_signed(&mut self, edge_id: &str, verifier: HonorStamp) -> Result<(), String> {
+        let edge = self.events.iter().find_map(|e| match e { ClaimEvent::Edge(x) if x.edge_id == edge_id => Some(x.clone()), _ => None }).ok_or("EDGE_NOT_FOUND")?;
+        self.signers.verify_admission(&edge, &verifier)?;
+        self.events.push(ClaimEvent::AdmitSigned { edge_id: edge_id.to_string(), verifier });
+        Ok(())
+    }
     pub fn withdraw(&mut self, edge_id: &str, reason: &str) { self.events.push(ClaimEvent::Withdraw { edge_id: edge_id.to_string(), reason: reason.to_string() }); }
 
     fn latest_claim(&self, id: &str) -> Option<&ClaimVersion> {
@@ -575,7 +632,10 @@ impl ClaimLedger {
         self.events.iter().any(|e| matches!(e, ClaimEvent::Source(s) if s.source_id == id))
     }
     fn edge_is_admitted(&self, edge_id: &str) -> bool {
-        self.events.iter().any(|e| matches!(e, ClaimEvent::Admit { edge_id: x, .. } if x == edge_id))
+        self.events.iter().any(|e| match e {
+            ClaimEvent::Admit { edge_id: x, .. } | ClaimEvent::AdmitSigned { edge_id: x, .. } => x == edge_id,
+            _ => false,
+        })
     }
     fn edge_is_withdrawn(&self, edge_id: &str) -> bool {
         self.events.iter().any(|e| matches!(e, ClaimEvent::Withdraw { edge_id: x, .. } if x == edge_id))
@@ -890,6 +950,37 @@ mod tests {
         not_ready.add_claim(a.clone()).unwrap(); not_ready.add_claim(t.clone()).unwrap();
         assert_eq!(not_ready.verify_derivation(&prem, "target", "s1", &cert).unwrap_err(), "PREMISE_NOT_CRYSTAL: c1");
         assert_eq!(l.verify_derivation(&prem, "target", "nope", &cert).unwrap_err(), "TARGET_SLOT_NOT_FOUND");
+    }
+
+    #[test]
+    fn signed_admission_binds_edge_and_verifier_pubkey() {
+        let vk = SigningKey::from_bytes(&[77u8; 32]);
+        let mut d = test_directory(); d.register_human("Independent Verifier", vk.verifying_key()).unwrap();
+        let mut l = ClaimLedger::with_directory(d);
+        for def in symbols().defs.values() { l.add_symbol(def.clone()); }
+        let (a, b, t) = (c1(), c3(), target());
+        for c in [&a,&b,&t] { l.add_claim(c.clone()).unwrap(); }
+        for (c, sid) in [(&a,"sa"),(&b,"sb")] {
+            l.add_source(source(sid)).unwrap(); let eid = format!("e-{}", c.claim_id);
+            l.add_edge(src_edge(&eid, c, "s1", sid)); l.admit(&eid, "verifier");
+        }
+        let prem = vec![PremiseRef{claim_id:"c1".into(),version:1,slot_id:"s1".into()}, PremiseRef{claim_id:"c3".into(),version:1,slot_id:"s1".into()}];
+        assert_eq!(l.verify_derivation(&prem, "target", "s1", &[Expr::num(-1), Expr::num(1)]).unwrap(), vec![0,1]);
+        let edge = EdgeCandidate { edge_id: "dv".into(), target_claim_id: "target".into(), target_version: 1, target_slot_id: "s1".into(),
+            kind: EvidenceKind::Derivation, source_ref: "candidate:dv".into(), premises: prem };
+        let cid = edge_candidate_cid(&edge).unwrap();
+        let mut verifier = HonorStamp { contributor_name: "Independent Verifier".into(), contributor_type: ContributorType::Human,
+            l0_hash: None, contributor_role: Some(ContributorRole::Verifier),
+            public_key: Some(hex::encode(vk.verifying_key().to_bytes())), evidence_type: EvidenceType::HumanCitation,
+            citation: None, timestamp: test_time(), original_cid: cid, signature: String::new() };
+        assert_eq!(l.admit_signed("dv", verifier.clone()).unwrap_err(), "EDGE_NOT_FOUND");
+        l.add_edge(edge.clone());
+        verifier.signature = hex::encode(vk.sign(&admission_signing_message(&edge, &verifier).unwrap()).to_bytes());
+        assert_eq!(l.phase("target").unwrap().phase, ClaimPhase::Liquid);
+        let mut forged = verifier.clone(); forged.signature = hex::encode([0u8; 64]);
+        assert_eq!(l.admit_signed("dv", forged).unwrap_err(), "ADMISSION_SIGNATURE_INVALID");
+        l.admit_signed("dv", verifier).unwrap();
+        assert_eq!(l.phase("target").unwrap().phase, ClaimPhase::Crystal);
     }
 
     #[test]

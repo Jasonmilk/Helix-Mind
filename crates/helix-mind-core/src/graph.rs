@@ -559,6 +559,7 @@ pub enum ContributorRole {
     Registrar,
     Formalizer,
     Contributor,
+    Verifier,
 }
 
 /// Type of contributor
