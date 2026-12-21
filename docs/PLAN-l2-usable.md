@@ -1,0 +1,57 @@
+# PLAN — L2 知识 “可用” 纵向切片（active）
+
+> 2026-12-21；依据 ADR-0046 / claim-shape v0 / formal grammar v0。用户已授权一并推进；不再逐项等签字。
+> 目标不是“存了一堆 claim”，而是：Helix 能查到、带许可读进上下文、能用证书验证一句“因为 A 所以 B”，
+> UI 能展开来源/作者/证明，撤回能让它掉级。
+
+## 当前状态
+
+- 已做：纯 Rust `l2_claim`（AST、量纲、alias、证书校验、ledger phase）
+- 已做：Claim 名称/别名、必填门与 null 政策、渐进披露规则
+- 未做：作者签名、持久化、API、Anaphase 注入、UI、真实 wiki SourceRecord
+
+## 工作流（按顺序，不双写事实源）
+
+### P1 — 形状与必填门（本阶段）
+- [x] `name`/`aliases` 加入 ClaimVersion；主行按渐进披露
+- [x] 缺必填 / 空字符串 / null 不得入账；无 claim_id/gloss 回退
+- [x] 测试：无名字、空 scope、无撤回条件、JSON 缺 name 都红
+- [ ] 语言标签（zh/en）与 `claim_kind`（law/model/definition/observation/derived）
+- 出口：`cargo test -p helix-mind-core l2_claim` 全绿（当前 6）
+
+### P2 — 署名与 HONOR
+- 复用 HonorStamp，加 `contributor_role`：ORIGINATOR / REGISTRAR / FORMALIZER / CONTRIBUTOR
+- 人类 originator 必须留名；Helix 建档/形式化/搬运也署名；verifier 在 AdmissionEvent 另记
+- L0 hash 认身份；签名验证 L0→public key；签名覆盖 canonical claim + 域分离
+- 无有效签名不 crystal；新版本不得抹掉旧作者
+- 出口：签名验证/冒名/改内容/少作者/old-version 保留反例全红
+
+### P3 — 持久化
+- 新增 append-only claim event 表（或同源事件日志）；claim versions、sources、edges、admissions、withdrawals
+- 启动重放折叠当前态；不修改现有 `Node.phase_state` 枚举，不自动迁移旧 L2 节点
+- 出口：重启后同 hash/同 phase；重复 admission 不改结果；ledger hash chain 可查
+
+### P4 — 只读 API + 注入
+- Mind gRPC：list/get_claim、sources、phase、supported/N（新方法，非破坏）
+- Anaphase 检索默认只注入 Citable Crystal；Colloid 仅在显式 assumption 模式，带 assumptions
+- 上下文带 use_class/scope；搜索索引仅 name/aliases/formal tokens/scope；详情按需
+- 出口：真实对话能检索/展示 3 条热力学 claim，不泄露全量正文
+
+### P5 — 推导工具与 UI
+- `verify_derivation(premises, target, certificate)` → GREEN/RED/UNSUPPORTED + used + reason
+- 仅产 derivation candidate；独立 AdmissionEvent 后计入 slot；搜索/UI 可展开证明链
+- Cellrix/Anaphase 主卡：name·aliases·formal + use badge + scope；展开看作者/来源/槽位/历史
+- 出口：C1+C3→Q=ΔU+PΔV 判绿；撤回 C3 后 target 掉级且不可引用
+
+### P6 — 端到端验收
+1. 从 wiki 冻结 SourceRecord（oldid/hash/excerpt/source_class）
+2. 建 C1/C3；重启仍在；出现于相关对话
+3. “因为 A 所以 B” 展开可核验证书
+4. withdraw 一条前提 ⇒ 下游客体回到 Liquid；不可冒充引用
+5. 缺 name/作者/签名/scope ⇒ 不能入账；不能显示为合法知识
+
+## 不做
+
+- 不预灌 wiki、不把主题卡当事实源、不让右脑补边/改相态；
+- 不把 `supported/N` 当概率阈值；不新增 Colloid 枚举；
+- v2 协议在用户验收本切片后另行开始。

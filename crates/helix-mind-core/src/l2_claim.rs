@@ -91,6 +91,39 @@ pub struct ClaimVersion {
     #[serde(default)] pub supersedes: Option<u32>,
 }
 
+impl ClaimVersion {
+    /// Required-field gate. `null`/missing is not a wildcard and never falls back to
+    /// claim_id or gloss. A record that fails here is not admitted to the ledger.
+    pub fn validate_required(&self) -> Result<(), String> {
+        if self.claim_id.trim().is_empty() { return Err("REQUIRED_FIELD_EMPTY: claim_id".into()); }
+        if self.version == 0 { return Err("INVALID_VERSION: version must be >= 1".into()); }
+        if self.name.trim().is_empty() { return Err("REQUIRED_FIELD_EMPTY: name".into()); }
+        if self.gloss.trim().is_empty() { return Err("REQUIRED_FIELD_EMPTY: gloss".into()); }
+        if self.scope.is_empty() { return Err("REQUIRED_FIELD_EMPTY: scope".into()); }
+        if self.slots.is_empty() { return Err("REQUIRED_FIELD_EMPTY: slots".into()); }
+        let mut ids = BTreeSet::new();
+        for sl in &self.slots {
+            if sl.slot_id.trim().is_empty() { return Err("REQUIRED_FIELD_EMPTY: slots[].slot_id".into()); }
+            if sl.requirement.trim().is_empty() { return Err("REQUIRED_FIELD_EMPTY: slots[].requirement".into()); }
+            if !ids.insert(sl.slot_id.as_str()) { return Err("DUPLICATE_SLOT_ID".into()); }
+        }
+        if self.retraction_condition.as_deref().is_none_or(|x| x.trim().is_empty()) {
+            return Err("REQUIRED_FIELD_MISSING: retraction_condition".into());
+        }
+        if let Some(f) = &self.formal { if f.grammar_id.trim().is_empty() { return Err("REQUIRED_FIELD_EMPTY: formal.grammar_id".into()); } }
+        Ok(())
+    }
+}
+impl SourceRecord {
+    pub fn validate_required(&self) -> Result<(), String> {
+        for (f, v) in [("source_id", &self.source_id), ("url", &self.url), ("fetched_at", &self.fetched_at),
+            ("content_hash", &self.content_hash), ("excerpt", &self.excerpt), ("source_class", &self.source_class)] {
+            if v.trim().is_empty() { return Err(format!("REQUIRED_FIELD_EMPTY: {f}")); }
+        }
+        Ok(())
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SourceRecord {
     pub source_id: String,
@@ -311,8 +344,8 @@ pub struct PhaseView {
 pub struct ClaimLedger { events: Vec<ClaimEvent> }
 
 impl ClaimLedger {
-    pub fn add_claim(&mut self, c: ClaimVersion) { self.events.push(ClaimEvent::Claim(c)); }
-    pub fn add_source(&mut self, s: SourceRecord) { self.events.push(ClaimEvent::Source(s)); }
+    pub fn add_claim(&mut self, c: ClaimVersion) -> Result<(), String> { c.validate_required()?; self.events.push(ClaimEvent::Claim(c)); Ok(()) }
+    pub fn add_source(&mut self, s: SourceRecord) -> Result<(), String> { s.validate_required()?; self.events.push(ClaimEvent::Source(s)); Ok(()) }
     pub fn add_edge(&mut self, e: EdgeCandidate) { self.events.push(ClaimEvent::Edge(e)); }
     pub fn admit(&mut self, edge_id: &str, actor: &str) { self.events.push(ClaimEvent::Admit { edge_id: edge_id.to_string(), actor: actor.to_string() }); }
     pub fn withdraw(&mut self, edge_id: &str, reason: &str) { self.events.push(ClaimEvent::Withdraw { edge_id: edge_id.to_string(), reason: reason.to_string() }); }
@@ -409,7 +442,7 @@ mod tests {
     fn claim(id: &str, formal: Option<FormalStatement>, scope: &[&str], slots: &[&str]) -> ClaimVersion {
         ClaimVersion { claim_id: id.into(), version: 1, name: id.into(), aliases: vec![], gloss: id.into(), formal,
             scope: scope.iter().map(|s| s.to_string()).collect(), assumptions: vec![], sources: vec![],
-            slots: slots.iter().map(|s| slot(s)).collect(), retraction_condition: None, supersedes: None }
+            slots: slots.iter().map(|s| slot(s)).collect(), retraction_condition: Some("when contradicted by a newer admitted claim".into()), supersedes: None }
     }
     fn source(id: &str) -> SourceRecord {
         SourceRecord { source_id: id.into(), url: "https://example.invalid/x".into(), permanent_ref: Some("oldid:1".into()),
@@ -463,8 +496,8 @@ mod tests {
     #[test]
     fn phase_counts_covered_slots_not_edges_and_withdraw_reverses_it() {
         let mut l = ClaimLedger::default();
-        let c = claim("x", Some(eq(Expr::var("Q"), Expr::var("Q"))), &[], &["s1", "s2"]);
-        l.add_claim(c.clone()); l.add_source(source("a")); l.add_source(source("b"));
+        let c = claim("x", Some(eq(Expr::var("Q"), Expr::var("Q"))), &["test"], &["s1", "s2"]);
+        l.add_claim(c.clone()).unwrap(); l.add_source(source("a")).unwrap(); l.add_source(source("b")).unwrap();
         l.add_edge(src_edge("e1", &c, "s1", "a")); l.add_edge(src_edge("e2", &c, "s1", "b"));
         l.admit("e1", "verifier"); l.admit("e2", "verifier");
         let v = l.phase("x").unwrap(); assert_eq!(v.supported_slots, vec!["s1"]); assert_eq!(v.phase, ClaimPhase::Liquid); assert_eq!(v.use_class, UseClass::AssumptionOnly);
@@ -473,9 +506,26 @@ mod tests {
         l.withdraw("e3", "test"); assert_eq!(l.phase("x").unwrap().use_class, UseClass::AssumptionOnly);
     }
     #[test]
+    fn required_fields_are_rejected_not_null_or_fallback() {
+        let mut l = ClaimLedger::default();
+        let mut c = c1(); c.name = "   ".into();
+        assert_eq!(l.add_claim(c).unwrap_err(), "REQUIRED_FIELD_EMPTY: name");
+        let mut c = c1(); c.scope.clear();
+        assert!(l.add_claim(c).unwrap_err().contains("scope"));
+        let mut c = c1(); c.retraction_condition = None;
+        assert!(l.add_claim(c).unwrap_err().contains("retraction_condition"));
+        // Also a missing JSON field must fail deserialization, not become null/claim_id.
+        let mut v = serde_json::to_value(c1()).unwrap();
+        v.as_object_mut().unwrap().remove("name");
+        let e = serde_json::from_value::<ClaimVersion>(v).unwrap_err().to_string();
+        assert!(e.contains("name"), "unexpected serde error: {e}");
+        // A missing name never produces a ledger claim by fallback.
+        assert!(l.phase("c1").is_err());
+    }
+    #[test]
     fn unformalized_is_not_citable() {
         let mut l = ClaimLedger::default();
-        let c = claim("x", None, &[], &["s1"]); l.add_claim(c.clone()); l.add_source(source("a"));
+        let c = claim("x", None, &["test"], &["s1"]); l.add_claim(c.clone()).unwrap(); l.add_source(source("a")).unwrap();
         l.add_edge(src_edge("e1", &c, "s1", "a")); l.admit("e1", "verifier");
         let v = l.phase("x").unwrap(); assert!(v.unformalized); assert_eq!(v.phase, ClaimPhase::Liquid); assert_eq!(v.use_class, UseClass::Candidate);
     }
@@ -483,10 +533,10 @@ mod tests {
     fn source_base_case_and_derivation_edge_need_current_crystal_premises() {
         let mut l = ClaimLedger::default(); let (a,b,t) = (c1(), c3(), target());
         for (c,sid) in [(&a,"src-c1"),(&b,"src-c3")] {
-            l.add_claim(c.clone()); l.add_source(source(sid)); l.add_edge(src_edge(&format!("e-{}",c.claim_id), c, "s1", sid)); l.admit(&format!("e-{}",c.claim_id), "verifier");
+            l.add_claim(c.clone()).unwrap(); l.add_source(source(sid)).unwrap(); l.add_edge(src_edge(&format!("e-{}",c.claim_id), c, "s1", sid)); l.admit(&format!("e-{}",c.claim_id), "verifier");
         }
         assert_eq!(l.phase("c1").unwrap().phase, ClaimPhase::Crystal);
-        l.add_claim(t.clone()); l.add_edge(deriv_edge("dt", &t, "s1", &[(&a,"s1"),(&b,"s1")])); l.admit("dt", "verifier");
+        l.add_claim(t.clone()).unwrap(); l.add_edge(deriv_edge("dt", &t, "s1", &[(&a,"s1"),(&b,"s1")])); l.admit("dt", "verifier");
         assert_eq!(l.phase("target").unwrap().phase, ClaimPhase::Crystal);
         // withdrawing a premise's support drops the derivation edge
         l.withdraw("e-c1", "test");

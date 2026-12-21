@@ -82,6 +82,15 @@ supersedes         optional: 上一版本/被替代claim_id
 - 搜索索引只收 name、aliases、formal 的符号/关键词、scope 标签；不把长 excerpt 当搜索正文；
 - 人类贡献的 originator 署名应能在一级展开看见，不能被折叠成无名的 source 链接。
 
+### 必填、空值与 `null`
+
+- 必填标量字段缺失 / `null` / 只含空白 ⇒ **记录无效**，具名原因 `REQUIRED_FIELD_EMPTY` 或 `REQUIRED_FIELD_MISSING`；不得进入 ledger，不得成为可引用知识。
+- **不用 `claim_id`、`gloss`、文件名或模型生成的名字回填 `name`**。找不到就是缺失，不是可展示的合法名字。
+- `null` 只表示**可选字段确实无值**（如人类署名无 `l0_hash` 时为 null）；不是“必填项没给”的占位符。
+- 集合字段仍须显式存在：`aliases` 可为 `[]`（别名本来可能没有）；`assumptions` 可为 `[]` 但必须明确是“无假设”；`scope`、`slots` 至少各一个，不能用空集表示“通用”。
+- 搜索无匹配 ⇒ 返回空结果 / `null` 结果，不是一条“名为 null 的 claim”。
+- 当前 v0 强制：非空 `claim_id/name/gloss/scope/slots`、每 slot 有 id 和 requirement 且不重复、非空 `retraction_condition`。作者与签名在下一补遗中成为准入门槛。
+
 ### SlotDef
 
 ```text
