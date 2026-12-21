@@ -12,7 +12,8 @@
 - 已做：P3 持久化核心（`ClaimEventStore`、hash chain、replay）；storage 2 tests
 - 已做：P4a 只读 `ClaimCard` 投影 + 按 name/aliases/formal token 的确定性搜索；默认只回 Citable
 - 已做：P3 接进 StorageEngine 启动；P4 只读 gRPC `L2ClaimList`/`L2ClaimGet`（签名 sidecar 信任目录）
-- 未做：Anaphase 注入、UI、真实 wiki SourceRecord；AdmissionEvent 的 verifier 签名仍待接
+- 已做：Anaphase Citable L2 claim 注入（GrpcMindAdapter → MemoryRetrieval → reasoning prompt；355 lib + 18 integration tests）
+- 未做：UI、真实 wiki SourceRecord；AdmissionEvent 的 verifier 签名仍待接
 
 ## 工作流（按顺序，不双写事实源）
 
@@ -43,8 +44,8 @@
 - [x] core 只读投影 `ClaimCard`；`ClaimLedger::search_cards` 搜索 name/aliases/gloss/scope/formula token
 - [x] 默认仅返回 `Citable`；候选/胶体需显式 `include_non_citable=true`；无命中返回 `[]`
 - [x] Mind gRPC：L2ClaimList / L2ClaimGet（新方法，非破坏）；`*.claim_signers.json` 提供 SignerDirectory，读时重验签
-- [ ] Anaphase 检索默认只注入 Citable Crystal；Colloid 仅在显式 assumption 模式，带 assumptions
-- [ ] 上下文带 use_class/scope；详情按需
+- [x] Anaphase：默认只拉 Citable（L2ClaimList include_non_citable=false）；带 name/aliases/formal/scope/use_class/originator；未接入胶体
+- [x] Anaphase prompt 注入带 use_class/scope；source/详情不注入，按需追溯
 - [ ] 出口：真实对话能检索/展示 3 条热力学 claim，不泄露全量正文（API 已通，Anaphase 注入待接）
 
 ### P5 — 推导工具与 UI
