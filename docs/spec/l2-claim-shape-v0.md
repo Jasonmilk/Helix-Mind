@@ -103,6 +103,12 @@ supersedes         optional: 上一版本/被替代claim_id
 - 搜索无匹配 ⇒ 返回空结果 / `null` 结果，不是一条“名为 null 的 claim”。
 - 当前 v0 强制：非空 `claim_id/name/gloss/scope/slots`、每 slot 有 id 和 requirement 且不重复、非空 `retraction_condition`、有效署名。
 
+### Verifier 签名的 Withdraw（P5）
+- `ClaimEvent::WithdrawSigned { edge_id, reason, verifier: HonorStamp }`；verifier role、L0/pubkey 目录同准入。
+- 签名消息 = `"helix-l2-withdraw-v1\0" || edge_candidate_cid || 0 || reason || 0 || canonical_json(verifier 清空 signature/original_cid)`；`verifier.original_cid` 必须是该 edge cid。
+- `withdraw_signed` 验证后写事件；`replay` 重验；`edge_is_withdrawn` 同时认无签名旧 Withdraw 与 WithdrawSigned。
+- 无签名 Withdraw 仍是遗留/测试路径；签名撤回覆盖核心语义。
+
 ### Verifier 签名的 Admission v0（P5）
 - `ClaimEvent::AdmitSigned { edge_id, verifier: HonorStamp }`；verifier 的 `contributor_role = verifier`，不占用 originator/registrar。
 - `edge_candidate_cid = sha256("helix-l2-edge-v1\0" || canonical_json(EdgeCandidate))`。

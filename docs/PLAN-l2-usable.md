@@ -18,7 +18,8 @@
 - 已做：真实中文维基 oldid=88221924 SourceRecord → 已签名 claim → Citable 搜索/Get 端到端测试；fixture 见 `docs/spec/l2-wiki-source-fixture.md`
 - 已做：verifier 签名 Admission core（AdmitSigned/admit_signed、edge cid 绑定、签名目录；不签 withdraw）
 - 已做：L2AdmitDerivation RPC（verifier 签名＋重验证书＋持久化）；`edge_candidate_json`
-- 未做：专用 UI widget/最终验收、withdraw 事件签名
+- 已做：withdraw 事件签名（WithdrawSigned / withdraw_signed）
+- 未做：独立 proof 卡/专用 UI widget；真实 LLM 全链路验收（待用户验收）
 
 ## 工作流（按顺序，不双写事实源）
 

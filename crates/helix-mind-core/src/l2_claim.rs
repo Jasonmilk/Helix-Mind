@@ -272,6 +272,32 @@ impl SignerDirectory {
         Ok(())
     }
 
+    /// Verify a signed withdrawal against a concrete edge + reason.
+    pub fn verify_withdrawal(&self, edge: &EdgeCandidate, reason: &str, verifier: &HonorStamp) -> Result<(), String> {
+        if verifier.contributor_role != Some(ContributorRole::Verifier) { return Err("VERIFIER_ROLE_REQUIRED".into()); }
+        if verifier.contributor_name.trim().is_empty() { return Err("REQUIRED_FIELD_EMPTY: verifier.contributor_name".into()); }
+        match verifier.contributor_type {
+            ContributorType::Helix => if verifier.l0_hash.as_deref().is_none_or(|x| x.trim().is_empty()) { return Err("HELIX_L0_HASH_REQUIRED".into()); },
+            ContributorType::Human => if verifier.l0_hash.is_some() { return Err("HUMAN_MUST_NOT_HAVE_L0_HASH".into()); },
+            ContributorType::Unknown => return Err("UNKNOWN_CONTRIBUTOR_TYPE".into()),
+        }
+        let cid = edge_candidate_cid(edge)?;
+        if verifier.original_cid != cid { return Err("WITHDRAWAL_ORIGINAL_CID_MISMATCH".into()); }
+        let pk = parse_verifying_key(verifier.public_key.as_deref().ok_or("VERIFIER_PUBLIC_KEY_MISSING")?)?;
+        let msg = withdrawal_signing_message(edge, reason, verifier)?;
+        let sig_hex = verifier.signature.trim_start_matches("ed25519:");
+        let sig_bytes = hex::decode(sig_hex).map_err(|_| "WITHDRAWAL_SIGNATURE_INVALID: malformed hex".to_string())?;
+        let sig_arr: [u8; 64] = sig_bytes.try_into().map_err(|_| "WITHDRAWAL_SIGNATURE_INVALID: length".to_string())?;
+        pk.verify_strict(&msg, &Signature::from_bytes(&sig_arr)).map_err(|_| "WITHDRAWAL_SIGNATURE_INVALID".to_string())?;
+        let registered = match verifier.contributor_type {
+            ContributorType::Helix => self.helix.get(verifier.l0_hash.as_deref().unwrap_or("")),
+            ContributorType::Human => self.human.get(&verifier.contributor_name),
+            ContributorType::Unknown => None,
+        }.ok_or("VERIFIER_NOT_REGISTERED")?;
+        if registered.to_bytes() != pk.to_bytes() { return Err("VERIFIER_KEY_MISMATCH".into()); }
+        Ok(())
+    }
+
     /// Sidecar trust file shape: {"helix":[{"l0_hash","public_key"}],"human":[{"name","public_key"}]}
     pub fn from_json(text: &str) -> Result<Self, String> {
         #[derive(Deserialize)]
@@ -521,6 +547,17 @@ pub fn admission_signing_message(edge: &EdgeCandidate, verifier: &HonorStamp) ->
     Ok(msg)
 }
 
+/// Signed withdrawal message: binds the exact edge CID (including its original
+/// admission target) and the reason, plus verifier metadata.
+pub fn withdrawal_signing_message(edge: &EdgeCandidate, reason: &str, verifier: &HonorStamp) -> Result<Vec<u8>, String> {
+    let cid = edge_candidate_cid(edge)?;
+    let mut meta = verifier.clone(); meta.signature.clear(); meta.original_cid.clear();
+    let m = canonical_json_string(&meta)?;
+    let mut msg = b"helix-l2-withdraw-v1\0".to_vec();
+    msg.extend_from_slice(cid.as_bytes()); msg.push(0); msg.extend_from_slice(reason.as_bytes()); msg.push(0); msg.extend_from_slice(m.as_bytes());
+    Ok(msg)
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ClaimEvent {
     Claim(ClaimVersion),
@@ -530,6 +567,7 @@ pub enum ClaimEvent {
     Admit { edge_id: String, actor: String },
     AdmitSigned { edge_id: String, verifier: HonorStamp },
     Withdraw { edge_id: String, reason: String },
+    WithdrawSigned { edge_id: String, reason: String, verifier: HonorStamp },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -606,6 +644,7 @@ impl ClaimLedger {
                 ClaimEvent::Admit { edge_id, actor } => l.admit(edge_id, actor),
                 ClaimEvent::AdmitSigned { edge_id, verifier } => l.admit_signed(edge_id, verifier.clone())?,
                 ClaimEvent::Withdraw { edge_id, reason } => l.withdraw(edge_id, reason),
+                ClaimEvent::WithdrawSigned { edge_id, reason, verifier } => l.withdraw_signed(edge_id, reason, verifier.clone())?,
             }
         }
         Ok(l)
@@ -639,6 +678,13 @@ impl ClaimLedger {
         Ok(())
     }
     pub fn withdraw(&mut self, edge_id: &str, reason: &str) { self.events.push(ClaimEvent::Withdraw { edge_id: edge_id.to_string(), reason: reason.to_string() }); }
+    /// Verifier-signed withdrawal: signature binds the existing edge candidate + reason.
+    pub fn withdraw_signed(&mut self, edge_id: &str, reason: &str, verifier: HonorStamp) -> Result<(), String> {
+        let edge = self.events.iter().find_map(|e| match e { ClaimEvent::Edge(x) if x.edge_id == edge_id => Some(x.clone()), _ => None }).ok_or("EDGE_NOT_FOUND")?;
+        self.signers.verify_withdrawal(&edge, reason, &verifier)?;
+        self.events.push(ClaimEvent::WithdrawSigned { edge_id: edge_id.to_string(), reason: reason.to_string(), verifier });
+        Ok(())
+    }
 
     fn latest_claim(&self, id: &str) -> Option<&ClaimVersion> {
         self.events.iter().filter_map(|e| match e { ClaimEvent::Claim(c) if c.claim_id == id => Some(c), _ => None })
@@ -654,7 +700,10 @@ impl ClaimLedger {
         })
     }
     fn edge_is_withdrawn(&self, edge_id: &str) -> bool {
-        self.events.iter().any(|e| matches!(e, ClaimEvent::Withdraw { edge_id: x, .. } if x == edge_id))
+        self.events.iter().any(|e| match e {
+            ClaimEvent::Withdraw { edge_id: x, .. } | ClaimEvent::WithdrawSigned { edge_id: x, .. } => x == edge_id,
+            _ => false,
+        })
     }
 
     fn phase_inner(
@@ -995,8 +1044,15 @@ mod tests {
         assert_eq!(l.phase("target").unwrap().phase, ClaimPhase::Liquid);
         let mut forged = verifier.clone(); forged.signature = hex::encode([0u8; 64]);
         assert_eq!(l.admit_signed("dv", forged).unwrap_err(), "ADMISSION_SIGNATURE_INVALID");
+        let mut wverifier = verifier.clone();
         l.admit_signed("dv", verifier).unwrap();
         assert_eq!(l.phase("target").unwrap().phase, ClaimPhase::Crystal);
+        let wmsg = withdrawal_signing_message(&edge, "source retracted", &wverifier).unwrap();
+        wverifier.signature = hex::encode(vk.sign(&wmsg).to_bytes());
+        let mut wforged = wverifier.clone(); wforged.signature = hex::encode([1u8; 64]);
+        assert_eq!(l.withdraw_signed("dv", "source retracted", wforged).unwrap_err(), "WITHDRAWAL_SIGNATURE_INVALID");
+        l.withdraw_signed("dv", "source retracted", wverifier).unwrap();
+        assert_eq!(l.phase("target").unwrap().phase, ClaimPhase::Liquid);
     }
 
     #[test]
