@@ -33,3 +33,12 @@
 
 - 不改旧 ADR / 不启动 v2；不把静态预览或 mock 说成真实 LLM。
 - 不扩大证据面：切到 B/C 前 A 必须闭；若 B 触雷，记录并只做可验证的最小增量。
+
+
+## 追加：live 接通（2026-12-22）
+
+- [x] 最新二进制+真实 wiki claims 已接入 live（独立受控栈），并重启到正常配置。
+- [x] live `context/inject.choice.l2_claims=3`，实际 prompt 含 `[L2 claims]` block（trace len 4155）。
+- [x] live `verify_derivation`: green / used [0,1] / admitted=false。
+- 证据：`docs/evidence/l2-live-2026-12-22.md`。
+- 遗留：模型最终表格把 ideal_gas 误写成 c2（同轮 pre-tool 文本正确）；纠正 follow-up 触发 raw tool receipt fallback。见证据文档。

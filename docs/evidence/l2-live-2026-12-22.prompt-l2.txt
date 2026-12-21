@@ -1,0 +1,8 @@
+[L2 claims — verified citable knowledge, separate from memories; scope is a condition of use. When you rely on one, cite its name and claim_id in your reply.]
+- [citable · 1/1] 热力学第一定律 | formal: {"grammar_id":"algebra-v0","expression":{"kind":"eq","lhs":{"kind":"var","name":"dU"},"rhs":{"kind":"add","args":[{"kind":"var","name":"Q"},{"kind":"neg","arg":{"kind":"var","name":"W"}}]}}} | scope: closed_system, thermo | originator: Wikipedia 编者 | registrar: Helix 7th Dash | claim_id: c1
+- [citable · 1/1] 等压过程的体积功 | formal: {"grammar_id":"algebra-v0","expression":{"kind":"eq","lhs":{"kind":"var","name":"W"},"rhs":{"kind":"mul","args":[{"kind":"var","name":"P"},{"kind":"add","args":[{"kind":"var","name":"V2"},{"kind":"neg","arg":{"kind":"var","name":"V1"}}]}]}}} | scope: isobaric, quasi_static, thermo | originator: Wikipedia 编者 | registrar: Helix 7th Dash | claim_id: c3
+- [citable · 1/1] 理想气体状态方程 | aliases: 理想气体定律, PV=nRT | formal: {"grammar_id":"algebra-v0","expression":{"kind":"eq","lhs":{"kind":"mul","args":[{"kind":"var","name":"P"},{"kind":"var","name":"V"}]},"rhs":{"kind":"mul","args":[{"kind":"var","name":"n"},{"kind":"var","name":"R"},{"kind":"var","name":"T"}]}}} | scope: ideal_gas, thermo | originator: Wikipedia 编者 | registrar: Helix 7th Dash | claim_id: ideal_gas
+
+
+[think-first (deterministic, 0 tokens)]
+结论（正题）：结构实体：[结构化分析：识别边界、依赖、架构]、请查本轮注入的、L2、claims，列出它们的名称和、claim_id。我提到「理想气体状态方程」「热力学第一定律」「等压过程的体积功」。然后请用、verify_derivati

@@ -271,3 +271,67 @@ fn seed_iso_acceptance_fixture() {
     std::fs::write(claim_signers_path(&db_s), signers().to_json().unwrap()).unwrap();
     eprintln!("SEEDED {}", db_s);
 }
+
+
+/// Acceptance-only fixture for the user-visible live L2 demonstration. It uses
+/// real zh-Wikipedia oldids/excerpts for c1/c3/ideal-gas, a local-acceptance
+/// Helix identity and a collective human attribution; it is NOT a canonical L0.
+#[test]
+#[ignore = "manual live L2 acceptance seed (requires L2_LIVE_SEED_DB)"]
+fn seed_live_wiki_acceptance() {
+    let db = std::path::PathBuf::from(std::env::var("L2_LIVE_SEED_DB").expect("set L2_LIVE_SEED_DB"));
+    let db_s = db.to_string_lossy().to_string();
+    let d = {
+        let mut d = SignerDirectory::default();
+        d.register_human("Wikipedia 编者", hk().verifying_key()).unwrap();
+        d.register_helix("l0:local-acceptance", xk().verifying_key()).unwrap();
+        d
+    };
+    fn wiki_authors(mut c: ClaimVersion) -> ClaimVersion {
+        c.authors[0].contributor_name = "Wikipedia 编者".into();
+        c.authors[1].l0_hash = Some("l0:local-acceptance".into());
+        sign(c)
+    }
+    let mut l = ClaimLedger::with_directory(d.clone());
+    for sym in ["dU","Q","W","P","V1","V2","n","R","T"] {
+        let dim = match sym { "P" => [1,-1,-2,0,0,0], "V1"|"V2" => [0,3,0,0,0,0], "n" => [0,0,0,0,1,0], "R" => [1,2,-2,-1,-1,0], "T" => [0,0,0,1,0,0], _ => [1,2,-2,0,0,0] };
+        let unit = match sym { "P" => "Pa", "V1"|"V2" => "m3", "n" => "mol", "R" => "J/(mol K)", "T" => "K", _ => "J" };
+        let aliases = match sym { "P" => vec!["p".into()], "V1" => vec!["v1".into()], "V2" => vec!["v2".into()], _ => vec![] };
+        l.add_symbol(SymbolDef { symbol: sym.into(), aliases, meaning: sym.into(), dimension: dim, unit: unit.into() });
+    }
+    let c1 = wiki_authors(thermo_claim("c1", FormalStatement { grammar_id: "algebra-v0".into(), expression: Statement::Eq { lhs: Expr::var("dU"), rhs: Expr::add(vec![Expr::var("Q"), Expr::neg(Expr::var("W"))]) } }, &["closed_system","thermo"]));
+    let c3 = wiki_authors(thermo_claim("c3", FormalStatement { grammar_id: "algebra-v0".into(), expression: Statement::Eq { lhs: Expr::var("W"), rhs: Expr::mul(vec![Expr::var("P"), Expr::add(vec![Expr::var("V2"), Expr::neg(Expr::var("V1"))])]) } }, &["isobaric","quasi_static","thermo"]));
+    let target = wiki_authors(thermo_claim("target", FormalStatement { grammar_id: "algebra-v0".into(), expression: Statement::Eq { lhs: Expr::var("Q"), rhs: Expr::add(vec![Expr::var("dU"), Expr::mul(vec![Expr::var("p"), Expr::add(vec![Expr::var("v2"), Expr::neg(Expr::var("v1"))])])]) } }, &["thermo"]));
+    let mut gas = wiki_authors(thermo_claim("ideal_gas", FormalStatement { grammar_id: "algebra-v0".into(), expression: Statement::Eq { lhs: Expr::mul(vec![Expr::var("P"), Expr::var("V")]), rhs: Expr::mul(vec![Expr::var("n"), Expr::var("R"), Expr::var("T")]) } }, &["ideal_gas","thermo"]));
+    gas.name = "理想气体状态方程".into(); gas.aliases = vec!["理想气体定律".into(), "PV=nRT".into()]; gas.claim_kind = ClaimKind::Model; gas.sources = vec!["wiki:zh:88221924".into()]; let gas = wiki_authors(gas);
+    let mut c3n = c3.clone(); c3n.name = "等压过程的体积功".into(); c3n.claim_kind = ClaimKind::Law; let c3 = wiki_authors(c3n);
+    let mut tn = target.clone(); tn.claim_kind = ClaimKind::Derived; let target = wiki_authors(tn);
+    let mut c3 = c3; c3.sources = vec!["wiki:zh:76802273".into()]; let c3 = wiki_authors(c3);
+    let mut c1 = c1; c1.sources = vec!["wiki:zh:95505933".into()]; let c1 = wiki_authors(c1);
+    let mut target = target; target.sources = vec![];
+    for c in [&c1,&c3,&target,&gas] { l.add_claim(c.clone()).unwrap(); }
+    let ex1 = r#"式中<math>\Delta U</math>为系统[[内能]]的变化量，若系統对外界作[[功|正功]]，则<math>W</math>为正，反之則為負。
+
+写成[[微分]]形式为：
+:<math>\qquad \mathrm dU = \delta Q - \delta W </math>"#;
+    let ex3 = r#"根据[[热力学第一定律]]，其中''W''是系统所做的功，''U''是内能，''Q''是热量。系统所做的压强-体积功，定义为：（Δ表示整个过程中的变化，不是微分的意思）
+
+:<math> W = \Delta (p\,V)</math>
+
+由于压强是常数，因此
+
+:<math> W = p \Delta V\, </math>."#;
+    let exg = r#":<math>{p} {V} = {n} {R} {T} = {N} {k} {T}</math>
+:亦可写为 <math>\frac{pV}{T}={C}</math>；"#;
+    for (sid,rev,excerpt) in [("wiki:zh:95505933",95505933u64,ex1),("wiki:zh:76802273",76802273u64,ex3),("wiki:zh:88221924",88221924u64,exg)] {
+        l.add_source(SourceRecord { source_id: sid.into(), url: format!("https://zh.wikipedia.org/w/index.php?oldid={rev}"), permanent_ref: Some(format!("oldid:{rev}")), fetched_at: "2026-12-22T00:25:00+08:00".into(), content_hash: format!("sha256:{}", helix_mind_core::sha256_digest(excerpt.as_bytes())), excerpt: excerpt.into(), source_class: "community/secondary".into(), license: Some("CC BY-SA 4.0".into()) }).unwrap();
+    }
+    for (eid,claim,sid) in [("e-wiki-c1","c1","wiki:zh:95505933"),("e-wiki-c3","c3","wiki:zh:76802273"),("e-wiki-gas","ideal_gas","wiki:zh:88221924")] {
+        l.add_edge(EdgeCandidate { edge_id: eid.into(), target_claim_id: claim.into(), target_version: 1, target_slot_id: "s1".into(), kind: EvidenceKind::Source, source_ref: sid.into(), premises: vec![] }); l.admit(eid, "verifier");
+    }
+    let mut store = helix_mind_storage::l2_claim_store::ClaimEventStore::open(&db).unwrap();
+    assert!(store.load_events().unwrap().is_empty(), "refusing to seed a non-empty claim ledger");
+    for e in l.events() { store.append(e).unwrap(); }
+    std::fs::write(claim_signers_path(&db_s), d.to_json().unwrap()).unwrap();
+    eprintln!("SEEDED LIVE WIKI DB {} (events={})", db_s, l.events().len());
+}
