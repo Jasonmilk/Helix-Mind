@@ -1042,6 +1042,7 @@ name = "helix-mind-api"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "ed25519-dalek",
  "helix-mind-cognitive",
  "helix-mind-core",
  "helix-mind-federation",
@@ -1049,6 +1050,7 @@ dependencies = [
  "helix-mind-reincarnation",
  "helix-mind-retrieval",
  "helix-mind-storage",
+ "hex",
  "libc",
  "prost",
  "prost-types",

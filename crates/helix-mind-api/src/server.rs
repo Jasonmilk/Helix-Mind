@@ -1,5 +1,6 @@
 use helix_mind_core::config::{ApiConfig, Transport};
 use helix_mind_core::config::Config;
+use helix_mind_core::l2_claim::SignerDirectory;
 use helix_mind_storage::StorageEngine;
 use helix_mind_storage::conversation::ConversationStore;
 use helix_mind_storage::lodestone::LodestoneStore;
@@ -24,6 +25,8 @@ pub struct HelixMindServiceImpl {
     pub cognitive: Arc<CognitiveCraft>,
     pub lodestone: Arc<LodestoneStore>,
     pub conversation: Arc<ConversationStore>,
+    /// Trusted verification keys for reading signed L2 claims. Loaded from a sidecar.
+    pub claim_signers: SignerDirectory,
 }
 
 impl HelixMindServiceImpl {
@@ -39,6 +42,7 @@ impl HelixMindServiceImpl {
         let lodestone = Arc::new(LodestoneStore::new(config.storage.lodestone_dir.clone()));
         let conversation_root = std::path::Path::new(&config.storage.lodestone_dir).with_file_name("conversations");
         let conversation = Arc::new(ConversationStore::new(conversation_root));
+        let claim_signers = load_claim_signers(&config.storage.sqlite_path);
         Self {
             config,
             storage,
@@ -49,7 +53,26 @@ impl HelixMindServiceImpl {
             cognitive,
             lodestone,
             conversation,
+            claim_signers,
         }
+    }
+}
+
+/// Sidecar trust file: next to the SQLite DB, `<db-stem>.claim_signers.json`.
+/// Shape: {"helix":[{"l0_hash","public_key"}],"human":[{"name","public_key"}]}.
+/// Missing file = empty directory (then signed claim reads fail closed).
+pub fn claim_signers_path(sqlite_path: &str) -> std::path::PathBuf {
+    std::path::Path::new(sqlite_path).with_extension("claim_signers.json")
+}
+fn load_claim_signers(sqlite_path: &str) -> SignerDirectory {
+    let path = claim_signers_path(sqlite_path);
+    match std::fs::read_to_string(&path) {
+        Ok(text) => match SignerDirectory::from_json(&text) {
+            Ok(d) => d,
+            Err(e) => { tracing::warn!(path = %path.display(), error = %e, "L2 claim signer sidecar invalid; using empty directory"); SignerDirectory::default() }
+        },
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => SignerDirectory::default(),
+        Err(e) => { tracing::warn!(path = %path.display(), error = %e, "L2 claim signer sidecar unreadable; using empty directory"); SignerDirectory::default() }
     }
 }
 
@@ -184,5 +207,11 @@ impl crate::proto::helix_mind_server::HelixMind for HelixMindServiceImpl {
     }
     async fn conversation_card(&self, request: Request<ConversationCardRequest>) -> Result<Response<ConversationCardResult>, Status> {
         super::conversation_api::handle_card(self, request).await
+    }
+    async fn l2_claim_list(&self, request: Request<L2ClaimListRequest>) -> Result<Response<L2ClaimListResult>, Status> {
+        super::claim_api::handle_list(self, request).await
+    }
+    async fn l2_claim_get(&self, request: Request<L2ClaimGetRequest>) -> Result<Response<L2ClaimGetResult>, Status> {
+        super::claim_api::handle_get(self, request).await
     }
 }

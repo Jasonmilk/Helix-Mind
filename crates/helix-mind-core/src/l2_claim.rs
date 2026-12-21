@@ -229,6 +229,33 @@ impl SignerDirectory {
         claim.validate_required()?;
         claim.validate_authorship(self)
     }
+    /// Sidecar trust file shape: {"helix":[{"l0_hash","public_key"}],"human":[{"name","public_key"}]}
+    pub fn from_json(text: &str) -> Result<Self, String> {
+        #[derive(Deserialize)]
+        struct HelixKey { l0_hash: String, public_key: String }
+        #[derive(Deserialize)]
+        struct HumanKey { name: String, public_key: String }
+        #[derive(Deserialize, Default)]
+        struct File { #[serde(default)] helix: Vec<HelixKey>, #[serde(default)] human: Vec<HumanKey> }
+        let f: File = serde_json::from_str(text).map_err(|e| format!("SIGNER_DIRECTORY_BAD_JSON: {e}"))?;
+        let mut d = Self::default();
+        for h in f.helix { d.register_helix(&h.l0_hash, parse_verifying_key(&h.public_key)?)?; }
+        for h in f.human { d.register_human(&h.name, parse_verifying_key(&h.public_key)?)?; }
+        Ok(d)
+    }
+    pub fn to_json(&self) -> Result<String, String> {
+        #[derive(Serialize)]
+        struct HelixKey { l0_hash: String, public_key: String }
+        #[derive(Serialize)]
+        struct HumanKey { name: String, public_key: String }
+        #[derive(Serialize)]
+        struct File { helix: Vec<HelixKey>, human: Vec<HumanKey> }
+        let f = File {
+            helix: self.helix.iter().map(|(k, v)| HelixKey { l0_hash: k.clone(), public_key: hex::encode(v.to_bytes()) }).collect(),
+            human: self.human.iter().map(|(k, v)| HumanKey { name: k.clone(), public_key: hex::encode(v.to_bytes()) }).collect(),
+        };
+        serde_json::to_string(&f).map_err(|e| e.to_string())
+    }
 }
 impl SourceRecord {
     pub fn validate_required(&self) -> Result<(), String> {
@@ -467,6 +494,7 @@ pub struct ClaimCard {
     pub formal: Option<FormalStatement>,
     pub scope: Vec<String>,
     pub assumptions: Vec<String>,
+    pub sources: Vec<String>,
     pub phase: ClaimPhase,
     pub use_class: UseClass,
     pub supported: usize,
@@ -479,7 +507,7 @@ pub struct ClaimCard {
 fn card_from_claim(cv: &ClaimVersion, pv: &PhaseView) -> ClaimCard {
     ClaimCard {
         claim_id: cv.claim_id.clone(), version: cv.version, name: cv.name.clone(), aliases: cv.aliases.clone(),
-        gloss: cv.gloss.clone(), formal: cv.formal.clone(), scope: cv.scope.clone(), assumptions: cv.assumptions.clone(),
+        gloss: cv.gloss.clone(), formal: cv.formal.clone(), scope: cv.scope.clone(), assumptions: cv.assumptions.clone(), sources: cv.sources.clone(),
         phase: pv.phase, use_class: pv.use_class, supported: pv.supported_slots.len(), total: pv.total_slots,
         originators: cv.authors.iter().filter(|a| a.contributor_role == Some(ContributorRole::Originator)).map(|a| a.contributor_name.clone()).collect(),
         registrars: cv.authors.iter().filter(|a| a.contributor_role == Some(ContributorRole::Registrar)).map(|a| a.contributor_name.clone()).collect(),
@@ -849,4 +877,13 @@ mod tests {
         assert_eq!(l.phase("c1").unwrap().phase, ClaimPhase::Liquid);
         assert_eq!(l.phase("target").unwrap().phase, ClaimPhase::Liquid);
     }
+    #[test]
+    fn signer_directory_sidecar_roundtrip() {
+        let d = test_directory();
+        let json = d.to_json().unwrap();
+        let d2 = SignerDirectory::from_json(&json).unwrap();
+        assert!(d2.verify_claim(&c1()).is_ok());
+        let _ = d2;
+    }
+
 }

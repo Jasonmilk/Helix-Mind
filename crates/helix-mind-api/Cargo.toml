@@ -26,6 +26,8 @@ tokio-stream = { version = "0.1", features = ["net"] }
 [dev-dependencies]
 libc = "0.2"
 tower-service = "0.3"
+ed25519-dalek = "2.2"
+hex = "0.4"
 
 [build-dependencies]
 tonic-build = "0.10"

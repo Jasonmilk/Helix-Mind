@@ -103,6 +103,14 @@ supersedes         optional: 上一版本/被替代claim_id
 - 搜索无匹配 ⇒ 返回空结果 / `null` 结果，不是一条“名为 null 的 claim”。
 - 当前 v0 强制：非空 `claim_id/name/gloss/scope/slots`、每 slot 有 id 和 requirement 且不重复、非空 `retraction_condition`、有效署名。
 
+### 只读 gRPC v0（P4b）
+
+- `HelixMind` 新增只读 `L2ClaimList(L2ClaimListRequest) → L2ClaimListResult`、`L2ClaimGet(L2ClaimGetRequest) → L2ClaimGetResult`。
+- `L2ClaimSummary` 含 `name/aliases/formal_json/scope/assumptions/source_ids/phase/use_class/supported/total/originators/registrars/content_cid`。
+- 默认 `include_non_citable=false`，只返回 `Citable`；`L2ClaimList.total` 为截断前命中数；`L2ClaimGet` 未命中为 `found=false`。
+- 读时从 `<sqlite_stem>.claim_signers.json` 载入 `SignerDirectory`（缺失=空目录，读签名 claim 会 fail-closed）；随后 `load_ledger` 重新验链并重验签，不由 API 直接信任缓存 phase。
+- 实现：`crates/helix-mind-api/src/claim_api.rs`、`server.rs`；`StorageEngine.claims` 持有同一 sqlite 文件的 `ClaimEventStore`。
+
 ### 只读投影 v0（P4a）
 
 - `ClaimCard` 不是新事实源：`claim_id/version/name/aliases/gloss/formal/scope/assumptions/phase/use_class/supported/total/originators/registrars/content_cid`，全部由 ledger 折叠。

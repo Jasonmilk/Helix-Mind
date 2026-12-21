@@ -11,7 +11,8 @@
 - 已做：署名与 HonorStamp（Ed25519、角色、L0→公钥目录、旧作者保留；`l2_claim` 8 tests）
 - 已做：P3 持久化核心（`ClaimEventStore`、hash chain、replay）；storage 2 tests
 - 已做：P4a 只读 `ClaimCard` 投影 + 按 name/aliases/formal token 的确定性搜索；默认只回 Citable
-- 未做：存储接 StorageEngine、gRPC 端点、Anaphase 注入、UI、真实 wiki SourceRecord；AdmissionEvent 的 verifier 签名仍待接
+- 已做：P3 接进 StorageEngine 启动；P4 只读 gRPC `L2ClaimList`/`L2ClaimGet`（签名 sidecar 信任目录）
+- 未做：Anaphase 注入、UI、真实 wiki SourceRecord；AdmissionEvent 的 verifier 签名仍待接
 
 ## 工作流（按顺序，不双写事实源）
 
@@ -34,17 +35,17 @@
 - [x] `claim_events(seq, prev_hash, event_hash, event_json)`；append-only；hash chain `sha256(prev_hash + "\n" + event_json)`
 - [x] `ClaimLedger::replay` 重放并重新验签；不存 phase/coverage；不修改 `Node.phase_state`
 - [x] 测试：重开同 phase；重复 admit 不改 phase；篡改 event_json → `CLAIM_EVENT_CHAIN_BROKEN`
-- [ ] 接进 StorageEngine/启动路径（当前可独立打开同一 sqlite 文件；尚未自动初始化 claim 表）
+- [x] 接进 StorageEngine/启动路径：`StorageEngine.claims` 打开同一 sqlite 文件并初始化 `claim_events`
 - [ ] admission/withdraw 事件自身签名（verifier 身份）仍待 P5
 - 出口：storage `18 + 22` tests 全绿（本轮）
 
 ### P4 — 只读 API + 注入
 - [x] core 只读投影 `ClaimCard`；`ClaimLedger::search_cards` 搜索 name/aliases/gloss/scope/formula token
 - [x] 默认仅返回 `Citable`；候选/胶体需显式 `include_non_citable=true`；无命中返回 `[]`
-- [ ] Mind gRPC：L2ClaimList / L2ClaimGet（新方法，非破坏）；传 SignerDirectory 读校验
+- [x] Mind gRPC：L2ClaimList / L2ClaimGet（新方法，非破坏）；`*.claim_signers.json` 提供 SignerDirectory，读时重验签
 - [ ] Anaphase 检索默认只注入 Citable Crystal；Colloid 仅在显式 assumption 模式，带 assumptions
 - [ ] 上下文带 use_class/scope；详情按需
-- 出口：真实对话能检索/展示 3 条热力学 claim，不泄露全量正文
+- [ ] 出口：真实对话能检索/展示 3 条热力学 claim，不泄露全量正文（API 已通，Anaphase 注入待接）
 
 ### P5 — 推导工具与 UI
 - `verify_derivation(premises, target, certificate)` → GREEN/RED/UNSUPPORTED + used + reason

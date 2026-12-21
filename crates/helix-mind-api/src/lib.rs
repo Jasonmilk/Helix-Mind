@@ -8,6 +8,7 @@ pub mod health;
 pub mod middleware;
 pub mod lodestone_api;
 pub mod conversation_api;
+pub mod claim_api;
 
 // Generated proto code — exposed as crate::proto
 pub mod proto {

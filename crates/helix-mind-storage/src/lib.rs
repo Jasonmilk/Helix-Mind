@@ -16,6 +16,7 @@ pub mod conversation;
 use helix_mind_core::config::StorageConfig;
 use fts::FtsCommand;
 use sqlite_pool::SqlitePool;
+use l2_claim_store::ClaimEventStore;
 use topology::MemoryTopology;
 use node_cache::NodeCache;
 use deferred_writer::DeferredWriter;
@@ -43,6 +44,8 @@ pub struct StorageEngine {
     /// P6 (ADR-0015): 事实来源 WAL 写入器（单写入者串行）。
     /// `None` = 未启用（`:memory:` 库自动禁用，或 wal_enabled=false）。
     pub wal: tokio::sync::Mutex<Option<helix_mind_wal::WalWriter>>,
+    /// P3/P4: append-only signed L2 claim event log (same SQLite file as nodes).
+    pub claims: Arc<tokio::sync::Mutex<ClaimEventStore>>,
 }
 
 pub enum WritePriority {
@@ -72,6 +75,9 @@ impl StorageEngine {
         } else {
             None
         };
+        let claim_store = ClaimEventStore::open(std::path::Path::new(&config.sqlite_path))
+            .map_err(|e| helix_mind_core::error::MindError::Storage(format!("claim store init: {e}")))?;
+        let claims = Arc::new(tokio::sync::Mutex::new(claim_store));
         let engine = Arc::new(Self {
             config: config.clone(),
             sqlite,
@@ -80,6 +86,7 @@ impl StorageEngine {
             deferred_writer,
             fts_tx,
             wal: tokio::sync::Mutex::new(wal),
+            claims,
         });
         Ok(engine)
     }
