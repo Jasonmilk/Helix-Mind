@@ -1,0 +1,494 @@
+//! L2 claim shape and structural phase (ADR-0046, contract v0).
+//!
+//! Pure in-memory reference implementation: no SQLite/schema migration here.
+//! The ledger is the single source; phase/coverage are always folded from it.
+
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Rat { num: i128, den: i128 }
+
+impl Rat {
+    pub const ZERO: Self = Self { num: 0, den: 1 };
+    pub const ONE: Self = Self { num: 1, den: 1 };
+    pub fn new(num: i128, den: i128) -> Result<Self, String> {
+        if den == 0 { return Err("RATIONAL_ZERO_DENOMINATOR".into()); }
+        let (mut n, mut d) = (num, den);
+        if d < 0 { n = -n; d = -d; }
+        let g = gcd(n.unsigned_abs(), d.unsigned_abs());
+        if g != 0 { n /= g as i128; d /= g as i128; }
+        Ok(Self { num: n, den: d })
+    }
+    pub fn from_i64(n: i64) -> Self { Self { num: n as i128, den: 1 } }
+    pub fn parse(s: &str) -> Result<Self, String> {
+        let s = s.trim();
+        if s.is_empty() { return Err("RATIONAL_EMPTY".into()); }
+        let (a, b) = match s.split_once('/') { Some((a,b)) => (a,b), None => (s,"1") };
+        let n: i128 = a.trim().parse().map_err(|_| "RATIONAL_INVALID".to_string())?;
+        let d: i128 = b.trim().parse().map_err(|_| "RATIONAL_INVALID".to_string())?;
+        Self::new(n,d)
+    }
+    pub fn is_zero(self) -> bool { self.num == 0 }
+    fn add(self, o: Self) -> Self { Self::new(self.num*o.den + o.num*self.den, self.den*o.den).expect("valid rationals") }
+    fn mul(self, o: Self) -> Self { Self::new(self.num*o.num, self.den*o.den).expect("valid rationals") }
+    fn div(self, o: Self) -> Result<Self,String> { if o.is_zero() { return Err("RATIONAL_DIV_ZERO".into()); } Self::new(self.num*o.den, self.den*o.num) }
+}
+fn gcd(mut a: u128, mut b: u128) -> u128 { while b != 0 { let t = a % b; a = b; b = t; } a }
+impl fmt::Display for Rat {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if self.den == 1 { write!(f,"{}",self.num) } else { write!(f,"{}/{}",self.num,self.den) }
+    }
+}
+impl Serialize for Rat { fn serialize<S: Serializer>(&self, s:S)->Result<S::Ok,S::Error>{ s.serialize_str(&self.to_string()) } }
+impl<'de> Deserialize<'de> for Rat {
+    fn deserialize<D: Deserializer<'de>>(d:D)->Result<Self,D::Error>{ let s=String::deserialize(d)?; Rat::parse(&s).map_err(serde::de::Error::custom) }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Expr {
+    Num { value: Rat },
+    Var { name: String },
+    Add { args: Vec<Expr> },
+    Mul { args: Vec<Expr> },
+    Pow { base: Box<Expr>, exp: i32 },
+    Neg { arg: Box<Expr> },
+}
+impl Expr {
+    pub fn num(n: i64) -> Self { Expr::Num { value: Rat::from_i64(n) } }
+    pub fn var(name: &str) -> Self { Expr::Var { name: name.to_string() } }
+    pub fn add(args: Vec<Expr>) -> Self { Expr::Add { args } }
+    pub fn mul(args: Vec<Expr>) -> Self { Expr::Mul { args } }
+    pub fn pow(base: Expr, exp: i32) -> Self { Expr::Pow { base: Box::new(base), exp } }
+    pub fn neg(arg: Expr) -> Self { Expr::Neg { arg: Box::new(arg) } }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Statement { Eq { lhs: Expr, rhs: Expr } }
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FormalStatement { pub grammar_id: String, pub expression: Statement }
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SlotDef { pub slot_id: String, pub requirement: String }
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ClaimVersion {
+    pub claim_id: String,
+    pub version: u32,
+    pub gloss: String,
+    #[serde(default)] pub formal: Option<FormalStatement>,
+    #[serde(default)] pub scope: Vec<String>,
+    #[serde(default)] pub assumptions: Vec<String>,
+    #[serde(default)] pub sources: Vec<String>,
+    #[serde(default)] pub slots: Vec<SlotDef>,
+    #[serde(default)] pub retraction_condition: Option<String>,
+    #[serde(default)] pub supersedes: Option<u32>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SourceRecord {
+    pub source_id: String,
+    pub url: String,
+    #[serde(default)] pub permanent_ref: Option<String>,
+    pub fetched_at: String,
+    pub content_hash: String,
+    pub excerpt: String,
+    pub source_class: String,
+    #[serde(default)] pub license: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SymbolDef {
+    pub symbol: String,
+    #[serde(default)] pub aliases: Vec<String>,
+    pub meaning: String,
+    pub dimension: [i32; 6],
+    pub unit: String,
+}
+
+#[derive(Clone, Debug)]
+pub struct SymbolTable {
+    defs: BTreeMap<String, SymbolDef>,
+    alias: BTreeMap<String, String>,
+}
+impl SymbolTable {
+    pub fn new(defs: Vec<SymbolDef>) -> Result<Self, String> {
+        let mut out = Self { defs: BTreeMap::new(), alias: BTreeMap::new() };
+        let mut names = BTreeSet::new();
+        for d in defs {
+            if d.symbol.is_empty() || !names.insert(d.symbol.clone()) { return Err("SYMBOL_DUPLICATE".into()); }
+            for a in &d.aliases {
+                if a.is_empty() || !names.insert(a.clone()) { return Err("SYMBOL_ALIAS_CONFLICT".into()); }
+                out.alias.insert(a.clone(), d.symbol.clone());
+            }
+            out.defs.insert(d.symbol.clone(), d);
+        }
+        Ok(out)
+    }
+    pub fn resolve_name(&self, name: &str) -> Result<String, String> {
+        if let Some(c) = self.alias.get(name) { return Ok(c.clone()); }
+        if self.defs.contains_key(name) { return Ok(name.to_string()); }
+        Err(format!("ALIAS_UNKNOWN: {name}"))
+    }
+    fn resolve_expr(&self, e: &Expr) -> Result<Expr, String> {
+        match e {
+            Expr::Var { name } => Ok(Expr::Var { name: self.resolve_name(name)? }),
+            Expr::Num { .. } => Ok(e.clone()),
+            Expr::Neg { arg } => Ok(Expr::neg(self.resolve_expr(arg)?)),
+            Expr::Add { args } => Ok(Expr::add(args.iter().map(|a| self.resolve_expr(a)).collect::<Result<_,_>>()?)),
+            Expr::Mul { args } => Ok(Expr::mul(args.iter().map(|a| self.resolve_expr(a)).collect::<Result<_,_>>()?)),
+            Expr::Pow { base, exp } => Ok(Expr::pow(self.resolve_expr(base)?, *exp)),
+        }
+    }
+    fn dim(&self, e: &Expr) -> Result<[i32; 6], String> {
+        match e {
+            Expr::Num { .. } => Ok([0; 6]),
+            Expr::Var { name } => self.defs.get(name).map(|d| d.dimension).ok_or_else(|| format!("SYMBOL_UNKNOWN: {name}")),
+            Expr::Neg { arg } => self.dim(arg),
+            Expr::Pow { base, exp } => Ok(self.dim(base)?.map(|x| x * exp)),
+            Expr::Add { args } => {
+                if args.is_empty() { return Err("INVALID_EXPR: empty add".into()); }
+                let first = self.dim(&args[0])?;
+                for a in &args[1..] { if self.dim(a)? != first { return Err("DIM_MISMATCH".into()); } }
+                Ok(first)
+            }
+            Expr::Mul { args } => {
+                if args.is_empty() { return Err("INVALID_EXPR: empty mul".into()); }
+                let mut out = [0; 6];
+                for a in args { let d = self.dim(a)?; for i in 0..6 { out[i] += d[i]; } }
+                Ok(out)
+            }
+        }
+    }
+}
+
+fn resolve_statement(s: &Statement, t: &SymbolTable) -> Result<Statement, String> {
+    let Statement::Eq { lhs, rhs } = s;
+    Ok(Statement::Eq { lhs: t.resolve_expr(lhs)?, rhs: t.resolve_expr(rhs)? })
+}
+fn check_statement(s: &Statement, t: &SymbolTable) -> Result<(), String> {
+    let Statement::Eq { lhs, rhs } = s;
+    if t.dim(lhs)? != t.dim(rhs)? { return Err("DIM_MISMATCH".into()); }
+    Ok(())
+}
+
+type Monomial = Vec<(String, u32)>;
+type Poly = BTreeMap<Monomial, Rat>;
+
+fn mono_mul(a: &Monomial, b: &Monomial) -> Monomial {
+    let mut m: BTreeMap<String, u32> = a.iter().cloned().collect();
+    for (v, e) in b { *m.entry(v.clone()).or_default() += e; }
+    m.into_iter().filter(|(_,e)| *e > 0).collect()
+}
+fn poly_add(a: Poly, b: &Poly) -> Poly {
+    let mut out = a;
+    for (m,c) in b { let v = out.get(m).copied().unwrap_or(Rat::ZERO).add(*c); if v.is_zero() { out.remove(m); } else { out.insert(m.clone(), v); } }
+    out
+}
+fn poly_scale(p: &Poly, c: Rat) -> Poly { if c.is_zero() { return Poly::new(); } p.iter().map(|(m,x)| (m.clone(), x.mul(c))).collect() }
+fn poly_mul(a: &Poly, b: &Poly) -> Poly {
+    let mut out = Poly::new();
+    for (ma,ca) in a { for (mb,cb) in b { let m = mono_mul(ma,mb); let s = ca.mul(*cb); let v = out.get(&m).copied().unwrap_or(Rat::ZERO).add(s); if v.is_zero() { out.remove(&m); } else { out.insert(m, v); } } }
+    out
+}
+fn poly_from_expr(e: &Expr) -> Result<Poly, String> {
+    match e {
+        Expr::Num { value } => Ok(if value.is_zero() { Poly::new() } else { Poly::from([(Vec::new(), *value)]) }),
+        Expr::Var { name } => Ok(Poly::from([(vec![(name.clone(), 1)], Rat::ONE)])),
+        Expr::Neg { arg } => Ok(poly_scale(&poly_from_expr(arg)?, Rat::new(-1,1)?)),
+        Expr::Add { args } => { if args.is_empty() { return Err("INVALID_EXPR: empty add".into()); } let mut p=Poly::new(); for a in args { p=poly_add(p,&poly_from_expr(a)?); } Ok(p) }
+        Expr::Mul { args } => { if args.is_empty() { return Err("INVALID_EXPR: empty mul".into()); } let mut p=Poly::from([(Vec::new(), Rat::ONE)]); for a in args { p=poly_mul(&p,&poly_from_expr(a)?); } Ok(p) }
+        Expr::Pow { base, exp } => { if *exp < 0 { return Err("NON_POLYNOMIAL_SCOPE: negative exponent".into()); } let b=poly_from_expr(base)?; let mut out=Poly::from([(Vec::new(),Rat::ONE)]); for _ in 0..*exp { out=poly_mul(&out,&b); } Ok(out) }
+    }
+}
+fn poly_parts(s: &Statement, t: &SymbolTable) -> Result<Poly, String> {
+    let Statement::Eq { lhs, rhs } = s;
+    let l = poly_from_expr(&t.resolve_expr(lhs)?)?;
+    let r = poly_from_expr(&t.resolve_expr(rhs)?)?;
+    Ok(poly_add(l, &poly_scale(&r, Rat::new(-1,1)?)))
+}
+fn scalar_multiple(target: &Poly, source: &Poly) -> bool {
+    if target.is_empty() || source.is_empty() || target.len() != source.len() { return false; }
+    if !target.keys().all(|m| source.contains_key(m)) { return false; }
+    let Some(tk) = target.keys().next() else { return false; };
+    let Some(sk) = source.keys().next() else { return false; };
+    let Ok(k) = target[tk].div(source[sk]) else { return false; };
+    target.iter().all(|(m,c)| source.get(m).is_some_and(|s| s.mul(k) == *c))
+}
+
+/// Verify one algebraic derivation certificate (`f = Σ q_i * p_i`).
+/// Returns the indices of premises with non-zero multipliers.
+pub fn check_derivation(
+    premises: &[&ClaimVersion],
+    target: &ClaimVersion,
+    certificate: &[Expr],
+    symbols: &SymbolTable,
+) -> Result<Vec<usize>, String> {
+    if premises.len() < 2 { return Err("SINGLE_SOURCE_NOT_DERIVATION".into()); }
+    if certificate.len() != premises.len() { return Err("NO_CERTIFICATE".into()); }
+    let mut ids = BTreeSet::new();
+    for p in premises { if !ids.insert(p.claim_id.clone()) { return Err("REPEATED_PREMISE".into()); } }
+    let tf = target.formal.as_ref().ok_or("SOURCE_NOT_FORMALIZED")?;
+    if tf.grammar_id != "algebra-v0" { return Err("UNKNOWN_GRAMMAR".into()); }
+    let ts = resolve_statement(&tf.expression, symbols)?;
+    check_statement(&ts, symbols)?;
+    let f = poly_parts(&ts, symbols)?;
+    let mut ps = Vec::with_capacity(premises.len());
+    for p in premises {
+        let pf = p.formal.as_ref().ok_or("SOURCE_NOT_FORMALIZED")?;
+        if pf.grammar_id != "algebra-v0" { return Err("UNKNOWN_GRAMMAR".into()); }
+        let st = resolve_statement(&pf.expression, symbols)?;
+        check_statement(&st, symbols)?;
+        if !target.scope.iter().all(|x| p.scope.contains(x)) { return Err("SCOPE_CLASH".into()); }
+        let poly = poly_parts(&st, symbols)?;
+        if scalar_multiple(&f, &poly) { return Err("SELF_DERIVATION".into()); }
+        ps.push(poly);
+    }
+    let mut total = Poly::new();
+    let mut used = Vec::new();
+    for (i, q) in certificate.iter().enumerate() {
+        let r = symbols.resolve_expr(q)?;
+        let qp = poly_from_expr(&r)?;
+        if !qp.is_empty() { used.push(i); }
+        total = poly_add(total, &poly_mul(&qp, &ps[i]));
+    }
+    if used.len() < 2 { return Err("SINGLE_SOURCE_NOT_DERIVATION".into()); }
+    if total != f { return Err("NO_DERIVATION".into()); }
+    Ok(used)
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EvidenceKind { Source, Derivation, Empirical }
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PremiseRef { pub claim_id: String, pub version: u32, pub slot_id: String }
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EdgeCandidate {
+    pub edge_id: String,
+    pub target_claim_id: String,
+    pub target_version: u32,
+    pub target_slot_id: String,
+    pub kind: EvidenceKind,
+    pub source_ref: String,
+    #[serde(default)] pub premises: Vec<PremiseRef>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ClaimEvent {
+    Claim(ClaimVersion),
+    Source(SourceRecord),
+    Edge(EdgeCandidate),
+    Admit { edge_id: String, actor: String },
+    Withdraw { edge_id: String, reason: String },
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ClaimPhase { Liquid, Crystal }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum UseClass { Candidate, AssumptionOnly, Citable }
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PhaseView {
+    pub claim_id: String,
+    pub version: u32,
+    pub total_slots: usize,
+    pub supported_slots: Vec<String>,
+    pub phase: ClaimPhase,
+    pub use_class: UseClass,
+    pub unformalized: bool,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct ClaimLedger { events: Vec<ClaimEvent> }
+
+impl ClaimLedger {
+    pub fn add_claim(&mut self, c: ClaimVersion) { self.events.push(ClaimEvent::Claim(c)); }
+    pub fn add_source(&mut self, s: SourceRecord) { self.events.push(ClaimEvent::Source(s)); }
+    pub fn add_edge(&mut self, e: EdgeCandidate) { self.events.push(ClaimEvent::Edge(e)); }
+    pub fn admit(&mut self, edge_id: &str, actor: &str) { self.events.push(ClaimEvent::Admit { edge_id: edge_id.to_string(), actor: actor.to_string() }); }
+    pub fn withdraw(&mut self, edge_id: &str, reason: &str) { self.events.push(ClaimEvent::Withdraw { edge_id: edge_id.to_string(), reason: reason.to_string() }); }
+
+    fn latest_claim(&self, id: &str) -> Option<&ClaimVersion> {
+        self.events.iter().filter_map(|e| match e { ClaimEvent::Claim(c) if c.claim_id == id => Some(c), _ => None })
+            .max_by_key(|c| c.version)
+    }
+    fn has_source(&self, id: &str) -> bool {
+        self.events.iter().any(|e| matches!(e, ClaimEvent::Source(s) if s.source_id == id))
+    }
+    fn edge_is_admitted(&self, edge_id: &str) -> bool {
+        self.events.iter().any(|e| matches!(e, ClaimEvent::Admit { edge_id: x, .. } if x == edge_id))
+    }
+    fn edge_is_withdrawn(&self, edge_id: &str) -> bool {
+        self.events.iter().any(|e| matches!(e, ClaimEvent::Withdraw { edge_id: x, .. } if x == edge_id))
+    }
+
+    fn phase_inner(
+        &self,
+        claim_id: &str,
+        cache: &mut BTreeMap<(String, u32), PhaseView>,
+        visiting: &mut BTreeSet<(String, u32)>,
+    ) -> Result<PhaseView, String> {
+        let cv = self.latest_claim(claim_id).ok_or_else(|| format!("CLAIM_NOT_FOUND: {claim_id}"))?.clone();
+        let key = (cv.claim_id.clone(), cv.version);
+        if let Some(v) = cache.get(&key) { return Ok(v.clone()); }
+        if !visiting.insert(key.clone()) { return Err("CLAIM_CYCLE".into()); }
+        if cv.slots.is_empty() { return Err("EMPTY_SLOTS".into()); }
+        let mut covered = BTreeSet::new();
+        for e in self.events.iter().filter_map(|e| match e { ClaimEvent::Edge(x) => Some(x), _ => None }) {
+            if e.target_claim_id != cv.claim_id || e.target_version != cv.version { continue; }
+            if !self.edge_is_admitted(&e.edge_id) || self.edge_is_withdrawn(&e.edge_id) { continue; }
+            if !cv.slots.iter().any(|s| s.slot_id == e.target_slot_id) { continue; }
+            let ok = match e.kind {
+                EvidenceKind::Source | EvidenceKind::Empirical => self.has_source(&e.source_ref),
+                EvidenceKind::Derivation => {
+                    let mut all = true;
+                    for p in &e.premises {
+                        match self.phase_inner(&p.claim_id, cache, visiting) {
+                            Ok(v) => if v.version != p.version || v.phase != ClaimPhase::Crystal || !v.supported_slots.contains(&p.slot_id) { all = false; break; },
+                            Err(x) if x == "CLAIM_CYCLE" => { all = false; break; }
+                            Err(x) => return Err(x),
+                        }
+                    }
+                    all
+                }
+            };
+            if ok { covered.insert(e.target_slot_id.clone()); }
+        }
+        visiting.remove(&key);
+        let total = cv.slots.len();
+        let supported = covered.len();
+        let formal = cv.formal.is_some();
+        let phase = if formal && supported == total { ClaimPhase::Crystal } else { ClaimPhase::Liquid };
+        let use_class = if !formal || supported == 0 { UseClass::Candidate }
+            else if supported == total { UseClass::Citable } else { UseClass::AssumptionOnly };
+        let v = PhaseView { claim_id: cv.claim_id, version: cv.version, total_slots: total,
+            supported_slots: covered.into_iter().collect(), phase, use_class, unformalized: !formal };
+        cache.insert(key, v.clone());
+        Ok(v)
+    }
+
+    pub fn phase(&self, claim_id: &str) -> Result<PhaseView, String> {
+        let mut cache = BTreeMap::new();
+        let mut visiting = BTreeSet::new();
+        self.phase_inner(claim_id, &mut cache, &mut visiting)
+    }
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sym(name: &str, aliases: &[&str], dim: [i32; 6]) -> SymbolDef {
+        SymbolDef { symbol: name.into(), aliases: aliases.iter().map(|s| s.to_string()).collect(),
+            meaning: name.into(), dimension: dim, unit: String::new() }
+    }
+    fn symbols() -> SymbolTable {
+        let e = [1, 2, -2, 0, 0, 0];
+        let p = [1, -1, -2, 0, 0, 0];
+        let v = [0, 3, 0, 0, 0, 0];
+        SymbolTable::new(vec![
+            sym("dU", &[], e), sym("Q", &[], e), sym("W", &[], e),
+            sym("P", &["p"], p), sym("V1", &["v1"], v), sym("V2", &["v2"], v),
+            sym("t", &[], [0, 0, 1, 0, 0, 0]),
+        ]).unwrap()
+    }
+    fn eq(lhs: Expr, rhs: Expr) -> FormalStatement {
+        FormalStatement { grammar_id: "algebra-v0".into(), expression: Statement::Eq { lhs, rhs } }
+    }
+    fn slot(id: &str) -> SlotDef { SlotDef { slot_id: id.into(), requirement: "source".into() } }
+    fn claim(id: &str, formal: Option<FormalStatement>, scope: &[&str], slots: &[&str]) -> ClaimVersion {
+        ClaimVersion { claim_id: id.into(), version: 1, gloss: id.into(), formal,
+            scope: scope.iter().map(|s| s.to_string()).collect(), assumptions: vec![], sources: vec![],
+            slots: slots.iter().map(|s| slot(s)).collect(), retraction_condition: None, supersedes: None }
+    }
+    fn source(id: &str) -> SourceRecord {
+        SourceRecord { source_id: id.into(), url: "https://example.invalid/x".into(), permanent_ref: Some("oldid:1".into()),
+            fetched_at: "2026-12-21T00:00:00Z".into(), content_hash: "sha256:test".into(), excerpt: "x".into(),
+            source_class: "primary".into(), license: None }
+    }
+    fn src_edge(id: &str, target: &ClaimVersion, slot: &str, source_id: &str) -> EdgeCandidate {
+        EdgeCandidate { edge_id: id.into(), target_claim_id: target.claim_id.clone(), target_version: target.version,
+            target_slot_id: slot.into(), kind: EvidenceKind::Source, source_ref: source_id.into(), premises: vec![] }
+    }
+    fn deriv_edge(id: &str, target: &ClaimVersion, slot: &str, p: &[(&ClaimVersion, &str)]) -> EdgeCandidate {
+        EdgeCandidate { edge_id: id.into(), target_claim_id: target.claim_id.clone(), target_version: target.version,
+            target_slot_id: slot.into(), kind: EvidenceKind::Derivation, source_ref: "deriv:test".into(),
+            premises: p.iter().map(|(c,s)| PremiseRef { claim_id: c.claim_id.clone(), version: c.version, slot_id: (*s).into() }).collect() }
+    }
+    fn c1() -> ClaimVersion {
+        claim("c1", Some(eq(Expr::var("dU"), Expr::add(vec![Expr::var("Q"), Expr::neg(Expr::var("W"))]))),
+            &["closed_system", "thermo"], &["s1"])
+    }
+    fn c3() -> ClaimVersion {
+        claim("c3", Some(eq(Expr::var("W"), Expr::mul(vec![Expr::var("P"), Expr::add(vec![Expr::var("V2"), Expr::neg(Expr::var("V1"))])]))),
+            &["quasi_static", "constant_pressure", "thermo"], &["s1"])
+    }
+    fn target() -> ClaimVersion {
+        claim("target", Some(eq(Expr::var("Q"), Expr::add(vec![Expr::var("dU"),
+            Expr::mul(vec![Expr::var("p"), Expr::add(vec![Expr::var("v2"), Expr::neg(Expr::var("v1"))])])]))),
+            &["thermo"], &["s1"])
+    }
+
+    #[test]
+    fn algebra_certificate_green_and_alias_adaptation() {
+        let s = symbols(); let (a,b,t) = (c1(), c3(), target());
+        let cert = vec![Expr::num(-1), Expr::num(1)];
+        assert_eq!(check_derivation(&[&a,&b], &t, &cert, &s).unwrap(), vec![0,1]);
+    }
+    #[test]
+    fn algebra_certificate_red_cases_are_named() {
+        let s = symbols(); let (a,b,t) = (c1(), c3(), target());
+        assert_eq!(check_derivation(&[&a,&b], &t, &[Expr::num(1), Expr::num(1)], &s).unwrap_err(), "NO_DERIVATION");
+        assert_eq!(check_derivation(&[&a,&a], &t, &[Expr::num(1), Expr::num(1)], &s).unwrap_err(), "REPEATED_PREMISE");
+        let mut broad = t.clone(); broad.scope.push("closed_system".into());
+        assert_eq!(check_derivation(&[&a,&b], &broad, &[Expr::num(-1), Expr::num(1)], &s).unwrap_err(), "SCOPE_CLASH");
+        let mut bad_dim = t.clone();
+        bad_dim.formal = Some(eq(Expr::var("Q"), Expr::add(vec![Expr::var("dU"), Expr::var("P")])));
+        assert_eq!(check_derivation(&[&a,&b], &bad_dim, &[Expr::num(-1), Expr::num(1)], &s).unwrap_err(), "DIM_MISMATCH");
+        let mut bad_alias = t.clone();
+        bad_alias.formal = Some(eq(Expr::var("Q"), Expr::add(vec![Expr::var("dU"), Expr::var("Pressure")])));
+        assert!(check_derivation(&[&a,&b], &bad_alias, &[Expr::num(-1), Expr::num(1)], &s).unwrap_err().starts_with("ALIAS_UNKNOWN"));
+        assert_eq!(check_derivation(&[&a,&b], &a, &[Expr::num(1), Expr::num(0)], &s).unwrap_err(), "SELF_DERIVATION");
+    }
+    #[test]
+    fn phase_counts_covered_slots_not_edges_and_withdraw_reverses_it() {
+        let mut l = ClaimLedger::default();
+        let c = claim("x", Some(eq(Expr::var("Q"), Expr::var("Q"))), &[], &["s1", "s2"]);
+        l.add_claim(c.clone()); l.add_source(source("a")); l.add_source(source("b"));
+        l.add_edge(src_edge("e1", &c, "s1", "a")); l.add_edge(src_edge("e2", &c, "s1", "b"));
+        l.admit("e1", "verifier"); l.admit("e2", "verifier");
+        let v = l.phase("x").unwrap(); assert_eq!(v.supported_slots, vec!["s1"]); assert_eq!(v.phase, ClaimPhase::Liquid); assert_eq!(v.use_class, UseClass::AssumptionOnly);
+        l.add_edge(src_edge("e3", &c, "s2", "a")); l.admit("e3", "verifier");
+        assert_eq!(l.phase("x").unwrap().phase, ClaimPhase::Crystal);
+        l.withdraw("e3", "test"); assert_eq!(l.phase("x").unwrap().use_class, UseClass::AssumptionOnly);
+    }
+    #[test]
+    fn unformalized_is_not_citable() {
+        let mut l = ClaimLedger::default();
+        let c = claim("x", None, &[], &["s1"]); l.add_claim(c.clone()); l.add_source(source("a"));
+        l.add_edge(src_edge("e1", &c, "s1", "a")); l.admit("e1", "verifier");
+        let v = l.phase("x").unwrap(); assert!(v.unformalized); assert_eq!(v.phase, ClaimPhase::Liquid); assert_eq!(v.use_class, UseClass::Candidate);
+    }
+    #[test]
+    fn source_base_case_and_derivation_edge_need_current_crystal_premises() {
+        let mut l = ClaimLedger::default(); let (a,b,t) = (c1(), c3(), target());
+        for (c,sid) in [(&a,"src-c1"),(&b,"src-c3")] {
+            l.add_claim(c.clone()); l.add_source(source(sid)); l.add_edge(src_edge(&format!("e-{}",c.claim_id), c, "s1", sid)); l.admit(&format!("e-{}",c.claim_id), "verifier");
+        }
+        assert_eq!(l.phase("c1").unwrap().phase, ClaimPhase::Crystal);
+        l.add_claim(t.clone()); l.add_edge(deriv_edge("dt", &t, "s1", &[(&a,"s1"),(&b,"s1")])); l.admit("dt", "verifier");
+        assert_eq!(l.phase("target").unwrap().phase, ClaimPhase::Crystal);
+        // withdrawing a premise's support drops the derivation edge
+        l.withdraw("e-c1", "test");
+        assert_eq!(l.phase("c1").unwrap().phase, ClaimPhase::Liquid);
+        assert_eq!(l.phase("target").unwrap().phase, ClaimPhase::Liquid);
+    }
+}

@@ -152,6 +152,13 @@ Lodestone card    只读视图：引用 claim_id + 相态徽章 + supported/N；
 - 主题卡编辑/撤回抹掉旧版本或成为第二事实源 ⇒ 红；
 - 气体被当 L2 claim 或 claim 的公式输出被当 Gas ⇒ 红。
 
+## 实现现状（2026-12-21 v0 pure core）
+
+- `crates/helix-mind-core/src/l2_claim.rs`：claim/formal/AST、SymbolTable（alias+dimension）、
+  certificate 验证（`check_derivation`）、append-only `ClaimLedger` + `phase()`。
+- `cargo test -p helix-mind-core l2_claim`：5 passed（slot 覆盖/撤回/未形式化/证书/scope/量纲/算法错误具名）。
+- 未接 SQLite / API / Anaphase；属纯函数参考实现，`runtime_fact` 仍以后续接入实测为准。
+
 ## 落地顺序
 
 1. 本 ADR 先审 → Accountable 签署为 Accepted；

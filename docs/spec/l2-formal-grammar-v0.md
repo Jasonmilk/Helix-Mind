@@ -1,6 +1,7 @@
-# L2 Formal Grammar v0 — 纯代数等式（DRAFT for review）
+# L2 Formal Grammar v0 — 纯代数等式（Accepted）
 
-> 状态：**DRAFT，待 Accountable 审** — 不实施，不改现有 schema。
+> 状态：**Accepted — Accountable 于 2026-12-21 同意「一并推进」并授权实现**。
+> Implementation (v0 pure core): `crates/helix-mind-core/src/l2_claim.rs`；未接 SQLite / API。
 > 依据：`ADR-0046` Accepted + `l2-claim-shape-v0` Accepted。
 > 范围：**只收带量纲的标量代数等式**。不等式、微分、极限、三角函数、分段条件等
 > 一律 `unsupported`，不得“看起来像”就判绿。
@@ -92,10 +93,13 @@ f ∈ ideal(p_1, ..., p_n) over Q[Σ] ⇒ GREEN
 ```
 
 - 必须带可展开的证明证书（至少：使用了哪些前提、归约过程/乘子）；证书不可展开 ⇒ RED。
+- v0 实现校验**调用方给出的证书** `Σ q_i·p_i = f`（精确有理数多项式）；不内置 Groebner 搜索。找 q_i 是上层工具的事，判绿只信任证书验证。
 - 自证一律拒绝：target 与某条 premise 本质相同、重复判绿 ⇒ `SELF_DERIVATION`。
 - 推导至少需要 **两个不同的有效 premise 实体**；单源重复不得算推导。
 - 绿只表示“形式蕴含 + 量纲/scope 通过”，不表示前提在现实中为真。
 - 只计算候选 derivation edge，`admitted=false`；相态仍须独立准入 + ledger 折叠。
+- 实现入口：`check_derivation`（证书→used indices）；`ClaimLedger::phase`（只读折叠）。
+- 当前 v0 测试：`cargo test -p helix-mind-core l2_claim`（5 passed）。
 
 ## 5. 具名结果码
 

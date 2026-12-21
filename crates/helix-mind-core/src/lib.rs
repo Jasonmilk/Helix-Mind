@@ -18,6 +18,7 @@ pub mod persona;
 pub mod lifecycle;
 pub mod storage_types;
 pub mod symbolic;
+pub mod l2_claim;
 
 // Re-export core types for external crates
 pub use config::Config;
