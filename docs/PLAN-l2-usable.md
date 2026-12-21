@@ -15,7 +15,8 @@
 - 已做：Anaphase Citable L2 claim 注入（GrpcMindAdapter → MemoryRetrieval → reasoning prompt；355 lib + 18 integration tests）
 - 已做：P5 推导验证核心：`ClaimLedger.verify_derivation` + 只读 gRPC `L2VerifyDerivation`；`admitted=false` 候选
 - 已做：Anaphase `verify_derivation` builtin → L2VerifyDerivation RPC；355 lib + 19 integration 
-- 未做：UI 展示、真实 wiki SourceRecord；AdmissionEvent 的 verifier 签名、UI 验收仍待接
+- 已做：真实中文维基 oldid=88221924 SourceRecord → 已签名 claim → Citable 搜索/Get 端到端测试；fixture 见 `docs/spec/l2-wiki-source-fixture.md`
+- 未做：UI 展示；AdmissionEvent 的 verifier 签名与准入后 slot 写入、UI 验收仍待接
 
 ## 工作流（按顺序，不双写事实源）
 
@@ -60,7 +61,9 @@
 - 出口：C1+C3→Q=ΔU+PΔV 判绿；撤回 C3 后 target 掉级且不可引用
 
 ### P6 — 端到端验收
-1. 从 wiki 冻结 SourceRecord（oldid/hash/excerpt/source_class）
+- [x] 从 wiki 冻结 SourceRecord（oldid=88221924 / content_hash / excerpt / source_class=community-secondary）
+- [x] 该 SourceRecord 支撑一个签名 claim，Citable 搜索 + Get 可见
+- [ ] 完整 8 条验收（UI/撤回重算等）
 2. 建 C1/C3；重启仍在；出现于相关对话
 3. “因为 A 所以 B” 展开可核验证书
 4. withdraw 一条前提 ⇒ 下游客体回到 Liquid；不可冒充引用

@@ -164,3 +164,45 @@ async fn verify_derivation_rpc_green_is_candidate_only() {
     assert_eq!(red.verdict, "red"); assert_eq!(red.reason, "NO_DERIVATION"); assert!(!red.admitted);
     let _ = std::fs::remove_file(&db); let _ = std::fs::remove_file(claim_signers_path(&db.to_string_lossy()));
 }
+
+#[tokio::test]
+async fn real_wikipedia_oldid_source_makes_a_signed_claim_citable() {
+    let db = std::env::temp_dir().join(format!("helix_claim_wiki_{}.db", uuid::Uuid::new_v4()));
+    let svc = build_service(&db, signers()).await;
+    let mut l = ClaimLedger::with_directory(signers());
+    for d in [
+        SymbolDef { symbol: "P".into(), aliases: vec!["p".into()], meaning: "压强".into(), dimension: [1,-1,-2,0,0,0], unit: "Pa".into() },
+        SymbolDef { symbol: "V".into(), aliases: vec![], meaning: "体积".into(), dimension: [0,3,0,0,0,0], unit: "m3".into() },
+        SymbolDef { symbol: "n".into(), aliases: vec![], meaning: "物质的量".into(), dimension: [0,0,0,0,1,0], unit: "mol".into() },
+        SymbolDef { symbol: "R".into(), aliases: vec![], meaning: "理想气体常数".into(), dimension: [1,2,-2,-1,-1,0], unit: "J/(mol K)".into() },
+        SymbolDef { symbol: "T".into(), aliases: vec![], meaning: "热力学温度".into(), dimension: [0,0,0,1,0,0], unit: "K".into() },
+    ] { l.add_symbol(d); }
+    let formal = FormalStatement { grammar_id: "algebra-v0".into(), expression: Statement::Eq {
+        lhs: Expr::mul(vec![Expr::var("P"), Expr::var("V")]),
+        rhs: Expr::mul(vec![Expr::var("n"), Expr::var("R"), Expr::var("T")]),
+    } };
+    let mut gas = thermo_claim("ideal_gas", formal, &["ideal_gas","thermo"]);
+    gas.name = "理想气体状态方程".into(); gas.aliases = vec!["理想气体定律".into(), "PV=nRT".into()];
+    gas.sources = vec!["wiki:zh:88221924".into()];
+    let gas = sign(gas);
+    l.add_claim(gas.clone()).unwrap();
+    let excerpt = r#":<math>{p} {V} = {n} {R} {T} = {N} {k} {T}</math>
+:亦可写为 <math>\frac{pV}{T}={C}</math>；"#;
+    let source = SourceRecord { source_id: "wiki:zh:88221924".into(),
+        url: "https://zh.wikipedia.org/w/index.php?oldid=88221924".into(),
+        permanent_ref: Some("oldid:88221924".into()), fetched_at: "2026-12-21T21:55:00+08:00".into(),
+        content_hash: format!("sha256:{}", helix_mind_core::sha256_digest(excerpt.as_bytes())),
+        excerpt: excerpt.into(), source_class: "community/secondary".into(), license: Some("CC BY-SA 4.0".into()) };
+    l.add_source(source).unwrap();
+    l.add_edge(EdgeCandidate { edge_id: "e-wiki".into(), target_claim_id: "ideal_gas".into(), target_version: 1,
+        target_slot_id: "s1".into(), kind: EvidenceKind::Source, source_ref: "wiki:zh:88221924".into(), premises: vec![] });
+    l.admit("e-wiki", "verifier");
+    { let mut store = svc.storage.claims.lock().await; for e in l.events() { store.append(e).unwrap(); } }
+    let listed = claim_api::handle_list(&svc, Request::new(L2ClaimListRequest { query: "理想气体".into(), include_non_citable: false, limit: 10 })).await.unwrap().into_inner();
+    assert_eq!(listed.total, 1); let c = &listed.claims[0];
+    assert_eq!(c.name, "理想气体状态方程"); assert_eq!(c.use_class, "citable"); assert_eq!(c.phase, "crystal");
+    assert!(c.formal_json.contains("P")); assert_eq!(c.source_ids, vec!["wiki:zh:88221924".to_string()]);
+    let got = claim_api::handle_get(&svc, Request::new(L2ClaimGetRequest { claim_id: "ideal_gas".into() })).await.unwrap().into_inner();
+    assert!(got.found); assert_eq!(got.claim.unwrap().source_ids, vec!["wiki:zh:88221924".to_string()]);
+    let _ = std::fs::remove_file(&db); let _ = std::fs::remove_file(claim_signers_path(&db.to_string_lossy()));
+}
