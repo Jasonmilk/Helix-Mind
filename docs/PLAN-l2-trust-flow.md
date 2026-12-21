@@ -60,3 +60,11 @@
 5. P4（Cellrix）
 
 每阶段都：写代码/文档 → 跑测试 → live 实测/重启 → 记录证据 → commit，才标 done。
+
+## P4 follow-up (after user screenshot review, 2026-12-22)
+
+- User rejected the first P4 result as nested "套娃" and default-open memory list. Reworked:
+  one `turnproc` per message with flat event rows (`procLineHtml`); separate compact `上下文注入`
+  fold derived from context_manifest; no `loopstep`/`procgroup` groups; context 三泳道 default
+  collapsed; episode list in its own `memlist` with one-line excerpt summaries.
+- Evidence: docs/evidence/l2-ui-review-2026-12-22.md + screenshots.
