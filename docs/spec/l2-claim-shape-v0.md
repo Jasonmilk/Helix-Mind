@@ -1,6 +1,6 @@
-# L2 Claim / Source / Slot / Admission 契约 v0（DRAFT）
+# L2 Claim / Source / Slot / Admission 契约 v0（Accepted）
 
-> 状态：**DRAFT for Accountable review** — 不实施，不改现有 schema。
+> 状态：**Accepted — Accountable 签署 2026-12-21（原话「同意!」）**。下一步只写 formal grammar；不改现有 schema。
 > 依据：ADR-0046（2026-12-21 Accepted）。
 > 目标：先固定“知识长什么样”，再让确定性长上去。
 
@@ -192,6 +192,6 @@ Crystal    supported == N；paper 或 empirical 证据子类
 ## 5. 下一步（签署后）
 
 1. 用 3–5 条热力学/机械学公式做样例，检查 gloss 是否够短、符号/scope 是否足够；
-2. 写 formal grammar v0（仅代数+量纲）；
+2. 写 formal grammar v0（仅代数+量纲）：见 `docs/spec/l2-formal-grammar-v0.md`（DRAFT）；
 3. 写纯函数 ledger fold / valid-edge / slot coverage 测试；
 4. 再做 derivation checker；错误/假绿优先用反例覆盖。
