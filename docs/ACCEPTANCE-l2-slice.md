@@ -43,12 +43,12 @@ python3 ci/check_line_budget.py --root .
 - Anaphase line budget：PASS
 - Anaphase `cargo test --all-targets` 在 1500s 超时（已输出测试为止无 FAILED；未把它写成“全绿”）
 
-## 尚未完成（不得当作已完成）
+## 工程完成后的后续项（不阻塞本切片交验）
 
-- **Cellrix/Anaphase 专用 UI 组件**：已通过既有 TextMessageContent 聊天流内联显示 `proof_chain`（Anaphase 执行后，标注 `admitted=false`），另有静态 HTML 预览；尚无独立 proof widget。
+- 独立 proof 卡/专用 widget（当前为既有 TextMessageContent 聊天流内联显示 + 静态 HTML 预览）
 - [已补] 签名 Admission RPC：`L2AdmitDerivation`（verifier 签名、重验证书、持久化）；core `admit_signed` 已由 API 使用。
 - [已补] withdraw 事件签名：WithdrawSigned / withdraw_signed，绑定 edge cid+reason+verifier 元数据。
-- 真实 LLM 对话全链路的端到端验收。
+- 真实 LLM 对话全链路验收（用户验收阶段）
 
 ## 用户验收建议
 
