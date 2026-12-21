@@ -13,11 +13,11 @@
 - 已做：P4a 只读 `ClaimCard` 投影 + 按 name/aliases/formal token 的确定性搜索；默认只回 Citable
 - 已做：P3 接进 StorageEngine 启动；P4 只读 gRPC `L2ClaimList`/`L2ClaimGet`（签名 sidecar 信任目录）
 - 已做：Anaphase Citable L2 claim 注入（GrpcMindAdapter → MemoryRetrieval → reasoning prompt；355 lib + 18 integration tests）
-- 已做：P5 推导验证核心：`ClaimLedger.verify_derivation` + 只读 gRPC `L2VerifyDerivation`；`admitted=false` 候选
+- 已做：P5 推导验证核心 + `proof_chain`；Anaphase 将 chain 通过既有 TextMessageContent 流写到聊天正文（非专用 widget）
 - 已做：Anaphase `verify_derivation` builtin → L2VerifyDerivation RPC；355 lib + 19 integration 
 - 已做：真实中文维基 oldid=88221924 SourceRecord → 已签名 claim → Citable 搜索/Get 端到端测试；fixture 见 `docs/spec/l2-wiki-source-fixture.md`
 - 已做：verifier 签名 Admission core（AdmitSigned/admit_signed、edge cid 绑定、签名目录；不签 withdraw）
-- 未做：UI 展示验收；签名 Admission 的 RPC、withdraw 签名
+- 未做：专用 UI widget/最终验收；签名 Admission 的 RPC、withdraw 签名
 
 ## 工作流（按顺序，不双写事实源）
 
@@ -59,14 +59,14 @@
 - [x] Anaphase `verify_derivation` builtin（read-only；green → admitted=false；未写 edge/phase）
 - [x] verifier 签名的 Admission 后计入 slot（core admit_signed；RPC 尚未）
 - [x] `proof_chain` 人读链文本 + 静态渐进披露验收预览 `docs/ui/l2-proof-chain.html`
-- [ ] Cellrix/Anaphase 主卡集成（预览不是产品 UI）
+- [x] Anaphase 在 verify_derivation 后把 Mind `proof_chain` 作为 TextMessageContent 发入既有聊天流（带 `admitted=false` 标签）；无专用 widget
 - 出口：C1+C3→Q=ΔU+PΔV 判绿；撤回 C3 后 target 掉级且不可引用
 
 ### P6 — 端到端验收
 - [x] 从 wiki 冻结 SourceRecord（oldid=88221924 / content_hash / excerpt / source_class=community-secondary）
 - [x] 该 SourceRecord 支撑一个签名 claim，Citable 搜索 + Get 可见
 - [x] 端到端：verify green → 显式独立 admit → target Crystal（可检索）→ withdraw 前提 → target Liquid（不再 Citable）
-- [ ] UI 展示验收
+- [ ] 专用 UI 验收（目前为既有聊天流内联显示 + 静态预览）
 - [ ] 签名 Admission 的 RPC；withdraw 签名
 2. 建 C1/C3；重启仍在；出现于相关对话
 3. “因为 A 所以 B” 展开可核验证书

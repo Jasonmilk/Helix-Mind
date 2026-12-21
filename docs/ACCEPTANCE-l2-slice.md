@@ -45,7 +45,7 @@ python3 ci/check_line_budget.py --root .
 
 ## 尚未完成（不得当作已完成）
 
-- **Cellrix/Anaphase 产品 UI 集成**：目前只有 API 的 `proof_chain` 文本、工具结果字段和静态 HTML 预览，未接真实 UI 组件。
+- **Cellrix/Anaphase 专用 UI 组件**：已通过既有 TextMessageContent 聊天流内联显示 `proof_chain`（Anaphase 执行后，标注 `admitted=false`），另有静态 HTML 预览；尚无独立 proof widget。
 - 签名 Admission 的 RPC 端点：当前 `admit_signed` 只在 core 可用；API 的推导准入仍走测试内显式 `admit`。
 - withdraw 事件签名。
 - 真实 LLM 对话全链路的端到端验收。
@@ -56,4 +56,4 @@ python3 ci/check_line_budget.py --root .
 2. 跑上述命令，确认测试与预算。
 3. 若要验收“可引用”：验 `L2ClaimList` 默认仅 Citable、`L2ClaimGet` 返回 source_ids；验 `L2VerifyDerivation` green 仍不写相态。
 4. 若要验收“可信署名”：看 `admit_signed`/`AdmitSigned` 测试（伪造签名红、验证通过才 Crystal）。
-5. 如要进入产品 UI 验收，请先要求完成上列尚未完成项；不要用静态预览代替。
+5. 产品 UI 内联显示已通（existing text stream）；如要独立 proof 卡/展开面板，仍需后续 UI 工作。
