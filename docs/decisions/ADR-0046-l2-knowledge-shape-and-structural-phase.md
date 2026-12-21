@@ -1,11 +1,13 @@
-# ADR-0046: L2 知识形状与结构相态（Proposed）
+# ADR-0046: L2 知识形状与结构相态（Accepted）
 
-- **状态**: Proposed — 待 Accountable 签署；不实施
+- **状态**: Accepted — Accountable 签署 2026-12-21（原话「同意!」）；实施按契约先行
 - **日期**: 2026-12-21 (Asia/Shanghai)
+- **签署**: Accountable（人类）于 2026-12-21 同意本 ADR；签署只授权先定契约/schema，不跳过实现前的测试门。
 - **决策范围**: Helix-Mind L2 knowledge shape / 相态法；不修改现有 `phase_state` 枚举
 - **关联**: `docs/VISION-COLLOID.md` §3–§5、`docs/VISION-DETAILS.md` §1–§2、
   `docs/PLAN-rightbrain-prefrontal-protocol.md`、2026-12-21 的 derivation-engine 外部参照原型
 - **注意**: 外部参照原型 `runtime_fact = PENDING`；本轮不把其读数当仓内验收。
+- **下一层契约**: `docs/spec/l2-claim-shape-v0.md`（DRAFT，待 Accountable 审）
 
 ## 问题
 

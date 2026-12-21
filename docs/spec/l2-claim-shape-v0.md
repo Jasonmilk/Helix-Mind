@@ -1,0 +1,197 @@
+# L2 Claim / Source / Slot / Admission 契约 v0（DRAFT）
+
+> 状态：**DRAFT for Accountable review** — 不实施，不改现有 schema。
+> 依据：ADR-0046（2026-12-21 Accepted）。
+> 目标：先固定“知识长什么样”，再让确定性长上去。
+
+## 0. 一句话
+
+```
+Claim = gloss（一句人话） + formal（主载荷） + symbols + scope + assumptions
+        + sources + slots
+```
+
+公式是主载荷；gloss 是导航；wiki 详情只是 SourceRecord；所有下游使用许可由
+ledger 的**当前有效证据结构**派生，不由 prose、声望或签字直接写成。
+
+## 1. 对象
+
+### SourceRecord（外部证据源）
+
+```text
+source_id
+url
+permanent_ref      oldid / revision / permalink（有则必填）
+fetched_at
+content_hash
+excerpt            实际使用的段落/式子（不是整页拷贝）
+source_class       primary | official | secondary | community | ...
+license / attribution   （有则记）
+```
+
+- SourceRecord 是不可变的外部快照引用；页面改了写新记录，不覆盖旧记录。
+- wiki 只在使用时抓取；不预拉、不镜像整个 wiki。
+- SourceRecord 可以充当 root evidence（纸面晶体的基例），不要求再以“另一条晶体入边”启动。
+- "公开可查"不是 "已核准"；来源等级/风险要求属于 slot 准入条件，不属于相态数值。
+
+### SymbolDef（符号/量纲表）
+
+```text
+symbol            如 P / V / T
+meaning           如 压强 / 体积 / 热力学温度
+dimension         如 (M, L, T, Theta, N, I) = (1,-1,-2,0,0,0)
+unit              SI 或受控单位，如 Pa / m^3 / K
+registry_version
+```
+
+- 全库共享一个符号/量纲表版本；一个 claim 只能引用，不能在本 claim 内隐式重定义。
+- 未登记符号 -> 具名 `SYMBOL_UNKNOWN`；不做最近似匹配。
+- 量纲向量按二进制口径；数值换算/常数单位是独立问题，不混进向量。
+
+### ClaimVersion（知识原子）
+
+```text
+claim_id           稳定身份，不随版本改
+version            >= 1，append-only 版本
+gloss              一句话人类标签；短，非事实源
+formal             { grammar_id, expression } 机器可读 canonical 形式
+symbols            [symbol_id ...]（引用 SymbolDef）
+scope              [scope_id ...]  适用域/条件，不属于 wiki 详情
+assumptions        [assumption_id/proposition ...]
+sources            [source_id ...]
+slots              [SlotDef ...]  N = |slots| >= 1
+retraction_condition  这条 claim 何时应撤回
+supersedes         optional: 上一版本/被替代claim_id
+```
+
+- `gloss` 必须短而可检索；**不得把 scope/assumptions 藏进 gloss 或 wiki**。
+- `formal` 是主载荷；`gloss` 不能当验证依据。
+- 自然语言 -> formal 是一次翻译，必须作为一个独立提案走准入；不能由同一模型自证。
+- 不能形式化的 claim 仍可在文字层存在，但标 `unformalized`，不给可检/可引用地位。
+- #版本：改 formal/scope/assumptions/slots/N → 新 `version`；旧版与旧证据保留。
+  新版本**不自动继承**旧 edge；旧 edge 必须按新 slot/scope 重新绑定并重新准入。
+
+### SlotDef
+
+```text
+slot_id            在本 claim 内稳定，重版本后不可复用为不同要求
+requirement        该槽位需要的证据类型/来源等级/条件
+```
+
+- `N >= 1`；slot_id 唯一。
+- N、slot_id 与 requirement 在该 claim version 创建时声明；变更 -> 新版本。
+- `supported` = 被当前有效晶体边覆盖的**不同 slot_id 数**；同槽多条边只算一次。
+
+### EvidenceEdge（唯一“支撑”真本）
+
+```text
+edge_id
+target_claim_id + target_version
+target_slot_id
+source_kind        source_record | derivation | empirical
+source_ref         对应的 source_id / derivation_id / L3 evidence id
+scope_check        evidence scope ⊇ claim scope？ + 原始判定细节
+admission_event_id
+valid_from
+withdrawn_at       optional（append-only撤回事件）
+certificate        derivation 的证明证书/源约束回指；无则 null
+```
+
+有效边必须有具名准入事件。只允许 `admitted` 事件之后才被折叠；`admitted` 不由调用者
+自己在 edge 上写 true 来生效。
+
+有效边判据（缺一不成立）：
+
+1. 有独立准入事件；
+2. source 当前是 Crystal，且版本/内容仍有效；
+3. scope/条件覆盖 claim 的 scope；
+4. 引用可展开到 SourceRecord / L3 evidence；
+5. 未撤回；
+6. 不构成环（claim 版本图 / derivation 图）；
+7. target_slot_id 属于该 claim 的 slots；
+8. 同 slot 多源不重复计数；同一来源不得重复冒充多个槽位；
+9. 证据类（source / derivation / empirical）符合该 slot 的 requirement。
+
+Paper / empirical 是 Crystal 的证据子类，不是两个 phase。
+
+### AdmissionEvent
+
+```text
+event_id, at
+target: claim_id/version/slot 或 edge_id
+candidate_refs: source/derivation candidate ids
+verdict: admitted | rejected
+reason / criteria_version
+actor/authority: verifier / Control Plane / Accountable（按风险等级）
+```
+
+- 权威记录不可删；结果由 append-only 事件流重建。
+- 治理签字不能直接写 `phase_state`；它只能决定一个证据候选是否获得准入。
+- 右脑/左脑模型自身不能签发 admission；左脑产出 evidence/推导候选，独立验证者/Human 准入。
+
+### DerivationRecord（推导候选）
+
+```text
+derivation_id
+premises           [(claim_id, version, slot_id)...]（必须来自当前晶体）
+target             (claim_id, version, slot_id)
+grammar_id         algebra-v0 / ...
+rule_id            rule set
+certificate        证明/模型/证书，必须可展开
+verdict            green | red | unsupported
+reason             具名原因
+admitted           false（直到 AdmissionEvent）
+```
+
+- 这里只记录候选；`derive()` 不写相态。
+- 多项式代数以外（不等式、微分、分段、数值近似等）→ `unsupported` / `NONPOLYNOMIAL_SCOPE`；
+  不能硬塞进 v0 判绿。
+- 自证（target = 某前提本身、循环前提、重复源）必须被拒；至少两个独立晶体源才算推导。
+
+### TopicCardView（视图）
+
+```text
+card_id, title, sections
+sections[].claim_refs   每项带 claim_id/version/当前相态徽章/supported/N
+```
+
+- 只渲染 claim，不持有另一份事实；编辑卡片不改 claim、slot、edge。
+- 当前相态徽章必须由 ledger 折叠；卡片文本不能把它“说明”成晶体。
+
+## 2. 相态与许可（只读派生）
+
+```text
+Gas        pre-claim 感知/输入，不是 L2 claim
+Liquid     0 个槽位被覆盖；或 unformalized
+Colloid    Liquid ∧ 0 < supported < N ∧ 假设集/撤回条件/锚点为当前版本必需
+Crystal    supported == N；paper 或 empirical 证据子类
+```
+
+- 实现里的 `phase_state` 暂保持 `Gas | Liquid | Crystal`；胶体 = Liquid 上的浓度标记 **不是第四个枚举**。
+- 下游 `use_class` 必须另算：`candidate | assumption_only | citable`。
+- `Crystal` 可引用仍须 scope/条件/版本匹配；`assumption_only` 使用时必须把 assumptions /
+  retraction condition 带进上下文 envelope，丢失它们 ⇒ 红。
+- 不使用 `supported/N` 作为概率或阈值；只展示为槽位完成度。
+- 当前 L2 消费面 = 有支持、三件齐的 colloid + crystal；Gas / 无支持候选不进当前库。
+
+## 3. 单源与重建
+
+- 唯一写入事实源：claim versions + slot 定义 + source records + evidence edges +
+  admission/withdraw events。其他（phase_state / concentration / 当前库 / 徽章）都是可重建投影。
+- 投影必须可重放：同 history + 同 grammar/symbol registry 版本 ⇒ 同结果（逐字）。
+- 任何手工可改的缓存 phase/coverage 字段 ⇒ 红；不能有与 ledger 并列的第二事实源。
+
+## 4. 未决（实施前必须定）
+
+- formal grammar v0 的语法与 canonical 序列化（要求至少：标量等式、量纲、变量/别名）；
+- `assumption_id` / assumption proposition 是引用 claim 还是独立文字对象；
+- admission authority 与风险分级（谁可以 paper 准入、谁可以 empirical 准入）；
+- SourceRecord 的存储位置与授权；wiki/网页的 source_class 表由谁签；
+- claim 与现有 Node/edge 表的映射与迁移（本 v0 不改现有冻结 schema）。
+
+## 5. 下一步（签署后）
+
+1. 用 3–5 条热力学/机械学公式做样例，检查 gloss 是否够短、符号/scope 是否足够；
+2. 写 formal grammar v0（仅代数+量纲）；
+3. 写纯函数 ledger fold / valid-edge / slot coverage 测试；
+4. 再做 derivation checker；错误/假绿优先用反例覆盖。
