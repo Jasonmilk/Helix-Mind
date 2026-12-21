@@ -785,7 +785,12 @@ impl ClaimLedger {
             let pv = self.phase(&id)?;
             if !include_non_citable && pv.use_class != UseClass::Citable { continue; }
             let cv = self.latest_claim(&id).ok_or("CLAIM_NOT_FOUND")?;
-            if !q.is_empty() && !searchable_text(cv).contains(&q) { continue; }
+            if !q.is_empty() {
+                let hay = searchable_text(cv);
+                let name_hit = !cv.name.trim().is_empty() && q.contains(&cv.name.to_lowercase());
+                let alias_hit = cv.aliases.iter().any(|a| !a.trim().is_empty() && q.contains(&a.to_lowercase()));
+                if !hay.contains(&q) && !name_hit && !alias_hit { continue; }
+            }
             out.push(card_from_claim(cv, &pv));
         }
         if limit > 0 { out.truncate(limit); }
@@ -1082,6 +1087,7 @@ mod tests {
         assert_eq!(by_name[0].use_class, UseClass::Citable);
         assert_eq!(l.search_cards("闭系能量守恒", false, 10).unwrap().len(), 1);
         assert_eq!(l.search_cards("dU", false, 10).unwrap().len(), 1); // formula token
+        assert_eq!(l.search_cards("热力学第一定律 和 闭系能量守恒 怎么推？", false, 10).unwrap().len(), 1); // long sentence containing name/alias
         assert!(l.search_cards("no-such-claim", false, 10).unwrap().is_empty());
         let mut l2 = test_ledger(); let pending = c1(); l2.add_claim(pending).unwrap();
         assert!(l2.search_cards("c1", false, 10).unwrap().is_empty());

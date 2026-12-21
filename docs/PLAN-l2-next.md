@@ -22,11 +22,12 @@
 - [x] `Block::Proof` 不进入 `Blocks::text()`；新增 Blocks 单测；`cellrix-ui --lib` 239 passed。
 - 出口：Cellrix UI 专用 Proof 块完成；Anaphase 仍默认 `admitted=false`，无自动准入。
 
-### C. 真实全链路验收（未执行；待隔离环境）
-- 2026-12-21：环境有 `~/.helix/anaphase-live.toml` 的真实 endpoint/key，也跑着 Mind/Anaphase/Cellrix live 进程；
-  但 live Mind 进程启动于 17:36，早于 23:28 的新二进制（无新 L2 RPC）。**未杀 live 进程、未重启 Cellrix 会话、未拿 live key 做测试调用。**
-- 还没有隔离端口 + 临时 DB + 可控会话的 real-LLM 全链路；本轮没有发真实模型请求。
-- 出口：一条可复核的真实验收记录；在此之前不把 mock/静态预览说成真实全链路。
+### C. 真实全链路验收（done, isolated）
+- [x] 隔离 Mind（50152，临时 SQLite/种子）+ 隔离 Tentacle（50151）+ 真实模型 `agnes-2.5-flash` 的 one-shot。
+- [x] 模型看到 2 条 Citable L2 claim，生成 `verify_derivation` calls；工具返回 green / used [0,1] / admitted=false；模型正确作答。
+- [x] 证据：`docs/evidence/l2-real-run-2026-12-21.md` + `.events.jsonl`（sha256 d3b344…）。
+- [x] 实跑暴露并修复：Tentacle 不可达隐藏内置工具、空 endpoint 导致 pipeline 未绑定、`version:"v1"` 解析、整句 query 不命中 claim。
+- 未做：真实模型的签名准入（这次只 verify）；UI 现场截图。live 进程未动；临时 key 配置已删除。
 
 ## 红线
 

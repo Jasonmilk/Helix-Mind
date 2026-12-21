@@ -48,7 +48,7 @@ python3 ci/check_line_budget.py --root .
 - 独立 proof 卡/专用 widget（当前为既有 TextMessageContent 聊天流内联显示 + 静态 HTML 预览）
 - [已补] 签名 Admission RPC：`L2AdmitDerivation`（verifier 签名、重验证书、持久化）；core `admit_signed` 已由 API 使用。
 - [已补] withdraw 事件签名：WithdrawSigned / withdraw_signed，绑定 edge cid+reason+verifier 元数据。
-- 真实 LLM 对话全链路验收（用户验收阶段）
+- [已补] 隔离的真实 LLM 全链路：`docs/evidence/l2-real-run-2026-12-21.md`（不含 live 会话）
 
 ## 用户验收建议
 
