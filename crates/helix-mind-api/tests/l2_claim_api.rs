@@ -162,6 +162,25 @@ async fn verify_derivation_rpc_green_is_candidate_only() {
         target_claim_id: "target".into(), target_slot_id: "s1".into(), certificate_json: bad,
     })).await.unwrap().into_inner();
     assert_eq!(red.verdict, "red"); assert_eq!(red.reason, "NO_DERIVATION"); assert!(!red.admitted);
+    // Explicit admission of the verified candidate is a separate action; after it,
+    // the target's single slot is covered, so the target becomes Crystal.
+    let before = l.events().len();
+    l.add_edge(EdgeCandidate { edge_id: "dv".into(), target_claim_id: "target".into(), target_version: 1,
+        target_slot_id: "s1".into(), kind: EvidenceKind::Derivation, source_ref: "candidate:dv".into(),
+        premises: vec![PremiseRef { claim_id: "c1".into(), version: 1, slot_id: "s1".into() },
+                       PremiseRef { claim_id: "c3".into(), version: 1, slot_id: "s1".into() }] });
+    l.admit("dv", "verifier");
+    { let mut store = svc.storage.claims.lock().await; for e in &l.events()[before..] { store.append(e).unwrap(); } }
+    assert_eq!(l.phase("target").unwrap().phase, ClaimPhase::Crystal);
+    let listed = claim_api::handle_list(&svc, Request::new(L2ClaimListRequest { query: "target".into(), include_non_citable: false, limit: 10 })).await.unwrap().into_inner();
+    assert_eq!(listed.total, 1); assert_eq!(listed.claims[0].use_class, "citable");
+    // Withdraw a premise source edge: c1 no longer Crystal and the target's
+    // derivation edge loses its premise; both drop without editing any cached phase.
+    let before = l.events().len(); l.withdraw("e-c1", "test"); let phase_after = l.phase("target").unwrap().phase;
+    { let mut store = svc.storage.claims.lock().await; for e in &l.events()[before..] { store.append(e).unwrap(); } }
+    assert_eq!(phase_after, ClaimPhase::Liquid);
+    let gone = claim_api::handle_list(&svc, Request::new(L2ClaimListRequest { query: "target".into(), include_non_citable: false, limit: 10 })).await.unwrap().into_inner();
+    assert_eq!(gone.total, 0, "withdrawn derivation must leave Citable search");
     let _ = std::fs::remove_file(&db); let _ = std::fs::remove_file(claim_signers_path(&db.to_string_lossy()));
 }
 

@@ -63,7 +63,8 @@
 ### P6 — 端到端验收
 - [x] 从 wiki 冻结 SourceRecord（oldid=88221924 / content_hash / excerpt / source_class=community-secondary）
 - [x] 该 SourceRecord 支撑一个签名 claim，Citable 搜索 + Get 可见
-- [ ] 完整 8 条验收（UI/撤回重算等）
+- [x] 端到端：verify green → 显式独立 admit → target Crystal（可检索）→ withdraw 前提 → target Liquid（不再 Citable）
+- [ ] UI 展示验收；verifier 签名仍未实现
 2. 建 C1/C3；重启仍在；出现于相关对话
 3. “因为 A 所以 B” 展开可核验证书
 4. withdraw 一条前提 ⇒ 下游客体回到 Liquid；不可冒充引用
