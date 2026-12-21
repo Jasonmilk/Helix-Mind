@@ -16,7 +16,8 @@
 - 已做：P5 推导验证核心：`ClaimLedger.verify_derivation` + 只读 gRPC `L2VerifyDerivation`；`admitted=false` 候选
 - 已做：Anaphase `verify_derivation` builtin → L2VerifyDerivation RPC；355 lib + 19 integration 
 - 已做：真实中文维基 oldid=88221924 SourceRecord → 已签名 claim → Citable 搜索/Get 端到端测试；fixture 见 `docs/spec/l2-wiki-source-fixture.md`
-- 未做：UI 展示；AdmissionEvent 的 verifier 签名与准入后 slot 写入、UI 验收仍待接
+- 已做：verifier 签名 Admission core（AdmitSigned/admit_signed、edge cid 绑定、签名目录；不签 withdraw）
+- 未做：UI 展示验收；签名 Admission 的 RPC、withdraw 签名
 
 ## 工作流（按顺序，不双写事实源）
 
@@ -32,7 +33,7 @@
 - [x] 人类 originator 留名；Helix 建档/形式化/搬运也署名
 - [x] L0 hash 认身份；Ed25519 验签；content_cid + 域分离；SignerDirectory L0→public key
 - [x] 无有效签名不入账；新版本不得抹掉旧作者
-- [ ] AdmissionEvent 的 verifier 署名另议（P5）；人类稳定账户 id 仍是后续迁移
+- [x] admission verifier 签名（AdmitSigned，role=verifier，L0/名字→公钥目录）；人类稳定账户 id 仍是后续迁移
 - 出口：`l2_claim` 8 tests 全绿
 
 ### P3 — 持久化（core done）
@@ -40,7 +41,7 @@
 - [x] `ClaimLedger::replay` 重放并重新验签；不存 phase/coverage；不修改 `Node.phase_state`
 - [x] 测试：重开同 phase；重复 admit 不改 phase；篡改 event_json → `CLAIM_EVENT_CHAIN_BROKEN`
 - [x] 接进 StorageEngine/启动路径：`StorageEngine.claims` 打开同一 sqlite 文件并初始化 `claim_events`
-- [ ] admission/withdraw 事件自身签名（verifier 身份）仍待 P5
+- [x] admission 事件签名（AdmitSigned）；withdraw 事件签名仍待后续
 - 出口：storage `18 + 22` tests 全绿（本轮）
 
 ### P4 — 只读 API + 注入
@@ -56,7 +57,7 @@
 - [x] 只读 gRPC `L2VerifyDerivation`；始终 `admitted=false`；不写 edge/phase；前提须 Crystal、slot covered
 - [x] 符号表存入 ledger（Symbol events）；证书校验读同一符号表
 - [x] Anaphase `verify_derivation` builtin（read-only；green → admitted=false；未写 edge/phase）
-- [ ] 独立 AdmissionEvent 后计入 slot + verifier 签名
+- [x] verifier 签名的 Admission 后计入 slot（core admit_signed；RPC 尚未）
 - [ ] Cellrix/Anaphase 主卡：展开证明链；UI 验收
 - 出口：C1+C3→Q=ΔU+PΔV 判绿；撤回 C3 后 target 掉级且不可引用
 
@@ -64,7 +65,8 @@
 - [x] 从 wiki 冻结 SourceRecord（oldid=88221924 / content_hash / excerpt / source_class=community-secondary）
 - [x] 该 SourceRecord 支撑一个签名 claim，Citable 搜索 + Get 可见
 - [x] 端到端：verify green → 显式独立 admit → target Crystal（可检索）→ withdraw 前提 → target Liquid（不再 Citable）
-- [ ] UI 展示验收；verifier 签名仍未实现
+- [ ] UI 展示验收
+- [ ] 签名 Admission 的 RPC；withdraw 签名
 2. 建 C1/C3；重启仍在；出现于相关对话
 3. “因为 A 所以 B” 展开可核验证书
 4. withdraw 一条前提 ⇒ 下游客体回到 Liquid；不可冒充引用
