@@ -152,3 +152,13 @@ C3  gloss: 准静态定压功
 2. 实现纯函数：alias 展开 / 量纲 / scope / slot coverage / ledger fold；
 3. 对上述失败码写反例测试；
 4. 最后才写 `algebra.ideal_membership.v0` 的推导内核。
+
+## 10. 语义边界（2026-12-22 实测）
+
+`verify_derivation` 的 green 只是 `algebra-v0` 里的多项式恒等式成立，且 `admitted=false` 仍是候选；
+它不证明口径/假设正确，也不证明因果机制或“理解为什么”。`claim_kind=model` 或 `observation`
+只标明主张类别，当前没有机制/因果推理的语法或验证器。因此：
+
+- 不能把 green 写成“已验证事实”或“理解”；
+- 需要解释“为什么”时，必须另立机制/model claim，写清假设、scope 与证据，不能拿代数恒等式冒充；
+- natural-language → formal 的翻译是 proposal（须独立审核/签名），不是自动事实化。

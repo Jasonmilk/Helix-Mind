@@ -635,6 +635,28 @@ fn searchable_text(cv: &ClaimVersion) -> String {
     s.to_lowercase()
 }
 
+/// A memory-derived observation awaiting human review. This is deliberately NOT
+/// a `ClaimVersion`: it has no authors/signatures and never enters the claim
+/// ledger, so it cannot be Citable or used as a derivation premise.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ObservationProposal {
+    pub proposal_id: String,
+    pub memory_node_id: String,
+    pub source_session: Option<String>,
+    pub speaker: Option<String>,
+    pub observed_at: Option<String>,
+    pub excerpt: String,
+    pub name: String,
+    pub gloss: String,
+    pub claim_kind: ClaimKind,
+    pub formal: Option<FormalStatement>,
+    pub scope: Vec<String>,
+    pub assumptions: Vec<String>,
+    pub status: String,
+    pub created_at: String,
+    pub proposer: String,
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct ClaimLedger { events: Vec<ClaimEvent>, signers: SignerDirectory }
 

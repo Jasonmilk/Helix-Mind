@@ -25,7 +25,7 @@
 - 文档：`docs/spec/l2-context-lanes-v0.md`；trace 里能看出 memory 与 claims 各占什么、被截掉什么。
 - **出口**：同一轮 trace 能区分三类来源；“来源未知”不再混指三类。
 
-## P2 — memory → claim 候选桥 + 受控滚雪球
+## P2 — memory → claim 候选桥 + 受控滚雪球 — DONE (pending proposal + formal snowball; no auto-promote)
 
 - 记忆只能成为 **candidate/proposal**：标 `claim_kind=observation`，带 memory provenance；
   未走签名/准入前不可 Citable，不可当 premise。
@@ -34,7 +34,7 @@
 - 测试：候选未准入不可用；准入后可作前提；撤回后退出 Citable。
 - **出口**：一条可复核的“memory observation → candidate → signed admit → premise”证据链。
 
-## P3 — 来源优先（web_search）+ 解释型知识
+## P3 — 来源优先（web_search）+ 解释型知识 — DONE 2026-12-22
 
 - 对需要外部/时效事实的问题，若没有 Citable L2 来源，先 `web_search`；不能凭模型默认答。
 - 搜索落 `SourceRecord`（URL/oldid/时间/摘录/hash）再成为 claim candidate；不能直接把搜索当已验证。
@@ -42,7 +42,7 @@
   不把 green 写成“理解为什么”。
 - **出口**：trace 可见 search call 与来源；spec 写清“代数验证 ≠ 机制理解”。
 
-## P4 — Cellrix turn-level 信息流（借 DSH 的语义，不借像素）
+## P4 — Cellrix turn-level 信息流（借 DSH 的语义，不借像素） — DONE 2026-12-22
 
 - 每个 Turn 明确投影：`user → context(injection；默认折叠) → process(思维/工具/commentary；按 step 折叠) →
   final_answer → usage`。

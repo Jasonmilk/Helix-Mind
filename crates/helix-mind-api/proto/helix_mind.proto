@@ -437,6 +437,48 @@ message L2AdmitDerivationResult {
   string reason = 2;
   string target_phase = 3;
 }
+
+// ---------- L2 memory → observation proposal (P2 bridge) ----------
+// A proposal is NOT a ClaimVersion, has no signatures, is never Citable and
+// cannot be a derivation premise. It is a pending review artifact only.
+message L2ObservationProposal {
+  string proposal_id = 1;
+  string memory_node_id = 2;
+  string source_session = 3;
+  string speaker = 4;
+  string observed_at = 5;
+  string excerpt = 6;
+  string name = 7;
+  string gloss = 8;
+  string formal_json = 9;
+  repeated string scope = 10;
+  repeated string assumptions = 11;
+  string status = 12;          // pending
+  string created_at = 13;
+  string proposer = 14;
+  string claim_kind = 15;      // observation
+}
+message L2ProposeObservationRequest {
+  string memory_node_id = 1;  // real L1/L3 node id; server reads its content
+  string name = 2;
+  string gloss = 3;
+  string formal_json = 4;     // optional; formal remains unverified
+  repeated string scope = 5;
+  repeated string assumptions = 6;
+  string proposer = 7;
+}
+message L2ProposeObservationResult {
+  bool created = 1;
+  string reason = 2;
+  L2ObservationProposal proposal = 3;
+}
+message L2ListObservationProposalsRequest {
+  string status = 1;          // empty = all
+  uint32 limit = 2;
+}
+message L2ListObservationProposalsResult {
+  repeated L2ObservationProposal proposals = 1;
+}
 message L2DerivationPremise { string claim_id = 1; uint32 version = 2; string slot_id = 3; }
 message L2VerifyDerivationRequest {
   repeated L2DerivationPremise premises = 1;
@@ -492,4 +534,6 @@ service HelixMind {
   rpc L2ClaimGet(L2ClaimGetRequest) returns (L2ClaimGetResult);     // P4 read-only
   rpc L2VerifyDerivation(L2VerifyDerivationRequest) returns (L2VerifyDerivationResult); // P5 read-only candidate
   rpc L2AdmitDerivation(L2AdmitDerivationRequest) returns (L2AdmitDerivationResult);   // P5 signed admission
+  rpc L2ProposeObservation(L2ProposeObservationRequest) returns (L2ProposeObservationResult); // P2 pending memory→claim bridge
+  rpc L2ListObservationProposals(L2ListObservationProposalsRequest) returns (L2ListObservationProposalsResult); // P2 read-only
 }

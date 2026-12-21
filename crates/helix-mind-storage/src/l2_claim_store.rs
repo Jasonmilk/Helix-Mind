@@ -5,7 +5,7 @@
 //! never persisted. Loading replays events through `ClaimLedger::replay`, which
 //! re-validates every signed claim against the supplied SignerDirectory.
 
-use helix_mind_core::l2_claim::{ClaimEvent, ClaimLedger, SignerDirectory};
+use helix_mind_core::l2_claim::{ClaimEvent, ClaimLedger, ObservationProposal, SignerDirectory};
 use helix_mind_core::sha256_digest;
 use rusqlite::{params, Connection, OptionalExtension};
 use std::path::Path;
@@ -38,8 +38,33 @@ impl ClaimEventStore {
                prev_hash TEXT NOT NULL,\n\
                event_hash TEXT NOT NULL UNIQUE,\n\
                event_json TEXT NOT NULL\n\
+             );\n\
+             CREATE TABLE IF NOT EXISTS claim_proposals (\n\
+               proposal_id TEXT PRIMARY KEY,\n\
+               status TEXT NOT NULL,\n\
+               created_at TEXT NOT NULL,\n\
+               proposal_json TEXT NOT NULL\n\
              );"
         ).map_err(|e| e.to_string())
+    }
+
+    /// Insert a pending memory-derived observation proposal. Proposals are not
+    /// claim events and never enter the hash-chained claim ledger.
+    pub fn insert_proposal(&self, p: &ObservationProposal) -> Result<bool, String> {
+        let json = serde_json::to_string(p).map_err(|e| e.to_string())?;
+        let n = self.conn.execute(
+            "INSERT OR IGNORE INTO claim_proposals(proposal_id,status,created_at,proposal_json) VALUES (?1,?2,?3,?4)",
+            params![p.proposal_id, p.status, p.created_at, json],
+        ).map_err(|e| e.to_string())?;
+        Ok(n > 0)
+    }
+
+    pub fn list_proposals(&self, status: Option<&str>, limit: usize) -> Result<Vec<ObservationProposal>, String> {
+        let mut stmt = self.conn.prepare(
+            "SELECT proposal_json FROM claim_proposals WHERE (?1 IS NULL OR status = ?1) ORDER BY created_at DESC LIMIT ?2"
+        ).map_err(|e| e.to_string())?;
+        let rows = stmt.query_map(params![status, limit as i64], |row| row.get::<_, String>(0)).map_err(|e| e.to_string())?;
+        rows.map(|r| r.map_err(|e| e.to_string()).and_then(|j| serde_json::from_str(&j).map_err(|e| e.to_string()))).collect()
     }
 
     /// Append one event and commit. This is the only write operation exposed.

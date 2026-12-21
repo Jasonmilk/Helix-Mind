@@ -220,4 +220,10 @@ impl crate::proto::helix_mind_server::HelixMind for HelixMindServiceImpl {
     async fn l2_admit_derivation(&self, request: Request<L2AdmitDerivationRequest>) -> Result<Response<L2AdmitDerivationResult>, Status> {
         super::claim_api::handle_admit_derivation(self, request).await
     }
+    async fn l2_propose_observation(&self, request: Request<L2ProposeObservationRequest>) -> Result<Response<L2ProposeObservationResult>, Status> {
+        super::claim_api::handle_propose_observation(self, request).await
+    }
+    async fn l2_list_observation_proposals(&self, request: Request<L2ListObservationProposalsRequest>) -> Result<Response<L2ListObservationProposalsResult>, Status> {
+        super::claim_api::handle_list_observation_proposals(self, request).await
+    }
 }

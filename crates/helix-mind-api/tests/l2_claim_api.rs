@@ -1,6 +1,6 @@
 //! P4 read-only L2 claim API integration: persisted signed claim → RPC list/get.
 
-use helix_mind_api::proto::{L2AdmitDerivationRequest, L2ClaimGetRequest, L2ClaimListRequest, L2DerivationPremise, L2VerifyDerivationRequest};
+use helix_mind_api::proto::{L2AdmitDerivationRequest, L2ClaimGetRequest, L2ClaimListRequest, L2DerivationPremise, L2ListObservationProposalsRequest, L2ProposeObservationRequest, L2VerifyDerivationRequest};
 use helix_mind_api::{claim_api, server::claim_signers_path, HelixMindServiceImpl};
 use helix_mind_core::config::Config;
 use helix_mind_core::graph::{ContributorRole, ContributorType, EvidenceType, HonorStamp};
@@ -138,7 +138,9 @@ async fn verify_derivation_rpc_green_is_candidate_only() {
         lhs: Expr::var("W"), rhs: Expr::mul(vec![Expr::var("P"), Expr::add(vec![Expr::var("V2"), Expr::neg(Expr::var("V1"))])]) } }, &["quasi_static","constant_pressure","thermo"]);
     let target = thermo_claim("target", FormalStatement { grammar_id: "algebra-v0".into(), expression: Statement::Eq {
         lhs: Expr::var("Q"), rhs: Expr::add(vec![Expr::var("dU"), Expr::mul(vec![Expr::var("p"), Expr::add(vec![Expr::var("v2"), Expr::neg(Expr::var("v1"))])])]) } }, &["thermo"]);
-    for c in [&c1,&c3,&target] { l.add_claim(c.clone()).unwrap(); }
+    let derived_w = thermo_claim("derived_w", FormalStatement { grammar_id: "algebra-v0".into(), expression: Statement::Eq {
+        lhs: Expr::var("W"), rhs: Expr::mul(vec![Expr::var("P"), Expr::add(vec![Expr::var("V2"), Expr::neg(Expr::var("V1"))])]) } }, &["thermo"]);
+    for c in [&c1,&c3,&target,&derived_w] { l.add_claim(c.clone()).unwrap(); }
     for (c,sid) in [(&c1,"sa"),(&c3,"sb")] {
         l.add_source(SourceRecord { source_id: sid.into(), url: "https://example.invalid/s".into(), permanent_ref: Some("oldid:1".into()),
             fetched_at: "2026-12-21T00:00:00Z".into(), content_hash: "sha256:test".into(), excerpt: "x".into(), source_class: "primary".into(), license: None }).unwrap();
@@ -183,6 +185,17 @@ async fn verify_derivation_rpc_green_is_candidate_only() {
     assert!(admitted.admitted, "reason={}", admitted.reason); assert_eq!(admitted.target_phase, "crystal");
     let listed = claim_api::handle_list(&svc, Request::new(L2ClaimListRequest { query: "target".into(), include_non_citable: false, limit: 10 })).await.unwrap().into_inner();
     assert_eq!(listed.total, 1); assert_eq!(listed.claims[0].use_class, "citable");
+    // Snowball: the newly Crystal target can itself be a premise in the next verification.
+    // target + first law => W = P(V2 - V1); the target must now be Crystal.
+    let reuse = claim_api::handle_verify_derivation(&svc, Request::new(L2VerifyDerivationRequest {
+        premises: vec![L2DerivationPremise { claim_id: "target".into(), version: 1, slot_id: "s1".into() },
+                       L2DerivationPremise { claim_id: "c1".into(), version: 1, slot_id: "s1".into() }],
+        target_claim_id: "derived_w".into(), target_slot_id: "s1".into(),
+        certificate_json: serde_json::to_string(&vec![Expr::num(1), Expr::num(1)]).unwrap(),
+    })).await.unwrap().into_inner();
+    assert_eq!(reuse.verdict, "green", "admitted target must be reusable: {}", reuse.reason);
+    assert_eq!(reuse.used_premise_indices, vec![0,1]);
+    assert!(!reuse.admitted);
     // Withdraw a premise from the freshly reloaded ledger: no cached phase is edited.
     let mut current = { let store = svc.storage.claims.lock().await; store.load_ledger(signers()).unwrap() };
     let before = current.events().len(); current.withdraw("e-c1", "test"); let phase_after = current.phase("target").unwrap().phase;
@@ -334,4 +347,38 @@ fn seed_live_wiki_acceptance() {
     for e in l.events() { store.append(e).unwrap(); }
     std::fs::write(claim_signers_path(&db_s), d.to_json().unwrap()).unwrap();
     eprintln!("SEEDED LIVE WIKI DB {} (events={})", db_s, l.events().len());
+}
+
+
+#[tokio::test]
+async fn memory_observation_proposal_is_pending_and_never_becomes_a_citable_claim() {
+    use helix_mind_core::graph::{Node, NodeContent, NodeType};
+    let db = std::env::temp_dir().join(format!("helix_claim_obs_{}.db", uuid::Uuid::new_v4()));
+    let svc = build_service(&db, signers()).await;
+    let mut node = Node::default();
+    node.id = uuid::Uuid::new_v4();
+    node.node_type = NodeType::L3;
+    node.content = NodeContent::Text("User said: the blue kettle boiled at 10:05.\nCycle completed. p_death: 0.00\nSession: run-obs-p1".into());
+    node.sensitivity = Some(helix_mind_core::graph::Sensitivity::Private);
+    node.abstract_provenance = None;
+    let node_id = node.id.to_string();
+    svc.storage.write_node(node, helix_mind_storage::WritePriority::Critical).await.unwrap();
+    let r = claim_api::handle_propose_observation(&svc, Request::new(L2ProposeObservationRequest {
+        memory_node_id: node_id.clone(), name: "用户说蓝水壶在 10:05 烧开".into(),
+        gloss: "仅记录一次用户说法，不是世界事实".into(), formal_json: String::new(),
+        scope: vec!["episode".into()], assumptions: vec!["user report".into()], proposer: "test".into(),
+    })).await.unwrap().into_inner();
+    assert!(r.created, "reason={}", r.reason);
+    let p = r.proposal.unwrap();
+    assert_eq!(p.status, "pending"); assert_eq!(p.claim_kind, "observation");
+    assert_eq!(p.source_session, "run-obs-p1"); assert_eq!(p.speaker, "user");
+    assert!(p.excerpt.contains("blue kettle")); assert_eq!(p.memory_node_id, node_id);
+    let listed = claim_api::handle_list_observation_proposals(&svc, Request::new(L2ListObservationProposalsRequest { status: "pending".into(), limit: 10 })).await.unwrap().into_inner();
+    assert_eq!(listed.proposals.len(), 1);
+    // A proposal is not a claim: it cannot be found in claims, nor does the ledger contain it.
+    let claims = claim_api::handle_list(&svc, Request::new(L2ClaimListRequest { query: "kettle".into(), include_non_citable: true, limit: 10 })).await.unwrap().into_inner();
+    assert_eq!(claims.total, 0);
+    let ledger = { let s = svc.storage.claims.lock().await; s.load_ledger(signers()).unwrap() };
+    assert!(ledger.events().is_empty(), "proposal must not enter ClaimLedger");
+    let _ = std::fs::remove_file(&db); let _ = std::fs::remove_file(claim_signers_path(&db.to_string_lossy()));
 }

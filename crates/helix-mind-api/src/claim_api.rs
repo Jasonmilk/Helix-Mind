@@ -3,8 +3,8 @@
 
 use crate::proto::*;
 use crate::HelixMindServiceImpl;
-use helix_mind_core::l2_claim::{ClaimCard, ClaimEvent, ClaimPhase, EdgeCandidate, EvidenceKind, Expr, PremiseRef, UseClass};
-use helix_mind_core::graph::HonorStamp;
+use helix_mind_core::l2_claim::{ClaimCard, ClaimEvent, ClaimKind, ClaimPhase, EdgeCandidate, EvidenceKind, Expr, FormalStatement, ObservationProposal, PremiseRef, UseClass};
+use helix_mind_core::graph::{HonorStamp, Node, NodeContent};
 use tonic::{Request, Response, Status};
 
 fn phase_str(p: ClaimPhase) -> &'static str {
@@ -25,6 +25,93 @@ fn to_summary(c: ClaimCard) -> L2ClaimSummary {
     }
 }
 fn read_error(e: String) -> Status { Status::failed_precondition(format!("L2CLAIM_READ_FAILED: {e}")) }
+
+fn node_text(n: &Node) -> String {
+    match &n.content {
+        NodeContent::Text(s) => s.clone(),
+        other => serde_json::to_string(other).unwrap_or_default(),
+    }
+}
+fn proposal_session(text: &str) -> Option<String> {
+    let pos = text.find("Session: ")?;
+    let t = text[pos + 9..].split_whitespace().next()?.trim_end_matches('.');
+    t.starts_with("run-").then(|| t.to_string())
+}
+fn proposal_to_proto(p: &ObservationProposal) -> L2ObservationProposal {
+    L2ObservationProposal {
+        proposal_id: p.proposal_id.clone(), memory_node_id: p.memory_node_id.clone(),
+        source_session: p.source_session.clone().unwrap_or_default(),
+        speaker: p.speaker.clone().unwrap_or_default(),
+        observed_at: p.observed_at.clone().unwrap_or_default(), excerpt: p.excerpt.clone(),
+        name: p.name.clone(), gloss: p.gloss.clone(),
+        formal_json: p.formal.as_ref().and_then(|f| serde_json::to_string(f).ok()).unwrap_or_default(),
+        scope: p.scope.clone(), assumptions: p.assumptions.clone(), status: p.status.clone(),
+        created_at: p.created_at.clone(), proposer: p.proposer.clone(), claim_kind: p.claim_kind.as_str().into(),
+    }
+}
+
+/// Memory → pending observation proposal. This is deliberately not a claim:
+/// no signatures, no ClaimLedger event, never Citable or a derivation premise.
+pub async fn handle_propose_observation(
+    service: &HelixMindServiceImpl,
+    request: Request<L2ProposeObservationRequest>,
+) -> Result<Response<L2ProposeObservationResult>, Status> {
+    let req = request.into_inner();
+    if req.name.trim().is_empty() || req.gloss.trim().is_empty() || req.scope.is_empty() {
+        return Err(Status::invalid_argument("REQUIRED_FIELD_EMPTY: name/gloss/scope"));
+    }
+    let id = uuid::Uuid::parse_str(&req.memory_node_id)
+        .map_err(|e| Status::invalid_argument(format!("MEMORY_NODE_ID_INVALID: {e}")))?;
+    let nodes = service.storage.get_nodes_by_ids(&[id]).await.map_err(|e| Status::internal(e.to_string()))?;
+    let node = nodes.first().ok_or_else(|| Status::not_found("MEMORY_NODE_NOT_FOUND"))?;
+    if node.node_type == helix_mind_core::graph::NodeType::L0 || node.node_type == helix_mind_core::graph::NodeType::L2 {
+        return Err(Status::invalid_argument("MEMORY_NODE_MUST_BE_L1_OR_L3"));
+    }
+    let text = node_text(node);
+    let formal = if req.formal_json.trim().is_empty() { None } else {
+        Some(serde_json::from_str::<FormalStatement>(&req.formal_json)
+            .map_err(|e| Status::invalid_argument(format!("FORMAL_JSON_INVALID: {e}")))?)
+    };
+    let basis = format!("{}|{}|{}", id, req.name.trim(), req.formal_json.trim());
+    let digest = helix_mind_core::sha256_digest(basis.as_bytes());
+    let p = ObservationProposal {
+        proposal_id: format!("obs:{}", &digest[..16]), memory_node_id: id.to_string(),
+        source_session: node.abstract_provenance.as_deref()
+            .and_then(|x| x.strip_prefix("craft#"))
+            .and_then(|x| x.split_whitespace().next())
+            .filter(|x| x.starts_with("run-")).map(str::to_string)
+            .or_else(|| proposal_session(&text)),
+        speaker: if text.trim_start().starts_with("User said:") { Some("user".into()) }
+            else if node.abstract_provenance.as_deref().map(|x| x.starts_with("craft#")).unwrap_or(false) { Some("helix-craft".into()) }
+            else { None },
+        observed_at: Some(node.created_at.to_rfc3339()),
+        excerpt: text.chars().take(1000).collect(),
+        name: req.name.trim().to_string(), gloss: req.gloss.trim().to_string(),
+        claim_kind: ClaimKind::Observation, formal,
+        scope: req.scope, assumptions: req.assumptions, status: "pending".into(),
+        created_at: chrono::Utc::now().to_rfc3339(), proposer: req.proposer,
+    };
+    let created = {
+        let store = service.storage.claims.lock().await;
+        store.insert_proposal(&p).map_err(read_error)?
+    };
+    Ok(Response::new(L2ProposeObservationResult {
+        created, reason: if created { "PENDING_HUMAN_REVIEW".into() } else { "PROPOSAL_ALREADY_EXISTS".into() },
+        proposal: Some(proposal_to_proto(&p)),
+    }))
+}
+
+pub async fn handle_list_observation_proposals(
+    service: &HelixMindServiceImpl,
+    request: Request<L2ListObservationProposalsRequest>,
+) -> Result<Response<L2ListObservationProposalsResult>, Status> {
+    let req = request.into_inner();
+    let limit = if req.limit == 0 { 50 } else { req.limit as usize };
+    let status = if req.status.trim().is_empty() { None } else { Some(req.status.as_str()) };
+    let store = service.storage.claims.lock().await;
+    let rows = store.list_proposals(status, limit).map_err(read_error)?;
+    Ok(Response::new(L2ListObservationProposalsResult { proposals: rows.iter().map(proposal_to_proto).collect() }))
+}
 
 async fn load_ledger(service: &HelixMindServiceImpl) -> Result<helix_mind_core::l2_claim::ClaimLedger, Status> {
     let store = service.storage.claims.lock().await;
