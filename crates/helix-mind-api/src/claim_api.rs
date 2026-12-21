@@ -15,7 +15,8 @@ fn use_class_str(u: UseClass) -> &'static str {
 }
 fn to_summary(c: ClaimCard) -> L2ClaimSummary {
     L2ClaimSummary {
-        claim_id: c.claim_id, version: c.version, name: c.name, aliases: c.aliases, gloss: c.gloss,
+        claim_id: c.claim_id, version: c.version, name: c.name, aliases: c.aliases, language: c.language,
+        claim_kind: c.claim_kind.as_str().into(), gloss: c.gloss,
         formal_json: c.formal.and_then(|f| serde_json::to_string(&f).ok()).unwrap_or_default(),
         scope: c.scope, assumptions: c.assumptions, source_ids: c.sources,
         phase: phase_str(c.phase).into(), use_class: use_class_str(c.use_class).into(),

@@ -98,7 +98,7 @@ mod tests {
     use ed25519_dalek::{Signer, SigningKey};
     use helix_mind_core::graph::{ContributorRole, ContributorType, EvidenceType, HonorStamp};
     use helix_mind_core::l2_claim::{
-        ClaimPhase, ClaimVersion, EdgeCandidate, EvidenceKind, Expr, FormalStatement, SlotDef,
+        ClaimKind, ClaimPhase, ClaimVersion, EdgeCandidate, EvidenceKind, Expr, FormalStatement, SlotDef,
         SourceRecord, Statement,
     };
     use std::path::PathBuf;
@@ -119,7 +119,7 @@ mod tests {
         d
     }
     fn signed_claim(id: &str) -> ClaimVersion {
-        let mut c = ClaimVersion { claim_id: id.into(), version: 1, name: "test claim".into(), aliases: vec![],
+        let mut c = ClaimVersion { claim_id: id.into(), version: 1, name: "test claim".into(), aliases: vec![], language: "en".into(), claim_kind: ClaimKind::Law,
             gloss: "test".into(), formal: Some(FormalStatement { grammar_id: "algebra-v0".into(),
                 expression: Statement::Eq { lhs: Expr::var("Q"), rhs: Expr::var("Q") } }),
             scope: vec!["test".into()], assumptions: vec![], sources: vec![],

@@ -27,7 +27,7 @@
 - [x] `name`/`aliases` 加入 ClaimVersion；主行按渐进披露
 - [x] 缺必填 / 空字符串 / null 不得入账；无 claim_id/gloss 回退
 - [x] 测试：无名字、空 scope、无撤回条件、JSON 缺 name 都红
-- 后续增强：语言标签（zh/en）与 `claim_kind`（law/model/definition/observation/derived）
+- [x] 已补：语言标签（zh/en）与 `claim_kind`（law/model/definition/observation/derived）
 - 出口：`cargo test -p helix-mind-core l2_claim` 全绿（当前 12）
 
 ### P2 — 署名与 HONOR（core done）

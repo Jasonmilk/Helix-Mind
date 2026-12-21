@@ -55,6 +55,8 @@ claim_id           稳定身份，不随版本改
 version            >= 1，append-only 版本
 name               短名称（主显示名，必填，如「理想气体状态方程」）
 aliases            [别名 ...]（检索/显示用，可为空；如「理想气体定律」「PV=nRT」）
+language           必填（如 zh / en）
+claim_kind         必填枚举：law | model | definition | observation | derived
 gloss              一句话说明（可短；非事实源）
 formal             { grammar_id, expression } 机器可读 canonical 形式
 symbols            [symbol_id ...]（引用 SymbolDef）
@@ -101,7 +103,7 @@ supersedes         optional: 上一版本/被替代claim_id
 - `null` 只表示**可选字段确实无值**（如人类署名无 `l0_hash` 时为 null）；不是“必填项没给”的占位符。
 - 集合字段仍须显式存在：`aliases` 可为 `[]`（别名本来可能没有）；`assumptions` 可为 `[]` 但必须明确是“无假设”；`scope`、`slots` 至少各一个，不能用空集表示“通用”。
 - 搜索无匹配 ⇒ 返回空结果 / `null` 结果，不是一条“名为 null 的 claim”。
-- 当前 v0 强制：非空 `claim_id/name/gloss/scope/slots`、每 slot 有 id 和 requirement 且不重复、非空 `retraction_condition`、有效署名。
+- 当前 v0 强制：非空 `claim_id/name/language/gloss/scope/slots`、合法 `claim_kind`、每 slot 有 id 和 requirement 且不重复、非空 `retraction_condition`、有效署名。
 
 ### Verifier 签名的 Withdraw（P5）
 - `ClaimEvent::WithdrawSigned { edge_id, reason, verifier: HonorStamp }`；verifier role、L0/pubkey 目录同准入。

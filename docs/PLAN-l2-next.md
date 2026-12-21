@@ -10,10 +10,11 @@
 
 ## 三段计划（按顺序）
 
-### A. 形状补齐：`language` + `claim_kind`
-- ClaimVersion 新增必填 `language`（如 zh/en）与 `claim_kind`（law/model/definition/observation/derived）。
-- 必填门同步；旧缺省不再悄悄通过；测试：缺/非法 claim_kind、缺 language 红；现有 fixtures 带上。
-- 出口：`cargo test -p helix-mind-core l2_claim` 全绿；contract 文档更新。
+### A. 形状补齐：`language` + `claim_kind`（done）
+- [x] ClaimVersion 新增必填 `language`（如 zh/en）与 `claim_kind`（law/model/definition/observation/derived）。
+- [x] 必填门同步；缺 language 空串、缺/非法 claim_kind JSON 均拒；现有 fixtures 带上。
+- [x] L2ClaimSummary 增加 language / claim_kind。
+- 出口：`cargo test -p helix-mind-core l2_claim` + API/storage l2 tests 全绿；contract 文档更新。
 
 ### B. Cellrix 专用推导链 UI
 - 目标：`verify_derivation` 结果在 Cellrix 有一个真正名为 proof 的块（可折叠），不只是正文文字。

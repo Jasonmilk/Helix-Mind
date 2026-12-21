@@ -93,12 +93,19 @@ pub struct FormalStatement { pub grammar_id: String, pub expression: Statement }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SlotDef { pub slot_id: String, pub requirement: String }
 
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ClaimKind { Law, Model, Definition, Observation, Derived }
+impl ClaimKind { pub fn as_str(self) -> &'static str { match self { Self::Law => "law", Self::Model => "model", Self::Definition => "definition", Self::Observation => "observation", Self::Derived => "derived" } } }
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ClaimVersion {
     pub claim_id: String,
     pub version: u32,
     pub name: String,
     #[serde(default)] pub aliases: Vec<String>,
+    pub language: String,
+    pub claim_kind: ClaimKind,
     pub gloss: String,
     #[serde(default)] pub formal: Option<FormalStatement>,
     #[serde(default)] pub scope: Vec<String>,
@@ -118,6 +125,7 @@ impl ClaimVersion {
         if self.claim_id.trim().is_empty() { return Err("REQUIRED_FIELD_EMPTY: claim_id".into()); }
         if self.version == 0 { return Err("INVALID_VERSION: version must be >= 1".into()); }
         if self.name.trim().is_empty() { return Err("REQUIRED_FIELD_EMPTY: name".into()); }
+        if self.language.trim().is_empty() { return Err("REQUIRED_FIELD_EMPTY: language".into()); }
         if self.gloss.trim().is_empty() { return Err("REQUIRED_FIELD_EMPTY: gloss".into()); }
         if self.scope.is_empty() { return Err("REQUIRED_FIELD_EMPTY: scope".into()); }
         if self.slots.is_empty() { return Err("REQUIRED_FIELD_EMPTY: slots".into()); }
@@ -594,6 +602,8 @@ pub struct ClaimCard {
     pub version: u32,
     pub name: String,
     pub aliases: Vec<String>,
+    pub language: String,
+    pub claim_kind: ClaimKind,
     pub gloss: String,
     pub formal: Option<FormalStatement>,
     pub scope: Vec<String>,
@@ -611,7 +621,7 @@ pub struct ClaimCard {
 fn card_from_claim(cv: &ClaimVersion, pv: &PhaseView) -> ClaimCard {
     ClaimCard {
         claim_id: cv.claim_id.clone(), version: cv.version, name: cv.name.clone(), aliases: cv.aliases.clone(),
-        gloss: cv.gloss.clone(), formal: cv.formal.clone(), scope: cv.scope.clone(), assumptions: cv.assumptions.clone(), sources: cv.sources.clone(),
+        language: cv.language.clone(), claim_kind: cv.claim_kind, gloss: cv.gloss.clone(), formal: cv.formal.clone(), scope: cv.scope.clone(), assumptions: cv.assumptions.clone(), sources: cv.sources.clone(),
         phase: pv.phase, use_class: pv.use_class, supported: pv.supported_slots.len(), total: pv.total_slots,
         originators: cv.authors.iter().filter(|a| a.contributor_role == Some(ContributorRole::Originator)).map(|a| a.contributor_name.clone()).collect(),
         registrars: cv.authors.iter().filter(|a| a.contributor_role == Some(ContributorRole::Registrar)).map(|a| a.contributor_name.clone()).collect(),
@@ -866,7 +876,7 @@ mod tests {
     }
     fn test_ledger() -> ClaimLedger { ClaimLedger::with_directory(test_directory()) }
     fn claim(id: &str, formal: Option<FormalStatement>, scope: &[&str], slots: &[&str]) -> ClaimVersion {
-        let mut c = ClaimVersion { claim_id: id.into(), version: 1, name: id.into(), aliases: vec![], gloss: id.into(), formal,
+        let mut c = ClaimVersion { claim_id: id.into(), version: 1, name: id.into(), aliases: vec![], language: "zh".into(), claim_kind: ClaimKind::Law, gloss: id.into(), formal,
             scope: scope.iter().map(|s| s.to_string()).collect(), assumptions: vec![], sources: vec![], authors: vec![],
             slots: slots.iter().map(|s| slot(s)).collect(), retraction_condition: Some("when contradicted by a newer admitted claim".into()), supersedes: None };
         c.authors = vec![
@@ -939,6 +949,12 @@ mod tests {
     #[test]
     fn required_fields_are_rejected_not_null_or_fallback() {
         let mut l = test_ledger();
+        let mut c = c1(); c.language.clear();
+        assert_eq!(l.add_claim(c).unwrap_err(), "REQUIRED_FIELD_EMPTY: language");
+        let mut v = serde_json::to_value(c1()).unwrap(); v.as_object_mut().unwrap().remove("claim_kind");
+        assert!(serde_json::from_value::<ClaimVersion>(v).unwrap_err().to_string().contains("claim_kind"));
+        let mut v = serde_json::to_value(c1()).unwrap(); v["claim_kind"] = serde_json::json!("myth");
+        assert!(serde_json::from_value::<ClaimVersion>(v).is_err());
         let mut c = c1(); c.name = "   ".into();
         assert_eq!(l.add_claim(c).unwrap_err(), "REQUIRED_FIELD_EMPTY: name");
         let mut c = c1(); c.scope.clear();

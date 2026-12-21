@@ -37,7 +37,7 @@ fn signers() -> SignerDirectory {
     d
 }
 fn signed_claim() -> ClaimVersion {
-    let mut c = ClaimVersion { claim_id: "first_law".into(), version: 1, name: "热力学第一定律".into(),
+    let mut c = ClaimVersion { claim_id: "first_law".into(), version: 1, name: "热力学第一定律".into(), language: "zh".into(), claim_kind: ClaimKind::Law,
         aliases: vec!["闭系能量守恒".into()], gloss: "闭系能量守恒".into(),
         formal: Some(FormalStatement { grammar_id: "algebra-v0".into(),
             expression: Statement::Eq { lhs: Expr::var("Q"), rhs: Expr::var("Q") } }),
@@ -90,6 +90,7 @@ async fn list_and_get_only_citable_signed_claims() {
     let card = &list.claims[0];
     assert_eq!(card.name, "热力学第一定律");
     assert_eq!(card.use_class, "citable");
+    assert_eq!(card.language, "zh"); assert_eq!(card.claim_kind, "law");
     assert_eq!(card.phase, "crystal");
     assert_eq!(card.supported, 1); assert_eq!(card.total, 1);
     assert!(card.formal_json.contains("algebra-v0"));
@@ -108,7 +109,7 @@ async fn list_and_get_only_citable_signed_claims() {
 
 fn thermo_claim(id: &str, formal: FormalStatement, scope: &[&str]) -> ClaimVersion {
     let display = match id { "c1" => "热力学第一定律", "c3" => "准静态定压功", "target" => "定压热关系", _ => id };
-    let mut c = ClaimVersion { claim_id: id.into(), version: 1, name: display.into(), aliases: vec![],
+    let mut c = ClaimVersion { claim_id: id.into(), version: 1, name: display.into(), aliases: vec![], language: "zh".into(), claim_kind: ClaimKind::Law,
         gloss: id.into(), formal: Some(formal), scope: scope.iter().map(|s| s.to_string()).collect(),
         assumptions: vec![], sources: vec![], authors: vec![
             stamp("Jason", ContributorType::Human, ContributorRole::Originator, None, &hk()),
