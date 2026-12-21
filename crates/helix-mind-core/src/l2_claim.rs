@@ -460,6 +460,7 @@ pub struct EdgeCandidate {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ClaimEvent {
     Claim(ClaimVersion),
+    Symbol(SymbolDef),
     Source(SourceRecord),
     Edge(EdgeCandidate),
     Admit { edge_id: String, actor: String },
@@ -534,6 +535,7 @@ impl ClaimLedger {
         for e in events {
             match e {
                 ClaimEvent::Claim(c) => l.add_claim(c.clone())?,
+                ClaimEvent::Symbol(s) => l.add_symbol(s.clone()),
                 ClaimEvent::Source(s) => l.add_source(s.clone())?,
                 ClaimEvent::Edge(e) => l.add_edge(e.clone()),
                 ClaimEvent::Admit { edge_id, actor } => l.admit(edge_id, actor),
@@ -560,6 +562,7 @@ impl ClaimLedger {
         self.events.push(ClaimEvent::Claim(c)); Ok(())
     }
     pub fn add_source(&mut self, s: SourceRecord) -> Result<(), String> { s.validate_required()?; self.events.push(ClaimEvent::Source(s)); Ok(()) }
+    pub fn add_symbol(&mut self, s: SymbolDef) { self.events.push(ClaimEvent::Symbol(s)); }
     pub fn add_edge(&mut self, e: EdgeCandidate) { self.events.push(ClaimEvent::Edge(e)); }
     pub fn admit(&mut self, edge_id: &str, actor: &str) { self.events.push(ClaimEvent::Admit { edge_id: edge_id.to_string(), actor: actor.to_string() }); }
     pub fn withdraw(&mut self, edge_id: &str, reason: &str) { self.events.push(ClaimEvent::Withdraw { edge_id: edge_id.to_string(), reason: reason.to_string() }); }
@@ -653,6 +656,31 @@ impl ClaimLedger {
         if limit > 0 { out.truncate(limit); }
         Ok(out)
     }
+    /// Build the trustworthy symbol/dimension table from ledger SymbolDef events.
+    pub fn symbol_table(&self) -> Result<SymbolTable, String> {
+        let defs: Vec<SymbolDef> = self.events.iter().filter_map(|e| match e { ClaimEvent::Symbol(s) => Some(s.clone()), _ => None }).collect();
+        SymbolTable::new(defs)
+    }
+
+    /// Verify an algebraic derivation certificate. Read-only: premises must be
+    /// current Crystal claims with their referenced slots covered. Target may be any
+    /// current claim version; this never writes a derivation edge or phase.
+    pub fn verify_derivation(&self, premises: &[PremiseRef], target_claim_id: &str, target_slot_id: &str, certificate: &[Expr]) -> Result<Vec<usize>, String> {
+        let table = self.symbol_table()?;
+        let mut pcs: Vec<&ClaimVersion> = Vec::new();
+        for p in premises {
+            let pv = self.phase(&p.claim_id)?;
+            let cv = self.latest_claim(&p.claim_id).ok_or_else(|| format!("PREMISE_NOT_FOUND: {}", p.claim_id))?;
+            if pv.version != p.version { return Err(format!("STALE_PREMISE_VERSION: {}", p.claim_id)); }
+            if pv.phase != ClaimPhase::Crystal { return Err(format!("PREMISE_NOT_CRYSTAL: {}", p.claim_id)); }
+            if !pv.supported_slots.contains(&p.slot_id) { return Err(format!("PREMISE_SLOT_NOT_COVERED: {}@{}", p.claim_id, p.slot_id)); }
+            pcs.push(cv);
+        }
+        let target = self.latest_claim(target_claim_id).ok_or_else(|| format!("TARGET_NOT_FOUND: {target_claim_id}"))?;
+        if !target.slots.iter().any(|s| s.slot_id == target_slot_id) { return Err("TARGET_SLOT_NOT_FOUND".into()); }
+        check_derivation(&pcs, target, certificate, &table)
+    }
+
     pub fn claim_card(&self, claim_id: &str) -> Result<ClaimCard, String> {
         let pv = self.phase(claim_id)?;
         let cv = self.latest_claim(claim_id).ok_or("CLAIM_NOT_FOUND")?;
@@ -840,6 +868,30 @@ mod tests {
         l.add_claim(sign_claim(v2)).unwrap();
         assert_eq!(l.latest_claim("c1").unwrap().version, 2);
     }
+    #[test]
+    fn ledger_verify_derivation_requires_crystal_premises_and_green_certificate() {
+        let mut l = test_ledger();
+        for d in symbols().defs.values() { l.add_symbol(d.clone()); }
+        let (a, b, t) = (c1(), c3(), target());
+        for c in [&a, &b, &t] { l.add_claim(c.clone()).unwrap(); }
+        for (c, sid) in [(&a, "sa"), (&b, "sb")] {
+            l.add_source(source(sid)).unwrap();
+            let eid = format!("e-{}", c.claim_id);
+            l.add_edge(src_edge(&eid, c, "s1", sid)); l.admit(&eid, "verifier");
+        }
+        let prem = vec![
+            PremiseRef { claim_id: "c1".into(), version: 1, slot_id: "s1".into() },
+            PremiseRef { claim_id: "c3".into(), version: 1, slot_id: "s1".into() },
+        ];
+        let cert = vec![Expr::num(-1), Expr::num(1)];
+        assert_eq!(l.verify_derivation(&prem, "target", "s1", &cert).unwrap(), vec![0, 1]);
+        let mut not_ready = test_ledger();
+        for d in symbols().defs.values() { not_ready.add_symbol(d.clone()); }
+        not_ready.add_claim(a.clone()).unwrap(); not_ready.add_claim(t.clone()).unwrap();
+        assert_eq!(not_ready.verify_derivation(&prem, "target", "s1", &cert).unwrap_err(), "PREMISE_NOT_CRYSTAL: c1");
+        assert_eq!(l.verify_derivation(&prem, "target", "nope", &cert).unwrap_err(), "TARGET_SLOT_NOT_FOUND");
+    }
+
     #[test]
     fn search_cards_default_only_citable_and_finds_name_alias_formula() {
         let mut l = test_ledger();

@@ -3,7 +3,7 @@
 
 use crate::proto::*;
 use crate::HelixMindServiceImpl;
-use helix_mind_core::l2_claim::{ClaimCard, ClaimPhase, UseClass};
+use helix_mind_core::l2_claim::{ClaimCard, ClaimPhase, Expr, PremiseRef, UseClass};
 use tonic::{Request, Response, Status};
 
 fn phase_str(p: ClaimPhase) -> &'static str {
@@ -53,4 +53,38 @@ pub async fn handle_get(
     }
     let card = ledger.claim_card(&req.claim_id).map_err(read_error)?;
     Ok(Response::new(L2ClaimGetResult { found: true, claim: Some(to_summary(card)) }))
+}
+
+
+/// P5: verify a caller-supplied derivation certificate. This is read-only: it
+/// never creates an edge or writes phase. A green result is a candidate only.
+pub async fn handle_verify_derivation(
+    service: &HelixMindServiceImpl,
+    request: Request<L2VerifyDerivationRequest>,
+) -> Result<Response<L2VerifyDerivationResult>, Status> {
+    let req = request.into_inner();
+    let certificate: Vec<Expr> = serde_json::from_str(&req.certificate_json)
+        .map_err(|e| Status::invalid_argument(format!("CERTIFICATE_JSON_INVALID: {e}")))?;
+    let ledger = load_ledger(service).await?;
+    let premises: Vec<PremiseRef> = req.premises.iter().map(|p| PremiseRef {
+        claim_id: p.claim_id.clone(), version: p.version, slot_id: p.slot_id.clone(),
+    }).collect();
+    let target_version = ledger.get_claim(&req.target_claim_id).map(|c| c.version).unwrap_or(0);
+    match ledger.verify_derivation(&premises, &req.target_claim_id, &req.target_slot_id, &certificate) {
+        Ok(used) => {
+            let used_premises = used.iter().filter_map(|i| req.premises.get(*i).cloned()).collect();
+            let derivation = serde_json::json!({
+                "target_claim_id": req.target_claim_id, "target_slot_id": req.target_slot_id,
+                "target_version": target_version, "certificate": certificate,
+                "used_premise_indices": used, "admitted": false
+            }).to_string();
+            Ok(Response::new(L2VerifyDerivationResult { verdict: "green".into(), reason: String::new(),
+                used_premise_indices: used.iter().map(|i| *i as u32).collect(), used_premises,
+                target_claim_id: req.target_claim_id, target_slot_id: req.target_slot_id,
+                target_version, derivation_json: derivation, admitted: false }))
+        }
+        Err(reason) => Ok(Response::new(L2VerifyDerivationResult { verdict: "red".into(), reason,
+            used_premise_indices: vec![], used_premises: vec![], target_claim_id: req.target_claim_id,
+            target_slot_id: req.target_slot_id, target_version, derivation_json: String::new(), admitted: false })),
+    }
 }

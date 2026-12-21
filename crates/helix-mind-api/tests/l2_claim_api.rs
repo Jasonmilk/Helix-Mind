@@ -1,6 +1,6 @@
 //! P4 read-only L2 claim API integration: persisted signed claim → RPC list/get.
 
-use helix_mind_api::proto::{L2ClaimGetRequest, L2ClaimListRequest};
+use helix_mind_api::proto::{L2ClaimGetRequest, L2ClaimListRequest, L2DerivationPremise, L2VerifyDerivationRequest};
 use helix_mind_api::{claim_api, server::claim_signers_path, HelixMindServiceImpl};
 use helix_mind_core::config::Config;
 use helix_mind_core::graph::{ContributorRole, ContributorType, EvidenceType, HonorStamp};
@@ -104,4 +104,63 @@ async fn list_and_get_only_citable_signed_claims() {
     assert!(!miss.found); assert!(miss.claim.is_none());
     let _ = std::fs::remove_file(&db);
     let _ = std::fs::remove_file(claim_signers_path(&db.to_string_lossy()));
+}
+
+fn thermo_claim(id: &str, formal: FormalStatement, scope: &[&str]) -> ClaimVersion {
+    let mut c = ClaimVersion { claim_id: id.into(), version: 1, name: format!("claim {id}"), aliases: vec![],
+        gloss: id.into(), formal: Some(formal), scope: scope.iter().map(|s| s.to_string()).collect(),
+        assumptions: vec![], sources: vec![], authors: vec![
+            stamp("Jason", ContributorType::Human, ContributorRole::Originator, None, &hk()),
+            stamp("Helix 7th Dash", ContributorType::Helix, ContributorRole::Registrar, Some("l0:test-dash"), &xk()),
+        ], slots: vec![SlotDef { slot_id: "s1".into(), requirement: "source".into() }],
+        retraction_condition: Some("when contradicted".into()), supersedes: None };
+    sign(c)
+}
+
+#[tokio::test]
+async fn verify_derivation_rpc_green_is_candidate_only() {
+    let db = std::env::temp_dir().join(format!("helix_claim_verify_{}.db", uuid::Uuid::new_v4()));
+    let svc = build_service(&db, signers()).await;
+    let mut l = ClaimLedger::with_directory(signers());
+    for d in [
+        SymbolDef { symbol: "dU".into(), aliases: vec![], meaning: "".into(), dimension: [1,2,-2,0,0,0], unit: "J".into() },
+        SymbolDef { symbol: "Q".into(), aliases: vec![], meaning: "".into(), dimension: [1,2,-2,0,0,0], unit: "J".into() },
+        SymbolDef { symbol: "W".into(), aliases: vec![], meaning: "".into(), dimension: [1,2,-2,0,0,0], unit: "J".into() },
+        SymbolDef { symbol: "P".into(), aliases: vec!["p".into()], meaning: "".into(), dimension: [1,-1,-2,0,0,0], unit: "Pa".into() },
+        SymbolDef { symbol: "V1".into(), aliases: vec!["v1".into()], meaning: "".into(), dimension: [0,3,0,0,0,0], unit: "m3".into() },
+        SymbolDef { symbol: "V2".into(), aliases: vec!["v2".into()], meaning: "".into(), dimension: [0,3,0,0,0,0], unit: "m3".into() },
+    ] { l.add_symbol(d); }
+    let c1 = thermo_claim("c1", FormalStatement { grammar_id: "algebra-v0".into(), expression: Statement::Eq {
+        lhs: Expr::var("dU"), rhs: Expr::add(vec![Expr::var("Q"), Expr::neg(Expr::var("W"))]) } }, &["closed_system","thermo"]);
+    let c3 = thermo_claim("c3", FormalStatement { grammar_id: "algebra-v0".into(), expression: Statement::Eq {
+        lhs: Expr::var("W"), rhs: Expr::mul(vec![Expr::var("P"), Expr::add(vec![Expr::var("V2"), Expr::neg(Expr::var("V1"))])]) } }, &["quasi_static","constant_pressure","thermo"]);
+    let target = thermo_claim("target", FormalStatement { grammar_id: "algebra-v0".into(), expression: Statement::Eq {
+        lhs: Expr::var("Q"), rhs: Expr::add(vec![Expr::var("dU"), Expr::mul(vec![Expr::var("p"), Expr::add(vec![Expr::var("v2"), Expr::neg(Expr::var("v1"))])])]) } }, &["thermo"]);
+    for c in [&c1,&c3,&target] { l.add_claim(c.clone()).unwrap(); }
+    for (c,sid) in [(&c1,"sa"),(&c3,"sb")] {
+        l.add_source(SourceRecord { source_id: sid.into(), url: "https://example.invalid/s".into(), permanent_ref: Some("oldid:1".into()),
+            fetched_at: "2026-12-21T00:00:00Z".into(), content_hash: "sha256:test".into(), excerpt: "x".into(), source_class: "primary".into(), license: None }).unwrap();
+        let eid = format!("e-{}", c.claim_id);
+        l.add_edge(EdgeCandidate { edge_id: eid.clone(), target_claim_id: c.claim_id.clone(), target_version: 1, target_slot_id: "s1".into(),
+            kind: EvidenceKind::Source, source_ref: sid.into(), premises: vec![] }); l.admit(&eid, "verifier");
+    }
+    { let mut store = svc.storage.claims.lock().await; for e in l.events() { store.append(e).unwrap(); } }
+    let cert = serde_json::to_string(&vec![Expr::num(-1), Expr::num(1)]).unwrap();
+    let r = claim_api::handle_verify_derivation(&svc, Request::new(L2VerifyDerivationRequest {
+        premises: vec![L2DerivationPremise { claim_id: "c1".into(), version: 1, slot_id: "s1".into() },
+                       L2DerivationPremise { claim_id: "c3".into(), version: 1, slot_id: "s1".into() }],
+        target_claim_id: "target".into(), target_slot_id: "s1".into(), certificate_json: cert,
+    })).await.unwrap().into_inner();
+    assert_eq!(r.verdict, "green", "reason={}", r.reason);
+    assert_eq!(r.used_premise_indices, vec![0,1]); assert!(!r.admitted);
+    assert_eq!(r.target_version, 1);
+    // Wrong certificate is red, not an admission.
+    let bad = serde_json::to_string(&vec![Expr::num(1), Expr::num(1)]).unwrap();
+    let red = claim_api::handle_verify_derivation(&svc, Request::new(L2VerifyDerivationRequest {
+        premises: vec![L2DerivationPremise { claim_id: "c1".into(), version: 1, slot_id: "s1".into() },
+                       L2DerivationPremise { claim_id: "c3".into(), version: 1, slot_id: "s1".into() }],
+        target_claim_id: "target".into(), target_slot_id: "s1".into(), certificate_json: bad,
+    })).await.unwrap().into_inner();
+    assert_eq!(red.verdict, "red"); assert_eq!(red.reason, "NO_DERIVATION"); assert!(!red.admitted);
+    let _ = std::fs::remove_file(&db); let _ = std::fs::remove_file(claim_signers_path(&db.to_string_lossy()));
 }

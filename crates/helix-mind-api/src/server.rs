@@ -214,4 +214,7 @@ impl crate::proto::helix_mind_server::HelixMind for HelixMindServiceImpl {
     async fn l2_claim_get(&self, request: Request<L2ClaimGetRequest>) -> Result<Response<L2ClaimGetResult>, Status> {
         super::claim_api::handle_get(self, request).await
     }
+    async fn l2_verify_derivation(&self, request: Request<L2VerifyDerivationRequest>) -> Result<Response<L2VerifyDerivationResult>, Status> {
+        super::claim_api::handle_verify_derivation(self, request).await
+    }
 }

@@ -103,6 +103,13 @@ supersedes         optional: 上一版本/被替代claim_id
 - 搜索无匹配 ⇒ 返回空结果 / `null` 结果，不是一条“名为 null 的 claim”。
 - 当前 v0 强制：非空 `claim_id/name/gloss/scope/slots`、每 slot 有 id 和 requirement 且不重复、非空 `retraction_condition`、有效署名。
 
+### 推导验证 v0（P5 core）
+
+- ledger 事件增 `Symbol(SymbolDef)`；`symbol_table()` 从事件重建；符号/量纲是唯一来源，不在请求里临时猜。
+- RPC `L2VerifyDerivation`：输入 premises（claim_id/version/slot_id）、target_claim_id/target_slot_id、certificate_json。输出 `verdict=green|red`、`reason`、`used_premise_indices`、`used_premises`、`target_version`、`derivation_json`、`admitted=false`。
+- 前提必须：当前版本一致、phase=Crystal、所引 slot covered；target 当前版本存在且 slot 存在；证书校验 `Σ q_i p_i = f`，保持 scope/量纲/别名语义。
+- **只读**：不写 edge、不写相态；green 只是候选。错误 reason 具名（PREMISE_NOT_CRYSTAL / STALE_PREMISE_VERSION / TARGET_SLOT_NOT_FOUND / NO_DERIVATION 等）。
+
 ### 只读 gRPC v0（P4b）
 
 - `HelixMind` 新增只读 `L2ClaimList(L2ClaimListRequest) → L2ClaimListResult`、`L2ClaimGet(L2ClaimGetRequest) → L2ClaimGetResult`。
