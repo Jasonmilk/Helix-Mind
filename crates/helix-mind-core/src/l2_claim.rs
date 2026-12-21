@@ -439,10 +439,10 @@ pub enum ClaimEvent {
     Withdraw { edge_id: String, reason: String },
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ClaimPhase { Liquid, Crystal }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum UseClass { Candidate, AssumptionOnly, Citable }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -454,6 +454,43 @@ pub struct PhaseView {
     pub phase: ClaimPhase,
     pub use_class: UseClass,
     pub unformalized: bool,
+}
+
+/// Read-only projection for search/list/context injection (progressive disclosure).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ClaimCard {
+    pub claim_id: String,
+    pub version: u32,
+    pub name: String,
+    pub aliases: Vec<String>,
+    pub gloss: String,
+    pub formal: Option<FormalStatement>,
+    pub scope: Vec<String>,
+    pub assumptions: Vec<String>,
+    pub phase: ClaimPhase,
+    pub use_class: UseClass,
+    pub supported: usize,
+    pub total: usize,
+    pub originators: Vec<String>,
+    pub registrars: Vec<String>,
+    pub content_cid: String,
+}
+
+fn card_from_claim(cv: &ClaimVersion, pv: &PhaseView) -> ClaimCard {
+    ClaimCard {
+        claim_id: cv.claim_id.clone(), version: cv.version, name: cv.name.clone(), aliases: cv.aliases.clone(),
+        gloss: cv.gloss.clone(), formal: cv.formal.clone(), scope: cv.scope.clone(), assumptions: cv.assumptions.clone(),
+        phase: pv.phase, use_class: pv.use_class, supported: pv.supported_slots.len(), total: pv.total_slots,
+        originators: cv.authors.iter().filter(|a| a.contributor_role == Some(ContributorRole::Originator)).map(|a| a.contributor_name.clone()).collect(),
+        registrars: cv.authors.iter().filter(|a| a.contributor_role == Some(ContributorRole::Registrar)).map(|a| a.contributor_name.clone()).collect(),
+        content_cid: cv.content_cid().unwrap_or_default(),
+    }
+}
+fn searchable_text(cv: &ClaimVersion) -> String {
+    let mut s = format!("{} {} {}", cv.name, cv.gloss, cv.aliases.join(" "));
+    for sc in &cv.scope { s.push(' '); s.push_str(sc); }
+    if let Some(f) = &cv.formal { if let Ok(j) = serde_json::to_string(f) { s.push(' '); s.push_str(&j); } }
+    s.to_lowercase()
 }
 
 #[derive(Clone, Debug, Default)]
@@ -562,6 +599,36 @@ impl ClaimLedger {
         let mut cache = BTreeMap::new();
         let mut visiting = BTreeSet::new();
         self.phase_inner(claim_id, &mut cache, &mut visiting)
+    }
+
+    /// Latest claim version by id, for read helpers. Never expose a stored phase.
+    pub fn get_claim(&self, claim_id: &str) -> Option<&ClaimVersion> { self.latest_claim(claim_id) }
+    pub fn claim_ids(&self) -> Vec<String> {
+        let mut ids = BTreeSet::new();
+        for e in &self.events { if let ClaimEvent::Claim(c) = e { ids.insert(c.claim_id.clone()); } }
+        ids.into_iter().collect()
+    }
+
+    /// Progressive-disclosure search over name/aliases/gloss/scope/formula tokens.
+    /// By default only Citable cards are returned; candidates/colloids require
+    /// `include_non_citable=true`. Returns `[]` on no match, never a synthetic claim.
+    pub fn search_cards(&self, query: &str, include_non_citable: bool, limit: usize) -> Result<Vec<ClaimCard>, String> {
+        let q = query.trim().to_lowercase();
+        let mut out = Vec::new();
+        for id in self.claim_ids() {
+            let pv = self.phase(&id)?;
+            if !include_non_citable && pv.use_class != UseClass::Citable { continue; }
+            let cv = self.latest_claim(&id).ok_or("CLAIM_NOT_FOUND")?;
+            if !q.is_empty() && !searchable_text(cv).contains(&q) { continue; }
+            out.push(card_from_claim(cv, &pv));
+        }
+        if limit > 0 { out.truncate(limit); }
+        Ok(out)
+    }
+    pub fn claim_card(&self, claim_id: &str) -> Result<ClaimCard, String> {
+        let pv = self.phase(claim_id)?;
+        let cv = self.latest_claim(claim_id).ok_or("CLAIM_NOT_FOUND")?;
+        Ok(card_from_claim(cv, &pv))
     }
 }
 
@@ -744,6 +811,22 @@ mod tests {
         assert_eq!(l.add_claim(sign_claim(dropped)).unwrap_err(), "SUPERSEDED_AUTHOR_REMOVED: Another Contributor");
         l.add_claim(sign_claim(v2)).unwrap();
         assert_eq!(l.latest_claim("c1").unwrap().version, 2);
+    }
+    #[test]
+    fn search_cards_default_only_citable_and_finds_name_alias_formula() {
+        let mut l = test_ledger();
+        let mut c = c1(); c.name = "热力学第一定律".into(); c.aliases = vec!["闭系能量守恒".into(), "第一定律".into()];
+        let c = sign_claim(c); l.add_claim(c.clone()).unwrap();
+        l.add_source(source("s")).unwrap(); l.add_edge(src_edge("e", &c, "s1", "s")); l.admit("e", "verifier");
+        let by_name = l.search_cards("热力学", false, 10).unwrap();
+        assert_eq!(by_name.len(), 1); assert_eq!(by_name[0].name, "热力学第一定律");
+        assert_eq!(by_name[0].use_class, UseClass::Citable);
+        assert_eq!(l.search_cards("闭系能量守恒", false, 10).unwrap().len(), 1);
+        assert_eq!(l.search_cards("dU", false, 10).unwrap().len(), 1); // formula token
+        assert!(l.search_cards("no-such-claim", false, 10).unwrap().is_empty());
+        let mut l2 = test_ledger(); let pending = c1(); l2.add_claim(pending).unwrap();
+        assert!(l2.search_cards("c1", false, 10).unwrap().is_empty());
+        assert_eq!(l2.search_cards("c1", true, 10).unwrap().len(), 1);
     }
     #[test]
     fn unformalized_is_not_citable() {

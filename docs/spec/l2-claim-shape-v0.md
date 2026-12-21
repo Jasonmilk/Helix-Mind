@@ -103,6 +103,12 @@ supersedes         optional: 上一版本/被替代claim_id
 - 搜索无匹配 ⇒ 返回空结果 / `null` 结果，不是一条“名为 null 的 claim”。
 - 当前 v0 强制：非空 `claim_id/name/gloss/scope/slots`、每 slot 有 id 和 requirement 且不重复、非空 `retraction_condition`、有效署名。
 
+### 只读投影 v0（P4a）
+
+- `ClaimCard` 不是新事实源：`claim_id/version/name/aliases/gloss/formal/scope/assumptions/phase/use_class/supported/total/originators/registrars/content_cid`，全部由 ledger 折叠。
+- `ClaimLedger::search_cards(query, include_non_citable, limit)`：查 name、aliases、gloss、scope、formal token；默认仅 `Citable`；候选/胶体需显式开启；无命中返回空列表。
+- `claim_card(claim_id)` 返回该 card；`get_claim(claim_id)` 只给最新 ClaimVersion 只读引用，不暴露可写 phase。
+
 ### 持久化 v0（P3）
 
 - 事件表 `claim_events(seq INTEGER PK, prev_hash TEXT, event_hash TEXT, event_json TEXT)`；表里没有 phase / supported / concentration 列。
