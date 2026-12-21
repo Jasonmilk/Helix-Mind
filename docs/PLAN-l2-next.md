@@ -22,10 +22,11 @@
 - [x] `Block::Proof` 不进入 `Blocks::text()`；新增 Blocks 单测；`cellrix-ui --lib` 239 passed。
 - 出口：Cellrix UI 专用 Proof 块完成；Anaphase 仍默认 `admitted=false`，无自动准入。
 
-### C. 真实全链路验收
-- 在可用的真实设置下跑：wiki SourceRecord → 签名 claim → 对话中出现 → verify_derivation → 签名准入（如人工）。
-- 若没有真实 LLM 凭据：明确写“未跑真实模型”，只做确定性的 mock/手工链路，不冒充。
-- 出口：一条可复核的验收记录；用户验收后再考虑 v2。
+### C. 真实全链路验收（未执行；待隔离环境）
+- 2026-12-21：环境有 `~/.helix/anaphase-live.toml` 的真实 endpoint/key，也跑着 Mind/Anaphase/Cellrix live 进程；
+  但 live Mind 进程启动于 17:36，早于 23:28 的新二进制（无新 L2 RPC）。**未杀 live 进程、未重启 Cellrix 会话、未拿 live key 做测试调用。**
+- 还没有隔离端口 + 临时 DB + 可控会话的 real-LLM 全链路；本轮没有发真实模型请求。
+- 出口：一条可复核的真实验收记录；在此之前不把 mock/静态预览说成真实全链路。
 
 ## 红线
 
