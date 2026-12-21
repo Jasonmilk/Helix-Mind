@@ -114,7 +114,7 @@ supersedes         optional: 上一版本/被替代claim_id
 ### 推导验证 v0（P5 core）
 
 - ledger 事件增 `Symbol(SymbolDef)`；`symbol_table()` 从事件重建；符号/量纲是唯一来源，不在请求里临时猜。
-- RPC `L2VerifyDerivation`：输入 premises（claim_id/version/slot_id）、target_claim_id/target_slot_id、certificate_json。输出 `verdict=green|red`、`reason`、`used_premise_indices`、`used_premises`、`target_version`、`derivation_json`、`admitted=false`。
+- RPC `L2VerifyDerivation`：输入 premises（claim_id/version/slot_id）、target_claim_id/target_slot_id、certificate_json。输出 `verdict=green|red`、`reason`、`used_premise_indices`、`used_premises`、`target_version`、`derivation_json`、`admitted=false`、**`proof_chain`**（人读链文本：来源名称/公式/系数/target）。GUI 静态验收预览：`docs/ui/l2-proof-chain.html`（预览，不是 Cellrix 集成）。
 - 前提必须：当前版本一致、phase=Crystal、所引 slot covered；target 当前版本存在且 slot 存在；证书校验 `Σ q_i p_i = f`，保持 scope/量纲/别名语义。
 - **只读**：不写 edge、不写相态；green 只是候选。错误 reason 具名（PREMISE_NOT_CRYSTAL / STALE_PREMISE_VERSION / TARGET_SLOT_NOT_FOUND / NO_DERIVATION 等）。
 

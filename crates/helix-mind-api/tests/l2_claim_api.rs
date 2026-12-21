@@ -107,7 +107,8 @@ async fn list_and_get_only_citable_signed_claims() {
 }
 
 fn thermo_claim(id: &str, formal: FormalStatement, scope: &[&str]) -> ClaimVersion {
-    let mut c = ClaimVersion { claim_id: id.into(), version: 1, name: format!("claim {id}"), aliases: vec![],
+    let display = match id { "c1" => "热力学第一定律", "c3" => "准静态定压功", "target" => "定压热关系", _ => id };
+    let mut c = ClaimVersion { claim_id: id.into(), version: 1, name: display.into(), aliases: vec![],
         gloss: id.into(), formal: Some(formal), scope: scope.iter().map(|s| s.to_string()).collect(),
         assumptions: vec![], sources: vec![], authors: vec![
             stamp("Jason", ContributorType::Human, ContributorRole::Originator, None, &hk()),
@@ -154,6 +155,8 @@ async fn verify_derivation_rpc_green_is_candidate_only() {
     assert_eq!(r.verdict, "green", "reason={}", r.reason);
     assert_eq!(r.used_premise_indices, vec![0,1]); assert!(!r.admitted);
     assert_eq!(r.target_version, 1);
+    assert!(r.proof_chain.contains("热力学第一定律") && r.proof_chain.contains("准静态定压功") && r.proof_chain.contains("定压热关系"), "chain={}", r.proof_chain);
+    assert!(r.proof_chain.contains("× -1") && r.proof_chain.contains("× 1"), "chain={}", r.proof_chain);
     // Wrong certificate is red, not an admission.
     let bad = serde_json::to_string(&vec![Expr::num(1), Expr::num(1)]).unwrap();
     let red = claim_api::handle_verify_derivation(&svc, Request::new(L2VerifyDerivationRequest {

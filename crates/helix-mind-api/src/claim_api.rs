@@ -56,6 +56,24 @@ pub async fn handle_get(
 }
 
 
+fn proof_chain_text(ledger: &helix_mind_core::l2_claim::ClaimLedger, req: &L2VerifyDerivationRequest,
+                    used: &[usize], certificate: &[Expr]) -> String {
+    let mut out = String::new();
+    for (n, i) in used.iter().enumerate() {
+        let p = &req.premises[*i];
+        let cv = ledger.get_claim(&p.claim_id);
+        let name = cv.map(|c| c.name.clone()).unwrap_or_else(|| p.claim_id.clone());
+        let formula = cv.and_then(|c| c.formal.as_ref()).map(|f| format!("{}", f.expression)).unwrap_or_default();
+        let q = certificate.get(*i).map(|e| format!("{e}")).unwrap_or_default();
+        out.push_str(&format!("{}. {} [{}@v{} / {}]  {}   × {}\n", n + 1, name, p.claim_id, p.version, p.slot_id, formula, q));
+    }
+    if let Some(t) = ledger.get_claim(&req.target_claim_id) {
+        let f = t.formal.as_ref().map(|x| format!("{}", x.expression)).unwrap_or_default();
+        out.push_str(&format!("⇒ {} [{}@v{} / {}]  {}\n", t.name, t.claim_id, t.version, req.target_slot_id, f));
+    }
+    out
+}
+
 /// P5: verify a caller-supplied derivation certificate. This is read-only: it
 /// never creates an edge or writes phase. A green result is a candidate only.
 pub async fn handle_verify_derivation(
@@ -78,12 +96,13 @@ pub async fn handle_verify_derivation(
                 "target_version": target_version, "certificate": certificate,
                 "used_premise_indices": used, "admitted": false
             }).to_string();
+            let chain = proof_chain_text(&ledger, &req, &used, &certificate);
             Ok(Response::new(L2VerifyDerivationResult { verdict: "green".into(), reason: String::new(),
                 used_premise_indices: used.iter().map(|i| *i as u32).collect(), used_premises,
                 target_claim_id: req.target_claim_id, target_slot_id: req.target_slot_id,
-                target_version, derivation_json: derivation, admitted: false }))
+                target_version, derivation_json: derivation, admitted: false, proof_chain: chain }))
         }
-        Err(reason) => Ok(Response::new(L2VerifyDerivationResult { verdict: "red".into(), reason,
+        Err(reason) => Ok(Response::new(L2VerifyDerivationResult { verdict: "red".into(), proof_chain: format!("RED: {reason}"), reason,
             used_premise_indices: vec![], used_premises: vec![], target_claim_id: req.target_claim_id,
             target_slot_id: req.target_slot_id, target_version, derivation_json: String::new(), admitted: false })),
     }

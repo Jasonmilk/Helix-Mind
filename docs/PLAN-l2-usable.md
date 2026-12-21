@@ -58,7 +58,8 @@
 - [x] 符号表存入 ledger（Symbol events）；证书校验读同一符号表
 - [x] Anaphase `verify_derivation` builtin（read-only；green → admitted=false；未写 edge/phase）
 - [x] verifier 签名的 Admission 后计入 slot（core admit_signed；RPC 尚未）
-- [ ] Cellrix/Anaphase 主卡：展开证明链；UI 验收
+- [x] `proof_chain` 人读链文本 + 静态渐进披露验收预览 `docs/ui/l2-proof-chain.html`
+- [ ] Cellrix/Anaphase 主卡集成（预览不是产品 UI）
 - 出口：C1+C3→Q=ΔU+PΔV 判绿；撤回 C3 后 target 掉级且不可引用
 
 ### P6 — 端到端验收

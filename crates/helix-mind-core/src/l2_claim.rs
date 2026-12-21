@@ -71,6 +71,22 @@ impl Expr {
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Statement { Eq { lhs: Expr, rhs: Expr } }
 
+impl fmt::Display for Expr {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Expr::Num { value } => write!(f, "{value}"),
+            Expr::Var { name } => write!(f, "{name}"),
+            Expr::Add { args } => { write!(f, "(")?; for (i,a) in args.iter().enumerate() { if i>0 { write!(f, " + ")?; } write!(f, "{a}")?; } write!(f, ")") }
+            Expr::Mul { args } => { write!(f, "(")?; for (i,a) in args.iter().enumerate() { if i>0 { write!(f, " * ")?; } write!(f, "{a}")?; } write!(f, ")") }
+            Expr::Pow { base, exp } => write!(f, "({base})^{exp}"),
+            Expr::Neg { arg } => write!(f, "-{arg}"),
+        }
+    }
+}
+impl fmt::Display for Statement {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { let Statement::Eq { lhs, rhs } = self; write!(f, "{lhs} = {rhs}") }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FormalStatement { pub grammar_id: String, pub expression: Statement }
 

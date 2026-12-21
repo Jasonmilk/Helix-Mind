@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L2 推导链 · 验收预览</title>
+<style>
+  :root { color-scheme: dark; --bg:#0d1117; --panel:#151b24; --line:#2b3442; --text:#e6edf3; --muted:#8b949e; --green:#3fb950; --amber:#d29922; --blue:#58a6ff; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.6 ui-sans-serif,system-ui,-apple-system,"PingFang SC",sans-serif; }
+  main { max-width:920px; margin:0 auto; padding:36px 24px 72px; }
+  h1 { font-size:24px; margin:0 0 6px; } .sub { color:var(--muted); margin:0 0 26px; }
+  .banner { border:1px solid var(--green); border-radius:10px; padding:14px 18px; background:#0f2a1b; display:flex; gap:14px; align-items:baseline; margin-bottom:22px; }
+  .banner b { color:var(--green); font-size:18px; } .banner small { color:var(--muted); }
+  .grid { display:grid; gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px 18px; }
+  .card.target { border-color:#2e6b48; }
+  .eyebrow { color:var(--muted); font-size:12px; letter-spacing:.04em; text-transform:uppercase; margin-bottom:4px; }
+  .name { font-size:18px; font-weight:650; } .alias { color:var(--muted); }
+  .formula { font:16px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; margin:12px 0; color:#d2e7ff; white-space:pre-wrap; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .chip { border:1px solid var(--line); border-radius:999px; padding:3px 10px; font-size:12px; color:var(--muted); }
+  .chip.ok { color:var(--green); border-color:#2e6b48; }
+  .coef { color:var(--amber); font:14px ui-monospace,monospace; }
+  .arrow { color:var(--green); font-size:22px; text-align:center; line-height:1.1; }
+  details { margin-top:12px; border-top:1px dashed var(--line); padding-top:10px; color:var(--muted); }
+  summary { cursor:pointer; color:var(--blue); }
+  table { border-collapse:collapse; width:100%; margin-top:8px; font-size:13px; }
+  td,th { text-align:left; border-bottom:1px solid var(--line); padding:5px 8px; vertical-align:top; }
+  code { color:#d2e7ff; }
+  .foot { color:var(--muted); font-size:12px; margin-top:28px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>L2 推导链 · 验收预览</h1>
+  <p class="sub">C1 + C3 ⇒ Q = ΔU + P(V₂ − V₁) · 来自 <code>verify_derivation</code> 的实际返回</p>
+
+  <div class="banner">
+    <b>GREEN</b>
+    <span>证书通过 · 范围与量纲通过</span>
+    <small>仍是候选：<code>admitted = false</code>，尚未写入任何 slot</small>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <div class="eyebrow">premise 1 · 纸面晶体 · Citable</div>
+      <div class="name">热力学第一定律 <span class="alias">[c1@v1 / s1]</span></div>
+      <div class="formula">dU = (Q + -W)</div>
+      <div class="chips"><span class="chip ok">citable</span><span class="chip">scope: closed_system · thermo</span><span class="coef">系数 × −1</span></div>
+      <details><summary>展开：署名、槽位、适用条件</summary>
+        <table><tr><th>originator</th><td>Jason</td></tr><tr><th>registrar</th><td>Helix 7th Dash</td></tr><tr><th>slot</th><td>s1 · covered</td></tr><tr><th>assumptions</th><td>—</td></tr></table>
+      </details>
+    </section>
+
+    <div class="arrow">＋</div>
+
+    <section class="card">
+      <div class="eyebrow">premise 2 · 纸面晶体 · Citable</div>
+      <div class="name">准静态定压功 <span class="alias">[c3@v1 / s1]</span></div>
+      <div class="formula">W = (P * (V2 + -V1))</div>
+      <div class="chips"><span class="chip ok">citable</span><span class="chip">scope: quasi_static · constant_pressure · thermo</span><span class="coef">系数 × 1</span></div>
+      <details><summary>展开：署名、槽位、适用条件</summary>
+        <table><tr><th>originator</th><td>Jason</td></tr><tr><th>registrar</th><td>Helix 7th Dash</td></tr><tr><th>slot</th><td>s1 · covered</td></tr><tr><th>assumptions</th><td>—</td></tr></table>
+      </details>
+    </section>
+  </div>
+
+  <div class="arrow">↓</div>
+
+  <section class="card target">
+    <div class="eyebrow">target · 候选推导边</div>
+    <div class="name">定压热关系 <span class="alias">[target@v1 / s1]</span></div>
+    <div class="formula">Q = (dU + (p * (v2 + -v1)))</div>
+    <div class="chips"><span class="chip ok">GREEN</span><span class="chip">admitted = false</span><span class="chip">scope: thermo</span></div>
+    <details><summary>展开：证书与证明步</summary>
+      <p>证书：<code>q₁ = −1, q₂ = 1</code>；<code>Σ qᵢ·pᵢ = Q − dU − P(V₂−V₁) = f</code>。</p>
+      <pre>1. 热力学第一定律 [c1@v1 / s1]  dU = (Q + -W)   × -1
+2. 准静态定压功 [c3@v1 / s1]  W = (P * (V2 + -V1))   × 1
+⇒ 定压热关系 [target@v1 / s1]  Q = (dU + (p * (v2 + -v1)))</pre>
+    </details>
+  </section>
+
+  <p class="foot">
+    验收预览（静态 HTML）。来源：<code>crates/helix-mind-api/tests/l2_claim_api.rs::verify_derivation_rpc_green_is_candidate_only</code> 的 <code>proof_chain</code> 字段。
+    “GREEN”只表示形式蕴含、量纲与 scope 通过，不表示自然世界为真；只有独立 verifier 的签名 AdmissionEvent 后才计入 slot。撤回 premise 后 target 将降回 Liquid，并退出 Citable 搜索。
+  </p>
+</main>
+</body>
+</html>
