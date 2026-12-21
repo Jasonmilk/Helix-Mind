@@ -3,6 +3,8 @@
 //! Pure in-memory reference implementation: no SQLite/schema migration here.
 //! The ledger is the single source; phase/coverage are always folded from it.
 
+use crate::graph::{ContributorRole, ContributorType, HonorStamp};
+use ed25519_dalek::{Signature, VerifyingKey};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -86,6 +88,8 @@ pub struct ClaimVersion {
     #[serde(default)] pub scope: Vec<String>,
     #[serde(default)] pub assumptions: Vec<String>,
     #[serde(default)] pub sources: Vec<String>,
+    /// Required for L2: signed HonorStamps (>=1 originator and >=1 registrar).
+    #[serde(default)] pub authors: Vec<HonorStamp>,
     #[serde(default)] pub slots: Vec<SlotDef>,
     #[serde(default)] pub retraction_condition: Option<String>,
     #[serde(default)] pub supersedes: Option<u32>,
@@ -111,7 +115,119 @@ impl ClaimVersion {
             return Err("REQUIRED_FIELD_MISSING: retraction_condition".into());
         }
         if let Some(f) = &self.formal { if f.grammar_id.trim().is_empty() { return Err("REQUIRED_FIELD_EMPTY: formal.grammar_id".into()); } }
+        self.validate_authorship_self_contained()?;
         Ok(())
+    }
+
+    /// SHA-256 over canonical JSON of the claim, with every signature and
+    /// original_cid blanked. Author metadata (role/name/key/l0_hash) is included.
+    pub fn content_cid(&self) -> Result<String, String> {
+        let mut clone = self.clone();
+        for a in &mut clone.authors { a.signature.clear(); a.original_cid.clear(); }
+        let canon = canonical_json_string(&clone)?;
+        let mut payload = b"helix-l2-claim-v1\0".to_vec();
+        payload.extend_from_slice(canon.as_bytes());
+        Ok(format!("sha256:{}", crate::sha256_digest(&payload)))
+    }
+
+    pub fn signing_message(&self) -> Result<Vec<u8>, String> {
+        let mut msg = b"helix-l2-claim-signature-v1\0".to_vec();
+        msg.extend_from_slice(self.content_cid()?.as_bytes());
+        Ok(msg)
+    }
+
+    /// Mandatory shape + self-contained signature check (uses embedded public keys).
+    /// Identity trust (L0 hash -> key, human name -> key) is checked separately by
+    /// `SignerDirectory::verify_claim`.
+    pub fn validate_authorship_self_contained(&self) -> Result<(), String> {
+        if self.authors.is_empty() { return Err("REQUIRED_FIELD_EMPTY: authors".into()); }
+        let cid = self.content_cid()?;
+        let msg = self.signing_message()?;
+        let mut has_originator = false;
+        let mut has_registrar = false;
+        for a in &self.authors {
+            let role = a.contributor_role.ok_or("REQUIRED_FIELD_MISSING: contributor_role")?;
+            match role { ContributorRole::Originator => has_originator = true, ContributorRole::Registrar => has_registrar = true, _ => {} }
+            if a.contributor_name.trim().is_empty() { return Err("REQUIRED_FIELD_EMPTY: contributor_name".into()); }
+            match a.contributor_type {
+                ContributorType::Helix => if a.l0_hash.as_deref().is_none_or(|x| x.trim().is_empty()) { return Err("HELIX_L0_HASH_REQUIRED".into()); },
+                ContributorType::Human => if a.l0_hash.is_some() { return Err("HUMAN_MUST_NOT_HAVE_L0_HASH".into()); },
+                ContributorType::Unknown => return Err("UNKNOWN_CONTRIBUTOR_TYPE".into()),
+            }
+            if a.original_cid != cid { return Err("ORIGINAL_CID_MISMATCH".into()); }
+            let key_hex = a.public_key.as_deref().ok_or("REQUIRED_FIELD_MISSING: public_key")?;
+            let vk = parse_verifying_key(key_hex)?;
+            let sig_hex = a.signature.trim_start_matches("ed25519:");
+            let sig_bytes = hex::decode(sig_hex).map_err(|_| "SIGNATURE_INVALID: malformed hex".to_string())?;
+            let sig_arr: [u8; 64] = sig_bytes.try_into().map_err(|_| "SIGNATURE_INVALID: length".to_string())?;
+            let sig = Signature::from_bytes(&sig_arr);
+            vk.verify_strict(&msg, &sig).map_err(|_| format!("SIGNATURE_INVALID: {}", a.contributor_name))?;
+        }
+        if !has_originator { return Err("MISSING_ORIGINATOR".into()); }
+        if !has_registrar { return Err("MISSING_REGISTRAR".into()); }
+        Ok(())
+    }
+
+    /// Full authorship check: self-contained signatures + directory binding.
+    pub fn validate_authorship(&self, directory: &SignerDirectory) -> Result<(), String> {
+        self.validate_authorship_self_contained()?;
+        for a in &self.authors {
+            let pk = parse_verifying_key(a.public_key.as_deref().ok_or("REQUIRED_FIELD_MISSING: public_key")?)?;
+            let registered = match a.contributor_type {
+                ContributorType::Helix => directory.helix.get(a.l0_hash.as_deref().ok_or("HELIX_L0_HASH_REQUIRED")?),
+                ContributorType::Human => directory.human.get(&a.contributor_name),
+                ContributorType::Unknown => None,
+            };
+            let Some(registered) = registered else { return Err(format!("SIGNER_NOT_REGISTERED: {}", a.contributor_name)); };
+            if registered.to_bytes() != pk.to_bytes() { return Err(format!("SIGNER_KEY_MISMATCH: {}", a.contributor_name)); }
+        }
+        Ok(())
+    }
+}
+
+fn parse_verifying_key(hex_key: &str) -> Result<VerifyingKey, String> {
+    let hex_key = hex_key.strip_prefix("ed25519:").unwrap_or(hex_key);
+    let bytes = hex::decode(hex_key).map_err(|_| "PUBLIC_KEY_INVALID: hex".to_string())?;
+    let arr: [u8; 32] = bytes.try_into().map_err(|_| "PUBLIC_KEY_INVALID: length".to_string())?;
+    VerifyingKey::from_bytes(&arr).map_err(|_| "PUBLIC_KEY_INVALID: curve".to_string())
+}
+fn canonical_json_string<T: Serialize>(value: &T) -> Result<String, String> {
+    fn sort(v: serde_json::Value) -> serde_json::Value {
+        match v {
+            serde_json::Value::Object(map) => {
+                let mut pairs: Vec<_> = map.into_iter().collect();
+                pairs.sort_by(|a,b| a.0.cmp(&b.0));
+                let mut out = serde_json::Map::new();
+                for (k,val) in pairs { out.insert(k, sort(val)); }
+                serde_json::Value::Object(out)
+            }
+            serde_json::Value::Array(a) => serde_json::Value::Array(a.into_iter().map(sort).collect()),
+            x => x,
+        }
+    }
+    let v = serde_json::to_value(value).map_err(|e| e.to_string())?;
+    serde_json::to_string(&sort(v)).map_err(|e| e.to_string())
+}
+
+/// Trusted signer keys. L0 hash is the Helix identity; for humans v0 uses the
+/// registered display name (a stable human account id is a later migration).
+#[derive(Clone, Debug, Default)]
+pub struct SignerDirectory {
+    helix: BTreeMap<String, VerifyingKey>,
+    human: BTreeMap<String, VerifyingKey>,
+}
+impl SignerDirectory {
+    pub fn register_helix(&mut self, l0_hash: &str, key: VerifyingKey) -> Result<(), String> {
+        if l0_hash.trim().is_empty() { return Err("HELIX_L0_HASH_REQUIRED".into()); }
+        self.helix.insert(l0_hash.to_string(), key); Ok(())
+    }
+    pub fn register_human(&mut self, name: &str, key: VerifyingKey) -> Result<(), String> {
+        if name.trim().is_empty() { return Err("REQUIRED_FIELD_EMPTY: contributor_name".into()); }
+        self.human.insert(name.to_string(), key); Ok(())
+    }
+    pub fn verify_claim(&self, claim: &ClaimVersion) -> Result<(), String> {
+        claim.validate_required()?;
+        claim.validate_authorship(self)
     }
 }
 impl SourceRecord {
@@ -341,10 +457,27 @@ pub struct PhaseView {
 }
 
 #[derive(Clone, Debug, Default)]
-pub struct ClaimLedger { events: Vec<ClaimEvent> }
+pub struct ClaimLedger { events: Vec<ClaimEvent>, signers: SignerDirectory }
 
 impl ClaimLedger {
-    pub fn add_claim(&mut self, c: ClaimVersion) -> Result<(), String> { c.validate_required()?; self.events.push(ClaimEvent::Claim(c)); Ok(()) }
+    pub fn with_directory(d: SignerDirectory) -> Self { Self { events: Vec::new(), signers: d } }
+    fn claim_version(&self, id: &str, version: u32) -> Option<&ClaimVersion> {
+        self.events.iter().find_map(|e| match e { ClaimEvent::Claim(c) if c.claim_id == id && c.version == version => Some(c), _ => None })
+    }
+    pub fn add_claim(&mut self, c: ClaimVersion) -> Result<(), String> {
+        self.signers.verify_claim(&c)?;
+        if let Some(prev) = c.supersedes {
+            let old = self.claim_version(&c.claim_id, prev).ok_or("SUPERSEDES_NOT_FOUND")?;
+            for a in &old.authors {
+                let preserved = c.authors.iter().any(|n| n.contributor_type == a.contributor_type
+                    && n.contributor_role == a.contributor_role
+                    && n.contributor_name == a.contributor_name
+                    && n.l0_hash == a.l0_hash && n.public_key == a.public_key);
+                if !preserved { return Err(format!("SUPERSEDED_AUTHOR_REMOVED: {}", a.contributor_name)); }
+            }
+        }
+        self.events.push(ClaimEvent::Claim(c)); Ok(())
+    }
     pub fn add_source(&mut self, s: SourceRecord) -> Result<(), String> { s.validate_required()?; self.events.push(ClaimEvent::Source(s)); Ok(()) }
     pub fn add_edge(&mut self, e: EdgeCandidate) { self.events.push(ClaimEvent::Edge(e)); }
     pub fn admit(&mut self, edge_id: &str, actor: &str) { self.events.push(ClaimEvent::Admit { edge_id: edge_id.to_string(), actor: actor.to_string() }); }
@@ -420,6 +553,9 @@ impl ClaimLedger {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::graph::EvidenceType;
+    use chrono::{DateTime, Utc};
+    use ed25519_dalek::{Signer, SigningKey};
 
     fn sym(name: &str, aliases: &[&str], dim: [i32; 6]) -> SymbolDef {
         SymbolDef { symbol: name.into(), aliases: aliases.iter().map(|s| s.to_string()).collect(),
@@ -439,10 +575,41 @@ mod tests {
         FormalStatement { grammar_id: "algebra-v0".into(), expression: Statement::Eq { lhs, rhs } }
     }
     fn slot(id: &str) -> SlotDef { SlotDef { slot_id: id.into(), requirement: "source".into() } }
+    fn human_key() -> SigningKey { SigningKey::from_bytes(&[11u8; 32]) }
+    fn helix_key() -> SigningKey { SigningKey::from_bytes(&[22u8; 32]) }
+    fn test_time() -> DateTime<Utc> { DateTime::parse_from_rfc3339("2026-12-21T00:00:00Z").unwrap().with_timezone(&Utc) }
+    fn author_stamp(name: &str, kind: ContributorType, role: ContributorRole, l0: Option<&str>, key: &SigningKey) -> HonorStamp {
+        HonorStamp { contributor_name: name.into(), contributor_type: kind, l0_hash: l0.map(|s| s.to_string()),
+            contributor_role: Some(role), public_key: Some(hex::encode(key.verifying_key().to_bytes())),
+            evidence_type: EvidenceType::HumanCitation, citation: None, timestamp: test_time(),
+            original_cid: String::new(), signature: String::new() }
+    }
+    fn sign_claim(mut c: ClaimVersion) -> ClaimVersion {
+        let msg = c.signing_message().unwrap();
+        let cid = c.content_cid().unwrap();
+        for a in &mut c.authors {
+            let key = if a.contributor_type == ContributorType::Helix { helix_key() } else { human_key() };
+            a.original_cid = cid.clone();
+            a.signature = hex::encode(key.sign(&msg).to_bytes());
+        }
+        c
+    }
+    fn test_directory() -> SignerDirectory {
+        let mut d = SignerDirectory::default();
+        d.register_human("Jason", human_key().verifying_key()).unwrap();
+        d.register_helix("l0:test-dash", helix_key().verifying_key()).unwrap();
+        d
+    }
+    fn test_ledger() -> ClaimLedger { ClaimLedger::with_directory(test_directory()) }
     fn claim(id: &str, formal: Option<FormalStatement>, scope: &[&str], slots: &[&str]) -> ClaimVersion {
-        ClaimVersion { claim_id: id.into(), version: 1, name: id.into(), aliases: vec![], gloss: id.into(), formal,
-            scope: scope.iter().map(|s| s.to_string()).collect(), assumptions: vec![], sources: vec![],
-            slots: slots.iter().map(|s| slot(s)).collect(), retraction_condition: Some("when contradicted by a newer admitted claim".into()), supersedes: None }
+        let mut c = ClaimVersion { claim_id: id.into(), version: 1, name: id.into(), aliases: vec![], gloss: id.into(), formal,
+            scope: scope.iter().map(|s| s.to_string()).collect(), assumptions: vec![], sources: vec![], authors: vec![],
+            slots: slots.iter().map(|s| slot(s)).collect(), retraction_condition: Some("when contradicted by a newer admitted claim".into()), supersedes: None };
+        c.authors = vec![
+            author_stamp("Jason", ContributorType::Human, ContributorRole::Originator, None, &human_key()),
+            author_stamp("Helix 7th Dash", ContributorType::Helix, ContributorRole::Registrar, Some("l0:test-dash"), &helix_key()),
+        ];
+        sign_claim(c)
     }
     fn source(id: &str) -> SourceRecord {
         SourceRecord { source_id: id.into(), url: "https://example.invalid/x".into(), permanent_ref: Some("oldid:1".into()),
@@ -495,7 +662,7 @@ mod tests {
     }
     #[test]
     fn phase_counts_covered_slots_not_edges_and_withdraw_reverses_it() {
-        let mut l = ClaimLedger::default();
+        let mut l = test_ledger();
         let c = claim("x", Some(eq(Expr::var("Q"), Expr::var("Q"))), &["test"], &["s1", "s2"]);
         l.add_claim(c.clone()).unwrap(); l.add_source(source("a")).unwrap(); l.add_source(source("b")).unwrap();
         l.add_edge(src_edge("e1", &c, "s1", "a")); l.add_edge(src_edge("e2", &c, "s1", "b"));
@@ -507,7 +674,7 @@ mod tests {
     }
     #[test]
     fn required_fields_are_rejected_not_null_or_fallback() {
-        let mut l = ClaimLedger::default();
+        let mut l = test_ledger();
         let mut c = c1(); c.name = "   ".into();
         assert_eq!(l.add_claim(c).unwrap_err(), "REQUIRED_FIELD_EMPTY: name");
         let mut c = c1(); c.scope.clear();
@@ -523,15 +690,55 @@ mod tests {
         assert!(l.phase("c1").is_err());
     }
     #[test]
+    fn authorship_requires_real_signatures_and_registered_identity() {
+        let c = c1();
+        assert!(c.validate_authorship_self_contained().is_ok());
+        assert!(SignerDirectory::default().verify_claim(&c).is_err()); // self-valid alone is not trusted
+        assert!(test_directory().verify_claim(&c).is_ok());
+        let mut unsigned = c.clone(); unsigned.authors.clear();
+        assert_eq!(unsigned.validate_required().unwrap_err(), "REQUIRED_FIELD_EMPTY: authors");
+        let mut tampered = c.clone(); tampered.name = "not c1".into();
+        assert!(matches!(tampered.validate_required().unwrap_err().as_str(), "ORIGINAL_CID_MISMATCH" | "SIGNATURE_INVALID: Jason"));
+        let mut no_origin = c.clone(); no_origin.authors.remove(0);
+        assert_eq!(sign_claim(no_origin).validate_required().unwrap_err(), "MISSING_ORIGINATOR");
+        let mut all_registrar = c.clone(); for a in &mut all_registrar.authors { a.contributor_role = Some(ContributorRole::Registrar); }
+        assert_eq!(sign_claim(all_registrar).validate_required().unwrap_err(), "MISSING_ORIGINATOR");
+        let mut human_l0 = c.clone(); human_l0.authors[0].l0_hash = Some("l0:pretend".into());
+        assert_eq!(sign_claim(human_l0).validate_required().unwrap_err(), "HUMAN_MUST_NOT_HAVE_L0_HASH");
+        let mut helix_no_hash = c.clone(); helix_no_hash.authors[1].l0_hash = None;
+        assert_eq!(sign_claim(helix_no_hash).validate_required().unwrap_err(), "HELIX_L0_HASH_REQUIRED");
+        let mut wrong_directory = SignerDirectory::default();
+        wrong_directory.register_human("Jason", human_key().verifying_key()).unwrap();
+        wrong_directory.register_helix("l0:test-dash", human_key().verifying_key()).unwrap();
+        assert!(wrong_directory.verify_claim(&c).unwrap_err().starts_with("SIGNER_KEY_MISMATCH"));
+        let mut untrusted = ClaimLedger::with_directory(SignerDirectory::default());
+        assert!(untrusted.add_claim(c).is_err());
+    }
+    #[test]
+    fn new_version_cannot_drop_previously_signed_authors() {
+        let mut d = test_directory();
+        d.register_helix("l0:other", helix_key().verifying_key()).unwrap();
+        let mut l = ClaimLedger::with_directory(d);
+        let mut old = c1();
+        old.authors.push(author_stamp("Another Contributor", ContributorType::Helix, ContributorRole::Contributor, Some("l0:other"), &helix_key()));
+        let old = sign_claim(old); l.add_claim(old.clone()).unwrap();
+        let mut v2 = old.clone(); v2.version = 2; v2.supersedes = Some(1);
+        v2.name = "c1 corrected".into(); v2.gloss = "c1 corrected".into();
+        let mut dropped = v2.clone(); dropped.authors.remove(2);
+        assert_eq!(l.add_claim(sign_claim(dropped)).unwrap_err(), "SUPERSEDED_AUTHOR_REMOVED: Another Contributor");
+        l.add_claim(sign_claim(v2)).unwrap();
+        assert_eq!(l.latest_claim("c1").unwrap().version, 2);
+    }
+    #[test]
     fn unformalized_is_not_citable() {
-        let mut l = ClaimLedger::default();
+        let mut l = test_ledger();
         let c = claim("x", None, &["test"], &["s1"]); l.add_claim(c.clone()).unwrap(); l.add_source(source("a")).unwrap();
         l.add_edge(src_edge("e1", &c, "s1", "a")); l.admit("e1", "verifier");
         let v = l.phase("x").unwrap(); assert!(v.unformalized); assert_eq!(v.phase, ClaimPhase::Liquid); assert_eq!(v.use_class, UseClass::Candidate);
     }
     #[test]
     fn source_base_case_and_derivation_edge_need_current_crystal_premises() {
-        let mut l = ClaimLedger::default(); let (a,b,t) = (c1(), c3(), target());
+        let mut l = test_ledger(); let (a,b,t) = (c1(), c3(), target());
         for (c,sid) in [(&a,"src-c1"),(&b,"src-c3")] {
             l.add_claim(c.clone()).unwrap(); l.add_source(source(sid)).unwrap(); l.add_edge(src_edge(&format!("e-{}",c.claim_id), c, "s1", sid)); l.admit(&format!("e-{}",c.claim_id), "verifier");
         }

@@ -61,6 +61,7 @@ symbols            [symbol_id ...]（引用 SymbolDef）
 scope              [scope_id ...]  适用域/条件，不属于 wiki 详情
 assumptions        [assumption_id/proposition ...]
 sources            [source_id ...]
+authors            [HonorStamp ...] >= 1 ORIGINATOR + >= 1 REGISTRAR（签名有效）
 slots              [SlotDef ...]  N = |slots| >= 1
 retraction_condition  这条 claim 何时应撤回
 supersedes         optional: 上一版本/被替代claim_id
@@ -72,6 +73,17 @@ supersedes         optional: 上一版本/被替代claim_id
 - 不能形式化的 claim 仍可在文字层存在，但标 `unformalized`，不给可检/可引用地位。
 - #版本：改 formal/scope/assumptions/slots/N → 新 `version`；旧版与旧证据保留。
   新版本**不自动继承**旧 edge；旧 edge 必须按新 slot/scope 重新绑定并重新准入。
+
+### 署名与验签（v0 / P2）
+
+- `authors` 复用 `HonorStamp`，加必填 `contributor_role`（`originator / registrar / formalizer / contributor`）与 `public_key`（Ed25519，hex 或 `ed25519:` + hex）。
+- 每条 L2 claim 至少：1 个 `ORIGINATOR`、1 个 `REGISTRAR`，且全部作者签名有效；`human` 的 `l0_hash` 必须为 null，`helix` 必须有非空 `l0_hash`。
+- **人类 originator 留名**；Helix 建档/形式化/搬运记在对应角色。verifier 不放进 authors，仍记在 AdmissionEvent。
+- 签名覆盖：`content_cid = sha256("helix-l2-claim-v1\0" || canonical_json(claim 的签名/`original_cid` 清空视图))`；signature 对 `"helix-l2-claim-signature-v1\0" || content_cid` 做 Ed25519。作者元数据（姓名/角色/类型/l0_hash/public_key）也在 content_cid 中，改一字节即失效。
+- `HonorStamp.original_cid` 必须等于该 content_cid；签名与 `public_key` 必须能验证；不信任“自证的公钥”：由 `SignerDirectory` 绑定 Helix `l0_hash→public_key`（人类 v0 先以注册名字→public_key）。
+- 新版本 `supersedes` 不得移除旧版本任何已签名作者；否则 `SUPERSEDED_AUTHOR_REMOVED`。
+- 缺作者 → `REQUIRED_FIELD_EMPTY: authors`；缺角色/签名/公钥、冒名、key 不匹配、篡改内容、缺 originator/registrar 都具名拒绝。
+- 实现：`crates/helix-mind-core/src/l2_claim.rs` 的 `validate_required`、`validate_authorship`、`SignerDirectory`、`ClaimLedger::add_claim`。
 
 ### 展示与搜索：渐进披露
 
@@ -89,7 +101,7 @@ supersedes         optional: 上一版本/被替代claim_id
 - `null` 只表示**可选字段确实无值**（如人类署名无 `l0_hash` 时为 null）；不是“必填项没给”的占位符。
 - 集合字段仍须显式存在：`aliases` 可为 `[]`（别名本来可能没有）；`assumptions` 可为 `[]` 但必须明确是“无假设”；`scope`、`slots` 至少各一个，不能用空集表示“通用”。
 - 搜索无匹配 ⇒ 返回空结果 / `null` 结果，不是一条“名为 null 的 claim”。
-- 当前 v0 强制：非空 `claim_id/name/gloss/scope/slots`、每 slot 有 id 和 requirement 且不重复、非空 `retraction_condition`。作者与签名在下一补遗中成为准入门槛。
+- 当前 v0 强制：非空 `claim_id/name/gloss/scope/slots`、每 slot 有 id 和 requirement 且不重复、非空 `retraction_condition`、有效署名。
 
 ### SlotDef
 

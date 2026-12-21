@@ -8,7 +8,8 @@
 
 - 已做：纯 Rust `l2_claim`（AST、量纲、alias、证书校验、ledger phase）
 - 已做：Claim 名称/别名、必填门与 null 政策、渐进披露规则
-- 未做：作者签名、持久化、API、Anaphase 注入、UI、真实 wiki SourceRecord
+- 已做：署名与 HonorStamp（Ed25519、角色、L0→公钥目录、旧作者保留；`l2_claim` 8 tests）
+- 未做：持久化、API、Anaphase 注入、UI、真实 wiki SourceRecord；AdmissionEvent 的 verifier 签名仍待接
 
 ## 工作流（按顺序，不双写事实源）
 
@@ -17,14 +18,15 @@
 - [x] 缺必填 / 空字符串 / null 不得入账；无 claim_id/gloss 回退
 - [x] 测试：无名字、空 scope、无撤回条件、JSON 缺 name 都红
 - [ ] 语言标签（zh/en）与 `claim_kind`（law/model/definition/observation/derived）
-- 出口：`cargo test -p helix-mind-core l2_claim` 全绿（当前 6）
+- 出口：`cargo test -p helix-mind-core l2_claim` 全绿（当前 8）
 
-### P2 — 署名与 HONOR
-- 复用 HonorStamp，加 `contributor_role`：ORIGINATOR / REGISTRAR / FORMALIZER / CONTRIBUTOR
-- 人类 originator 必须留名；Helix 建档/形式化/搬运也署名；verifier 在 AdmissionEvent 另记
-- L0 hash 认身份；签名验证 L0→public key；签名覆盖 canonical claim + 域分离
-- 无有效签名不 crystal；新版本不得抹掉旧作者
-- 出口：签名验证/冒名/改内容/少作者/old-version 保留反例全红
+### P2 — 署名与 HONOR（core done）
+- [x] 复用 HonorStamp，加 `contributor_role`：ORIGINATOR / REGISTRAR / FORMALIZER / CONTRIBUTOR
+- [x] 人类 originator 留名；Helix 建档/形式化/搬运也署名
+- [x] L0 hash 认身份；Ed25519 验签；content_cid + 域分离；SignerDirectory L0→public key
+- [x] 无有效签名不入账；新版本不得抹掉旧作者
+- [ ] AdmissionEvent 的 verifier 署名另议（P5）；人类稳定账户 id 仍是后续迁移
+- 出口：`l2_claim` 8 tests 全绿
 
 ### P3 — 持久化
 - 新增 append-only claim event 表（或同源事件日志）；claim versions、sources、edges、admissions、withdrawals

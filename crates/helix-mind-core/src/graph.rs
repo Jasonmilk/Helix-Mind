@@ -533,16 +533,32 @@ impl Default for NodeSource {
 }
 
 /// Record of contributor honor/attribution
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct HonorStamp {
     pub contributor_name: String,
     pub contributor_type: ContributorType,
     pub l0_hash: Option<String>,
+    /// L2 authorship role (ADR-0046 A1): ORIGINATOR / REGISTRAR / FORMALIZER / CONTRIBUTOR.
+    /// Optional for old non-L2 attribution records.
+    #[serde(default)] pub contributor_role: Option<ContributorRole>,
+    /// Hex-encoded Ed25519 public key for this signature. Optional for legacy stamps.
+    #[serde(default)] pub public_key: Option<String>,
     pub evidence_type: EvidenceType,
     pub citation: Option<String>,
     pub timestamp: DateTime<Utc>,
     pub original_cid: String,
     pub signature: String,
+}
+
+/// L2 contribution role (HonorStamp). `Verifier` is not an author role: verification
+/// authority is recorded on the separate AdmissionEvent.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ContributorRole {
+    Originator,
+    Registrar,
+    Formalizer,
+    Contributor,
 }
 
 /// Type of contributor
