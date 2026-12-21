@@ -46,8 +46,8 @@ python3 ci/check_line_budget.py --root .
 ## 尚未完成（不得当作已完成）
 
 - **Cellrix/Anaphase 专用 UI 组件**：已通过既有 TextMessageContent 聊天流内联显示 `proof_chain`（Anaphase 执行后，标注 `admitted=false`），另有静态 HTML 预览；尚无独立 proof widget。
-- 签名 Admission 的 RPC 端点：当前 `admit_signed` 只在 core 可用；API 的推导准入仍走测试内显式 `admit`。
-- withdraw 事件签名。
+- [已补] 签名 Admission RPC：`L2AdmitDerivation`（verifier 签名、重验证书、持久化）；core `admit_signed` 已由 API 使用。
+- withdraw 事件签名（目前 withdraw 仍是无签名的 ClaimEvent）。
 - 真实 LLM 对话全链路的端到端验收。
 
 ## 用户验收建议

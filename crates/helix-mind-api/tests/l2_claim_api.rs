@@ -1,6 +1,6 @@
 //! P4 read-only L2 claim API integration: persisted signed claim → RPC list/get.
 
-use helix_mind_api::proto::{L2ClaimGetRequest, L2ClaimListRequest, L2DerivationPremise, L2VerifyDerivationRequest};
+use helix_mind_api::proto::{L2AdmitDerivationRequest, L2ClaimGetRequest, L2ClaimListRequest, L2DerivationPremise, L2VerifyDerivationRequest};
 use helix_mind_api::{claim_api, server::claim_signers_path, HelixMindServiceImpl};
 use helix_mind_core::config::Config;
 use helix_mind_core::graph::{ContributorRole, ContributorType, EvidenceType, HonorStamp};
@@ -150,7 +150,7 @@ async fn verify_derivation_rpc_green_is_candidate_only() {
     let r = claim_api::handle_verify_derivation(&svc, Request::new(L2VerifyDerivationRequest {
         premises: vec![L2DerivationPremise { claim_id: "c1".into(), version: 1, slot_id: "s1".into() },
                        L2DerivationPremise { claim_id: "c3".into(), version: 1, slot_id: "s1".into() }],
-        target_claim_id: "target".into(), target_slot_id: "s1".into(), certificate_json: cert,
+        target_claim_id: "target".into(), target_slot_id: "s1".into(), certificate_json: cert.clone(),
     })).await.unwrap().into_inner();
     assert_eq!(r.verdict, "green", "reason={}", r.reason);
     assert_eq!(r.used_premise_indices, vec![0,1]); assert!(!r.admitted);
@@ -165,22 +165,27 @@ async fn verify_derivation_rpc_green_is_candidate_only() {
         target_claim_id: "target".into(), target_slot_id: "s1".into(), certificate_json: bad,
     })).await.unwrap().into_inner();
     assert_eq!(red.verdict, "red"); assert_eq!(red.reason, "NO_DERIVATION"); assert!(!red.admitted);
-    // Explicit admission of the verified candidate is a separate action; after it,
-    // the target's single slot is covered, so the target becomes Crystal.
-    let before = l.events().len();
-    l.add_edge(EdgeCandidate { edge_id: "dv".into(), target_claim_id: "target".into(), target_version: 1,
-        target_slot_id: "s1".into(), kind: EvidenceKind::Derivation, source_ref: "candidate:dv".into(),
-        premises: vec![PremiseRef { claim_id: "c1".into(), version: 1, slot_id: "s1".into() },
-                       PremiseRef { claim_id: "c3".into(), version: 1, slot_id: "s1".into() }] });
-    l.admit("dv", "verifier");
-    { let mut store = svc.storage.claims.lock().await; for e in &l.events()[before..] { store.append(e).unwrap(); } }
-    assert_eq!(l.phase("target").unwrap().phase, ClaimPhase::Crystal);
+    // The candidate is deterministic and usable as the signing target.
+    let edge: EdgeCandidate = serde_json::from_str(&r.edge_candidate_json).unwrap();
+    let mut verifier = stamp("Helix 7th Dash", ContributorType::Helix, ContributorRole::Verifier, Some("l0:test-dash"), &xk());
+    verifier.original_cid = edge_candidate_cid(&edge).unwrap();
+    let amsg = admission_signing_message(&edge, &verifier).unwrap();
+    verifier.signature = hex::encode(ed25519_dalek::Signer::sign(&xk(), &amsg).to_bytes());
+    let mut forged = verifier.clone(); forged.signature = hex::encode([0u8;64]);
+    let rejected = claim_api::handle_admit_derivation(&svc, Request::new(L2AdmitDerivationRequest {
+        edge_candidate_json: r.edge_candidate_json.clone(), certificate_json: cert.clone(), verifier_json: serde_json::to_string(&forged).unwrap(),
+    })).await.unwrap().into_inner();
+    assert!(!rejected.admitted, "forged verifier must not admit"); assert_eq!(rejected.reason, "ADMISSION_SIGNATURE_INVALID");
+    let admitted = claim_api::handle_admit_derivation(&svc, Request::new(L2AdmitDerivationRequest {
+        edge_candidate_json: r.edge_candidate_json.clone(), certificate_json: cert.clone(), verifier_json: serde_json::to_string(&verifier).unwrap(),
+    })).await.unwrap().into_inner();
+    assert!(admitted.admitted, "reason={}", admitted.reason); assert_eq!(admitted.target_phase, "crystal");
     let listed = claim_api::handle_list(&svc, Request::new(L2ClaimListRequest { query: "target".into(), include_non_citable: false, limit: 10 })).await.unwrap().into_inner();
     assert_eq!(listed.total, 1); assert_eq!(listed.claims[0].use_class, "citable");
-    // Withdraw a premise source edge: c1 no longer Crystal and the target's
-    // derivation edge loses its premise; both drop without editing any cached phase.
-    let before = l.events().len(); l.withdraw("e-c1", "test"); let phase_after = l.phase("target").unwrap().phase;
-    { let mut store = svc.storage.claims.lock().await; for e in &l.events()[before..] { store.append(e).unwrap(); } }
+    // Withdraw a premise from the freshly reloaded ledger: no cached phase is edited.
+    let mut current = { let store = svc.storage.claims.lock().await; store.load_ledger(signers()).unwrap() };
+    let before = current.events().len(); current.withdraw("e-c1", "test"); let phase_after = current.phase("target").unwrap().phase;
+    { let mut store = svc.storage.claims.lock().await; for e in &current.events()[before..] { store.append(e).unwrap(); } }
     assert_eq!(phase_after, ClaimPhase::Liquid);
     let gone = claim_api::handle_list(&svc, Request::new(L2ClaimListRequest { query: "target".into(), include_non_citable: false, limit: 10 })).await.unwrap().into_inner();
     assert_eq!(gone.total, 0, "withdrawn derivation must leave Citable search");

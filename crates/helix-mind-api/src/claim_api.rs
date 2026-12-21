@@ -3,7 +3,8 @@
 
 use crate::proto::*;
 use crate::HelixMindServiceImpl;
-use helix_mind_core::l2_claim::{ClaimCard, ClaimPhase, Expr, PremiseRef, UseClass};
+use helix_mind_core::l2_claim::{ClaimCard, ClaimEvent, ClaimPhase, EdgeCandidate, EvidenceKind, Expr, PremiseRef, UseClass};
+use helix_mind_core::graph::HonorStamp;
 use tonic::{Request, Response, Status};
 
 fn phase_str(p: ClaimPhase) -> &'static str {
@@ -74,6 +75,22 @@ fn proof_chain_text(ledger: &helix_mind_core::l2_claim::ClaimLedger, req: &L2Ver
     out
 }
 
+/// Deterministic candidate edge for a verified derivation. The client may sign
+/// this exact edge CID; L2AdmitDerivation recomputes the proof, never trusts this.
+fn derivation_proposal(req: &L2VerifyDerivationRequest, target_version: u32, certificate: &[Expr]) -> (EdgeCandidate, String) {
+    let cert_json = serde_json::to_string(certificate).unwrap_or_default();
+    let basis = format!("{}|{}|{}|{}", req.target_claim_id, req.target_slot_id, target_version, cert_json);
+    let digest = helix_mind_core::sha256_digest(basis.as_bytes());
+    let edge = EdgeCandidate {
+        edge_id: format!("deriv:{}", &digest[..16]), target_claim_id: req.target_claim_id.clone(),
+        target_version, target_slot_id: req.target_slot_id.clone(), kind: EvidenceKind::Derivation,
+        source_ref: format!("derivation:{digest}"),
+        premises: req.premises.iter().map(|p| PremiseRef { claim_id: p.claim_id.clone(), version: p.version, slot_id: p.slot_id.clone() }).collect(),
+    };
+    let json = serde_json::to_string(&edge).unwrap_or_default();
+    (edge, json)
+}
+
 /// P5: verify a caller-supplied derivation certificate. This is read-only: it
 /// never creates an edge or writes phase. A green result is a candidate only.
 pub async fn handle_verify_derivation(
@@ -97,13 +114,47 @@ pub async fn handle_verify_derivation(
                 "used_premise_indices": used, "admitted": false
             }).to_string();
             let chain = proof_chain_text(&ledger, &req, &used, &certificate);
+            let (_, edge_json) = derivation_proposal(&req, target_version, &certificate);
             Ok(Response::new(L2VerifyDerivationResult { verdict: "green".into(), reason: String::new(),
                 used_premise_indices: used.iter().map(|i| *i as u32).collect(), used_premises,
                 target_claim_id: req.target_claim_id, target_slot_id: req.target_slot_id,
-                target_version, derivation_json: derivation, admitted: false, proof_chain: chain }))
+                target_version, derivation_json: derivation, admitted: false, proof_chain: chain, edge_candidate_json: edge_json }))
         }
         Err(reason) => Ok(Response::new(L2VerifyDerivationResult { verdict: "red".into(), proof_chain: format!("RED: {reason}"), reason,
             used_premise_indices: vec![], used_premises: vec![], target_claim_id: req.target_claim_id,
-            target_slot_id: req.target_slot_id, target_version, derivation_json: String::new(), admitted: false })),
+            target_slot_id: req.target_slot_id, target_version, derivation_json: String::new(), admitted: false, edge_candidate_json: String::new() })),
     }
+}
+
+
+/// P5 signed admission. Accepts the exact candidate returned by
+/// L2VerifyDerivation, re-verifies its certificate, then requires a valid
+/// verifier-signed AdmissionEvent before persisting edge + admission.
+pub async fn handle_admit_derivation(
+    service: &HelixMindServiceImpl,
+    request: Request<L2AdmitDerivationRequest>,
+) -> Result<Response<L2AdmitDerivationResult>, Status> {
+    let req = request.into_inner();
+    let edge: EdgeCandidate = serde_json::from_str(&req.edge_candidate_json)
+        .map_err(|e| Status::invalid_argument(format!("EDGE_CANDIDATE_JSON_INVALID: {e}")))?;
+    let certificate: Vec<Expr> = serde_json::from_str(&req.certificate_json)
+        .map_err(|e| Status::invalid_argument(format!("CERTIFICATE_JSON_INVALID: {e}")))?;
+    let verifier: HonorStamp = serde_json::from_str(&req.verifier_json)
+        .map_err(|e| Status::invalid_argument(format!("VERIFIER_JSON_INVALID: {e}")))?;
+    let red = |reason: String| Response::new(L2AdmitDerivationResult { admitted: false, reason, target_phase: String::new() });
+    if edge.kind != EvidenceKind::Derivation { return Ok(red("NOT_A_DERIVATION_EDGE".into())); }
+    let mut store = service.storage.claims.lock().await;
+    let mut ledger = store.load_ledger(service.claim_signers.clone()).map_err(read_error)?;
+    if ledger.events().iter().any(|e| matches!(e, ClaimEvent::Edge(x) if x.edge_id == edge.edge_id)) { return Ok(red("EDGE_ID_ALREADY_EXISTS".into())); }
+    let current_version = ledger.get_claim(&edge.target_claim_id).map(|c| c.version).unwrap_or(0);
+    if current_version == 0 || edge.target_version != current_version { return Ok(red("TARGET_VERSION_MISMATCH".into())); }
+    if let Err(reason) = ledger.verify_derivation(&edge.premises, &edge.target_claim_id, &edge.target_slot_id, &certificate) {
+        return Ok(red(reason));
+    }
+    let before = ledger.events().len();
+    ledger.add_edge(edge.clone());
+    if let Err(reason) = ledger.admit_signed(&edge.edge_id, verifier) { return Ok(red(reason)); }
+    for e in &ledger.events()[before..] { store.append(e).map_err(read_error)?; }
+    let phase = ledger.phase(&edge.target_claim_id).map(|p| phase_str(p.phase)).unwrap_or("");
+    Ok(Response::new(L2AdmitDerivationResult { admitted: true, reason: String::new(), target_phase: phase.into() }))
 }

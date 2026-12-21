@@ -17,7 +17,8 @@
 - 已做：Anaphase `verify_derivation` builtin → L2VerifyDerivation RPC；355 lib + 19 integration 
 - 已做：真实中文维基 oldid=88221924 SourceRecord → 已签名 claim → Citable 搜索/Get 端到端测试；fixture 见 `docs/spec/l2-wiki-source-fixture.md`
 - 已做：verifier 签名 Admission core（AdmitSigned/admit_signed、edge cid 绑定、签名目录；不签 withdraw）
-- 未做：专用 UI widget/最终验收；签名 Admission 的 RPC、withdraw 签名
+- 已做：L2AdmitDerivation RPC（verifier 签名＋重验证书＋持久化）；`edge_candidate_json`
+- 未做：专用 UI widget/最终验收、withdraw 事件签名
 
 ## 工作流（按顺序，不双写事实源）
 
@@ -67,7 +68,7 @@
 - [x] 该 SourceRecord 支撑一个签名 claim，Citable 搜索 + Get 可见
 - [x] 端到端：verify green → 显式独立 admit → target Crystal（可检索）→ withdraw 前提 → target Liquid（不再 Citable）
 - [ ] 专用 UI 验收（目前为既有聊天流内联显示 + 静态预览）
-- [ ] 签名 Admission 的 RPC；withdraw 签名
+- [x] 签名 Admission 的 RPC `L2AdmitDerivation`；withdraw 签名仍待
 2. 建 C1/C3；重启仍在；出现于相关对话
 3. “因为 A 所以 B” 展开可核验证书
 4. withdraw 一条前提 ⇒ 下游客体回到 Liquid；不可冒充引用

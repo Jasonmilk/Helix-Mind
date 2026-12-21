@@ -111,6 +111,12 @@ supersedes         optional: 上一版本/被替代claim_id
 - `ClaimLedger::admit_signed(edge_id, verifier)` 验证通过才写事件、才可能计入 covered slot；`replay` 同样重新验证。
 - `ClaimEvent::Admit` 旧的无签名字段只保留给旧测试/遗留数据；正式准入应使用 `AdmitSigned`。
 
+### 签名准入 RPC（P5）
+- `L2VerifyDerivation` green 结果还带 `edge_candidate_json`：确定性 `EdgeCandidate`（edge_id/source_ref 由 target/slot/version/证书哈希生成）。
+- `L2AdmitDerivation(edge_candidate_json, certificate_json, verifier_json)`：重新验证证书、当前 target version、edge id 未存在；再调用 `admit_signed` 验签；成功后才持久化 Edge + AdmitSigned 并返回 target_phase。
+- `verifier_json` 是 `HonorStamp` JSON（role=verifier）。签名必须绑定 `edge_candidate_cid`；伪造/缺失/注册不匹配均拒。
+- 这是目前唯一写 L2 claim ledger 的 gRPC；不提供作者改边/改相态。
+
 ### 推导验证 v0（P5 core）
 
 - ledger 事件增 `Symbol(SymbolDef)`；`symbol_table()` 从事件重建；符号/量纲是唯一来源，不在请求里临时猜。

@@ -217,4 +217,7 @@ impl crate::proto::helix_mind_server::HelixMind for HelixMindServiceImpl {
     async fn l2_verify_derivation(&self, request: Request<L2VerifyDerivationRequest>) -> Result<Response<L2VerifyDerivationResult>, Status> {
         super::claim_api::handle_verify_derivation(self, request).await
     }
+    async fn l2_admit_derivation(&self, request: Request<L2AdmitDerivationRequest>) -> Result<Response<L2AdmitDerivationResult>, Status> {
+        super::claim_api::handle_admit_derivation(self, request).await
+    }
 }
