@@ -34,3 +34,17 @@ A one-premise reuse is correctly rejected with `SINGLE_SOURCE_NOT_DERIVATION`.
 `algebra-v0` has no observation/natural-language grammar, so a memory observation can stay a
 pending proposal but cannot become a Citable premise without an explicit formalization; this is a
 deliberate gate, not silent promotion.  A future promotion workflow still needs human signatures.
+
+## Verified operator chain (test-level, no automatic promotion)
+
+`l2_claim_api::signed_observation_admission_produces_a_reusable_premise_after_real_proposal` passes:
+
+1. real L3 memory → `L2ProposeObservation` → pending `ObservationProposal`;
+2. signed ClaimVersion (claim_id = proposal_id) is checked by `ClaimLedger::add_claim`;
+3. before admission, using it as a premise is rejected `PREMISE_NOT_CRYSTAL`;
+4. add a memory source record + source edge naming the **real memory node**, then verifier-signed
+   admission (`admit_signed`) makes it Citable/Crystal;
+5. `verify_derivation` using this observation claim + c3 → target returns green, used [0,1], admitted=false.
+
+This path is still operator/test-level (there is no promote RPC/UI, and no automatic promotion); it
+demonstrates the intended gate, not a background "memory becomes knowledge" loop.

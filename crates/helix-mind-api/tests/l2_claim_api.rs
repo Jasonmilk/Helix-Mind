@@ -382,3 +382,79 @@ async fn memory_observation_proposal_is_pending_and_never_becomes_a_citable_clai
     assert!(ledger.events().is_empty(), "proposal must not enter ClaimLedger");
     let _ = std::fs::remove_file(&db); let _ = std::fs::remove_file(claim_signers_path(&db.to_string_lossy()));
 }
+
+
+#[tokio::test]
+async fn signed_observation_admission_produces_a_reusable_premise_after_real_proposal() {
+    use helix_mind_core::graph::{Node, NodeContent, NodeType, Sensitivity};
+    let db = std::env::temp_dir().join(format!("helix_claim_obs_admit_{}.db", uuid::Uuid::new_v4()));
+    let svc = build_service(&db, signers()).await;
+    // 1) A real L3 observation. A proposal copies its content/session; it is not a claim.
+    let mut node = Node::default();
+    node.id = uuid::Uuid::new_v4(); node.node_type = NodeType::L3;
+    node.content = NodeContent::Text("User said: dU = Q - W (closed system)\nSession: run-obs-p2".into());
+    node.sensitivity = Some(Sensitivity::Private); node.abstract_provenance = None;
+    let node_id = node.id.to_string();
+    svc.storage.write_node(node, helix_mind_storage::WritePriority::Critical).await.unwrap();
+    let obs_formal = FormalStatement { grammar_id: "algebra-v0".into(), expression: Statement::Eq {
+        lhs: Expr::var("dU"), rhs: Expr::add(vec![Expr::var("Q"), Expr::neg(Expr::var("W"))]) } };
+    let pr = claim_api::handle_propose_observation(&svc, Request::new(L2ProposeObservationRequest {
+        memory_node_id: node_id.clone(), name: "热力学第一定律".into(), gloss: "闭系能量守恒".into(),
+        formal_json: serde_json::to_string(&obs_formal).unwrap(), scope: vec!["closed_system".into(), "thermo".into()],
+        assumptions: vec![], proposer: "operator-test".into(),
+    })).await.unwrap().into_inner();
+    let p = pr.proposal.unwrap(); assert_eq!(p.status, "pending");
+    // 2) Author signs a ClaimVersion from the proposal (claim_id == proposal_id).
+    let mut obs = thermo_claim("x", obs_formal, &["closed_system", "thermo"]);
+    obs.claim_id = p.proposal_id.clone(); obs.name = p.name.clone(); obs.gloss = p.gloss.clone();
+    obs.claim_kind = ClaimKind::Observation; obs.assumptions = vec![];
+    let obs = sign(obs); let obs_id = obs.claim_id.clone();
+    let c3 = thermo_claim("c3", FormalStatement { grammar_id: "algebra-v0".into(), expression: Statement::Eq {
+        lhs: Expr::var("W"), rhs: Expr::mul(vec![Expr::var("P"), Expr::add(vec![Expr::var("V2"), Expr::neg(Expr::var("V1"))])]) } }, &["quasi_static", "constant_pressure", "thermo"]);
+    let target = thermo_claim("target", FormalStatement { grammar_id: "algebra-v0".into(), expression: Statement::Eq {
+        lhs: Expr::var("Q"), rhs: Expr::add(vec![Expr::var("dU"), Expr::mul(vec![Expr::var("p"), Expr::add(vec![Expr::var("v2"), Expr::neg(Expr::var("v1"))])])]) } }, &["thermo"]);
+    let mut l = ClaimLedger::with_directory(signers());
+    for d in [
+        SymbolDef { symbol: "dU".into(), aliases: vec![], meaning: "".into(), dimension: [1,2,-2,0,0,0], unit: "J".into() },
+        SymbolDef { symbol: "Q".into(), aliases: vec![], meaning: "".into(), dimension: [1,2,-2,0,0,0], unit: "J".into() },
+        SymbolDef { symbol: "W".into(), aliases: vec![], meaning: "".into(), dimension: [1,2,-2,0,0,0], unit: "J".into() },
+        SymbolDef { symbol: "P".into(), aliases: vec!["p".into()], meaning: "".into(), dimension: [1,-1,-2,0,0,0], unit: "Pa".into() },
+        SymbolDef { symbol: "V1".into(), aliases: vec!["v1".into()], meaning: "".into(), dimension: [0,3,0,0,0,0], unit: "m3".into() },
+        SymbolDef { symbol: "V2".into(), aliases: vec!["v2".into()], meaning: "".into(), dimension: [0,3,0,0,0,0], unit: "m3".into() },
+    ] { l.add_symbol(d); }
+    for c in [&obs, &c3, &target] { l.add_claim(c.clone()).unwrap(); }
+    let obs_premise = vec![PremiseRef { claim_id: obs_id.clone(), version: 1, slot_id: "s1".into() }];
+    let cert = vec![Expr::num(-1), Expr::num(1)];
+    let before = l.verify_derivation(&obs_premise, "target", "s1", &cert).unwrap_err();
+    assert!(before.contains("PREMISE_NOT_CRYSTAL"), "pending observation must not be a premise: {before}");
+    // 3) Add a source edge that names the real memory, then verifier-sign admission.
+    let sid = format!("memory:{node_id}"); let eid = "e-obs-premise".to_string();
+    l.add_source(SourceRecord { source_id: sid.clone(), url: format!("memory://{node_id}"), permanent_ref: Some(p.source_session.clone()),
+        fetched_at: p.observed_at.clone(), content_hash: format!("sha256:{}", helix_mind_core::sha256_digest(p.excerpt.as_bytes())),
+        excerpt: p.excerpt.clone(), source_class: "episode_observation".into(), license: None }).unwrap();
+    let edge = EdgeCandidate { edge_id: eid.clone(), target_claim_id: obs_id.clone(), target_version: 1, target_slot_id: "s1".into(),
+        kind: EvidenceKind::Source, source_ref: sid, premises: vec![] };
+    l.add_edge(edge.clone());
+    let mut verifier = stamp("Helix 7th Dash", ContributorType::Helix, ContributorRole::Verifier, Some("l0:test-dash"), &xk());
+    verifier.original_cid = edge_candidate_cid(&edge).unwrap();
+    let msg = admission_signing_message(&edge, &verifier).unwrap();
+    verifier.signature = hex::encode(ed25519_dalek::Signer::sign(&xk(), &msg).to_bytes());
+    l.admit_signed(&eid, verifier).unwrap();
+    let pv = l.phase(&obs_id).unwrap(); assert_eq!(pv.use_class, UseClass::Citable); assert_eq!(pv.phase, ClaimPhase::Crystal);
+    // c3 is an ordinary sourced premise; make it Crystal with the legacy test helper.
+    l.add_source(SourceRecord { source_id: "c3-src".into(), url: "https://example.invalid/c3".into(), permanent_ref: Some("oldid:1".into()),
+        fetched_at: "2026-12-21T00:00:00Z".into(), content_hash: "sha256:t".into(), excerpt: "x".into(), source_class: "primary".into(), license: None }).unwrap();
+    l.add_edge(EdgeCandidate { edge_id: "e-c3".into(), target_claim_id: "c3".into(), target_version: 1, target_slot_id: "s1".into(),
+        kind: EvidenceKind::Source, source_ref: "c3-src".into(), premises: vec![] }); l.admit("e-c3", "test");
+    assert_eq!(l.phase("c3").unwrap().phase, ClaimPhase::Crystal);
+    { let mut store = svc.storage.claims.lock().await; for e in l.events() { store.append(e).unwrap(); } }
+    // 4) The admitted observation is now a real premise in the next verification.
+    let r = claim_api::handle_verify_derivation(&svc, Request::new(L2VerifyDerivationRequest {
+        premises: vec![L2DerivationPremise { claim_id: obs_id, version: 1, slot_id: "s1".into() },
+                       L2DerivationPremise { claim_id: "c3".into(), version: 1, slot_id: "s1".into() }],
+        target_claim_id: "target".into(), target_slot_id: "s1".into(),
+        certificate_json: serde_json::to_string(&cert).unwrap(),
+    })).await.unwrap().into_inner();
+    assert_eq!(r.verdict, "green", "reason={}", r.reason); assert_eq!(r.used_premise_indices, vec![0,1]); assert!(!r.admitted);
+    let _ = std::fs::remove_file(&db); let _ = std::fs::remove_file(claim_signers_path(&db.to_string_lossy()));
+}
