@@ -68,3 +68,11 @@
   fold derived from context_manifest; no `loopstep`/`procgroup` groups; context 三泳道 default
   collapsed; episode list in its own `memlist` with one-line excerpt summaries.
 - Evidence: docs/evidence/l2-ui-review-2026-12-22.md + screenshots.
+
+## P4 follow-up 2 — DSH-derived aesthetic pass (2026-12-22)
+
+Read actual DSH host chat CSS/TSX from the installed asar and the user-provided dsh-claude-style
+plugin. Moved CSS into the *main* page (earlier CSS was wrongly inserted into `/frame`), removed
+assistant card chrome, adopted 14/13px quiet rows with 14px icons and hairlines, 33px process row,
+24px reasoning/tool rows, 141px code-styled context body with direct compact memory rows. Details:
+docs/evidence/l2-ui-review-2026-12-22.md + screenshots.
