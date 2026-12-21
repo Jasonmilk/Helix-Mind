@@ -79,6 +79,8 @@ pub struct SlotDef { pub slot_id: String, pub requirement: String }
 pub struct ClaimVersion {
     pub claim_id: String,
     pub version: u32,
+    pub name: String,
+    #[serde(default)] pub aliases: Vec<String>,
     pub gloss: String,
     #[serde(default)] pub formal: Option<FormalStatement>,
     #[serde(default)] pub scope: Vec<String>,
@@ -405,7 +407,7 @@ mod tests {
     }
     fn slot(id: &str) -> SlotDef { SlotDef { slot_id: id.into(), requirement: "source".into() } }
     fn claim(id: &str, formal: Option<FormalStatement>, scope: &[&str], slots: &[&str]) -> ClaimVersion {
-        ClaimVersion { claim_id: id.into(), version: 1, gloss: id.into(), formal,
+        ClaimVersion { claim_id: id.into(), version: 1, name: id.into(), aliases: vec![], gloss: id.into(), formal,
             scope: scope.iter().map(|s| s.to_string()).collect(), assumptions: vec![], sources: vec![],
             slots: slots.iter().map(|s| slot(s)).collect(), retraction_condition: None, supersedes: None }
     }

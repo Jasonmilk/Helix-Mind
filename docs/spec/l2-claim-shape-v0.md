@@ -53,7 +53,9 @@ registry_version
 ```text
 claim_id           稳定身份，不随版本改
 version            >= 1，append-only 版本
-gloss              一句话人类标签；短，非事实源
+name               短名称（主显示名，必填，如「理想气体状态方程」）
+aliases            [别名 ...]（检索/显示用，可为空；如「理想气体定律」「PV=nRT」）
+gloss              一句话说明（可短；非事实源）
 formal             { grammar_id, expression } 机器可读 canonical 形式
 symbols            [symbol_id ...]（引用 SymbolDef）
 scope              [scope_id ...]  适用域/条件，不属于 wiki 详情
@@ -70,6 +72,15 @@ supersedes         optional: 上一版本/被替代claim_id
 - 不能形式化的 claim 仍可在文字层存在，但标 `unformalized`，不给可检/可引用地位。
 - #版本：改 formal/scope/assumptions/slots/N → 新 `version`；旧版与旧证据保留。
   新版本**不自动继承**旧 edge；旧 edge 必须按新 slot/scope 重新绑定并重新准入。
+
+### 展示与搜索：渐进披露
+
+- 搜索默认主行：**name · aliases · formal**，加一个不可省的 `use_class` 徽章（候选 / 仅带假设 / 可引用）；
+- 主行旁必须带一行 scope 摘要；**scope、使用许可不是“详情”**，不能藏进折叠，否则名称+公式会被拿到不该用的范围里；
+- 点击/展开再看：gloss、符号/量纲、assumptions、slots、supported/N、authors/HonorStamp、来源、历史版本、推导证书；
+- 追溯源头：source URL / oldid / fetched_at / content_hash / excerpt；默认不展开全文；
+- 搜索索引只收 name、aliases、formal 的符号/关键词、scope 标签；不把长 excerpt 当搜索正文；
+- 人类贡献的 originator 署名应能在一级展开看见，不能被折叠成无名的 source 链接。
 
 ### SlotDef
 
