@@ -68,6 +68,7 @@ class Job:
     last_event_at: int = 0
     last_progress_kind: str = "none"
     phase_active_until: Optional[int] = None
+    phase_episode_start: Optional[int] = None
     watch_due_at: Optional[int] = None
     checkpoint_ref: Optional[str] = None
     output_ref: Optional[str] = None
@@ -165,7 +166,8 @@ class World:
 
     def __init__(self, boot_epoch: int = 1, stall_threshold: int = 150,
                  watch_interval: int = 60, read_budget: int = 120,
-                 phase_grace: Optional[int] = None):
+                 phase_grace: Optional[int] = None,
+                 phase_active_limit: Optional[int] = None):
         self.now = 0
         self.boot_epoch = boot_epoch
         self.state_revision = 1
@@ -202,6 +204,8 @@ class World:
         self.gate = Gate()
         self.watch_interval = watch_interval
         self.phase_grace = phase_grace if phase_grace is not None else max(1, stall_threshold * 2)
+        self.phase_active_limit = (phase_active_limit if phase_active_limit is not None
+                                   else self.phase_grace * 2)
         self.stats: Counter = Counter(
             supervisor_wakes=0, supervisor_llm_calls=0, gate_llm_calls=0,
             stage2_calls=0, hints_sent=0, hints_seen=0, hints_accepted=0,
@@ -348,8 +352,16 @@ class World:
         self._stage("job_progress", job_id=job_id, progress_kind=kind)
         if kind in ("phase_change", "heartbeat"):
             # Phase activity is an observation signal, not a stop decision.
-            j.phase_active_until = self.now + self.phase_grace
+            if j.phase_episode_start is None:
+                j.phase_episode_start = self.now
+            cap_end = j.phase_episode_start + self.phase_active_limit
+            j.phase_active_until = min(self.now + self.phase_grace, cap_end)
             self._stage("phase_signal", job_id=job_id, signal_kind=kind)
+        elif kind == "output":
+            # A real output ends the phase-only episode; subsequent phase
+            # signals may start a fresh bounded episode.
+            j.phase_episode_start = None
+            j.phase_active_until = None
 
     def finish_job(self, job_id: str, exit_code: int = 0,
                    output_ref: Optional[str] = None) -> None:
@@ -613,6 +625,14 @@ class World:
             return self._reject("PRINCIPAL_MISMATCH", cmd)
         if self.now > cmd["ttl"]:
             return self._reject("COMMAND_EXPIRED", cmd)
+        cid = cmd["id"]
+        params = cmd.get("params") or {}
+        if not isinstance(params, dict):
+            return self._reject("INVALID_ENVELOPE", cmd)
+        payload_fp = canonical({
+            "kind": cmd.get("kind"), "target": cmd.get("target"),
+            "expected_state": cmd.get("expected_state"), "params": params,
+        })
 
         # Idempotency: scoped by authenticated principal. A repeat with the same
         # (principal, key) returns the first *applied* settlement and applies no
@@ -621,7 +641,10 @@ class World:
         scope = authenticated_principal + "|" + key
         prior = self.idempotency.get(scope)
         if prior is not None:
-            if prior.get("kind") != cmd.get("kind") or prior.get("target") != cmd.get("target"):
+            if (prior.get("kind") != cmd.get("kind")
+                    or prior.get("target") != cmd.get("target")
+                    or prior.get("expected_state") != cmd.get("expected_state")
+                    or prior.get("payload_fp") != payload_fp):
                 return self._reject("IDEMPOTENCY_KEY_CONFLICT", cmd)
             first = dict(prior)
             first["code"] = "IDEMPOTENT_REPLAY"
@@ -629,11 +652,6 @@ class World:
             first["detail"] = "original code=" + str(first.get("code_original", first.get("code")))
             return CommandResult(**{k: first.get(k) for k in
                                     ("ok", "code", "command_id", "applied", "job_state", "detail", "notice_id")})
-
-        cid = cmd["id"]
-        params = cmd.get("params") or {}
-        if not isinstance(params, dict):
-            return self._reject("INVALID_ENVELOPE", cmd)
 
         try:
             result = self._dispatch_kind(authenticated_principal, cmd, params)
@@ -649,6 +667,8 @@ class World:
                 "job_state": result.job_state, "detail": result.detail,
                 "notice_id": result.notice_id, "kind": cmd.get("kind"),
                 "target": cmd.get("target"),
+                "expected_state": cmd.get("expected_state"),
+                "payload_fp": payload_fp,
             }
         # Record the command settlement (process layer); notice/idempotency detail also lives in stages.
         self._stage("command_settled", command_id=cid, command_kind=cmd.get("kind", "?"),

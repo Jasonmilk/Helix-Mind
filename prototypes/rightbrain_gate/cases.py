@@ -120,6 +120,23 @@ def _signature_for_silent_compile() -> str:
     return w.replay_signature()
 
 
+def _phase_cap_world(phase_active_limit: int) -> tuple:
+    """threshold 50, grace 100, signals t=0..200 every 50 -> last event 200.
+
+    With cap 200 the episode ends at t=200, and watch at 250 sees elapsed=50>=50.
+    With an effectively unbounded cap the phase stays active through 250.
+    """
+    w = _fresh(stall_threshold=50, phase_grace=100,
+               phase_active_limit=phase_active_limit)
+    jid = w.open_job(watch_due_at=250, tool_decl="pure_read")
+    for t in (0, 50, 100, 150, 200):
+        if t:
+            w.advance_to(t)
+        w.record_progress(jid, "phase_change")
+    w.advance_to(250)
+    return w, jid
+
+
 def _quiet_invariant(w: World) -> None:
     _assert(w.stats["supervisor_wakes"] == 0, "quiet path called supervisor")
     _assert(w.stats["supervisor_llm_calls"] == 0, "quiet path used supervisor LLM")
@@ -279,11 +296,19 @@ def case_silent_compile_no_false_alarm() -> Dict[str, Any]:
     wn, jn = _silent_compile_world(with_phase=False)
     _assert(wn.stats["gate_escalations"] == 1, "no-phase control did not escalate")
     _assert(wn.jobs[jn].state == "running", "no-phase control auto-stopped (O1-A)")
+    # Cumulative cap: continuous phase heartbeat cannot suppress stall forever.
+    wc, jc = _phase_cap_world(phase_active_limit=200)
+    _assert(wc.stats["gate_escalations"] == 1, "phase cap did not end suppression")
+    _assert(wc.jobs[jc].state == "running", "capped phase case auto-stopped (O1-A)")
+    wu, ju = _phase_cap_world(phase_active_limit=1000)
+    _assert(wu.stats["gate_escalations"] == 0, "uncapped control unexpectedly escalated")
     sig_a = _signature_for_silent_compile()
     sig_b = _signature_for_silent_compile()
     _assert(sig_a == sig_b, "silent compile replay signature differs")
     return {"phase_case_escalations": w.stats["gate_escalations"],
             "no_phase_control_escalations": wn.stats["gate_escalations"],
+            "capped_escalations": wc.stats["gate_escalations"],
+            "uncapped_escalations": wu.stats["gate_escalations"],
             "phase_active": reading.get("phase_active"),
             "stops": w.stats["stop_jobs"]}
 
@@ -791,6 +816,18 @@ def case_envelope_replay_and_expiry() -> Dict[str, Any]:
                                          params={"args_fingerprint": "fp-conflict"}))
     _assert(rc.code == "IDEMPOTENCY_KEY_CONFLICT",
             "same-principal different-kind key not conflicted: %s" % rc.code)
+
+    # Same principal/key/kind/target, changed params must also conflict.
+    wp = _fresh()
+    wp.open_job()
+    p1 = _human_steer(wp, "param-key-1", "waiting_on_job", message="first",
+                      idempotency_key="param-key")
+    _assert(p1.ok, "first params message not accepted")
+    p2 = _human_steer(wp, "param-key-2", "waiting_on_job", message="second",
+                      idempotency_key="param-key")
+    _assert(p2.code == "IDEMPOTENCY_KEY_CONFLICT",
+            "changed params reused key as replay: %s" % p2.code)
+    _assert(wp.stats["human_steers"] == 1, "params conflict created a second notice")
     return {"invalid": invalid_code, "expired": expired_code, "state_mismatch": state_code,
             "idempotent": {"first": first.code, "replay": second.code,
                            "human_steers": w.stats["human_steers"]},
@@ -798,7 +835,7 @@ def case_envelope_replay_and_expiry() -> Dict[str, Any]:
             "retry_after_reject": good.code,
             "cross_principal": {"human_steers": wx.stats["human_steers"],
                                 "hints_sent": wx.stats["hints_sent"]},
-            "idempotency_conflict": rc.code}
+            "idempotency_conflict": rc.code, "payload_conflict": p2.code}
 
 
 def case_dual_report_extended() -> Dict[str, Any]:
@@ -878,6 +915,13 @@ def case_mutants() -> Dict[str, Any]:
         ("idempotency_cache_rejections_restored",
          "if result.ok and result.applied:", "if True:",
          ["envelope_replay_and_expiry"]),
+        ("idempotency_payload_guard_removed",
+         'or prior.get("payload_fp") != payload_fp):', "):",
+         ["envelope_replay_and_expiry"]),
+        ("phase_active_cap_removed",
+         "j.phase_active_until = min(self.now + self.phase_grace, cap_end)",
+         "j.phase_active_until = self.now + self.phase_grace",
+         ["silent_compile_no_false_alarm"]),
     ]
 
     killed = []

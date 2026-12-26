@@ -1,6 +1,6 @@
 # Review · rightbrain_gate O3-A prototype（2026-12-26）
 
-- **状态**：`PROTOTYPE_READINGS`（**独立红队打回后已返修**）；**不是生产验收，不是 runtime_fact，也不是 O3-B 证据**。
+- **状态**：`PROTOTYPE_READINGS`（**独立红队打回后已返修，第二轮复核通过；其两条可修残留也已补**）；**不是生产验收，不是 runtime_fact，也不是 O3-B 证据**。
 - **红队报告与逐条回应**：`/Users/jason/Doubao/chats/2026-12-26/new-chat-1/rightbrain-gate-审查报告-2026-12-26.md`
   → `docs/reviews/rightbrain-gate-redteam-response-2026-12-26.md`。下文的 24/24 是返修前读数，
   当前最终读数是 **25/25**。
@@ -16,7 +16,7 @@
   ```
   → **`SUMMARY passed=25 failed=0 total=25`**，exit 0。
 - **原始输出**：`docs/reviews/assets/rightbrain-gate-probe-2026-12-26/result.txt` /
-  `result.json`（JSON sha256 `623f9ab23ac14e16978937151b96e82993983f6b6eddcc56b02b0e1912ebb153`）。
+  `result.json`（JSON sha256 `469e0d04b15bf4be8c52c687bc17a967bd5efdca850d2677ed7bb97e4f07cbad`）。
   同一 final code 连跑两次 `--all --json`，`cmp=0`。
 
 ## 通过了什么
@@ -32,7 +32,7 @@
   `dual_report_extended`。
 - **确定性与投影**：`explicit_clock_replay`、`projection_drop`。
 - `mutants`：已换成**真实源码变异**——在 `/tmp` 副本里改 `runtime.py` 分支，起子进程跑指定 case，
-  要求输出 `FAIL <target>`；10 个变异全部 killed（细节见逐条回应 §1）。
+  要求输出 `FAIL <target>`；12 个变异全部 killed（细节见逐条回应 §1）。
 - `py_compile` 通过；三个代码文件不 import `time` / `datetime` / `random`；无网络调用。
   只有 `mutants` 这一测试工具使用 stdlib `subprocess/tempfile` 操作临时副本。
 
@@ -46,7 +46,8 @@
 4. 返修后 `24/24`、JSON 两次 byte 相等。**没有删除、跳过或放宽断言。**
 5. DB 红队打回（假 mutants、`silent_compile` 无 phase 语义、批准未绑 target、human 前缀放行、
    跨主体幂等、拒绝缓存等）后，逐项修复并新增 `approval_target_binding` 与真实 mutation harness：
-   **现在 `25/25`、`mutants` 10/10 killed**。当前 JSON sha 见文首；仍不夸大未修的真实认证/O3-B/并发。
+   **现在 `25/25`、`mutants` 12/12 killed**（第二轮复核后又补幂等参数指纹、phase 上限 2 个 mutant）。
+   当前 JSON sha 见文首；仍不夸大未修的真实认证/O3-B/并发。
    详见 `rightbrain-gate-redteam-response-2026-12-26.md`。
 
 ## 未闭 / 不要误读
@@ -71,7 +72,8 @@
 
 ## 下一步
 
-1. 独立红队已给报告；请复核本返修后的 25/25 与 10 个真实 mutant 是否满足打回条件。
+1. 独立红队二轮复核已通过；复核后补的两条残留（幂等参数指纹、phase 上限）与 12 个真实 mutant
+   请再做一次轻复核。仍不把沙盒通过当生产验收。
 2. 若接受，再把 v2 §5 命令表（`PostHint` / `HumanSteer` / `StopJob`）与 O3-B 的 N/D/A 另走正式修订；
    本次没有偷偷把规范改掉。
 3. 真实 HITL 字段签名、真实 stop 通道、真实跨重启持久化都待后续单独审批。
@@ -82,14 +84,16 @@
 - 复核报告：`/Users/jason/Doubao/chats/2026-12-26/new-chat-1/rightbrain-gate-复核报告-2026-12-26.md`
 - 结论：**通过（沙盒原型这一关）**；并正式撤回上一轮误报的 `confirm_stopped("completed")` 双计
   （两种合法入口都只从 `stop_requested` 出发，先走其一第二个就会被状态机挡住）。
-- 实跑复核：`--all` → 25/25；两次 JSON 和提交的 `result.json` 一致，sha
-  `623f9ab23ac14e16978937151b96e82993983f6b6eddcc56b02b0e1912ebb153`；独立重做 10 个源码变异，
-  10/10 在目标断言处 FAIL（不是语法/导入红）。
-- 记录为**进入真实试点前必须补**、本轮不宣称修好的残留：
-  1. 幂等冲突现在只比 `kind + target`，同主体/key/kind/target 下改 `params.message` 会得到 replay；
-     需把请求参数/args 指纹纳入冲突比对（保留 idempotent retry）。
-  2. `phase_active` 目前可被持续心跳无限续期；需要累计上限/试算或独立策略，避免常亮压住 stall。
-  3. 真实并发下的“审批先烧、停止后拒”：`_stop_job` 仍是同步顺序单线程 twin，需在真实运行时做
+- 复核当时实跑：`--all` → 25/25；两次 JSON 和提交的 `result.json` 一致（当时 sha
+  `623f9ab…`）；独立重做 10 个源码变异，10/10 在目标断言处 FAIL（不是语法/导入红）。
+- 复核时记录为**进入真实试点前必须补**的残留（处置见下）：
+  1. ~~幂等冲突只比 `kind + target`，改 `params.message` 会 replay~~ → **复核后已修**：
+     增加 `expected_state + 规范化 params` 指纹，新增 `IDEMPOTENCY_KEY_CONFLICT` 回归与 mutant。
+  2. ~~`phase_active` 可被持续心跳无限续期~~ → **复核后已修**：
+     增加 `phase_episode_start` / `phase_active_limit` 累计上限；加有/无上限对照与 mutant。
+  3. **仍留待真实运行时**：`_stop_job` 仍是同步顺序单线程 twin；真实并发下“审批先烧、停止后拒”的
      事务/锁/版本 CAS 与回滚，不是这份 O3-A 原型已证明的。
+- 复核后补修后当前读数：`--all` 25/25；真实源码 mutant **12/12 killed**；result JSON sha
+  `469e0d04b15bf4be8c52c687bc17a967bd5efdca850d2677ed7bb97e4f07cbad`，两次 byte-identical。
 - 其余未证明项不变：真实认证通道、O3-B 持久重启/N→D→A、真实 OS kill、真实 HITL 序列化接线、
   通用业务 HITL（>100 元类）、v2 全套验收、结构性 LLM 计数的行为证明。**原型通过不覆盖这些。**

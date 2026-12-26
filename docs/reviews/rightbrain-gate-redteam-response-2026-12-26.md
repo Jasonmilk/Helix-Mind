@@ -3,8 +3,10 @@
 - **红队报告**：`/Users/jason/Doubao/chats/2026-12-26/new-chat-1/rightbrain-gate-审查报告-2026-12-26.md`
 - **处置**：**接受打回补测**。原报告中的假 mutants、假 `silent_compile`、三处真实安全洞按报告修复；
   没有修成/不该由 O3-A 证明的部分继续明说，不写通过。
-- **修复后读数**：`--all` → **25/25 pass**；10 个**真实源码变异**全部 killed；两次 JSON 逐字节一致
-  （sha256 `623f9ab23ac14e16978937151b96e82993983f6b6eddcc56b02b0e1912ebb153`）。
+- **复核结果**：第二轮独立复核 **通过（沙盒原型这一关）**；其上轮双计误报已撤回。
+  随后按复核残留又补了 2 条（幂等参数指纹、phase 累计上限），当前 `--all` → **25/25 pass**；
+  **12** 个真实源码变异全部 killed；两次 JSON 逐字节一致
+  （sha256 `469e0d04b15bf4be8c52c687bc17a967bd5efdca850d2677ed7bb97e4f07cbad`）。
 - **未改**：生产 WAL/storage/core、`anaphase-helix`、v2、VISION、O3-B、任何实际进程。
 
 ## 逐条处置
@@ -41,8 +43,10 @@
 8. `human` allowlist 改回前缀放行 → `principal_spoofing` 红
 9. 幂等 scope 改回全局 key → `envelope_replay_and_expiry` 红
 10. 幂等缓存改回“拒绝也缓存” → `envelope_replay_and_expiry` 红
+11. 删幂等的 `payload_fp` 比较 → `envelope_replay_and_expiry` 红
+12. 删 phase 累计上限（改回 `now + grace`）→ `silent_compile_no_false_alarm` 红
 
-**局限**：这仍是 data-level? 不——它改源码并跑独立进程。但它只覆盖这 10 个分支，不是完整 mutation testing；
+**局限**：这仍是 data-level? 不——它改源码并跑独立进程。但它只覆盖这 12 个分支，不是完整 mutation testing；
 `gate_purity` 的纯 LLM 缺席、真实并发、真实 O3-B 都不在这些 mutant 里。
 
 ## 2. 仍然不宣称 / 不在 O3-A
@@ -66,3 +70,19 @@ python3 prototypes/rightbrain_gate/probe.py --case mutants
 
 证据：`docs/reviews/assets/rightbrain-gate-probe-2026-12-26/result.{json,txt}`（sha256 见上）。
 文件改动仅：`prototypes/rightbrain_gate/runtime.py`、`cases.py`、`README.md`、本回应与 review 读数。
+
+## 第二轮复核后的残留补修（2026-12-26）
+
+第二轮复核报告：`/Users/jason/Doubao/chats/2026-12-26/new-chat-1/rightbrain-gate-复核报告-2026-12-26.md`
+→ **通过（沙盒原型这一关）**，并撤回上轮双计误报。其第 3 节两条可修的残留已补：
+
+1. 幂等冲突加入 `expected_state + 规范化 params` 指纹：同主体/key/kind/target 只改
+   `params.message` ⇒ `IDEMPOTENCY_KEY_CONFLICT`，不创建第二条 notice；相同命令仍 `IDEMPOTENT_REPLAY`。
+2. `phase_active` 增加累计上限：新增 `phase_episode_start` / `phase_active_limit`；
+   连续 `phase_change`/`heartbeat` 只能到 episode 上限，真实 `output` 才能开启新 episode。
+   用例加入有 cap / 无 cap 对照（阈值 50、grace 100、limit 200）。
+
+新增两个真实源码 mutant：`idempotency_payload_guard_removed`、`phase_active_cap_removed`；
+当前 **12/12 killed**，JSON sha `469e0d04b15bf4be8c52c687bc17a967bd5efdca850d2677ed7bb97e4f07cbad`。
+
+**仍未修**：真实并发下审批/停止原子性（`_stop_job` 仍是单线程顺序 twin）——属真实运行时，需事务/锁/版本 CAS/回滚。

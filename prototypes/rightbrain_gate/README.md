@@ -34,10 +34,11 @@ and `docs/reviews/assets/rightbrain-gate-probe-2026-12-26/result.json`.
 `--case mutants` is now a **real source mutation** check: it copies the three
 code files to a temporary directory, replaces a real branch in the copied
 `runtime.py` (AllowedOnce, epoch, undeclared, irreversible, issued_by, single-use,
-approval target, human allowlist, idempotency scope/caching), and runs the
-target case in a subprocess. It accepts only a non-zero exit **with** `FAIL
-<target>` (a syntax/import error does not count). Current result: 10 mutants,
-10 killed. This is still a bounded mutant set, not exhaustive mutation testing.
+approval target, human allowlist, idempotency scope/caching/payload fingerprint,
+phase cap), and runs the target case in a subprocess. It accepts only a non-zero
+exit **with** `FAIL <target>` (a syntax/import error does not count). Current
+result: 12 mutants, 12 killed. This is still a bounded mutant set, not exhaustive
+mutation testing.
 
 ## What is simulated
 
@@ -52,7 +53,8 @@ target case in a subprocess. It accepts only a non-zero exit **with** `FAIL
 - `Control Plane` — common command envelope, authenticated-principal check,
   expected state, TTL, idempotency, validation of tool declarations.
   Idempotency is scoped by authenticated principal and only applied results may
-  become replayable; different command kinds under the same key conflict.
+  become replayable; different command kinds/targets/expected-state/params under
+  the same key conflict.
 - HITL — request state (`awaiting_decision → resolved`) separate from the
   four-value outcome: `AllowedOnce | Rejected | Cancelled | Unavailable`.
   `AllowedOnce` is single-use and bound to command id + target job + args
@@ -68,6 +70,9 @@ target case in a subprocess. It accepts only a non-zero exit **with** `FAIL
   `UNRESOLVED_REFERENCE`.
 - Reports — lightweight strength + total counters; Gate/hint/MemoryTriage
   counters must remain zero where specified.
+- `phase_active_until` is bounded per phase episode by `phase_active_limit`;
+  sustained `phase_change`/`heartbeat` cannot suppress stall forever. A real
+  `output` progress starts a new episode.
 
 ## Case map
 
@@ -96,7 +101,7 @@ target case in a subprocess. It accepts only a non-zero exit **with** `FAIL
 | `approval_replay_after_restart` | O3-A boot_epoch bump invalidates old AllowedOnce; O3-B UNMEASURABLE |
 | `envelope_replay_and_expiry` | missing/TTL/state failures; idempotent replay = one side effect; terminal HumanSteer rejected |
 | `dual_report_extended` | required strength/total counters present and readable |
-| `mutants` | 10 real source mutants: every target case must fail with its own assertion |
+| `mutants` | 12 real source mutants: every target case must fail with its own assertion |
 
 ## Explicit non-claims
 
