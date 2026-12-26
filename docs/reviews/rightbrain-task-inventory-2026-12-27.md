@@ -12,9 +12,13 @@
    - `anaphase-helix::task_dag::TaskDag`：任务分支知识树（**只被 `pub mod`，未见消费者；文档还写“待建”**）。
 2. **已有 WorkItem DAG 提案被裁定“暂不造”**（2026-10-10），字段是 `deps/prio/class/blocks`，是工作管理提案，不是运行时 Job 调度；不可偷偷复活成 Task Runtime。
 3. **名字必须隔离**：`anaphase:job_id` 已经有一个“由输入派生”的确定 id（`run-<fnv64>`）；`period_id` 是经历流身份。**我们的 Job 不能裸叫 `job_id`，新 Task 也不能裸叫 `TaskNode`。**
-4. **没有找到叫 “Session DAG” 的现有实现**（只在本计划文本出现）；P1 不得把它当作既有原语引用，先不要用它。
+4. **`Session DAG` 是 `VISION.md` 的方向锚，不是现成的 runtime API**：`VISION.md:4` 指向
+   `helixECO/center/SESSION-DAG-IS-THE-CENTER.md`（文件存在，2026-10-09；“会话 DAG 可证连通”是中心命题）。
+   当前**代码仓未找到同名实现**；P1 不得把它当可复用 API，也不能抹掉/弃用这个方向概念。
 5. **`stage events` 是过程记录，不是控制总线/调度器**（ADR-0019 D1）；它可以作为过程落点候选，但不能“因为叫事件”就当 Job runtime 的 timer/scheduler。
-6. **WAL 是 Helix-Mind 的唯一事实源**（append-only+fsync+BLAKE3）；在 O3/O3-B 未裁前不能自写它。
+6. **记忆层事实与运行层事实不是同一本账**：`Helix-Mind WAL` 是 Mind 记忆层的唯一事实源
+   （append-only+fsync+BLAKE3）；`Anaphase ledger + evidence` 是运行/执行事实层（`VISION.md:101,105`）。
+   O3 必须分别裁决“记忆层事实源”与“运行时/执行回执事实源”；不能混说，也不能互相冒充。
 7. **`ana_wakeup` 是既有预约闹钟**（P10d/ADR-0032），但它是按交互周期看表、给 Mind 议程用；不是任意 Job 的 `watch_due` 调度器，不能原样冒充我们的 watchdog。
 8. **Gantt/Timeline 没有生产实现**：只在计划里和 `rightbrain_gate` 的内存 `gantt_projection()` 里出现；不是已有原语。
 
@@ -28,8 +32,8 @@
 | `anaphase:job_id` | `anaphase-helix/src/contract/mod.rs:426-429`（`derive_job_id`）；`src/contract/mod.rs:52`（字段）；`src/session_events/...` | `run-<016x>`，由输入串 FNV-64 派生；同输入同 id；跨周期可重、已由 ADR-0041 的 `period_id` 修正身份。 | **不能当本计划 Job 的 id**；本计划的 JobRun id 要唯一到一次执行，且不与派生 `job_id` 混。 |
 | `period_id` | ADR-0041 `anaphase-helix/docs/decisions/ADR-0041-period-identity.md:1`；`session_events` query 多处 | 周期/事件流的身份键，进入 ledger/trace join；当前查询明确 `is_period_id` 只认 period。 | 我们的 Task/Event 不是 period；不能拿 period_id 当 Task/Job id。 |
 | `stage events` | `anaphase-helix/src/session_events/`；`docs/decisions/ADR-0019-stage-event-bus.md:7-30` | `EventRing`: append-only `Seq` 过程事件；**不是控制流、无订阅/推送**；cap 满拒绝并计 dropped，不重写。 | 可作为过程落点候选；**不是调度器**；P1 必须定义 TimerDue 由谁提供。 |
-| WAL | `helix-mind/crates/helix-mind-wal/src/lib.rs`；`VISION-DETAILS.md:23,61,157` | append-only + fsync + BLAKE3 哈希链；唯一事实源；WAL 不单独存 timestamp（时间在 payload/metadata）。 | O3 未裁前**不写**；不是我们的 runtime event log。 |
-| `Session DAG` | 全仓搜索只命中本计划文本（无其他 `.rs`/`.md` 原语） | 没有可复用实现/规格；不是已有术语。 | **不采用**；P1 若需要，另命名并说明，不许冒充既有。 |
+| `Helix-Mind WAL` / `Anaphase ledger+evidence` | `helix-mind/crates/helix-mind-wal/src/lib.rs`；`VISION-DETAILS.md:23,61,157`；`VISION.md:101,105` | Helix-Mind WAL：记忆层 append-only+fsync+BLAKE3 唯一事实源、无单独 timestamp；Anaphase `ledger+evidence`：运行/执行事实层。两者是不同仓/不同层。 | O3 必须分开裁决“记忆层事实源”和“运行时事实源”；未裁前不写任何生产账本。 |
+| `Session DAG` | `VISION.md:4` → `helixECO/center/SESSION-DAG-IS-THE-CENTER.md`（存在，8448B，2026-10-09）；代码搜不到同名实现 | 是方向文档的中心命题：“数据流的 DAG 断了…”，要“会话 DAG 可证连通”；**不是现成 API/调度器**。 | 保留为方向锚；**不当作可复用实现**；P1 不拿它当 RuntimeTask/Event 类名。 |
 | `ana_wakeup` | `helix-mind/crates/helix-mind-api/src/alarm.rs`；`layer3.rs:384-...`；`helix-mind:ADR-0032`；`anaphase-helix/docs/PLAN.md:45` | 预约制闹钟，将 due alarm 原子 claim；按交互周期看表（Anaphase 侧），用于 Mind agenda 的唤醒；不是任意 Job 的 `watch_due`。 | 可借鉴“显式 due/claim”语义，**不可原样当 watch_due**。 |
 | Gantt/Timeline 生产实现 | 全仓 `rg` 只命中计划、档案和 `prototypes/rightbrain_gate/README.md` 的 `gantt_projection` | 没有生产实现；`gantt_projection` 是内存函数。 | 不是先行原语；P1 不宣称已有。 |
 | `Task` 的**无消费**证据 | `TaskNode` 只出现于 tasks.rs、lib.rs、data-contract、task_dag.rs；`TaskStatus` 只在 tasks.rs/lib.rs；`TaskDag` 只在 task_dag.rs/lib.rs | 这些都是 definitions/exports/spec，**未找到运行路径调用**。 | 不能称“已有 runtime Task 已铺好”；它们属于休眠/未接线模型。 |
@@ -45,7 +49,7 @@
 - **新增/入名的建议**（待 Accountable 确认）：
   - `RuntimeTask`（或 `RunTask`）——本计划的 Task；
   - `RuntimeJob`/`RunJob`——v4 Job 的 runtime 实例，id 与 `anaphase:job_id` 隔离；
-  - `RuntimeEvent` + `Timeline`（只读投影）；不要用 “Session DAG” 这个词。
+  - `RuntimeEvent` + `RuntimeTimeline`（只读投影）；不把它等同/冒称 `Session DAG` 方向锚。
   - 旧的 `TaskNode`/`TaskDag`/WorkItem 一律不改、不重命名、不借壳。
 - **priority 冲突**：现有 `TaskNode.priority` 是 **1–10（1 lowest）**；本计划暂写 `P0|P1|P2`。P1 必须决定
   runtime 用 `dispatch_priority_rank` 等独立名字/尺度，**不要挪用 TaskNode.priority**；且不自动抢占。
@@ -71,3 +75,17 @@
 - **Gate 0 输出已产**：本清点 + 上面的命名候选 + baseline-before.json。
 - **未裁决**：O3 最终事实源归属；RuntimeTask 最终名字；是否借用旧 Task/WorkItem 任何字段；watch_due 的 timer 归属。
 - **不写任何生产/权威持久化**；P1 可以做字段合同与命名冻结，但在 Accountable 确认这些名字前不写代码。
+
+## 5. 本地复核补记（2026-12-27，针对远程审查无法读到的项）
+
+- `git -C helix-mind rev-parse --short HEAD` → `267715a`；`git -C anaphase-helix rev-parse --short HEAD` → `d25f713`。
+- `rg -n 'struct TaskNode|enum TaskStatus' helix-mind/crates/helix-mind-core/src/tasks.rs` →
+  20 / 49 行；`pub use tasks` 在 `helix-mind-core/src/lib.rs:16,32-34`；其他出现只在 spec/自身。
+- `rg -n 'TaskDag|TaskRoot|fnv' anaphase-helix/src/` → `task_dag.rs:21,41,88`；`contract/mod.rs:378`
+  是 `fnv64`，`:427` 是 `run-{:016x}` 派生；`TaskDag` 除自身外只在 `lib.rs:17`。
+- `rg -n '暂不造|WorkItem' helix-mind/docs/helixECO/proposals/PROPOSAL-workitem-dag.md` →
+  5 行“先查 → 判必要性 → 裁决暂不造”；16 行“裁决：暂不造”。
+- `helix-mind/docs/VISION.md:4` 指向 `helix-mind/docs/helixECO/center/SESSION-DAG-IS-THE-CENTER.md`
+  （本地存在，8448B，2026-10-09；“会话 DAG 可证连通”为中心命题）；代码搜不到同名实现。
+- `VISION.md:101,105` 记载白盒四层：stage events=过程，ledger=事实，evidence=支撑；
+  这是 Anaphase 的运行事实；不要与 Helix-Mind WAL 的记忆事实混同。

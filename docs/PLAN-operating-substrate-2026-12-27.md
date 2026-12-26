@@ -132,7 +132,9 @@ task_id? job_id?, rev_scope{task_revision?, job_revision?}, policy_rev, refs{...
 - **P0 产物（2026-12-27）**：`docs/reviews/rightbrain-task-inventory-2026-12-27.md`、
   `docs/reviews/assets/rightbrain-task-inventory-2026-12-27/baseline-before.json`。
   命名建议（待 Accountable 确认）：`RuntimeTask` / `RuntimeJob` / `RuntimeEvent`；
-  不得使用 `anaphase:job_id`、`period_id`、`TaskNode`、`TaskDag`、`Session DAG` 当新原语名。
+  不得使用 `anaphase:job_id`、`period_id`、`TaskNode`、`TaskDag` 当新原语名。
+  `Session DAG` 是 VISION 的方向锚，当前代码无同名实现，**不当作现成 API**；WAL（记忆事实）与
+  Anaphase ledger+evidence（运行事实）在 O3 要分开裁决。
 
 ### P1 · 最小合同（可并存两份：Task 运行合同 / Event 读写合同）
 
