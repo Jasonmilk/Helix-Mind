@@ -4,6 +4,8 @@
 - **红队报告与逐条回应**：`/Users/jason/Doubao/chats/2026-12-26/new-chat-1/rightbrain-gate-审查报告-2026-12-26.md`
   → `docs/reviews/rightbrain-gate-redteam-response-2026-12-26.md`。下文的 24/24 是返修前读数，
   当前最终读数是 **25/25**。
+- **独立复核（第二轮）**：`/Users/jason/Doubao/chats/2026-12-26/new-chat-1/rightbrain-gate-复核报告-2026-12-26.md`
+  → **通过（沙盒原型这一关）**。不是生产验收/O3-B 证据。
 - **授权**：Accountable 2026-12-26 对话原话「正式批准! 开工!」；按 v4 终审补丁与上轮建议采用 **O3-A / O1-A / O5 关闭 / O2 对齐既有 HITL**。
 - **计划与遗漏审查**：`docs/PLAN-job-runtime-v4-prototype-2026-12-26.md`（commit `fad7bd8`）。
 - **实现**：`prototypes/rightbrain_gate/{runtime.py,cases.py,probe.py,README.md}`。
@@ -74,3 +76,20 @@
    本次没有偷偷把规范改掉。
 3. 真实 HITL 字段签名、真实 stop 通道、真实跨重启持久化都待后续单独审批。
 4. **不宣布生产验收、不写 `runtime_fact`、不开 Gate C。**
+
+## 独立复核（第二轮，2026-12-26）
+
+- 复核报告：`/Users/jason/Doubao/chats/2026-12-26/new-chat-1/rightbrain-gate-复核报告-2026-12-26.md`
+- 结论：**通过（沙盒原型这一关）**；并正式撤回上一轮误报的 `confirm_stopped("completed")` 双计
+  （两种合法入口都只从 `stop_requested` 出发，先走其一第二个就会被状态机挡住）。
+- 实跑复核：`--all` → 25/25；两次 JSON 和提交的 `result.json` 一致，sha
+  `623f9ab23ac14e16978937151b96e82993983f6b6eddcc56b02b0e1912ebb153`；独立重做 10 个源码变异，
+  10/10 在目标断言处 FAIL（不是语法/导入红）。
+- 记录为**进入真实试点前必须补**、本轮不宣称修好的残留：
+  1. 幂等冲突现在只比 `kind + target`，同主体/key/kind/target 下改 `params.message` 会得到 replay；
+     需把请求参数/args 指纹纳入冲突比对（保留 idempotent retry）。
+  2. `phase_active` 目前可被持续心跳无限续期；需要累计上限/试算或独立策略，避免常亮压住 stall。
+  3. 真实并发下的“审批先烧、停止后拒”：`_stop_job` 仍是同步顺序单线程 twin，需在真实运行时做
+     事务/锁/版本 CAS 与回滚，不是这份 O3-A 原型已证明的。
+- 其余未证明项不变：真实认证通道、O3-B 持久重启/N→D→A、真实 OS kill、真实 HITL 序列化接线、
+  通用业务 HITL（>100 元类）、v2 全套验收、结构性 LLM 计数的行为证明。**原型通过不覆盖这些。**
