@@ -1,8 +1,10 @@
-# 落地计划 · 左右脑 + 前额叶 · 半自动 → 自动续跑（2026-12-27 · 返修 v2）
+# 落地计划 · 左右脑 + 前额叶 · 半自动 → 自动续跑（2026-12-27 · 返修 v3）
 
 - **状态**：`PROPOSED`（待 Accountable 审）；**不是实施授权**。
 - **返修**：吸收独立审查的 3 条硬语义 + 4 条中度收紧；旧版“下一轮”歧义已拆成
   `auto_watch / Escalate 轮 / auto_continue`，并拆开 `collab_kill` 与 `job_stop_all`。
+  v3 再补 2 条二阶边界：`disarmed` 不吞急事/用户输入（写 `escalate_held`，不伪装成 `Ignore`）；
+  R3 明确属 Gate B。
 - **前置**：`docs/PLAN-operating-substrate-2026-12-27.md` 完成并通过其 Gate 4。
 - **已批准的原型范围**：O3-A 沙盒 twin 通过二轮复核、两条残留补修；**不是生产运行时。**
 - **核心原则**：**先半自动，默认单步；自动续跑另开第三只闸、默认关、按任务开、有硬上限。**
@@ -31,12 +33,24 @@
 
 - **`auto_watch` 不是第三只用户开关**：只要 `gate.mode != off`，调度器就一直排 watch；
   `shadow` 与 `active` 都自动继续。`Gate=Ignore` 不消耗、不要求人。
+- **`gate.armed` 是 active 模式内的内部状态，不是用户开关**：active 刚开启时 armed=true；
+  一次 Escalate 轮后，若 `auto_continue=false` 则 armed=false（只暂停“自动再来一轮升级”），
+  人工按“继续（重新武装）”才 armed=true；`auto_continue=true` 时轮后自动保持 armed。
 - `all off`（+ supervisor off） = 当前基线。开关切换本身进审计。
 - 先做**每任务**开关 + 全局 **`collab_kill`**；不要一键全系统默认开。
 - `auto_continue` 不改变 HITL 阈值，也不能代替人类批准不可逆动作。
 - **半自动默认单步的精确含义**：`active` 的一次 Escalate 轮完成后，若 `auto_continue=false`，
-  `gate.mode` 从 `active` 回落为 `shadow`（仍自动观察、记录，但不再升级），**等人类按“继续（重新武装）”**
-  才回到 `active`。正常 watch 的 `Ignore` 和无异常的等待不需要这个点击。
+  `gate.armed=false`（`gate.mode` 仍 active，auto-watch 继续，但不再自动升级），
+  **等人类按“继续（重新武装）”** 才 armed=true。正常 watch 的 `Ignore` 和无异常的等待不需要这个点击。
+
+### 1.1 disarmed 不得吞急事 / 用户输入（二阶边界）
+
+- `gate.armed=false` **只**暂扣“同类/常规的自动 Escalate 循环”（防无限打扰/连环唤醒）。
+- **永不吞没**：真实用户输入 / `HumanSteer`（v2 §3：user input 必须走 Escalate）；
+  以及新的、不同指纹的 `HARD_SIGNAL`（指纹至少含 `rule_id + trigger_source + job_id +
+  evidence/signal fingerprint`）——这些仍必须升级/送达。
+- 凡被 disarmed 暂扣的命中，必须显式写时间线事件 **`escalate_held`**（附 `rule_id/trigger_source/fingerprint/job_id`），
+  **不能伪装成 `Ignore`**，也不得静默丢弃。`Ignore` 只用于规则本身未命中。
 
 ## 2. 半自动是什么（修订后的精确含义）
 
@@ -49,8 +63,8 @@
 3. `Escalate` 时若 `supervisor.enabled`：右脑收到有界 snapshot，给 `继续等 / hint建议 / 请求收手`。
    - **R2 只读**：建议只给右脑（你）看，不由系统写入左脑；你可用正常对话转达。
    - R3 起（Gate B 之后）才允许在安全点受控交付 `PostHint` 等。
-4. 记录本轮结果；**本轮结束**。若 `auto_continue=false`：`gate.mode` active → shadow，
-   **自动观察仍在**，但要在你点“继续（重新武装）”后才再次 `active`。
+4. 记录本轮结果；**本轮结束**。若 `auto_continue=false`：`gate.armed=false`，**自动观察仍在**；
+   人类输入/新指纹 HARD_SIGNAL 仍走 §1.1 的急事旁路。要在你点“继续（重新武装）”后才再次 armed。
 5. 若 `auto_continue=true`（仅 R4 按任务开）：轮后保持 armed，允许下一次 due 仍升级；仍有硬上限/停条件。
 6. 左脑在长 Job 中从未有安全点时：右脑只读现场/有界日志；真实 StopJob 必须走 v2/真实实现与 HITL
    （Gate B 后才启用）。
@@ -80,14 +94,17 @@
 - 自动 watch 继续；`Ignore` 不需人。Escalate 只给你看一个有界 snapshot；
   **只读建议**：系统不自动向东写入 `PostHint`/`StopJob`；你可通过正常对话把意见转达左脑。
   真实 StopJob/受控命令不在 R2（Gate A 未含）；如要停，沿用当前正常基线手段。
-- **每一 Escalate 轮后**：active → shadow；你要手动“继续（重新武装）”才允许下一次 active 升级。
+- **每一 Escalate 轮后**：`gate.armed=false`（mode 仍 active、watch 仍自动）；你要手动“继续（重新武装）”
+  才允许下一次常规升级。disarmed 不吞 HumanSteer/用户输入与不同指纹 HARD_SIGNAL（见 §1.1）。
   无异常等待/左脑正常步**不**需要点击。
 - 验收：每轮有 `reason/rule_id/trigger_source`；你能看懂；无信息量打扰为 0（默认静默）；
   Task 的 owner/context/checkpoint 可续。真实 StopJob 不在此轮验收。
 - 进入 R3：单步跑过足够多的真实轮（数量/时长由 Accountable 在 R2 开始时定），且你能说：
   “触发能解释，建议不烦，停下后我还能接回”。
 
-### R3 · 单步、模型右脑（Gate B 后）
+### R3 · 单步、模型右脑（**Gate B 后**；Gate A 不得启用）
+
+**闸门归属：只在 Gate B 通过之后存在；Gate A 只到 R2 只读建议。未过 Gate B 前不得启用 R3，也不得由模型右脑写左脑。**
 
 - 右脑可由模型/其他实测助手承担**受控建议**；仍每轮停下（`auto_continue=false`）、仍由你点继续。
 - 允许在安全点受控 `PostHint`（有证据引用、可被 dismiss、可过期）；真实 StopJob/HITL 按 Gate B 合同。
@@ -104,7 +121,7 @@
 - 只有你为某个低风险 Task 明确开 `auto_continue.enabled`；全局默认仍关。
 - **重启 fail-closed**：进程/系统重启后 `auto_continue` 一律回落 `false`，必须人工显式重开；
   `gate.mode` 也不得自动升回 active（重启后最多从 shadow 开始）。
-- 硬上限：最大 Escalate 轮数 / 时间 / token/预算 / 冷却；**达到上限自动转回单步/shadow**。
+- 硬上限：最大 Escalate 轮数 / 时间 / token/预算 / 冷却；**达到上限自动 armed=false（回单步）**。
 - 停条件用 **0-Token 确定性计数**，不许模型自评：连续无进展轮数（`no_progress_rounds`）、
   同提示指纹重复次数（`hint_fingerprint_repeat_count`）、预算、连败、`irreversible`/未声明工具、
   要 HITL、需扩任务范围、`collab_kill`。
@@ -134,7 +151,7 @@
 ## 5. 指标 / 双报告（必须先测再谈自动）
 
 - 触发：`wake_count`、`false_positive`、`missed`（人抽查，**必须同时记 `audited_sample_count` 作分母**）、
-  `stall_detect_latency`、`rule_id` 分布。
+  `stall_detect_latency`、`rule_id` 分布；另记 `escalate_held_count`（被 disarmed 暂扣、事后审计的命中数）。
 - 价值：`hints_sent / accepted / dismissed / ignored / expired_unseen`；
   **`human_decision_latency`（从 wake 到人的决定）、人工等待/打断次数、每分钟干预**；
   `rollback_latency`（触发 kill/自动回退到停止升级的延迟）与残留动作数。
@@ -186,7 +203,7 @@
 3. 本阶段**不执行真实 StopJob**；R2 只读建议由人转达；`auto_continue` 关。
 4. Accountable 明确 R0→R1→R2 各门槛、谁当第一轮右脑。
 
-### 前置门 B — 可进 R3 / R4（真实交付、真实停机、自动续跑）
+### 前置门 B — 可进 R3 与 R4（真实交付、真实停机、自动续跑；R3 不属 Gate A）
 
 1. O3 权威源裁决 + O3-B 的 N→D→A 正式批准。
 2. 真实主体认证；真实 StopJob / HITL 接线；真实并发原子性（不是 O3-A twin）。
