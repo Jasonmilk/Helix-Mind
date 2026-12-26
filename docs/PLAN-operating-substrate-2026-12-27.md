@@ -1,12 +1,14 @@
 # 铺路计划 · 最小 Task / Job / 事件时间线基座（2026-12-27）
 
-- **状态**：`PROPOSED`（待 Accountable 审）；**不是实施授权**，本轮只出计划。
+- **状态**：`IN_PROGRESS`。Gate 0 清点完成；**Gate 1 已签（Accountable 2026-12-27「同意! 并继续!」）**；
+  P2 实现 + 30/30 证据已出，**Gate 2 待审签**；不是生产验收，也未进入 Gate 3/P3。
 - **返修**：吸收审查的 3 个硬问题 + 2 处隐患：P3 与 O3-B 边界改为路径 A（pilot_only 隔离）、
   Task 补失败/取消/证据/权限与 per-object revision、补 Gate 2/3 与 process/fact 事件词典、
   priority 确定性 tie-break + `depends_on_refs` 演进位、all-off 基线捕获与真实 watch_due 判据。
 - **定位**：在“左右脑+前额叶”进入半自动试点之前，先把它们能站住的**机械地面**铺好。
   配套的试点/自动续跑计划见 `docs/PLAN-rightbrain-prefrontal-rollout-2026-12-27.md`。
-- **已批准前置**：O3-A 内存原型通过二轮独立复核；其后两条可修残留已补（当前 25/25、12/12 real mutants）。
+- **已批准前置**：O3-A 内存原型通过二轮独立复核；其后两条可修残留已补（当时 25/25、12/12 real mutants；
+  P2 现为 30/30、16/16，见 2026-12-27 P2 证据）。
   这证明的是**协议/状态机**，不是真实 Task 层已建。
 - **边界**：不改生产 WAL/storage/core，不进行 O3-B（权威源扩展），不新增 LLM，不开始自动续跑，不改 v2/VISION。
   **P3 在 O3-B 之前只走路径 A**：独立、标注 `non_ssot / pilot_only` 的隔离存储；它不获得生产权威、
@@ -155,6 +157,9 @@ task_id? job_id?, rev_scope{task_revision?, job_revision?}, policy_rev, refs{...
   revision（jobA 进度不令 jobB/Task stale）、同刻 tie-break 的两次 byte 相同、
   process/fact kind 分层、`switch_changed`/`escalate_held` 入词典、all-off 基线 diff；
   无 O3-B、无生产写入。
+- **P2 证据（2026-12-27）**：`docs/reviews/rightbrain-task-p2-2026-12-27.md`；
+  `--all` 30/30；mutants 16/16；result sha `eb5026248ac1f26d8534e4df41527bfe64c10e3e9b36747f6f10558b64c32fd7`；
+  all-off before/after sha `8b98200b…` 相同。Gate 2 仍待 Accountable/复核签。
 
 ### P3 · 真实机体接一层（仍无自动决策）
 

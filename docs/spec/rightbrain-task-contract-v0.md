@@ -1,10 +1,11 @@
-# RuntimeTask / RuntimeJob / Event 合同 v0（P1 草案，待 Gate 1）
+# RuntimeTask / RuntimeJob / Event 合同 v0（Gate 1 已签；P2 实施合同）
 
-- **状态**：`PROPOSED`；Gate 1 未签，**不是实施授权**。只写合同，不动源码/存储。
+- **状态**：`GATE1_SIGNED_P2_ACTIVE`。Accountable **2026-12-27「同意! 并继续!」** → Gate 1 通过；
+  P2 按本合同实施。**Gate 2 待审签**，仍未进入 Gate 3/P3，不是生产验收。
 - **来源**：`docs/PLAN-operating-substrate-2026-12-27.md` P1；P0 清点见
   `docs/reviews/rightbrain-task-inventory-2026-12-27.md`。
 - **边界**：不改现生产 WAL/storage/core；不决定 O3 权威源；不实现自动续跑/右脑/LLM Gate。
-- **名字先行（P0 建议，待 Gate 1 定）**：`RuntimeTask`、`RuntimeJob`、`RuntimeEvent`。
+- **名字（Gate 1 接受）**：`RuntimeTask`、`RuntimeJob`、`RuntimeEvent`（P0 建议，未改名）。
   不重用 `TaskNode`、`TaskDag`、`anaphase:job_id`、`period_id` 作为新原语名；
   `Session DAG` 是 VISION 的方向锚（见 P0 清点），不是现成 API，也不冒充它。
 
@@ -90,11 +91,13 @@ context_ref, task_revision, created_at, updated_at
   所有开关变化。
 - **词典一致性**：此表是 rollout 计划 R1–R4 的事件基础；P1 定稿前，两计划不得各用一套名字。
 
-### 3.1 完成顺序不变量（`job_exit` fact → `job_completed` process）
+### 3.1 完成顺序不变量（终态回执 fact → 终态 process）
 
-- 对 `completed`（以及 `failed/cancelled` 的终态记录）：**匹配的 `job_exit` fact 必须先于
-  `job_completed` process 持久可见，或与它同一原子成功提交。** 不允许读者先看到 `job_completed`
-  而后看到回执。
+- 对 `completed`：**匹配的 `job_exit` fact 必须先于 `job_completed` process 持久可见，
+  或与它同一原子成功提交。** 不允许读者先看到 `job_completed` 而后看到回执。
+- `failed` 的 `job_exit(outcome=failed)` fact → `job_failed` process；停止/未知路径的
+  `stop_receipt`（或 `job_exit`）fact → `job_cancelled` / `job_unknown` process。
+  **所有终态都遵守“回执 fact 先于终态 process，或同一原子”。**
 - 若原子提交失败/崩溃只留下 `job_exit`：恢复可幂等补 `job_completed`（同一 `runtime_job_id` +
   attempt + receipt id），不得重复副作用。
 - 反序或缺失 `job_exit` 的 `job_completed` 一律不成立：进入 `unknown`/对账，不能冒充“完成”。
@@ -132,17 +135,19 @@ context_ref, task_revision, created_at, updated_at
 - **Path A 退场红线**：**不得未经对账把 `pilot_only` 数据自动导入生产 ledger 冒充事实。**
   将来若迁移，须 O3-B 批准、逐条对账、带来源哈希/审计；对不上的一律留 pilot 或丢弃，不入权威账。
 
-## 7. Gate 1 待签清单
+## 7. Gate 1 签署记录（2026-12-27）
 
+- **签署**：Accountable 2026-12-27「同意! 并继续!」→ Gate 1 通过；P2 开始实施（当前已出 30/30 证据，
+  Gate 2 待签）。
 - **本轮补入的 4 条签前细节**：§0 `runtime_*` wire 命名（不发裸 `job_id`）；§3.1 `job_exit` fact
   先于/原子同提交 `job_completed`；§5 `due_at=null` 排最后；§6 Path A 不得未经对账自动导入生产 ledger。
 - **本轮再校正**：`Session DAG` 是 VISION 方向锚（不是现成 API）；WAL=Mind 记忆事实、
   Anaphase ledger+evidence=运行事实（O3 分开裁）。
-- [ ] 接受/改名 `RuntimeTask` / `RuntimeJob` / `RuntimeEvent`（或给最终名）；
-- [ ] 接受 RuntimeTask 状态机 + `done` 证据 + 改状态权限；
-- [ ] 接受 per-object revision 规则和事件 `rev_scope`；
-- [ ] 接受 `runtime_priority` 尺度 + tie-break；是否把 `depends_on_refs` 留入 v0 schema；
-- [ ] 接受 §3 的 process/fact 词典；`switch_changed`/`escalate_held` 共用；
-- [ ] 接受 `watch_due` 的 Δ/ε 与重启 Path A/B 规定（具体数值可在 P1 结项前定）；
-- [ ] 决定是否有意复用 `TaskNode`/WorkItem 的任何字段；当前建议：**不复用，不改旧模型**。
-- **Gate 1 签前不写 P2 代码、不写任何真实持久化；不把本草案当合同生效。**
+- [x] 接受 `RuntimeTask` / `RuntimeJob` / `RuntimeEvent` 名称；
+- [x] 接受 RuntimeTask 状态机 + `done` 证据 + 改状态权限；
+- [x] 接受 per-object revision 规则和事件 `rev_scope`；
+- [x] 接受 `runtime_priority` 尺度 + tie-break；`depends_on_refs` 留入 v0 schema（不调度）；
+- [x] 接受 §3 的 process/fact 词典；`switch_changed`/`escalate_held` 共用；
+- [x] 接受 `watch_due` 的 Δ/ε 与重启 Path A/B 规定（数值待 P3 前定）；
+- [x] 接受不复用 `TaskNode`/WorkItem 字段，不改旧模型。
+- **Gate 1 签前未写 P2 代码；签后已实施 P2，见 `docs/reviews/rightbrain-task-p2-2026-12-27.md`。**

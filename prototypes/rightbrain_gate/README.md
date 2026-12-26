@@ -1,4 +1,4 @@
-# rightbrain_gate — O3-A Job Runtime / PostHint / HITL prototype
+# rightbrain_gate — O3-A Job Runtime / PostHint / HITL prototype + P2 Task substrate twin
 
 This directory is the **scripted, in-memory twin** for the Accountable-approved
 v4 Job Runtime / PostHint / HITL technical guidance. It is **not production code**.
@@ -6,7 +6,9 @@ v4 Job Runtime / PostHint / HITL technical guidance. It is **not production code
 - **Scope**: O3-A only (runtime memories, no production WAL/storage/core writes,
   no cross-restart persistence promise), O1-A (all StopJob need human AllowedOnce),
   O5 closed (no unverified advisory hints), O2 aligned to the existing four-value
-  HITL outcome set.
+  HITL outcome set. The 2026-12-27 P2 extension adds RuntimeTask, two concurrent
+  in-memory jobs per Task, per-object revisions, deterministic priority order,
+  and the process/fact event dictionary — still fake-clock only.
 - **No** `MemoryTriage`, Gate LLM, dynamic-depth formula, auto threshold change,
   real OS kill, network, wall clock, or random source.
 - **No claim**: a green probe is a scripted-twin sanity check, not a product
@@ -26,18 +28,21 @@ Python 3.9+ standard library only. Exit 0 means every selected case passed;
 any failed or unknown case makes the command exit 1. A failure prints the
 assertion and traceback; there is no skip-green path.
 
-**Current reading (2026-12-26, after independent red-team fixes)**: `--all` → `SUMMARY passed=25 failed=0 total=25`;
-the JSON output is byte-identical across two runs. This is an O3-A prototype
-reading, not production acceptance. See `docs/reviews/rightbrain-gate-probe-2026-12-26.md`
-and `docs/reviews/assets/rightbrain-gate-probe-2026-12-26/result.json`.
+**Current reading (2026-12-27, P2 substrate; Gate 1 signed)**: `--all` → `SUMMARY passed=30 failed=0 total=30`;
+the JSON output is byte-identical across two runs. This is a P2 twin reading,
+not production acceptance and not Gate 2 approval. See
+`docs/reviews/rightbrain-task-p2-2026-12-27.md` and
+`docs/reviews/assets/rightbrain-task-p2-2026-12-27/result.json` (sha256 begins `eb5026248ac1f26d`).
+The earlier 25/25 O3-A evidence remains at `docs/reviews/rightbrain-gate-probe-2026-12-26.md`.
 
 `--case mutants` is now a **real source mutation** check: it copies the three
 code files to a temporary directory, replaces a real branch in the copied
 `runtime.py` (AllowedOnce, epoch, undeclared, irreversible, issued_by, single-use,
 approval target, human allowlist, idempotency scope/caching/payload fingerprint,
-phase cap), and runs the target case in a subprocess. It accepts only a non-zero
+phase cap, task-done evidence guard, task-status permission guard, per-object
+job-revision guard, priority tie-break), and runs the target case in a subprocess. It accepts only a non-zero
 exit **with** `FAIL <target>` (a syntax/import error does not count). Current
-result: 12 mutants, 12 killed. This is still a bounded mutant set, not exhaustive
+result: 16 mutants, 16 killed. This is still a bounded mutant set, not exhaustive
 mutation testing.
 
 ## What is simulated
@@ -73,6 +78,17 @@ mutation testing.
 - `phase_active_until` is bounded per phase episode by `phase_active_limit`;
   sustained `phase_change`/`heartbeat` cannot suppress stall forever. A real
   `output` progress starts a new episode.
+- **P2 `RuntimeTask`** — `open | waiting | blocked | done | failed | cancelled`;
+  `done` needs expandable `completion_evidence_refs`; failed/cancelled need
+  `close_reason`; Gate/Supervisor cannot change status. A Task can link two
+  concurrent in-memory Jobs via `runtime_task_id`; `task_revision` and per-Job
+  `job_revision` are independent. Same-time order is
+  `(runtime_priority_rank, due_at, submission_seq, runtime_task_id, runtime_job_id)`
+  with null `due_at` last; priority does not preempt an earlier due.
+- **P2 event dictionary** — process and fact are separate, all events carry a
+  schema and `runtime_*` IDs (no bare `job_id`/`task_ref`); `job_exit` fact is
+  ordered before `job_completed`; `switch_changed`/`escalate_held` are dictionary
+  entries only (no live Gate switch is implemented in P2).
 
 ## Case map
 
@@ -101,7 +117,12 @@ mutation testing.
 | `approval_replay_after_restart` | O3-A boot_epoch bump invalidates old AllowedOnce; O3-B UNMEASURABLE |
 | `envelope_replay_and_expiry` | missing/TTL/state failures; idempotent replay = one side effect; terminal HumanSteer rejected |
 | `dual_report_extended` | required strength/total counters present and readable |
-| `mutants` | 12 real source mutants: every target case must fail with its own assertion |
+| `task_status_evidence_and_permissions` | Task done/failed/cancelled, evidence/reason requirements, actor permissions, per-Task revision |
+| `task_two_jobs_per_object_revision` | one Task links two concurrent Jobs; jobA progress bumps neither jobB nor task revision |
+| `task_priority_tie_break` | same-time P0→P1→submission order, byte-identical replay, nulls last, no preemption across due times |
+| `event_dictionary_and_exit_order` | switch_changed/escalate_held in process dictionary; job_exit fact before job_completed process |
+| `p2_all_off_baseline_diff` | pre/post P2 all-off observable JSON is byte-equal |
+| `mutants` | 16 real source mutants: every target case must fail with its own assertion |
 
 ## Explicit non-claims
 

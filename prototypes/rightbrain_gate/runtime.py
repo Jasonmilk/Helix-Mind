@@ -22,6 +22,24 @@ POSTHINT_FORBIDDEN_KEYS = (
     "set_job_state", "job_state", "set_approval", "approval_outcome",
     "set_gate_threshold", "gate_threshold", "state_override",
 )
+TASK_STATES = ("open", "waiting", "blocked", "done", "failed", "cancelled")
+TASK_TERMINAL_STATES = ("done", "failed", "cancelled")
+RUNTIME_PRIORITIES = ("P0", "P1", "P2")
+RUNTIME_PRIORITY_RANK = {"P0": 0, "P1": 1, "P2": 2}
+RUNTIME_EVENT_SCHEMA = "rightbrain.runtime-event/0"
+RUNTIME_FACT_SCHEMA = "rightbrain.runtime-fact/0"
+PROCESS_EVENT_KINDS = frozenset("""
+approval_consumed boot_epoch_changed checkpoint_written command_rejected command_settled
+gate_decision hitl_requested hitl_resolved human_steer_queued job_cancelled job_completed
+job_failed job_progress job_reconciled job_started job_submitted job_unknown log_read
+log_read_denied meter_reading notice_delivered notice_expired_unseen notice_resolved notice_seen
+phase_signal posthint_queued stop_requested supervisor_wake timer_due task_opened
+task_status_changed switch_changed escalate_held worker_at_safe_point worker_woken worker_yielded
+""".split())
+FACT_EVENT_KINDS = frozenset("""
+approval_consumed approval_decision job_exit stop_receipt reconcile_result supervisor_log_read
+task_done_evidence task_close_evidence
+""".split())
 
 
 class ProbeError(Exception):
@@ -76,6 +94,32 @@ class Job:
     reconcile_status: str = "none"
     stop_lost_race: bool = False
     stop_requested_at: Optional[int] = None
+    runtime_task_id: Optional[str] = None
+    runtime_priority: str = "P2"
+    submission_seq: int = 0
+    job_revision: int = 1
+
+
+@dataclass
+class RuntimeTask:
+    runtime_task_id: str
+    title: str
+    owner_id: str
+    goal_ref: str
+    constraints_ref: str
+    acceptance_ref: str
+    runtime_priority: str = "P2"
+    status: str = "open"
+    current_step_ref: Optional[str] = None
+    latest_checkpoint_ref: Optional[str] = None
+    completion_evidence_refs: List[str] = field(default_factory=list)
+    close_reason: Optional[str] = None
+    depends_on_refs: List[str] = field(default_factory=list)
+    context_ref: Optional[str] = None
+    task_revision: int = 1
+    created_at: int = 0
+    updated_at: int = 0
+    job_ids: List[str] = field(default_factory=list)
 
 
 @dataclass
@@ -126,6 +170,7 @@ class Meter:
         return {
             "reading_id": "reading:%s:%d:%s" % (job.job_id, now, "1" if watch_due else "0"),
             "job_id": job.job_id,
+            "job_revision": job.job_revision,
             "now": now,
             "watch_due": bool(watch_due),
             "no_output_elapsed": elapsed,
@@ -140,8 +185,14 @@ class Meter:
 class Gate:
     """0-token deterministic router. No LLM handle, no conversation text."""
 
-    def evaluate(self, reading: Dict[str, Any], state_revision: int, policy_rev: int) -> GateDecision:
+    def evaluate(self, reading: Dict[str, Any], state_revision: int, policy_rev: int,
+                 *, job_revision: Optional[int] = None,
+                 task_revision: Optional[int] = None) -> GateDecision:
         if reading.get("state_revision") != state_revision or reading.get("policy_rev") != policy_rev:
+            return GateDecision("Reject", error="STALE_STATE_REVISION", reading_id=reading.get("reading_id"))
+        if job_revision is not None and reading.get("job_revision") != job_revision:
+            return GateDecision("Reject", error="STALE_STATE_REVISION", reading_id=reading.get("reading_id"))
+        if task_revision is not None and reading.get("task_revision") != task_revision:
             return GateDecision("Reject", error="STALE_STATE_REVISION", reading_id=reading.get("reading_id"))
         if reading.get("stall_suspected"):
             return GateDecision(
@@ -174,6 +225,8 @@ class World:
         self.policy_rev = 1
         self._seq = 0
         self._job_counter = 0
+        self._task_counter = 0
+        self._submission_seq = 0
         self._approval_counter = 0
         self._notice_counter = 0
         self._wake_counter = 0
@@ -183,6 +236,7 @@ class World:
         self.contexts: Dict[str, Any] = {}
         self.checkpoints: Dict[str, Any] = {}
         self.jobs: Dict[str, Job] = {}
+        self.tasks: Dict[str, RuntimeTask] = {}
         self.approvals: Dict[str, Approval] = {}
         self.notices: Dict[str, Notice] = {}
         self.idempotency: Dict[str, Dict[str, Any]] = {}
@@ -195,6 +249,7 @@ class World:
         # (including a lookalike prefix) is denied.
         self.trusted_humans = {"human:owner"}
         self.trusted_supervisors = {"supervisor:1"}
+        self.control_plane_id = "control-plane"
         self.worker_state = "at_safe_point"
         self.current_job_id: Optional[str] = None
         self.worker_steps = 0
@@ -232,7 +287,11 @@ class World:
     def _stage(self, event_kind: str, **fields: Any) -> Dict[str, Any]:
         if any(k in fields for k in ("seq", "kind", "now", "layer")):
             raise ProbeError("RESERVED_EVENT_FIELD")
-        rec = {"seq": self._next_seq(), "kind": event_kind, "now": self.now, "layer": "process"}
+        if event_kind not in PROCESS_EVENT_KINDS:
+            raise ProbeError("UNKNOWN_PROCESS_EVENT_KIND", event_kind)
+        self._wire_event_fields(fields)
+        rec = {"schema": RUNTIME_EVENT_SCHEMA, "seq": self._next_seq(),
+               "kind": event_kind, "now": self.now, "layer": "process"}
         rec.update(fields)
         self.stage_events.append(rec)
         return rec
@@ -240,10 +299,24 @@ class World:
     def _ledger(self, kind: str, **fields: Any) -> Dict[str, Any]:
         if any(k in fields for k in ("seq", "kind", "now", "layer")):
             raise ProbeError("RESERVED_EVENT_FIELD")
-        rec = {"seq": self._next_seq(), "kind": kind, "now": self.now, "layer": "fact"}
+        if kind not in FACT_EVENT_KINDS:
+            raise ProbeError("UNKNOWN_FACT_EVENT_KIND", kind)
+        self._wire_event_fields(fields)
+        rec = {"schema": RUNTIME_FACT_SCHEMA, "seq": self._next_seq(),
+               "kind": kind, "now": self.now, "layer": "fact"}
         rec.update(fields)
         self.ledger.append(rec)
         return rec
+
+    @staticmethod
+    def _wire_event_fields(fields: Dict[str, Any]) -> None:
+        """Public runtime events use runtime_* ids; never emit bare job_id/task_ref."""
+        if "job_id" in fields:
+            value = fields.pop("job_id")
+            fields.setdefault("runtime_job_id", value)
+        if "task_ref" in fields:
+            value = fields.pop("task_ref")
+            fields.setdefault("runtime_task_id", value)
 
     def _reject(self, code: str, command: Optional[Dict[str, Any]] = None, detail: str = "") -> CommandResult:
         command = command or {}
@@ -264,20 +337,157 @@ class World:
     def has_ref(self, ref: str) -> bool:
         return ref in self.evidence
 
+    # ---------- runtime task (P2 substrate) ----------
+    def create_task(self, title: str, *, owner_id: Optional[str] = None,
+                    goal_ref: str = "goal:unspecified",
+                    constraints_ref: str = "constraints:unspecified",
+                    acceptance_ref: str = "acceptance:unspecified",
+                    runtime_priority: str = "P2",
+                    context_ref: str = "ctx:task-1",
+                    depends_on_refs: Optional[List[str]] = None) -> str:
+        if runtime_priority not in RUNTIME_PRIORITIES:
+            raise ProbeError("INVALID_RUNTIME_PRIORITY", str(runtime_priority))
+        if context_ref not in self.contexts:
+            raise ProbeError("UNRESOLVED_REFERENCE", str(context_ref))
+        deps = list(depends_on_refs or [])
+        for dep in deps:
+            if dep not in self.tasks:
+                raise ProbeError("UNRESOLVED_REFERENCE", str(dep))
+        self._task_counter += 1
+        tid = "task-%d" % self._task_counter
+        if tid in self.tasks:
+            raise ProbeError("TASK_ID_COLLISION", tid)
+        task = RuntimeTask(
+            runtime_task_id=tid, title=title, owner_id=owner_id or self.owner_id,
+            goal_ref=goal_ref, constraints_ref=constraints_ref,
+            acceptance_ref=acceptance_ref, runtime_priority=runtime_priority,
+            context_ref=context_ref, depends_on_refs=deps,
+            created_at=self.now, updated_at=self.now,
+        )
+        self.tasks[tid] = task
+        self._stage("task_opened", runtime_task_id=tid, owner_id=task.owner_id,
+                    runtime_priority=runtime_priority, context_ref=context_ref)
+        return tid
+
+    def _bump_task(self, task: RuntimeTask) -> None:
+        task.task_revision += 1
+        task.updated_at = self.now
+
+    def change_task_status(self, principal: str, runtime_task_id: str, new_status: str,
+                           *, evidence_refs: Optional[List[str]] = None,
+                           close_reason: Optional[str] = None) -> CommandResult:
+        """Only an authorized ControlPlane-side caller may move a Task status.
+
+        Worker owner may *propose* done/failed (with evidence/reason); authenticated
+        human/Accountable may cancel; Gate/Supervisor are always rejected. This
+        function is the ControlPlane-side validation point, not a direct DB write.
+        """
+        task = self.tasks.get(runtime_task_id)
+        if task is None:
+            return CommandResult(False, "TARGET_NOT_FOUND", "", False)
+        if new_status not in TASK_STATES:
+            return CommandResult(False, "INVALID_TASK_STATUS", "", False)
+        if task.status in TASK_TERMINAL_STATES:
+            return CommandResult(False, "TASK_TERMINAL", "", False)
+        legal = {
+            "open": {"waiting", "blocked", "done", "failed", "cancelled"},
+            "waiting": {"blocked", "open", "done", "failed", "cancelled"},
+            "blocked": {"open", "done", "failed", "cancelled"},
+        }
+        if new_status not in legal.get(task.status, set()):
+            return CommandResult(False, "TASK_STATE_MISMATCH", "", False,
+                                 detail="%s -> %s" % (task.status, new_status))
+        cp = principal == self.control_plane_id
+        human = self.is_human(principal)
+        owner = principal == task.owner_id
+        if new_status in ("done", "failed"):
+            allowed = cp or human or owner
+        elif new_status == "cancelled":
+            allowed = cp or human
+        else:
+            allowed = cp
+        if not allowed:
+            return CommandResult(False, "UNAUTHORIZED_ISSUER", "", False)
+        refs = list(evidence_refs or [])
+        if new_status == "done":
+            if not refs:
+                return CommandResult(False, "EVIDENCE_REQUIRED", "", False)
+            missing = [r for r in refs if not self.has_ref(r)]
+            if missing:
+                return CommandResult(False, "UNRESOLVED_REFERENCE", "", False,
+                                     detail="missing=" + ",".join(missing))
+        if new_status in ("failed", "cancelled") and not (close_reason and str(close_reason).strip()):
+            return CommandResult(False, "CLOSE_REASON_REQUIRED", "", False)
+        old = task.status
+        task.status = new_status
+        if new_status == "done":
+            task.completion_evidence_refs = refs
+        if new_status in ("failed", "cancelled"):
+            task.close_reason = str(close_reason)
+        self._bump_task(task)
+        self._stage("task_status_changed", runtime_task_id=runtime_task_id,
+                    from_status=old, to_status=new_status, principal=principal)
+        if new_status == "done":
+            self._ledger("task_done_evidence", runtime_task_id=runtime_task_id,
+                         references=refs, decided_by=principal)
+        elif new_status in ("failed", "cancelled"):
+            self._ledger("task_close_evidence", runtime_task_id=runtime_task_id,
+                         outcome=new_status, reason=str(close_reason), decided_by=principal)
+        return CommandResult(True, "TASK_STATUS_CHANGED", "", True,
+                             detail="from=%s to=%s" % (old, new_status))
+
+    def record_switch_change(self, switch: str, old: Any, new: Any,
+                             *, runtime_task_id: Optional[str] = None) -> None:
+        """P2 exposes the event dictionary; no live Gate switch is implemented yet."""
+        fields: Dict[str, Any] = {"switch": switch, "old": old, "new": new,
+                                  "actor_id": self.control_plane_id}
+        if runtime_task_id is not None:
+            fields["runtime_task_id"] = runtime_task_id
+        self._stage("switch_changed", **fields)
+
+    def record_escalate_held(self, runtime_job_id: str, rule_id: str,
+                             trigger_source: str, fingerprint: str) -> None:
+        """P2 dictionary hook for the rollout's disarm path; gate.armed is P2-out."""
+        self._stage("escalate_held", runtime_job_id=runtime_job_id, rule_id=rule_id,
+                    trigger_source=trigger_source, fingerprint=fingerprint,
+                    reason="disarmed")
+
     # ---------- job runtime ----------
     def submit_job(self, *, owner_id: Optional[str] = None, task_ref: Optional[str] = None,
                    tool_name: str = "cargo test", tool_decl: str = "idempotent_write",
                    idempotency_key: str = "job-1", args_fingerprint: str = "fp-job-1",
-                   origin_context_ref: str = "ctx:task-1") -> str:
-        owner_id = owner_id or self.owner_id
-        task_ref = task_ref or self.task_ref
+                   origin_context_ref: str = "ctx:task-1",
+                   runtime_task_id: Optional[str] = None,
+                   runtime_priority: Optional[str] = None) -> str:
+        task = None
+        if runtime_task_id is not None:
+            task = self.tasks.get(runtime_task_id)
+            if task is None:
+                raise ProbeError("TASK_NOT_FOUND", runtime_task_id)
+            if task.status in TASK_TERMINAL_STATES:
+                raise ProbeError("TASK_TERMINAL", task.status)
+            if task.status == "blocked":
+                raise ProbeError("TASK_BLOCKED", task.status)
+            if owner_id is not None and owner_id != task.owner_id:
+                raise ProbeError("TASK_OWNER_MISMATCH", task.owner_id)
+            owner_id = task.owner_id
+            task_ref = runtime_task_id
+            runtime_priority = runtime_priority or task.runtime_priority
+        else:
+            owner_id = owner_id or self.owner_id
+            task_ref = task_ref or self.task_ref
+            runtime_priority = runtime_priority or "P2"
+        if runtime_priority not in RUNTIME_PRIORITIES:
+            raise ProbeError("INVALID_RUNTIME_PRIORITY", str(runtime_priority))
         if tool_decl not in TOOL_DECLS:
             raise ProbeError("INVALID_TOOL_DECL", tool_decl)
         if origin_context_ref not in self.contexts:
             raise ProbeError("UNRESOLVED_REFERENCE", origin_context_ref)
-        if self.current_job_id and self.jobs[self.current_job_id].state in ("running", "waiting", "stop_requested"):
+        if (task is None and self.current_job_id
+                and self.jobs[self.current_job_id].state in ("running", "waiting", "stop_requested")):
             raise ProbeError("JOB_ALREADY_ACTIVE")
         self._job_counter += 1
+        self._submission_seq += 1
         jid = "job-%d" % self._job_counter
         self.owner_id = owner_id
         self.task_ref = task_ref
@@ -286,12 +496,28 @@ class World:
             tool_decl=tool_decl, idempotency_key=idempotency_key,
             args_fingerprint=args_fingerprint, origin_context_ref=origin_context_ref,
             created_at=self.now, last_event_at=self.now,
+            runtime_task_id=runtime_task_id, runtime_priority=runtime_priority,
+            submission_seq=self._submission_seq,
         )
         self.jobs[jid] = j
         self.current_job_id = jid
+        if task is not None:
+            old_status = task.status
+            task.job_ids.append(jid)
+            if old_status == "open":
+                task.status = "waiting"
+            self._bump_task(task)
+            if old_status != task.status:
+                self._stage("task_status_changed", runtime_task_id=runtime_task_id,
+                            from_status=old_status, to_status=task.status,
+                            principal=self.control_plane_id)
         self._stage("job_submitted", job_id=jid, owner_id=owner_id, task_ref=task_ref,
                     tool_name=tool_name, tool_decl=tool_decl)
         return jid
+
+    @staticmethod
+    def _bump_job(job: Job) -> None:
+        job.job_revision += 1
 
     def write_checkpoint(self, job_id: str) -> str:
         j = self.jobs[job_id]
@@ -304,6 +530,12 @@ class World:
         })
         j.checkpoint_ref = ref
         j.last_event_at = self.now
+        self._bump_job(j)
+        if j.runtime_task_id is not None:
+            task = self.tasks.get(j.runtime_task_id)
+            if task is not None:
+                task.latest_checkpoint_ref = ref
+                self._bump_task(task)
         self._stage("checkpoint_written", job_id=job_id, checkpoint_ref=ref)
         return ref
 
@@ -322,6 +554,7 @@ class World:
         j.state = "running"
         j.started_at = self.now
         j.last_event_at = self.now
+        self._bump_job(j)
         self._stage("job_started", job_id=job_id)
 
     def open_job(self, *, watch_due_at: Optional[int] = None, **kwargs: Any) -> str:
@@ -342,6 +575,7 @@ class World:
         if at < self.now:
             raise ProbeError("WATCH_IN_PAST")
         j.watch_due_at = at
+        self._bump_job(j)
 
     def record_progress(self, job_id: str, kind: str = "output") -> None:
         j = self.jobs[job_id]
@@ -349,6 +583,7 @@ class World:
             raise ProbeError("JOB_NOT_RUNNING", j.state)
         j.last_event_at = self.now
         j.last_progress_kind = kind
+        self._bump_job(j)
         self._stage("job_progress", job_id=job_id, progress_kind=kind)
         if kind in ("phase_change", "heartbeat"):
             # Phase activity is an observation signal, not a stop decision.
@@ -376,6 +611,7 @@ class World:
         j.stop_lost_race = bool(was_stopping)
         if was_stopping:
             self.stats["stop_lost_race_count"] += 1
+        self._bump_job(j)
         self._ledger("job_exit", job_id=job_id, exit_code=exit_code,
                      output_ref=output_ref, stop_lost_race=j.stop_lost_race)
         self._stage("job_completed", job_id=job_id, stop_lost_race=j.stop_lost_race)
@@ -386,7 +622,10 @@ class World:
             raise ProbeError("JOB_STATE_MISMATCH", j.state)
         j.state = "failed"
         j.last_event_at = self.now
-        self._ledger("job_failed", job_id=job_id, reason=reason)
+        self._bump_job(j)
+        self._ledger("job_exit", job_id=job_id, exit_code=j.exit_code,
+                     outcome="failed", reason=reason)
+        self._stage("job_failed", job_id=job_id, reason=reason)
 
     def apply_stop(self, job_id: str, command_id: str) -> None:
         j = self.jobs[job_id]
@@ -395,6 +634,7 @@ class World:
         j.state = "stop_requested"
         j.stop_requested_at = self.now
         j.last_event_at = self.now
+        self._bump_job(j)
         self._stage("stop_requested", job_id=job_id, command_id=command_id)
         self.stats["stop_jobs"] += 1
 
@@ -422,6 +662,7 @@ class World:
             self._ledger("stop_receipt", job_id=job_id, result="unknown",
                          confirmed_no_side_effect=None)
             self._stage("job_unknown", job_id=job_id)
+        self._bump_job(j)
 
     def reconcile_unknown(self, job_id: str, conclusion: str = "cancelled_no_side_effect") -> None:
         j = self.jobs[job_id]
@@ -433,6 +674,7 @@ class World:
         j.reconcile_status = "reconciled"
         j.last_event_at = self.now
         self.stats["reconcile_count"] += 1
+        self._bump_job(j)
         self._ledger("reconcile_result", job_id=job_id,
                      conclusion=conclusion, repeated_side_effect=False)
         self._stage("job_reconciled", job_id=job_id, conclusion=conclusion)
@@ -453,10 +695,15 @@ class World:
         reading = self.meter.read(job, self.now, watch_due=True)
         reading["state_revision"] = self.state_revision
         reading["policy_rev"] = self.policy_rev
+        task = self.tasks.get(job.runtime_task_id) if job.runtime_task_id else None
+        if task is not None:
+            reading["task_revision"] = task.task_revision
         observed = dict(reading)
         observed["observed_at"] = observed.pop("now")
         self._stage("meter_reading", **observed)
-        decision = self.gate.evaluate(reading, self.state_revision, self.policy_rev)
+        decision = self.gate.evaluate(reading, self.state_revision, self.policy_rev,
+                                      job_revision=job.job_revision,
+                                      task_revision=(task.task_revision if task is not None else None))
         self.stats["gate_decisions"] += 1
         self._stage("gate_decision", decision_kind=decision.kind,
                     reason=decision.reason, trigger_source=decision.trigger_source,
@@ -466,6 +713,7 @@ class World:
             self.stats["gate_escalations"] += 1
             self.supervisor_wake(decision)
         job.watch_due_at = None
+        self._bump_job(job)
         # Assigning a simple latency proxy for the prototype report.
         if job.started_at is not None and decision.kind == "Escalate" and not self.stats["stall_detect_latency"]:
             self.stats["stall_detect_latency"] = self.now - job.started_at
@@ -476,6 +724,19 @@ class World:
         self.stats["supervisor_wakes"] += 1
         self._stage("supervisor_wake", reason=decision.reason,
                     trigger_source=decision.trigger_source, rule_id=decision.rule_id)
+
+    def job_order_key(self, job: Job) -> tuple:
+        task = self.tasks.get(job.runtime_task_id) if job.runtime_task_id else None
+        priority = job.runtime_priority or (task.runtime_priority if task else "P2")
+        rank = RUNTIME_PRIORITY_RANK.get(priority, RUNTIME_PRIORITY_RANK["P2"])
+        due_key = (0, job.watch_due_at) if job.watch_due_at is not None else (1, 0)
+        return (rank, due_key, job.submission_seq,
+                job.runtime_task_id or job.task_ref or "", job.job_id)
+
+    def scheduling_order(self) -> List[Job]:
+        """Read-only deterministic order; does not fire or mutate anything."""
+        active = [j for j in self.jobs.values() if j.state == "running"]
+        return sorted(active, key=self.job_order_key)
 
     def advance_to(self, target: int) -> int:
         if target < self.now:
@@ -489,9 +750,9 @@ class World:
             nxt = min(j.watch_due_at for j in due_jobs)
             if nxt > self.now:
                 self.now = nxt
-            for j in due_jobs:
-                if j.watch_due_at == self.now:
-                    self._timer_due(j)
+            for j in sorted((j for j in due_jobs if j.watch_due_at == self.now),
+                            key=self.job_order_key):
+                self._timer_due(j)
         self.now = target
         self._expire_approvals(self.now)
         return self.now
@@ -673,7 +934,7 @@ class World:
         # Record the command settlement (process layer); notice/idempotency detail also lives in stages.
         self._stage("command_settled", command_id=cid, command_kind=cmd.get("kind", "?"),
                     principal=authenticated_principal, code=result.code,
-                    applied=result.applied, job_id=cmd.get("target"))
+                    applied=result.applied, target=cmd.get("target"))
         return result
 
     def _dispatch_kind(self, principal: str, cmd: Dict[str, Any], params: Dict[str, Any]) -> CommandResult:
@@ -739,9 +1000,13 @@ class World:
     def _human_steer(self, principal: str, cmd: Dict[str, Any], params: Dict[str, Any]) -> CommandResult:
         if not self.is_human(principal):
             return CommandResult(False, "UNAUTHORIZED_ISSUER", str(cmd.get("id", "")))
-        if cmd["target"] not in (self.worker_id, self.task_ref):
+        if cmd["target"] not in (self.worker_id, self.task_ref) and cmd["target"] not in self.tasks:
             return CommandResult(False, "TARGET_NOT_FOUND", str(cmd.get("id", "")))
-        if self.current_job_id and self.jobs[self.current_job_id].state in (
+        target_task = self.tasks.get(cmd["target"]) if cmd["target"] in self.tasks else None
+        if target_task is not None and target_task.status in TASK_TERMINAL_STATES:
+            return CommandResult(False, "STATE_MISMATCH", str(cmd.get("id", "")), False,
+                                 detail="task_terminal; create a new task")
+        if target_task is None and self.current_job_id and self.jobs[self.current_job_id].state in (
                 "completed", "failed", "cancelled"):
             return CommandResult(False, "STATE_MISMATCH", str(cmd.get("id", "")), False,
                                  detail="task_terminal; create a new task")
@@ -876,9 +1141,11 @@ class World:
             raise ProbeError("UNRESOLVED_REFERENCE", str(j.checkpoint_ref))
         if not j.origin_context_ref or j.origin_context_ref not in self.contexts:
             raise ProbeError("UNRESOLVED_REFERENCE", str(j.origin_context_ref))
+        task = self.tasks.get(j.runtime_task_id) if j.runtime_task_id else None
+        notice_targets = {self.worker_id, j.runtime_task_id or j.task_ref}
         unread: List[Dict[str, Any]] = []
         for n in sorted(self.notices.values(), key=lambda x: x.issued_at):
-            if n.state in ("queued", "delivered") and n.target in (self.worker_id, self.task_ref):
+            if n.state in ("queued", "delivered") and n.target in notice_targets:
                 if n.state == "queued":
                     n.state = "delivered"
                     self._stage("notice_delivered", notice_id=n.notice_id, notice_kind=n.kind)
@@ -890,17 +1157,19 @@ class World:
             "trigger_event_seq": trigger_event_seq if trigger_event_seq is not None else self._seq,
             "issued_at": self.now,
             "target_owner_id": j.owner_id,
-            "task_ref": j.task_ref,
+            "runtime_task_id": j.runtime_task_id or j.task_ref,
             "checkpoint_ref": j.checkpoint_ref,
             "origin_context_ref": j.origin_context_ref,
             "job_outcome": {
-                "job_id": j.job_id, "state": j.state, "exit_code": j.exit_code,
+                "runtime_job_id": j.job_id, "state": j.state, "exit_code": j.exit_code,
                 "output_summary_ref": j.output_ref,
                 "reconcile_required": j.state == "unknown" and j.reconcile_status == "pending",
             },
             "unread_notices": unread,
             "hitl_ref": self._last_hitl_ref,
             "state_revision": self.state_revision,
+            "job_revision": j.job_revision,
+            "task_revision": task.task_revision if task is not None else None,
             "policy_rev": self.policy_rev,
         }
         self.stats["wake_packets"] += 1
@@ -946,6 +1215,7 @@ class World:
             "state_revision": self.state_revision, "policy_rev": self.policy_rev,
             "worker_state": self.worker_state, "worker_steps": self.worker_steps,
             "jobs": [asdict(j) for j in self.jobs.values()],
+            "tasks": [asdict(t) for t in self.tasks.values()],
             "approvals": [asdict(a) for a in self.approvals.values()],
             "notices": [asdict(n) for n in self.notices.values()],
             "stage_events": self.stage_events, "ledger": self.ledger,

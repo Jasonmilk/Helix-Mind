@@ -1,6 +1,8 @@
 # 收口 · rightbrain_gate O3-A 原型（2026-12-27）
 
 - **状态**：**沙盒原型这一关收口；不是生产验收、不是 O3-B、不是 `runtime_fact`。**
+- **后续（2026-12-27）**：Gate 1 已签，P2 Task substrate 已实现并出 30/30 证据（Gate 2 待签）；见
+  `docs/reviews/rightbrain-task-p2-2026-12-27.md`。本页的 `当前 HEAD`/25/25 读数是 **O3-A 收口时点快照**。
 - **授权**：Accountable 2026-12-26 回复「正式批准! 开工!」；随后同意“先修试点前残留，再走 v2 §5 / O3-B 正式修订”。
 - **当前 HEAD**：`1b3d0d0`（在 `b21eec4` 的独立复核通过版之上补了两条残留；`35ab2c3`/`fad7bd8` 是 review/plan）。
 - **当前读数和证据**：`--all` → 25/25 pass；真实源码 mutant → 12/12 killed；两次 JSON 与

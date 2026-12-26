@@ -867,6 +867,233 @@ def case_dual_report_extended() -> Dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
+# P2 substrate cases (RuntimeTask / two jobs / per-object revision)
+# ---------------------------------------------------------------------------
+
+def _job_reading(w: World, jid: str) -> Dict[str, Any]:
+    j = w.jobs[jid]
+    reading = w.meter.read(j, w.now, True)
+    reading["state_revision"] = w.state_revision
+    reading["policy_rev"] = w.policy_rev
+    t = w.tasks[j.runtime_task_id]
+    reading["task_revision"] = t.task_revision
+    return reading
+
+
+def case_task_status_evidence_and_permissions() -> Dict[str, Any]:
+    w = _fresh()
+    tid = w.create_task(
+        "fix the failing test", goal_ref="goal:test", constraints_ref="constraints:keep",
+        acceptance_ref="acceptance:pass", runtime_priority="P1",
+        context_ref="ctx:task-1",
+    )
+    task = w.tasks[tid]
+    rev0 = task.task_revision
+    _assert(task.status == "open" and task.task_revision == 1, "task did not open cleanly")
+    r = w.change_task_status(SUP, tid, "done", evidence_refs=["ev:out-1"])
+    _assert(r.code == "UNAUTHORIZED_ISSUER" and task.status == "open",
+            "supervisor changed task status")
+    r = w.change_task_status(OWNER, tid, "done", evidence_refs=[])
+    _assert(r.code == "EVIDENCE_REQUIRED" and task.status == "open",
+            "done accepted without evidence")
+    r = w.change_task_status(OWNER, tid, "done", evidence_refs=["ev:missing"])
+    _assert(r.code == "UNRESOLVED_REFERENCE" and task.status == "open",
+            "done accepted unresolved evidence")
+    r = w.change_task_status(OWNER, tid, "done", evidence_refs=["ev:out-1"])
+    _assert(r.ok and r.code == "TASK_STATUS_CHANGED", "valid done refused")
+    _assert(task.status == "done" and task.completion_evidence_refs == ["ev:out-1"],
+            "done evidence not recorded")
+    _assert(task.task_revision == rev0 + 1, "done did not bump task_revision exactly once")
+    ev = _last(w, "task_status_changed")
+    _assert(ev and ev["runtime_task_id"] == tid and ev["to_status"] == "done",
+            "task_status_changed event missing namespaced id")
+    facts = [e for e in w.ledger if e["kind"] == "task_done_evidence"]
+    _assert(facts and facts[-1]["runtime_task_id"] == tid, "task_done_evidence missing")
+    _assert(not w.change_task_status(OWNER, tid, "open").ok, "terminal task re-opened")
+
+    tf = w.create_task("failed task", runtime_priority="P2")
+    r = w.change_task_status(OWNER, tf, "failed", close_reason="")
+    _assert(r.code == "CLOSE_REASON_REQUIRED" and w.tasks[tf].status == "open",
+            "failed allowed without close reason")
+    r = w.change_task_status(OWNER, tf, "failed", close_reason="build broke")
+    _assert(r.ok and w.tasks[tf].status == "failed", "failed task not recorded")
+    _assert(not any(e["kind"] == "task_done_evidence" and e["runtime_task_id"] == tf
+                    for e in w.ledger), "failed task got done evidence")
+    _assert(any(e["kind"] == "task_close_evidence" and e["outcome"] == "failed"
+                and e["runtime_task_id"] == tf for e in w.ledger), "failed fact missing")
+
+    tc = w.create_task("cancelled task", runtime_priority="P2")
+    r = w.change_task_status(OWNER, tc, "cancelled", close_reason="owner tried")
+    _assert(r.code == "UNAUTHORIZED_ISSUER" and w.tasks[tc].status == "open",
+            "worker cancelled task without human")
+    r = w.change_task_status(HUMAN, tc, "cancelled", close_reason="user cancelled")
+    _assert(r.ok and w.tasks[tc].status == "cancelled", "human cancel refused")
+    _assert(any(e["kind"] == "task_close_evidence" and e["outcome"] == "cancelled"
+                and e["runtime_task_id"] == tc for e in w.ledger), "cancel fact missing")
+    return {"done": w.tasks[tid].status, "failed": w.tasks[tf].status,
+            "cancelled": w.tasks[tc].status, "done_evidence": task.completion_evidence_refs}
+
+
+def case_task_two_jobs_per_object_revision() -> Dict[str, Any]:
+    w = _fresh(stall_threshold=9999)
+    tid = w.create_task("two independent jobs", runtime_priority="P1",
+                        goal_ref="goal:two", constraints_ref="constraints:c",
+                        acceptance_ref="acceptance:a")
+    ja = w.open_job(runtime_task_id=tid, watch_due_at=100, idempotency_key="two-a",
+                    args_fingerprint="fp-two-a")
+    jb = w.open_job(runtime_task_id=tid, watch_due_at=100, idempotency_key="two-b",
+                    args_fingerprint="fp-two-b")
+    task = w.tasks[tid]
+    _assert(w.jobs[ja].runtime_task_id == tid and w.jobs[jb].runtime_task_id == tid,
+            "jobs not linked to runtime task")
+    _assert(task.job_ids == [ja, jb] and task.status == "waiting",
+            "task did not record both jobs as waiting")
+    a0, b0, t0 = w.jobs[ja].job_revision, w.jobs[jb].job_revision, task.task_revision
+    reading_b = _job_reading(w, jb)
+    w.record_progress(ja, "output")
+    _assert(w.jobs[ja].job_revision == a0 + 1, "jobA progress did not bump jobA revision")
+    _assert(w.jobs[jb].job_revision == b0, "jobA progress bumped jobB revision")
+    _assert(task.task_revision == t0, "jobA progress bumped task_revision")
+    d = w.gate.evaluate(reading_b, w.state_revision, w.policy_rev,
+                        job_revision=w.jobs[jb].job_revision,
+                        task_revision=task.task_revision)
+    _assert(d.kind != "Reject", "jobA progress made jobB reading stale: %s" % d.kind)
+    w.record_progress(jb, "output")
+    d_stale = w.gate.evaluate(reading_b, w.state_revision, w.policy_rev,
+                              job_revision=w.jobs[jb].job_revision,
+                              task_revision=task.task_revision)
+    _assert(d_stale.kind == "Reject" and d_stale.error == "STALE_STATE_REVISION",
+            "own jobB progress did not stale its old reading")
+    w.finish_job(ja, 0, "ev:out-a")
+    w.finish_job(jb, 0, "ev:out-b")
+    pa, pb = w.build_wake_packet(ja), w.build_wake_packet(jb)
+    _assert(pa["target_owner_id"] == task.owner_id == pb["target_owner_id"],
+            "wake packet lost task owner")
+    _assert("runtime_task_id" in pa and "task_ref" not in pa,
+            "wake packet is not runtime_task_id namespaced")
+    return {"task": tid, "jobs": [ja, jb], "task_revision_unchanged": True,
+            "job_revisions": [w.jobs[ja].job_revision, w.jobs[jb].job_revision]}
+
+
+def _priority_scenario_signature() -> tuple:
+    w = _fresh(stall_threshold=9999)
+    tlow = w.create_task("low", runtime_priority="P1")
+    thigh = w.create_task("high", runtime_priority="P0")
+    tlow2 = w.create_task("low-2", runtime_priority="P1")
+    jlow = w.open_job(runtime_task_id=tlow, watch_due_at=100,
+                      idempotency_key="ord-low", args_fingerprint="fp-ord-low")
+    jhigh = w.open_job(runtime_task_id=thigh, watch_due_at=100,
+                       idempotency_key="ord-high", args_fingerprint="fp-ord-high")
+    jlow2 = w.open_job(runtime_task_id=tlow2, watch_due_at=100,
+                       idempotency_key="ord-low2", args_fingerprint="fp-ord-low2")
+    w.advance_to(100)
+    due = [e["runtime_job_id"] for e in w.stage_events if e["kind"] == "timer_due"]
+    return due, [jhigh, jlow, jlow2], w.replay_signature()
+
+
+def case_task_priority_tie_break() -> Dict[str, Any]:
+    due, expected, sig1 = _priority_scenario_signature()
+    _assert(due == expected, "same-time order is not P0 then submission order: %r" % due)
+    _due2, _expected2, sig2 = _priority_scenario_signature()
+    _assert(sig1 == sig2, "same-time replay signature differs")
+    # null due sorts last within the same priority rank.
+    w = _fresh(stall_threshold=9999)
+    tnull = w.create_task("no-due", runtime_priority="P2")
+    tdue = w.create_task("due", runtime_priority="P2")
+    jnull = w.open_job(runtime_task_id=tnull, idempotency_key="null-a",
+                       args_fingerprint="fp-null-a")
+    jdue = w.open_job(runtime_task_id=tdue, watch_due_at=100,
+                      idempotency_key="due-a", args_fingerprint="fp-due-a")
+    order = [j.job_id for j in w.scheduling_order()]
+    _assert(order == [jdue, jnull], "null due not last in same priority: %r" % order)
+    # priority does not preempt a later higher-priority due before an earlier due.
+    w2 = _fresh(stall_threshold=9999)
+    tl = w2.create_task("later", runtime_priority="P0")
+    te = w2.create_task("early", runtime_priority="P1")
+    je = w2.open_job(runtime_task_id=te, watch_due_at=100,
+                     idempotency_key="early", args_fingerprint="fp-early")
+    jl = w2.open_job(runtime_task_id=tl, watch_due_at=200,
+                     idempotency_key="later", args_fingerprint="fp-later")
+    w2.advance_to(200)
+    dut = [e["runtime_job_id"] for e in w2.stage_events if e["kind"] == "timer_due"]
+    _assert(dut == [je, jl], "priority preempted earlier due: %r" % dut)
+    return {"order": due, "nulls_last": order, "no_preempt": dut}
+
+
+def case_event_dictionary_and_exit_order() -> Dict[str, Any]:
+    _assert("switch_changed" in runtime.PROCESS_EVENT_KINDS, "switch_changed missing from process dictionary")
+    _assert("escalate_held" in runtime.PROCESS_EVENT_KINDS, "escalate_held missing from process dictionary")
+    _assert("job_exit" in runtime.FACT_EVENT_KINDS, "job_exit missing from fact dictionary")
+    w = _fresh(stall_threshold=9999)
+    jid = w.open_job()
+    w.finish_job(jid, 0, "ev:out-1")
+    exit_ev = next(e for e in w.ledger if e["kind"] == "job_exit")
+    done_ev = next(e for e in w.stage_events if e["kind"] == "job_completed")
+    _assert(exit_ev["layer"] == "fact" and done_ev["layer"] == "process",
+            "exit/complete layers reversed")
+    _assert(exit_ev["seq"] < done_ev["seq"], "job_completed observed before matching job_exit")
+    w2 = _fresh(stall_threshold=9999)
+    jf = w2.open_job()
+    w2.fail_job(jf, "test failure")
+    f_exit = next(e for e in w2.ledger if e["kind"] == "job_exit" and e.get("outcome") == "failed")
+    f_proc = next(e for e in w2.stage_events if e["kind"] == "job_failed")
+    _assert(f_exit["layer"] == "fact" and f_proc["layer"] == "process" and f_exit["seq"] < f_proc["seq"],
+            "failed job exit order/layer wrong")
+    tid = w.create_task("dictionary task", runtime_priority="P2")
+    w.record_switch_change("gate.mode", "off", "shadow", runtime_task_id=tid)
+    w.record_escalate_held(jid, "RB-STALL-001", "meter:no_output_elapsed", "fp-hold")
+    _assert(_last(w, "switch_changed")["layer"] == "process", "switch_changed not process")
+    _assert(_last(w, "escalate_held")["runtime_job_id"] == jid, "escalate_held not namespaced")
+    _assert(all(e["kind"] in runtime.PROCESS_EVENT_KINDS for e in w.stage_events),
+            "stage event outside process dictionary")
+    _assert(all(e["kind"] in runtime.FACT_EVENT_KINDS for e in w.ledger),
+            "ledger event outside fact dictionary")
+    _assert(all("job_id" not in e and "task_ref" not in e and "schema" in e
+                for e in w.stage_events + w.ledger),
+            "event wire still contains bare job_id/task_ref or lacks schema")
+    return {"dictionary": "process/fact", "exit_before_complete": True}
+
+
+def _all_off_observables() -> Dict[str, Any]:
+    from collections import Counter
+    w = _fresh(stall_threshold=9999)
+    jid = w.open_job(watch_due_at=200)
+    w.advance_to(20)
+    w.record_progress(jid, "output")
+    w.advance_to(220)
+    w.finish_job(jid, 0, "ev:out-1")
+    packet = w.build_wake_packet(jid)
+    keys = ["gate_escalations", "gate_decisions", "supervisor_wakes",
+            "supervisor_llm_calls", "gate_llm_calls", "stage2_calls",
+            "hints_sent", "human_steers", "timer_due_count", "wake_packets"]
+    return {
+        "schema": "rightbrain.substrate-p2-all-off/0.1",
+        "scenario": ("fixed benign: open_job(watch_due_at=200); progress output at 20; "
+                     "advance 220; finish_job exit0; wake packet; no switches exist in pre-P2 twin"),
+        "job_state": w.jobs[jid].state, "exit_code": w.jobs[jid].exit_code,
+        "worker_state": w.worker_state,
+        "target_owner_id": packet["target_owner_id"],
+        "unread_notice_count": len(packet["unread_notices"]),
+        "counters": {k: int(w.stats[k]) for k in keys},
+        "stage_event_count": len(w.stage_events), "fact_count": len(w.ledger),
+        "stage_kind_counts": dict(sorted(Counter(e["kind"] for e in w.stage_events).items())),
+        "fact_kind_counts": dict(sorted(Counter(e["kind"] for e in w.ledger).items())),
+    }
+
+
+def case_p2_all_off_baseline_diff() -> Dict[str, Any]:
+    import json
+    from pathlib import Path
+    here = Path(__file__).resolve()
+    p = here.parents[2] / "docs/reviews/assets/rightbrain-task-p2-2026-12-27/all-off-observables-before.json"
+    before = json.loads(p.read_text())
+    after = _all_off_observables()
+    _assert(after == before, "all-off observable baseline changed")
+    return {"baseline": "byte-equal", "stage_events": after["stage_event_count"],
+            "facts": after["fact_count"], "timer_due": after["counters"]["timer_due_count"]}
+
+
+# ---------------------------------------------------------------------------
 # mutant / teeth-of-the-test sanity
 # ---------------------------------------------------------------------------
 
@@ -922,6 +1149,22 @@ def case_mutants() -> Dict[str, Any]:
          "j.phase_active_until = min(self.now + self.phase_grace, cap_end)",
          "j.phase_active_until = self.now + self.phase_grace",
          ["silent_compile_no_false_alarm"]),
+        ("task_done_evidence_guard_removed",
+         "if not refs:", "if False:",
+         ["task_status_evidence_and_permissions"]),
+        ("task_status_permission_guard_removed",
+         "if not allowed:", "if False:",
+         ["task_status_evidence_and_permissions"]),
+        ("per_object_job_revision_guard_removed",
+         'if job_revision is not None and reading.get("job_revision") != job_revision:',
+         "if False:",
+         ["task_two_jobs_per_object_revision"]),
+        ("priority_tie_break_key_removed",
+         "for j in sorted((j for j in due_jobs if j.watch_due_at == self.now),\n"
+         "                            key=self.job_order_key):",
+         "for j in sorted((j for j in due_jobs if j.watch_due_at == self.now),\n"
+         "                            key=lambda j: j.submission_seq):",
+         ["task_priority_tie_break"]),
     ]
 
     killed = []
@@ -983,5 +1226,10 @@ CASES: Dict[str, Callable[[], Dict[str, Any]]] = {
     "approval_replay_after_restart": case_approval_replay_after_restart,
     "envelope_replay_and_expiry": case_envelope_replay_and_expiry,
     "dual_report_extended": case_dual_report_extended,
+    "task_status_evidence_and_permissions": case_task_status_evidence_and_permissions,
+    "task_two_jobs_per_object_revision": case_task_two_jobs_per_object_revision,
+    "task_priority_tie_break": case_task_priority_tie_break,
+    "event_dictionary_and_exit_order": case_event_dictionary_and_exit_order,
+    "p2_all_off_baseline_diff": case_p2_all_off_baseline_diff,
     "mutants": case_mutants,
 }
