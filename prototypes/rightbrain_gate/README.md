@@ -26,14 +26,18 @@ Python 3.9+ standard library only. Exit 0 means every selected case passed;
 any failed or unknown case makes the command exit 1. A failure prints the
 assertion and traceback; there is no skip-green path.
 
-**Current reading (2026-12-26)**: `--all` → `SUMMARY passed=24 failed=0 total=24`;
+**Current reading (2026-12-26, after independent red-team fixes)**: `--all` → `SUMMARY passed=25 failed=0 total=25`;
 the JSON output is byte-identical across two runs. This is an O3-A prototype
 reading, not production acceptance. See `docs/reviews/rightbrain-gate-probe-2026-12-26.md`
 and `docs/reviews/assets/rightbrain-gate-probe-2026-12-26/result.json`.
 
-`--case mutants` runs the "tests have teeth" self-check: it perturbs a fixture
-and confirms that the corresponding invariant can turn red. These are data-level
-mutant controls, not an exhaustive mutation-testing framework.
+`--case mutants` is now a **real source mutation** check: it copies the three
+code files to a temporary directory, replaces a real branch in the copied
+`runtime.py` (AllowedOnce, epoch, undeclared, irreversible, issued_by, single-use,
+approval target, human allowlist, idempotency scope/caching), and runs the
+target case in a subprocess. It accepts only a non-zero exit **with** `FAIL
+<target>` (a syntax/import error does not count). Current result: 10 mutants,
+10 killed. This is still a bounded mutant set, not exhaustive mutation testing.
 
 ## What is simulated
 
@@ -47,9 +51,14 @@ mutant controls, not an exhaustive mutation-testing framework.
   commands here).
 - `Control Plane` — common command envelope, authenticated-principal check,
   expected state, TTL, idempotency, validation of tool declarations.
+  Idempotency is scoped by authenticated principal and only applied results may
+  become replayable; different command kinds under the same key conflict.
 - HITL — request state (`awaiting_decision → resolved`) separate from the
   four-value outcome: `AllowedOnce | Rejected | Cancelled | Unavailable`.
-  `AllowedOnce` is single-use and bound to command id + args fingerprint.
+  `AllowedOnce` is single-use and bound to command id + target job + args
+  fingerprint. Human/supervisor principals come from an in-process allowlist
+  fixture (`trusted_humans`/`trusted_supervisors`), not prefix checks; this is a
+  prototype fixture, not real authentication.
 - `PostHint` / `HumanSteer` — queued → delivered → seen → accepted/ignored/
   dismissed; `expired_unseen` for a delivered but never-seen hint. In this
   prototype O5 is closed, so only evidence-backed `HARD_SIGNAL` hints are
@@ -73,7 +82,8 @@ mutant controls, not an exhaustive mutation-testing framework.
 | `undeclared_blocked_even_with_hitl` | `TOOL_DECL_MISSING` even with AllowedOnce |
 | `irreversible_no_auto_stop` | no auto-stop; ordinary stop rejected for irreversible |
 | `hitl_closed_set_and_single_use` | four outcomes distinct; timeout→Cancelled; AllowedOnce single use |
-| `principal_spoofing` | self-reported `issued_by` / gate cannot impersonate; no changes |
+| `approval_target_binding` | AllowedOnce for job1 cannot be redeemed on job2 |
+| `principal_spoofing` | self-reported `issued_by` / gate cannot impersonate; unlisted human/supervisor prefixes and worker StopJob are denied (allowlist fixture) |
 | `supervisor_log_read_audit` | read tokens budget + ledger audit; over-budget blocked |
 | `post_hint_lifecycle` | full notice lifecycle, unseen vs ignored, evidence, cooldown, O5 closed |
 | `hint_no_authority` | hints cannot mutate task/approval/revision; human must use HumanSteer |
@@ -86,7 +96,7 @@ mutant controls, not an exhaustive mutation-testing framework.
 | `approval_replay_after_restart` | O3-A boot_epoch bump invalidates old AllowedOnce; O3-B UNMEASURABLE |
 | `envelope_replay_and_expiry` | missing/TTL/state failures; idempotent replay = one side effect; terminal HumanSteer rejected |
 | `dual_report_extended` | required strength/total counters present and readable |
-| `mutants` | four data-level mutants turn their invariant red |
+| `mutants` | 10 real source mutants: every target case must fail with its own assertion |
 
 ## Explicit non-claims
 
@@ -100,6 +110,10 @@ mutant controls, not an exhaustive mutation-testing framework.
   field wiring is still `TO_VERIFY_HITL_SCHEMA` and is out of this prototype.
 - This prototype uses a `prototype-only` runtime view and does **not** provide
   cross-restart continuity; the "month-long context" requirement needs O3-B.
+- The independent review's remaining O3-A limits are recorded in
+  `docs/reviews/rightbrain-gate-redteam-response-2026-12-26.md`: real auth,
+  real restart, real OS stop, real concurrency, and structural LLM counters are
+  not proven by this prototype.
 
 See `docs/PLAN-job-runtime-v4-prototype-2026-12-26.md` for the approved plan and
 omission review, and `docs/reviews/rightbrain-gate-probe-2026-12-26.md` for the

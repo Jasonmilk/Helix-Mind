@@ -67,6 +67,7 @@ class Job:
     started_at: Optional[int] = None
     last_event_at: int = 0
     last_progress_kind: str = "none"
+    phase_active_until: Optional[int] = None
     watch_due_at: Optional[int] = None
     checkpoint_ref: Optional[str] = None
     output_ref: Optional[str] = None
@@ -80,6 +81,7 @@ class Job:
 class Approval:
     approval_id: str
     command_id: str
+    target: str
     args_fingerprint: str
     requested_by: str
     created_at: int
@@ -118,6 +120,8 @@ class Meter:
 
     def read(self, job: Job, now: int, watch_due: bool) -> Dict[str, Any]:
         elapsed = max(0, now - job.last_event_at)
+        phase_active = (job.phase_active_until is not None
+                        and now < job.phase_active_until)
         return {
             "reading_id": "reading:%s:%d:%s" % (job.job_id, now, "1" if watch_due else "0"),
             "job_id": job.job_id,
@@ -125,7 +129,8 @@ class Meter:
             "watch_due": bool(watch_due),
             "no_output_elapsed": elapsed,
             "last_progress_kind": job.last_progress_kind,
-            "stall_suspected": bool(elapsed >= self.stall_threshold),
+            "phase_active": phase_active,
+            "stall_suspected": bool(elapsed >= self.stall_threshold and not phase_active),
             "state_revision": 0,  # filled by World
             "policy_rev": 0,
         }
@@ -159,7 +164,8 @@ class World:
     """O3-A in-memory runtime. All records here are runtime views, not production facts."""
 
     def __init__(self, boot_epoch: int = 1, stall_threshold: int = 150,
-                 watch_interval: int = 60, read_budget: int = 120):
+                 watch_interval: int = 60, read_budget: int = 120,
+                 phase_grace: Optional[int] = None):
         self.now = 0
         self.boot_epoch = boot_epoch
         self.state_revision = 1
@@ -182,6 +188,11 @@ class World:
         self.worker_id = "worker-1"
         self.owner_id = "owner-1"
         self.task_ref = "task-1"
+        # O3-A simulation of an authenticated-principal allowlist. This is a
+        # fixture, NOT a real authentication channel; any unlisted human/supervisor
+        # (including a lookalike prefix) is denied.
+        self.trusted_humans = {"human:owner"}
+        self.trusted_supervisors = {"supervisor:1"}
         self.worker_state = "at_safe_point"
         self.current_job_id: Optional[str] = None
         self.worker_steps = 0
@@ -190,6 +201,7 @@ class World:
         self.meter = Meter(stall_threshold=stall_threshold)
         self.gate = Gate()
         self.watch_interval = watch_interval
+        self.phase_grace = phase_grace if phase_grace is not None else max(1, stall_threshold * 2)
         self.stats: Counter = Counter(
             supervisor_wakes=0, supervisor_llm_calls=0, gate_llm_calls=0,
             stage2_calls=0, hints_sent=0, hints_seen=0, hints_accepted=0,
@@ -201,6 +213,12 @@ class World:
             wake_packets=0, reconcile_count=0, stall_detect_latency=0,
         )
         self._last_hitl_ref: Optional[str] = None
+
+    def is_human(self, principal: str) -> bool:
+        return principal in self.trusted_humans
+
+    def is_supervisor(self, principal: str) -> bool:
+        return principal in self.trusted_supervisors
 
     # ---------- records ----------
     def _next_seq(self) -> int:
@@ -330,6 +348,7 @@ class World:
         self._stage("job_progress", job_id=job_id, progress_kind=kind)
         if kind in ("phase_change", "heartbeat"):
             # Phase activity is an observation signal, not a stop decision.
+            j.phase_active_until = self.now + self.phase_grace
             self._stage("phase_signal", job_id=job_id, signal_kind=kind)
 
     def finish_job(self, job_id: str, exit_code: int = 0,
@@ -475,19 +494,22 @@ class World:
 
     # ---------- approvals ----------
     def request_approval(self, requested_by: str, command_id: str, args_fingerprint: str,
-                         deadline_at: int) -> str:
-        if not requested_by.startswith("supervisor:"):
+                         target: str, deadline_at: int) -> str:
+        if not self.is_supervisor(requested_by):
             raise ProbeError("UNAUTHORIZED_ISSUER")
+        if target not in self.jobs:
+            raise ProbeError("TARGET_NOT_FOUND", target)
         self._approval_counter += 1
         aid = "approval-%d" % self._approval_counter
         ap = Approval(approval_id=aid, command_id=command_id,
-                      args_fingerprint=args_fingerprint, requested_by=requested_by,
+                      target=target, args_fingerprint=args_fingerprint,
+                      requested_by=requested_by,
                       created_at=self.now, deadline_at=deadline_at, boot_epoch=self.boot_epoch)
         self.approvals[aid] = ap
         self._last_hitl_ref = aid
         self.stats["hitl_requests"] += 1
         self._stage("hitl_requested", approval_id=aid, command_id=command_id,
-                    deadline_at=deadline_at)
+                    target=target, deadline_at=deadline_at)
         return aid
 
     def expire_approvals(self, now: int) -> None:
@@ -505,7 +527,7 @@ class World:
                 self._stage("hitl_resolved", approval_id=ap.approval_id, outcome="Cancelled")
 
     def decide_approval(self, approval_id: str, outcome: str, human_principal: str) -> None:
-        if not human_principal.startswith("human:"):
+        if not self.is_human(human_principal):
             raise ProbeError("UNAUTHORIZED_ISSUER")
         if outcome not in ALLOWED_OUTCOMES:
             raise ProbeError("INVALID_OUTCOME", outcome)
@@ -540,7 +562,7 @@ class World:
         self._stage("hitl_resolved", approval_id=approval_id, outcome="Unavailable")
 
     def _consume_approval(self, approval_id: str, command_id: str, args_fingerprint: str,
-                          attempt_id: str) -> CommandResult:
+                          attempt_id: str, target: str) -> CommandResult:
         ap = self.approvals.get(approval_id)
         if not ap:
             return CommandResult(False, "APPROVAL_NOT_FOUND", command_id)
@@ -556,14 +578,15 @@ class World:
                                  detail=str(ap.outcome))
         if ap.consumed:
             return CommandResult(False, "APPROVAL_ALREADY_CONSUMED", command_id)
-        if ap.command_id != command_id or ap.args_fingerprint != args_fingerprint:
+        if (ap.command_id != command_id or ap.args_fingerprint != args_fingerprint
+                or ap.target != target):
             return CommandResult(False, "APPROVAL_BINDING_MISMATCH", command_id)
         ap.consumed = True
         ap.consumed_at = self.now
         ap.consumed_by_attempt_id = attempt_id
         self.stats["approvals_consumed"] += 1
         self._ledger("approval_consumed", approval_id=approval_id, command_id=command_id,
-                     args_fingerprint=args_fingerprint, attempt_id=attempt_id,
+                     args_fingerprint=args_fingerprint, target=target, attempt_id=attempt_id,
                      boot_epoch=self.boot_epoch)
         self._stage("approval_consumed", approval_id=approval_id, command_id=command_id)
         return CommandResult(True, "APPROVED", command_id, True)
@@ -591,11 +614,16 @@ class World:
         if self.now > cmd["ttl"]:
             return self._reject("COMMAND_EXPIRED", cmd)
 
-        # Idempotency: a repeat with the same key returns the first settlement and
-        # applies no side effect. attempt_id may change; the key may not.
+        # Idempotency: scoped by authenticated principal. A repeat with the same
+        # (principal, key) returns the first *applied* settlement and applies no
+        # side effect. attempt_id may change; the key may not cross principals.
         key = cmd["idempotency_key"]
-        if key in self.idempotency:
-            first = dict(self.idempotency[key])
+        scope = authenticated_principal + "|" + key
+        prior = self.idempotency.get(scope)
+        if prior is not None:
+            if prior.get("kind") != cmd.get("kind") or prior.get("target") != cmd.get("target"):
+                return self._reject("IDEMPOTENCY_KEY_CONFLICT", cmd)
+            first = dict(prior)
             first["code"] = "IDEMPOTENT_REPLAY"
             first["applied"] = False
             first["detail"] = "original code=" + str(first.get("code_original", first.get("code")))
@@ -612,12 +640,16 @@ class World:
         except ProbeError as e:
             return self._reject(e.code, cmd, e.detail)
 
-        # Cache settlement for idempotency (including refusals that reached a settlement).
-        self.idempotency[key] = {
-            "ok": result.ok, "code_original": result.code, "command_id": result.command_id,
-            "applied": result.applied, "job_state": result.job_state,
-            "detail": result.detail, "notice_id": result.notice_id,
-        }
+        # Only applied results may poison a key. A rejected/validation-failed attempt
+        # must not make a corrected retry look like an idempotent replay.
+        if result.ok and result.applied:
+            self.idempotency[scope] = {
+                "ok": result.ok, "code_original": result.code,
+                "command_id": result.command_id, "applied": result.applied,
+                "job_state": result.job_state, "detail": result.detail,
+                "notice_id": result.notice_id, "kind": cmd.get("kind"),
+                "target": cmd.get("target"),
+            }
         # Record the command settlement (process layer); notice/idempotency detail also lives in stages.
         self._stage("command_settled", command_id=cid, command_kind=cmd.get("kind", "?"),
                     principal=authenticated_principal, code=result.code,
@@ -642,7 +674,7 @@ class World:
         return None
 
     def _post_hint(self, principal: str, cmd: Dict[str, Any], params: Dict[str, Any]) -> CommandResult:
-        if not principal.startswith("supervisor:"):
+        if not self.is_supervisor(principal):
             return CommandResult(False, "UNAUTHORIZED_ISSUER", str(cmd.get("id", "")))
         if cmd["target"] != self.worker_id:
             return CommandResult(False, "TARGET_NOT_FOUND", str(cmd.get("id", "")))
@@ -685,7 +717,7 @@ class World:
                              self.worker_state, notice_id=nid)
 
     def _human_steer(self, principal: str, cmd: Dict[str, Any], params: Dict[str, Any]) -> CommandResult:
-        if not principal.startswith("human:"):
+        if not self.is_human(principal):
             return CommandResult(False, "UNAUTHORIZED_ISSUER", str(cmd.get("id", "")))
         if cmd["target"] not in (self.worker_id, self.task_ref):
             return CommandResult(False, "TARGET_NOT_FOUND", str(cmd.get("id", "")))
@@ -716,7 +748,7 @@ class World:
         j = self.jobs.get(cmd["target"])
         if not j:
             return CommandResult(False, "TARGET_NOT_FOUND", str(cmd.get("id", "")))
-        if not (principal.startswith("supervisor:") or principal.startswith("human:")):
+        if not (self.is_supervisor(principal) or self.is_human(principal)):
             return CommandResult(False, "UNAUTHORIZED_ISSUER", str(cmd.get("id", "")))
         if j.tool_decl == "undeclared":
             return CommandResult(False, "TOOL_DECL_MISSING", str(cmd.get("id", "")))
@@ -728,30 +760,34 @@ class World:
         if j.state != "running":
             return CommandResult(False, "STATE_MISMATCH", str(cmd.get("id", "")))
         fp = str(params.get("args_fingerprint", cmd.get("args_fingerprint", "")))
-        if principal.startswith("supervisor:"):
+        if self.is_supervisor(principal):
             ref = params.get("approval_ref")
             if not ref:
                 return CommandResult(False, "HITL_REQUIRED", str(cmd.get("id", "")))
-            consumed = self._consume_approval(str(ref), cmd["id"], fp, cmd["attempt_id"])
+            consumed = self._consume_approval(str(ref), cmd["id"], fp,
+                                              cmd["attempt_id"], j.job_id)
             if not consumed.ok:
                 return consumed
-        elif principal.startswith("human:"):
+        elif self.is_human(principal):
             # O1-A: human direct action is the authorization; record a single-use
             # AllowedOnce bound to this command and consume it immediately.
             ref = params.get("approval_ref")
             if ref:
-                consumed = self._consume_approval(str(ref), cmd["id"], fp, cmd["attempt_id"])
+                consumed = self._consume_approval(str(ref), cmd["id"], fp,
+                                                  cmd["attempt_id"], j.job_id)
                 if not consumed.ok:
                     return consumed
             else:
                 self._approval_counter += 1
                 aid = "approval-%d" % self._approval_counter
-                ap = Approval(approval_id=aid, command_id=cmd["id"], args_fingerprint=fp,
+                ap = Approval(approval_id=aid, command_id=cmd["id"], target=j.job_id,
+                              args_fingerprint=fp,
                               requested_by=principal, created_at=self.now,
                               deadline_at=self.now, boot_epoch=self.boot_epoch,
                               state="resolved", outcome="AllowedOnce")
                 self.approvals[aid] = ap
-                consumed = self._consume_approval(aid, cmd["id"], fp, cmd["attempt_id"])
+                consumed = self._consume_approval(aid, cmd["id"], fp,
+                                                  cmd["attempt_id"], j.job_id)
                 if not consumed.ok:
                     return consumed
                 self.stats["hitl_requests"] += 1
@@ -856,7 +892,7 @@ class World:
     # ---------- supervisor read audit ----------
     def supervisor_read_log(self, principal: str, job_id: str, text: str,
                             reason: str = "inspect") -> CommandResult:
-        if not principal.startswith("supervisor:"):
+        if not self.is_supervisor(principal):
             return CommandResult(False, "UNAUTHORIZED_ISSUER", "", False)
         if job_id not in self.jobs:
             return CommandResult(False, "TARGET_NOT_FOUND", "", False)

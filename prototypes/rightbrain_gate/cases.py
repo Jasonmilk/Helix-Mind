@@ -79,7 +79,7 @@ def _human_steer(w: World, cid: str, expected: str, *, message: str = "please lo
 def _stop_with_approval(w: World, jid: str, cid: str, fp: str, *,
                         expected: str = "running", deadline_delta: int = 100,
                         attempt: str = "a1") -> tuple:
-    aid = w.request_approval(SUP, cid, fp, w.now + deadline_delta)
+    aid = w.request_approval(SUP, cid, fp, jid, w.now + deadline_delta)
     w.decide_approval(aid, "AllowedOnce", HUMAN)
     cmd = make_command(cid, SUP, jid, expected, kind="StopJob",
                        idempotency_key="idem-" + cid, attempt_id=attempt,
@@ -89,8 +89,9 @@ def _stop_with_approval(w: World, jid: str, cid: str, fp: str, *,
     return w.dispatch(SUP, cmd), aid
 
 
-def _consumed_approval_error(w: World, aid: str, cid: str, fp: str) -> runtime.CommandResult:
-    return w._consume_approval(aid, cid, fp, "reuse-attempt")
+def _consumed_approval_error(w: World, aid: str, cid: str, fp: str,
+                             target: str) -> runtime.CommandResult:
+    return w._consume_approval(aid, cid, fp, "reuse-attempt", target)
 
 
 def _signature_for_watch() -> str:
@@ -102,14 +103,19 @@ def _signature_for_watch() -> str:
     return w.replay_signature()
 
 
+def _silent_compile_world(with_phase: bool) -> tuple:
+    """watch_at=300 is > stall_threshold=100, so silence alone would escalate."""
+    w = _fresh(stall_threshold=100, phase_grace=200)
+    jid = w.open_job(watch_due_at=300, tool_decl="pure_read")
+    if with_phase:
+        w.advance_to(200)
+        w.record_progress(jid, "phase_change")  # phase_active_until = 400
+    w.advance_to(300)
+    return w, jid
+
+
 def _signature_for_silent_compile() -> str:
-    w = _fresh(stall_threshold=100)
-    jid = w.open_job(watch_due_at=80, tool_decl="pure_read")
-    for t in (80, 160, 240, 320):
-        w.advance_to(t)
-        w.record_progress(jid, "phase_change")
-        if t < 320:
-            w.schedule_watch(jid, t + 80)
+    w, _jid = _silent_compile_world(with_phase=True)
     _assert(w.stats["gate_escalations"] == 0, "phase activity must not escalate")
     return w.replay_signature()
 
@@ -201,7 +207,8 @@ def case_watch_due_no_events() -> Dict[str, Any]:
     sig_a = _signature_for_watch()
     sig_b = _signature_for_watch()
     _assert(sig_a == sig_b, "watch_due replay signature differs")
-    return {"due": 60, "timer_due": w.stats["timer_due_count"], "decision": "Ignore"}
+    return {"due": w.now, "timer_due": w.stats["timer_due_count"],
+            "decision": _last(w, "gate_decision")["decision_kind"]}
 
 
 def case_stop_completed_race() -> Dict[str, Any]:
@@ -261,20 +268,24 @@ def case_stall_stop_and_reconcile() -> Dict[str, Any]:
 
 
 def case_silent_compile_no_false_alarm() -> Dict[str, Any]:
-    w = _fresh(stall_threshold=100)
-    jid = w.open_job(watch_due_at=80, tool_decl="pure_read")
-    for t in (80, 160, 240, 320):
-        w.advance_to(t)
-        w.record_progress(jid, "phase_change")
-        if t < 320:
-            w.schedule_watch(jid, t + 80)
+    w, jid = _silent_compile_world(with_phase=True)
     _assert(w.stats["gate_escalations"] == 0, "phase signals still escalated")
     _assert(w.stats["stop_jobs"] == 0, "false auto-stop occurred")
     _assert(w.jobs[jid].state == "running", "job was wrongly stopped")
+    reading = _last(w, "meter_reading")
+    _assert(reading and reading.get("phase_active") is True, "phase_active not observed")
+    # Negative control: identical watch, no phase signal -> must escalate at 300
+    # because elapsed 300 > threshold 100. This makes the case non-tautological.
+    wn, jn = _silent_compile_world(with_phase=False)
+    _assert(wn.stats["gate_escalations"] == 1, "no-phase control did not escalate")
+    _assert(wn.jobs[jn].state == "running", "no-phase control auto-stopped (O1-A)")
     sig_a = _signature_for_silent_compile()
     sig_b = _signature_for_silent_compile()
     _assert(sig_a == sig_b, "silent compile replay signature differs")
-    return {"checks": 4, "escalations": w.stats["gate_escalations"], "stops": 0}
+    return {"phase_case_escalations": w.stats["gate_escalations"],
+            "no_phase_control_escalations": wn.stats["gate_escalations"],
+            "phase_active": reading.get("phase_active"),
+            "stops": w.stats["stop_jobs"]}
 
 
 def case_undeclared_blocked_even_with_hitl() -> Dict[str, Any]:
@@ -287,7 +298,9 @@ def case_undeclared_blocked_even_with_hitl() -> Dict[str, Any]:
     _assert(w.stats["stop_jobs"] == 0, "undeclared stop counted as applied")
     _assert(not w.can_cancel_or_retry(jid), "undeclared entered cancel/retry guard")
     _assert(not w.can_auto_stop(jid), "undeclared auto stop allowed")
-    return {"code": r.code, "job_state": w.jobs[jid].state, "can_cancel_retry": False}
+    return {"code": r.code, "job_state": w.jobs[jid].state,
+            "can_cancel_retry": w.can_cancel_or_retry(jid),
+            "can_auto_stop": w.can_auto_stop(jid)}
 
 
 def case_irreversible_no_auto_stop() -> Dict[str, Any]:
@@ -300,7 +313,7 @@ def case_irreversible_no_auto_stop() -> Dict[str, Any]:
     r, aid = _stop_with_approval(w, jid, "stop-irreversible", "fp-irrev")
     _assert(r.code == "IRREVERSIBLE_REQUIRES_ADMIN", "ordinary StopJob allowed for irreversible")
     _assert(not r.applied, "irreversible ordinary stop applied")
-    return {"auto_stop": 0, "ordinary_stop_code": r.code}
+    return {"auto_stop": w.stats["stop_jobs"], "ordinary_stop_code": r.code}
 
 
 def case_hitl_closed_set_and_single_use() -> Dict[str, Any]:
@@ -310,7 +323,7 @@ def case_hitl_closed_set_and_single_use() -> Dict[str, Any]:
     for outcome in ("Rejected", "Cancelled", "Unavailable"):
         cid = "stop-%s" % outcome.lower()
         fp = "fp-%s" % outcome.lower()
-        aid = w.request_approval(SUP, cid, fp, w.now + 10)
+        aid = w.request_approval(SUP, cid, fp, jid, w.now + 10)
         if outcome == "Unavailable":
             w.mark_approval_unavailable(aid)
         else:
@@ -329,7 +342,7 @@ def case_hitl_closed_set_and_single_use() -> Dict[str, Any]:
     _assert(codes["Unavailable"] == "APPROVAL_UNAVAILABLE", codes["Unavailable"])
 
     # timeout -> resolved(Cancelled), never a hang.
-    aid_to = w.request_approval(SUP, "stop-timeout", "fp-timeout", w.now + 5)
+    aid_to = w.request_approval(SUP, "stop-timeout", "fp-timeout", jid, w.now + 5)
     w.advance_to(w.now + 5)
     ap_to = w.approvals[aid_to]
     _assert(ap_to.state == "resolved" and ap_to.outcome == "Cancelled",
@@ -345,11 +358,13 @@ def case_hitl_closed_set_and_single_use() -> Dict[str, Any]:
     r, aid = _stop_with_approval(w, jid, "stop-allowed", "fp-allowed")
     _assert(r.ok and r.applied, "AllowedOnce did not allow: %s" % r.code)
     _assert(w.approvals[aid].consumed, "AllowedOnce not consumed")
-    reuse = _consumed_approval_error(w, aid, "stop-allowed", "fp-allowed")
+    reuse = _consumed_approval_error(w, aid, "stop-allowed", "fp-allowed", jid)
     _assert(reuse.code == "APPROVAL_ALREADY_CONSUMED", "reuse not rejected: %s" % reuse.code)
     _assert(w.stats["stop_jobs"] == 1, "stop applied more than once")
-    return {"outcomes": codes, "timeout": "Cancelled",
-            "allowed_once": "applied once", "reuse": reuse.code}
+    return {"outcomes": codes, "timeout": ap_to.outcome,
+            "allowed_once": {"code": r.code, "applied": r.applied,
+                             "consumed": w.approvals[aid].consumed},
+            "reuse": reuse.code}
 
 
 def case_principal_spoofing() -> Dict[str, Any]:
@@ -390,9 +405,52 @@ def case_principal_spoofing() -> Dict[str, Any]:
     cases.append(r.code)
     _assert(r.code == "PRINCIPAL_MISMATCH", "self-reported auth principal accepted")
 
+    # A look-alike prefix is NOT an authenticated human/supervisor.
+    cmd = make_command("spoof-unlisted-human", "human:not-the-owner", w.worker_id,
+                       "waiting_on_job", kind="HumanSteer", params={"message": "hi"})
+    r = w.dispatch("human:not-the-owner", cmd)
+    cases.append(r.code)
+    _assert(r.code == "UNAUTHORIZED_ISSUER", "unlisted human prefix accepted: %s" % r.code)
+    cmd = make_command("spoof-unlisted-sup", "supervisor:999", w.worker_id,
+                       "waiting_on_job", kind="PostHint",
+                       params={"severity": "HARD_SIGNAL", "evidence_refs": ["ev:log-1"]})
+    r = w.dispatch("supervisor:999", cmd)
+    cases.append(r.code)
+    _assert(r.code == "UNAUTHORIZED_ISSUER", "unlisted supervisor accepted: %s" % r.code)
+
+    # A worker may not issue StopJob directly either.
+    cmd = make_command("spoof-worker-stop", "worker-1", jid, "running", kind="StopJob",
+                       params={"args_fingerprint": "fp-job-1", "stop_mode": "graceful"})
+    r = w.dispatch("worker-1", cmd)
+    cases.append(r.code)
+    _assert(r.code == "UNAUTHORIZED_ISSUER", "worker direct StopJob accepted: %s" % r.code)
+
     _assert(not w.notices, "spoof created a notice")
     _assert(w.jobs[jid].state == "running", "spoof changed job state")
     return {"rejected": cases}
+
+
+def case_approval_target_binding() -> Dict[str, Any]:
+    w = _fresh()
+    jid1 = w.open_job(idempotency_key="job-1")
+    cid = "stop-target"
+    fp = "fp-target"
+    aid = w.request_approval(SUP, cid, fp, jid1, w.now + 10)
+    w.decide_approval(aid, "AllowedOnce", HUMAN)
+    w.finish_job(jid1, 0, "ev:out-1")
+    jid2 = w.open_job(idempotency_key="job-2", args_fingerprint="fp-job-2")
+    cmd = make_command(cid, SUP, jid2, "running", kind="StopJob",
+                       idempotency_key="stop-target-for-job2",
+                       params={"approval_ref": aid, "args_fingerprint": fp,
+                               "stop_mode": "graceful"})
+    r = w.dispatch(SUP, cmd)
+    _assert(r.code == "APPROVAL_BINDING_MISMATCH",
+            "approval crossed job targets: %s" % r.code)
+    _assert(not r.applied and w.jobs[jid2].state == "running",
+            "cross-target approval applied")
+    _assert(not w.approvals[aid].consumed, "cross-target attempt consumed approval")
+    return {"code": r.code, "job2_state": w.jobs[jid2].state,
+            "approval_consumed": w.approvals[aid].consumed}
 
 
 def case_supervisor_log_read_audit() -> Dict[str, Any]:
@@ -514,7 +572,8 @@ def case_quiet_checkpoint() -> Dict[str, Any]:
             "LLM used on quiet path")
     return {"supervisor_wakes": w.stats["supervisor_wakes"],
             "supervisor_llm": w.stats["supervisor_llm_calls"],
-            "human_steer_in_wake": True}
+            "human_steer_in_wake": any(n["notice_id"] == hs.notice_id
+                                       for n in packet["unread_notices"])}
 
 
 def case_gate_purity() -> Dict[str, Any]:
@@ -532,7 +591,8 @@ def case_gate_purity() -> Dict[str, Any]:
             "MemoryTriage leaked into Gate")
     _assert(_last(w, "gate_decision")["decision_kind"] == "Escalate",
             "stall did not escalate for purity test")
-    return {"gate_llm_calls": 0, "readings": len(readings), "memory_triage": 0}
+    return {"gate_llm_calls": w.stats["gate_llm_calls"], "readings": len(readings),
+            "memory_triage_events": sum(1 for e in w.stage_events if "memory" in e["kind"].lower())}
 
 
 def case_stale_revision() -> Dict[str, Any]:
@@ -581,7 +641,7 @@ def case_window_overlap() -> Dict[str, Any]:
     w2.advance_to(3)
     w2.confirm_stopped(j2, "cancelled")
     _assert(w2.jobs[j2].state == "cancelled", "confirmed stop not cancelled")
-    return {"late_code": r.code, "overlap_applied": True,
+    return {"late_code": r.code, "overlap_applied": r2.applied,
             "stop_at": j.stop_requested_at}
 
 
@@ -604,7 +664,8 @@ def case_projection_drop() -> Dict[str, Any]:
     sig_after = w.replay_signature()
     _assert(sig_after == sig_before, "deleting projection changed state")
     _assert(all(e["kind"] != "gantt" for e in w.stage_events), "projection wrote a stage event")
-    return {"view_rows_before_drop": view_rows, "signature_equal": True}
+    return {"view_rows_before_drop": view_rows,
+            "signature_equal": sig_after == sig_before}
 
 
 def case_explicit_clock_replay() -> Dict[str, Any]:
@@ -622,7 +683,7 @@ def case_explicit_clock_replay() -> Dict[str, Any]:
     a = scenario()
     b = scenario()
     _assert(a == b, "same explicit clock scenario produced different bytes")
-    return {"bytes_equal": True, "signature_chars": len(a)}
+    return {"bytes_equal": a == b, "signature_chars": len(a)}
 
 
 def case_approval_replay_after_restart() -> Dict[str, Any]:
@@ -632,11 +693,29 @@ def case_approval_replay_after_restart() -> Dict[str, Any]:
     _assert(r.ok and r.applied, "setup stop failed")
     _assert(w.approvals[aid].consumed, "approval was not consumed before restart")
     w.bump_boot_epoch()
-    reuse = _consumed_approval_error(w, aid, "stop-restart", "fp-restart")
+    reuse = _consumed_approval_error(w, aid, "stop-restart", "fp-restart", jid)
     _assert(reuse.code == "APPROVAL_EPOCH_INVALID" and not reuse.ok,
             "post-restart replay not epoch-invalid: %s" % reuse.code)
     _assert(w.stats["approvals_consumed"] == 1, "restart replay consumed twice")
-    return {"code": reuse.code, "o3b": "UNMEASURABLE (not implemented)"}
+
+    # Public-path variant: an unconsumed AllowedOnce must also be invalid after
+    # the epoch changes, and dispatch must not apply the StopJob.
+    w2 = _fresh()
+    jid2 = w2.open_job()
+    cid2, fp2 = "stop-public-epoch", "fp-public-epoch"
+    aid2 = w2.request_approval(SUP, cid2, fp2, jid2, w2.now + 10)
+    w2.decide_approval(aid2, "AllowedOnce", HUMAN)
+    w2.bump_boot_epoch()
+    cmd = make_command(cid2, SUP, jid2, "running", kind="StopJob",
+                       idempotency_key="idem-" + cid2,
+                       params={"approval_ref": aid2, "args_fingerprint": fp2,
+                               "stop_mode": "graceful"})
+    r2 = w2.dispatch(SUP, cmd)
+    _assert(r2.code == "APPROVAL_EPOCH_INVALID" and not r2.applied,
+            "public epoch path not rejected: %s" % r2.code)
+    _assert(w2.jobs[jid2].state == "running", "public epoch path changed job")
+    return {"code": reuse.code, "public_unconsumed": r2.code,
+            "o3b": "UNMEASURABLE (not implemented)"}
 
 
 def case_envelope_replay_and_expiry() -> Dict[str, Any]:
@@ -649,17 +728,20 @@ def case_envelope_replay_and_expiry() -> Dict[str, Any]:
     del cmd["reason"]
     r = w.dispatch(SUP, cmd)
     _assert(r.code == "INVALID_ENVELOPE", "missing field not rejected: %s" % r.code)
+    invalid_code = r.code
     # ttl expired (advance explicit clock to 5)
     w.advance_to(5)
     cmd = make_command("env-expired", HUMAN, w.worker_id, "waiting_on_job",
                        kind="HumanSteer", ttl=0, params={"message": "too late"})
     r = w.dispatch(HUMAN, cmd)
     _assert(r.code == "COMMAND_EXPIRED" and not r.applied, "expired command applied")
+    expired_code = r.code
     # state mismatch
     cmd = make_command("env-state", HUMAN, w.worker_id, "running",
                        kind="HumanSteer", params={"message": "wrong state"})
     r = w.dispatch(HUMAN, cmd)
     _assert(r.code == "STATE_MISMATCH", "state mismatch not rejected: %s" % r.code)
+    state_code = r.code
     # same idempotency key, new attempt/id -> first result, no second notice.
     first = _human_steer(w, "env-steer-1", "waiting_on_job",
                          idempotency_key="env-idem")
@@ -675,8 +757,48 @@ def case_envelope_replay_and_expiry() -> Dict[str, Any]:
     w.build_wake_packet(jid)
     term = _human_steer(w, "env-term", "at_safe_point", message="too late")
     _assert(term.code == "STATE_MISMATCH", "human steer accepted on terminal task: %s" % term.code)
-    return {"invalid": "rejected", "expired": "rejected",
-            "idempotent": "single side effect", "terminal": term.code}
+
+    # Rejection must not poison an idempotency key: after correcting the state,
+    # the same key (new attempt/id) must be allowed to apply once.
+    wr = _fresh()
+    wr.open_job()
+    bad = wr.dispatch(HUMAN, make_command("retry-bad", HUMAN, wr.worker_id, "running",
+                                          kind="HumanSteer", idempotency_key="retry-key",
+                                          params={"message": "retry"}))
+    _assert(bad.code == "STATE_MISMATCH", "bad retry not rejected")
+    good = wr.dispatch(HUMAN, make_command("retry-good", HUMAN, wr.worker_id,
+                                           "waiting_on_job", kind="HumanSteer",
+                                           idempotency_key="retry-key", attempt_id="a2",
+                                           params={"message": "retry"}))
+    _assert(good.ok and good.applied, "rejected result poisoned key: %s" % good.code)
+
+    # Same key string from two principals must not collide (principal scoping).
+    wx = _fresh()
+    jx = wx.open_job()
+    h_shared = _human_steer(wx, "shared-human", "waiting_on_job",
+                            idempotency_key="shared-key")
+    _assert(h_shared.ok, "human shared key not accepted")
+    s_shared = _posthint(wx, "shared-sup", "waiting_on_job",
+                         idempotency_key="shared-key", cooldown=None)
+    _assert(s_shared.ok and s_shared.applied,
+            "supervisor same key was swallowed by human scope: %s" % s_shared.code)
+    _assert(wx.stats["human_steers"] == 1 and wx.stats["hints_sent"] == 1,
+            "cross-principal idempotency collided")
+    # Same principal/key with a different command kind is a conflict, not a replay.
+    _human_steer(wx, "conflict-human", "waiting_on_job", idempotency_key="conflict-key")
+    rc = wx.dispatch(HUMAN, make_command("conflict-stop", HUMAN, jx, "running",
+                                         kind="StopJob", idempotency_key="conflict-key",
+                                         params={"args_fingerprint": "fp-conflict"}))
+    _assert(rc.code == "IDEMPOTENCY_KEY_CONFLICT",
+            "same-principal different-kind key not conflicted: %s" % rc.code)
+    return {"invalid": invalid_code, "expired": expired_code, "state_mismatch": state_code,
+            "idempotent": {"first": first.code, "replay": second.code,
+                           "human_steers": w.stats["human_steers"]},
+            "terminal": term.code,
+            "retry_after_reject": good.code,
+            "cross_principal": {"human_steers": wx.stats["human_steers"],
+                                "hints_sent": wx.stats["hints_sent"]},
+            "idempotency_conflict": rc.code}
 
 
 def case_dual_report_extended() -> Dict[str, Any]:
@@ -711,53 +833,81 @@ def case_dual_report_extended() -> Dict[str, Any]:
 # mutant / teeth-of-the-test sanity
 # ---------------------------------------------------------------------------
 
-def _expect_red(fn: Callable[[], None], label: str) -> None:
-    try:
-        fn()
-    except AssertionError:
-        return
-    raise AssertionError("mutant survived: " + label)
-
-
 def case_mutants() -> Dict[str, Any]:
-    red = []
+    """Real source mutants: copy the code to /tmp, break one branch, rerun a case.
 
-    # 1) quiet: a false supervisor wake must violate the quiet invariant.
-    w = _fresh()
-    w.open_job()
-    w.stats["supervisor_wakes"] = 1
-    _expect_red(lambda: _quiet_invariant(w), "quiet false wake")
-    red.append("quiet_false_wake")
+    This is not a data-level mock. The target case must reach its own assertion
+    and print FAIL (a syntax/import error does not count as a killed mutant).
+    """
+    import subprocess
+    import sys
+    import tempfile
+    from pathlib import Path
+    import shutil
 
-    # 2) missing evidence: the real handler must be red without a known ref.
-    w = _fresh()
-    w.open_job()
-    r = _posthint(w, "hint-no-ref", "waiting_on_job", refs=["ev:does-not-exist"])
-    _assert(r.code == "UNRESOLVED_REFERENCE", "missing ref did not fail")
-    red.append("missing_evidence")
+    here = Path(__file__).resolve().parent
+    mutants = [
+        ("allowed_once_branch_removed",
+         'if ap.outcome != "AllowedOnce":', "if False:",
+         ["hitl_closed_set_and_single_use"]),
+        ("boot_epoch_guard_removed",
+         "if ap.boot_epoch != self.boot_epoch:", "if False:",
+         ["approval_replay_after_restart"]),
+        ("undeclared_guard_removed",
+         'if j.tool_decl == "undeclared":', "if False:",
+         ["undeclared_blocked_even_with_hitl"]),
+        ("irreversible_guard_removed",
+         'if j.tool_decl == "irreversible":', "if False:",
+         ["irreversible_no_auto_stop"]),
+        ("issued_by_consistency_removed",
+         'if cmd["issued_by"] != authenticated_principal:', "if False:",
+         ["principal_spoofing"]),
+        ("single_use_guard_removed",
+         "if ap.consumed:", "if False:",
+         ["hitl_closed_set_and_single_use"]),
+        ("approval_target_guard_removed",
+         "or ap.target != target):", "):",
+         ["approval_target_binding"]),
+        ("human_allowlist_removed",
+         "return principal in self.trusted_humans",
+         'return principal.startswith("human:")',
+         ["principal_spoofing"]),
+        ("idempotency_scope_removed",
+         'scope = authenticated_principal + "|" + key', "scope = key",
+         ["envelope_replay_and_expiry"]),
+        ("idempotency_cache_rejections_restored",
+         "if result.ok and result.applied:", "if True:",
+         ["envelope_replay_and_expiry"]),
+    ]
 
-    # 3) epoch guard: if boot_epoch is ignored, the expected epoch error disappears.
-    w = _fresh()
-    jid = w.open_job()
-    r, aid = _stop_with_approval(w, jid, "stop-mut", "fp-mut")
-    _assert(r.ok, "mutant setup stop failed")
-    w.bump_boot_epoch()
-    ap = w.approvals[aid]
-    ap.boot_epoch = w.boot_epoch  # simulated faulty guard (not real state)
-    reuse = _consumed_approval_error(w, aid, "stop-mut", "fp-mut")
-    _assert(reuse.code != "APPROVAL_EPOCH_INVALID",
-            "fault injection did not eliminate epoch error; mutant not alive")
-    red.append("epoch_guard")
+    killed = []
+    for name, old, new, targets in mutants:
+        with tempfile.TemporaryDirectory(prefix="rb-mut-") as td:
+            tmp = Path(td)
+            for fname in ("runtime.py", "cases.py", "probe.py"):
+                shutil.copyfile(str(here / fname), str(tmp / fname))
+            path = tmp / "runtime.py"
+            src = path.read_text()
+            if src.count(old) != 1:
+                raise AssertionError("mutant anchor count != 1: %s" % name)
+            path.write_text(src.replace(old, new, 1))
+            for target in targets:
+                cp = subprocess.run(
+                    [sys.executable, str(tmp / "probe.py"), "--case", target],
+                    cwd=td, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                    text=True, timeout=30,
+                )
+                out = cp.stdout + cp.stderr
+                if cp.returncode == 0:
+                    raise AssertionError("mutant survived: %s -> %s" % (name, target))
+                if ("FAIL " + target) not in out:
+                    raise AssertionError(
+                        "mutant did not reach target assertion (possible syntax/import red): %s / %s"
+                        % (name, target))
+                killed.append({"mutant": name, "target": target})
 
-    # 4) authority: an AllowedOnce check must reject a non-AllowedOnce outcome.
-    w = _fresh()
-    w.open_job()
-    aid = w.request_approval(SUP, "mut-reject", "fp-mut-reject", w.now + 10)
-    w.decide_approval(aid, "Rejected", HUMAN)
-    _assert(w.approvals[aid].outcome != "AllowedOnce", "approval fixture not rejected")
-    red.append("non_allowed_outcome_not_grant")
-
-    return {"mutants_red": red, "count": len(red)}
+    return {"mutants": len(mutants), "killed": len(killed),
+            "all_targeted_cases_red": len(killed) == len(mutants), "detail": killed}
 
 
 # ---------------------------------------------------------------------------
@@ -775,6 +925,7 @@ CASES: Dict[str, Callable[[], Dict[str, Any]]] = {
     "undeclared_blocked_even_with_hitl": case_undeclared_blocked_even_with_hitl,
     "irreversible_no_auto_stop": case_irreversible_no_auto_stop,
     "hitl_closed_set_and_single_use": case_hitl_closed_set_and_single_use,
+    "approval_target_binding": case_approval_target_binding,
     "principal_spoofing": case_principal_spoofing,
     "supervisor_log_read_audit": case_supervisor_log_read_audit,
     "post_hint_lifecycle": case_post_hint_lifecycle,

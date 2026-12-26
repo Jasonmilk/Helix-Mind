@@ -1,6 +1,9 @@
 # Review · rightbrain_gate O3-A prototype（2026-12-26）
 
-- **状态**：`PROTOTYPE_READINGS`；**不是生产验收，不是 runtime_fact，也不是 O3-B 证据**。
+- **状态**：`PROTOTYPE_READINGS`（**独立红队打回后已返修**）；**不是生产验收，不是 runtime_fact，也不是 O3-B 证据**。
+- **红队报告与逐条回应**：`/Users/jason/Doubao/chats/2026-12-26/new-chat-1/rightbrain-gate-审查报告-2026-12-26.md`
+  → `docs/reviews/rightbrain-gate-redteam-response-2026-12-26.md`。下文的 24/24 是返修前读数，
+  当前最终读数是 **25/25**。
 - **授权**：Accountable 2026-12-26 对话原话「正式批准! 开工!」；按 v4 终审补丁与上轮建议采用 **O3-A / O1-A / O5 关闭 / O2 对齐既有 HITL**。
 - **计划与遗漏审查**：`docs/PLAN-job-runtime-v4-prototype-2026-12-26.md`（commit `fad7bd8`）。
 - **实现**：`prototypes/rightbrain_gate/{runtime.py,cases.py,probe.py,README.md}`。
@@ -9,26 +12,27 @@
   cd /Users/jason/Developer/Jasonmilk/helix-mind
   python3 prototypes/rightbrain_gate/probe.py --all
   ```
-  → **`SUMMARY passed=24 failed=0 total=24`**，exit 0。
+  → **`SUMMARY passed=25 failed=0 total=25`**，exit 0。
 - **原始输出**：`docs/reviews/assets/rightbrain-gate-probe-2026-12-26/result.txt` /
-  `result.json`（JSON sha256 `e920641b208702f45fb2286d44069406e0a55275e2915561bdca9b2c5113210c`）。
+  `result.json`（JSON sha256 `623f9ab23ac14e16978937151b96e82993983f6b6eddcc56b02b0e1912ebb153`）。
   同一 final code 连跑两次 `--all --json`，`cmp=0`。
 
 ## 通过了什么
 
-`--list` 共 24 个 case：2 个最小 sanity（`baseline`/`all_off`）、21 个 v4 增量验收 case（含负向）、1 个 `mutants` 自曝。
+`--list` 共 25 个 case：2 个最小 sanity（`baseline`/`all_off`）、22 个增量验收 case（21 个 v4 + 红队后新增的 `approval_target_binding`）、1 个 `mutants`。
 
 - **运行与续接**：`job_yield_resume`、`watch_due_no_events`、`stop_completed_race`、
   `stall_stop_and_reconcile`、`silent_compile_no_false_alarm`、`stale_revision`、`window_overlap`。
-- **权限/HITL**：`hitl_closed_set_and_single_use`、`principal_spoofing`、
+- **权限/HITL**：`hitl_closed_set_and_single_use`、`approval_target_binding`、`principal_spoofing`、
   `supervisor_log_read_audit`、`undeclared_blocked_even_with_hitl`、`irreversible_no_auto_stop`。
 - **边界**：`approval_replay_after_restart`（O3-A epoch）、`envelope_replay_and_expiry`、
   `hint_no_authority`、`quiet_checkpoint`、`gate_purity`、`post_hint_lifecycle`、
   `dual_report_extended`。
 - **确定性与投影**：`explicit_clock_replay`、`projection_drop`。
-- `mutants`：4 个 data-level 变异（false supervisor wake / missing evidence / ignored epoch /
-  non-AllowedOnce approval）都必须让对应不变式转红；实际 `mutants_red` 列 4 个。
+- `mutants`：已换成**真实源码变异**——在 `/tmp` 副本里改 `runtime.py` 分支，起子进程跑指定 case，
+  要求输出 `FAIL <target>`；10 个变异全部 killed（细节见逐条回应 §1）。
 - `py_compile` 通过；三个代码文件不 import `time` / `datetime` / `random`；无网络调用。
+  只有 `mutants` 这一测试工具使用 stdlib `subprocess/tempfile` 操作临时副本。
 
 ## 红→绿过程（没有靠放宽阈值）
 
@@ -37,7 +41,11 @@
 2. 第二次 `21/24`：`gate_decision` 的 `**asdict()` 把事件 kind 覆写成 `Ignore/Escalate`；
    改 `decision_kind` 字段。
 3. 第二次修复后又 `15/24`：`meter_reading` 的 `now` 撞事件保留字；改 `observed_at`。
-4. 现在 `24/24`，JSON 两次 byte 相等。**没有删除、跳过或放宽断言。**
+4. 返修后 `24/24`、JSON 两次 byte 相等。**没有删除、跳过或放宽断言。**
+5. DB 红队打回（假 mutants、`silent_compile` 无 phase 语义、批准未绑 target、human 前缀放行、
+   跨主体幂等、拒绝缓存等）后，逐项修复并新增 `approval_target_binding` 与真实 mutation harness：
+   **现在 `25/25`、`mutants` 10/10 killed**。当前 JSON sha 见文首；仍不夸大未修的真实认证/O3-B/并发。
+   详见 `rightbrain-gate-redteam-response-2026-12-26.md`。
 
 ## 未闭 / 不要误读
 
@@ -51,13 +59,17 @@
 - **不是 v2 全验收**：v2 原 acceptance 的 `baseline` 等全套未都实现；这里只有最小 `baseline`/`all_off` sanity。
   `Mechanical` 枚举保留但未走任何 worker 命令。
 - **不是跨重启/一个月续接**：O3-A 无持久化，不承诺。此断言属于 O3-B 之后。
-- `supervisor_llm_calls == 0` 是结构性常量（原型没有 LLM 组件）；它证明脚本路径没有 LLM，
-  不等于生产接线后的独立证明。
+- `supervisor_llm_calls` / `gate_llm_calls` / `stage2_calls` 仍是**结构性常量**（原型没有 LLM 组件）；
+  代码事实是“无这些调用面”，不能把 `==0` 测试当行为证明。红队已指出，本 review 接受并降级这个说法。
+- **真实身份、真实重启、真实 OS kill、真实并发**仍不在 O3-A：`trusted_humans/ trusted_supervisors`
+  只是内存 fixture；`boot_epoch` 不是 WAL 重载；`StopJob` 不杀进程；单线程顺序模拟不构成锁/事务验证。
+- `stale_revision` 保留为 Gate 纯函数单元检查；成功停机后的 `APPROVAL_ALREADY_CONSUMED` 是单元级
+  （公开 `dispatch` 会先被 state 检查挡住）；未伪造成端到端。
 - 真实 `PostHint` 小模型/记忆分拣（MemoryTriage）从未进入本原型；Gate 0-token。
 
 ## 下一步
 
-1. 请架构师/独立审查者复核本 review 与 probe 结果（当前为同一个实现者自跑，不能替代独立复核）。
+1. 独立红队已给报告；请复核本返修后的 25/25 与 10 个真实 mutant 是否满足打回条件。
 2. 若接受，再把 v2 §5 命令表（`PostHint` / `HumanSteer` / `StopJob`）与 O3-B 的 N/D/A 另走正式修订；
    本次没有偷偷把规范改掉。
 3. 真实 HITL 字段签名、真实 stop 通道、真实跨重启持久化都待后续单独审批。

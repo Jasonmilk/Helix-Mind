@@ -126,3 +126,17 @@
 - **补上变红自曝**：`--case mutants` 至少覆盖：让 Gate 误触发 → `quiet_checkpoint` 必须红；让审批非 AllowedOnce 放行 → `hitl_closed_set...` 必须红；跳过 evidence 校验 → `post_hint_lifecycle` 必须红；忽略 boot_epoch → `approval_replay_after_restart` 必须红。
 
 复核结论：计划覆盖 v4 的 21 个增量 case（含 `baseline`/`all_off` 小 sanity），没有把 O3-B、真实 OS kill、通用 HITL 或生产持久化偷偷算进首轮；可开工。
+
+## 7. 独立红队返修记录（2026-12-26，原型阶段）
+
+独立红队报告见 `/Users/jason/Doubao/chats/2026-12-26/new-chat-1/rightbrain-gate-审查报告-2026-12-26.md`。
+接受打回补测后，按报告修复并在 `docs/reviews/rightbrain-gate-redteam-response-2026-12-26.md` 逐条回应：
+
+- 真实源码 mutation harness 替换 data-level `mutants`：10 个 runtime 分支变异，target case 必须 `FAIL`。
+- `silent_compile_no_false_alarm` 加 `phase_active_until` 真实语义与无 phase 负向对照（同一个 300s watch：有 phase 不升级，无 phase 升级）。
+- `Approval` 绑 `target`（job），新增 `approval_target_binding` case；human/supervisor 不再看前缀，改进程内 allowlist fixture；幂等按 principal 作用域、只缓存 applied、支持 `IDEMPOTENCY_KEY_CONFLICT`。
+- 新增 O3-A 的公开 epoch 路径、幂等重试/跨主体/冲突回归；删改了一批 detail 字面量，读数改为 state/stats。
+- 未修/未证项明确留在红队回应：真实认证通道、O3-B 持久重启、真实 OS kill、真实并发、stale 与成功后单次消费的单元级性质、结构性 LLM 计数器。
+
+返修后读数：**25/25 pass，10/10 real mutants killed，两次 JSON byte-identical**；当前 JSON sha 在 review 文首。
+`approval_target_binding` 是红队后新增的第 22 个增量 case。本段不改变原批准范围，也不宣布生产验收。
