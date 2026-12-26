@@ -1,0 +1,106 @@
+# rightbrain_gate — O3-A Job Runtime / PostHint / HITL prototype
+
+This directory is the **scripted, in-memory twin** for the Accountable-approved
+v4 Job Runtime / PostHint / HITL technical guidance. It is **not production code**.
+
+- **Scope**: O3-A only (runtime memories, no production WAL/storage/core writes,
+  no cross-restart persistence promise), O1-A (all StopJob need human AllowedOnce),
+  O5 closed (no unverified advisory hints), O2 aligned to the existing four-value
+  HITL outcome set.
+- **No** `MemoryTriage`, Gate LLM, dynamic-depth formula, auto threshold change,
+  real OS kill, network, wall clock, or random source.
+- **No claim**: a green probe is a scripted-twin sanity check, not a product
+  acceptance, not `runtime_fact`, and not O3-B evidence.
+
+## Run
+
+```bash
+# from Helix-Mind repo root
+python3 prototypes/rightbrain_gate/probe.py --list
+python3 prototypes/rightbrain_gate/probe.py --case job_yield_resume
+python3 prototypes/rightbrain_gate/probe.py --all
+python3 prototypes/rightbrain_gate/probe.py --all --json > /tmp/rightbrain-probe.json
+```
+
+Python 3.9+ standard library only. Exit 0 means every selected case passed;
+any failed or unknown case makes the command exit 1. A failure prints the
+assertion and traceback; there is no skip-green path.
+
+**Current reading (2026-12-26)**: `--all` → `SUMMARY passed=24 failed=0 total=24`;
+the JSON output is byte-identical across two runs. This is an O3-A prototype
+reading, not production acceptance. See `docs/reviews/rightbrain-gate-probe-2026-12-26.md`
+and `docs/reviews/assets/rightbrain-gate-probe-2026-12-26/result.json`.
+
+`--case mutants` runs the "tests have teeth" self-check: it perturbs a fixture
+and confirms that the corresponding invariant can turn red. These are data-level
+mutant controls, not an exhaustive mutation-testing framework.
+
+## What is simulated
+
+- `FakeClock`/`World.advance_to(t)` — explicit integer time; zero wall clock.
+  `TimerDue` is fired by the driver at `watch_due_at`; there is no polling loop.
+- `Job` state machine — `submitted → running → stop_requested → completed |
+  cancelled | unknown`; the `stop_lost_race` flag lives on `completed`.
+- `Meter` — only observed fields (age, progress kind, watched due).
+- `Gate` — 0-token deterministic routing; returns `Ignore | Escalate` in this
+  prototype (the v2 `Mechanical` enum is reserved and never dispatches worker
+  commands here).
+- `Control Plane` — common command envelope, authenticated-principal check,
+  expected state, TTL, idempotency, validation of tool declarations.
+- HITL — request state (`awaiting_decision → resolved`) separate from the
+  four-value outcome: `AllowedOnce | Rejected | Cancelled | Unavailable`.
+  `AllowedOnce` is single-use and bound to command id + args fingerprint.
+- `PostHint` / `HumanSteer` — queued → delivered → seen → accepted/ignored/
+  dismissed; `expired_unseen` for a delivered but never-seen hint. In this
+  prototype O5 is closed, so only evidence-backed `HARD_SIGNAL` hints are
+  accepted.
+- `WakePacket` — derived from the in-memory runtime views and checkpoints;
+  original owner id, context and checkpoint refs; missing refs ⇒
+  `UNRESOLVED_REFERENCE`.
+- Reports — lightweight strength + total counters; Gate/hint/MemoryTriage
+  counters must remain zero where specified.
+
+## Case map
+
+| Case | What it checks |
+|---|---|
+| `baseline`, `all_off` | minimal sanity only; not a full v2 acceptance |
+| `job_yield_resume` | submit → checkpoint → yield; owner/context-aware WakePacket; unread notices |
+| `watch_due_no_events` | TimerDue fires with no other events; explicit-clock replay |
+| `stop_completed_race` | natural completion after stop_requested converges to completed + flag |
+| `stall_stop_and_reconcile` | suspected-stall → supervisor → AllowedOnce → StopJob → unknown → reconcile |
+| `silent_compile_no_false_alarm` | phase-signalled long compile must not auto-stop |
+| `undeclared_blocked_even_with_hitl` | `TOOL_DECL_MISSING` even with AllowedOnce |
+| `irreversible_no_auto_stop` | no auto-stop; ordinary stop rejected for irreversible |
+| `hitl_closed_set_and_single_use` | four outcomes distinct; timeout→Cancelled; AllowedOnce single use |
+| `principal_spoofing` | self-reported `issued_by` / gate cannot impersonate; no changes |
+| `supervisor_log_read_audit` | read tokens budget + ledger audit; over-budget blocked |
+| `post_hint_lifecycle` | full notice lifecycle, unseen vs ignored, evidence, cooldown, O5 closed |
+| `hint_no_authority` | hints cannot mutate task/approval/revision; human must use HumanSteer |
+| `quiet_checkpoint` | no supervisor/LLM/hint on a benign checkpoint; HumanSteer not swallowed |
+| `gate_purity` | no content fields/LLM handle; no MemoryTriage; gate_llm_calls=0 |
+| `stale_revision` | state/policy revision mismatch → STALE_STATE_REVISION, no decision |
+| `window_overlap` | late StopJob fails state check; overlapping stop records time inside window |
+| `projection_drop` | building/deleting Gantt projection leaves the replay signature unchanged |
+| `explicit_clock_replay` | same explicit clock scenario yields byte-identical replay signature |
+| `approval_replay_after_restart` | O3-A boot_epoch bump invalidates old AllowedOnce; O3-B UNMEASURABLE |
+| `envelope_replay_and_expiry` | missing/TTL/state failures; idempotent replay = one side effect; terminal HumanSteer rejected |
+| `dual_report_extended` | required strength/total counters present and readable |
+| `mutants` | four data-level mutants turn their invariant red |
+
+## Explicit non-claims
+
+- A green run is **not** production acceptance, not `runtime_fact`, and not
+  permission to modify WAL/storage/core or `anaphase-helix`.
+- O3-B persistent ledger, N/D/A amendment, and v2 §5 command-table revision are
+  **not** implemented here; they remain a separate approval.
+- No real process is killed and no real `cargo test` is launched. `StopJob` is
+  simulated in the state machine/cardinality only.
+- The HITL enum names mirror `anaphase-helix/src/hitl.rs`; the real serialized
+  field wiring is still `TO_VERIFY_HITL_SCHEMA` and is out of this prototype.
+- This prototype uses a `prototype-only` runtime view and does **not** provide
+  cross-restart continuity; the "month-long context" requirement needs O3-B.
+
+See `docs/PLAN-job-runtime-v4-prototype-2026-12-26.md` for the approved plan and
+omission review, and `docs/reviews/rightbrain-gate-probe-2026-12-26.md` for the
+actual run readings after implementation.

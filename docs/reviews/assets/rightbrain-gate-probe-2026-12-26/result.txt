@@ -1,0 +1,25 @@
+PASS baseline                               {"job": "job-1", "packet": "wake-1", "state": "completed"}
+PASS all_off                                {"job": "job-1", "optional_paths": "off", "state": "completed"}
+PASS job_yield_resume                       {"checkpoint": "checkpoint-job-1", "owner": "owner-1", "unread": 2}
+PASS watch_due_no_events                    {"decision": "Ignore", "due": 60, "timer_due": 1}
+PASS stop_completed_race                    {"final": "completed", "stop_lost_race": true}
+PASS stall_stop_and_reconcile               {"escalate": "RB-STALL-001", "starts": 1, "stop": "unknown->reconciled"}
+PASS silent_compile_no_false_alarm          {"checks": 4, "escalations": 0, "stops": 0}
+PASS undeclared_blocked_even_with_hitl      {"can_cancel_retry": false, "code": "TOOL_DECL_MISSING", "job_state": "running"}
+PASS irreversible_no_auto_stop              {"auto_stop": 0, "ordinary_stop_code": "IRREVERSIBLE_REQUIRES_ADMIN"}
+PASS hitl_closed_set_and_single_use         {"allowed_once": "applied once", "outcomes": {"Cancelled": "APPROVAL_CANCELLED", "Rejected": "APPROVAL_REJECTED", "Unavailable": "APPROVAL_UNAVAILABLE"}, "reuse": "APPROVAL_ALREADY_CONSUMED", "timeout": "Cancelled"}
+PASS principal_spoofing                     {"rejected": ["PRINCIPAL_MISMATCH", "UNAUTHORIZED_ISSUER", "PRINCIPAL_MISMATCH", "PRINCIPAL_MISMATCH"]}
+PASS supervisor_log_read_audit              {"denied": "READ_BUDGET_EXCEEDED", "facts": 2, "read_tokens": 20}
+PASS post_hint_lifecycle                    {"accepted": 1, "cooldown": "blocked->released", "dismissed": 1, "expired_unseen": 1, "missing_ref": "UNRESOLVED_REFERENCE"}
+PASS hint_no_authority                      {"human_posthint": "UNAUTHORIZED_ISSUER", "job_state": "running", "mutation": "HINT_MAY_NOT_MUTATE"}
+PASS quiet_checkpoint                       {"human_steer_in_wake": true, "supervisor_llm": 0, "supervisor_wakes": 0}
+PASS gate_purity                            {"gate_llm_calls": 0, "memory_triage": 0, "readings": 1}
+PASS stale_revision                         {"policy_error": "STALE_STATE_REVISION", "state_error": "STALE_STATE_REVISION"}
+PASS window_overlap                         {"late_code": "STATE_MISMATCH", "overlap_applied": true, "stop_at": 2}
+PASS projection_drop                        {"signature_equal": true, "view_rows_before_drop": 4}
+PASS explicit_clock_replay                  {"bytes_equal": true, "signature_chars": 4519}
+PASS approval_replay_after_restart          {"code": "APPROVAL_EPOCH_INVALID", "o3b": "UNMEASURABLE (not implemented)"}
+PASS envelope_replay_and_expiry             {"expired": "rejected", "idempotent": "single side effect", "invalid": "rejected", "terminal": "STATE_MISMATCH"}
+PASS dual_report_extended                   {"hints_sent": 1, "strength_keys": 12, "total_keys": 5}
+PASS mutants                                {"count": 4, "mutants_red": ["quiet_false_wake", "missing_evidence", "epoch_guard", "non_allowed_outcome_not_grant"]}
+SUMMARY passed=24 failed=0 total=24

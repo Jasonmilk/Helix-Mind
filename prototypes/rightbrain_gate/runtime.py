@@ -1,0 +1,949 @@
+"""In-memory deterministic twin for the approved v4 Job Runtime / PostHint / HITL prototype.
+
+This module is an O3-A *prototype-only* runtime view. It never writes production
+WAL/storage/core and does not prove cross-restart persistence. No wall clock,
+no random source, no LLM calls. Every decision input is passed explicitly.
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+from dataclasses import asdict, dataclass, field
+from typing import Any, Dict, List, Optional
+
+ALLOWED_OUTCOMES = ("AllowedOnce", "Rejected", "Cancelled", "Unavailable")
+JOB_STATES = ("submitted", "running", "stop_requested", "completed", "failed", "cancelled", "unknown")
+TOOL_DECLS = ("pure_read", "idempotent_write", "irreversible", "undeclared")
+COMMON_FIELDS = (
+    "id", "attempt_id", "issued_by", "reason", "target", "ttl",
+    "expected_state", "idempotency_key",
+)
+POSTHINT_FORBIDDEN_KEYS = (
+    "set_job_state", "job_state", "set_approval", "approval_outcome",
+    "set_gate_threshold", "gate_threshold", "state_override",
+)
+
+
+class ProbeError(Exception):
+    def __init__(self, code: str, detail: str = ""):
+        self.code = code
+        self.detail = detail
+        super().__init__(code + (": " + detail if detail else ""))
+
+
+@dataclass
+class CommandResult:
+    ok: bool
+    code: str
+    command_id: str = ""
+    applied: bool = False
+    job_state: Optional[str] = None
+    detail: str = ""
+    notice_id: Optional[str] = None
+
+
+@dataclass
+class GateDecision:
+    kind: str  # Ignore | Escalate | Mechanical | Reject
+    reason: Optional[str] = None
+    trigger_source: Optional[str] = None
+    rule_id: Optional[str] = None
+    error: Optional[str] = None
+    reading_id: Optional[str] = None
+
+
+@dataclass
+class Job:
+    job_id: str
+    task_ref: str
+    owner_id: str
+    tool_name: str
+    tool_decl: str
+    idempotency_key: str
+    args_fingerprint: str
+    origin_context_ref: str
+    state: str = "submitted"
+    created_at: int = 0
+    started_at: Optional[int] = None
+    last_event_at: int = 0
+    last_progress_kind: str = "none"
+    watch_due_at: Optional[int] = None
+    checkpoint_ref: Optional[str] = None
+    output_ref: Optional[str] = None
+    exit_code: Optional[int] = None
+    reconcile_status: str = "none"
+    stop_lost_race: bool = False
+    stop_requested_at: Optional[int] = None
+
+
+@dataclass
+class Approval:
+    approval_id: str
+    command_id: str
+    args_fingerprint: str
+    requested_by: str
+    created_at: int
+    deadline_at: int
+    boot_epoch: int
+    state: str = "awaiting_decision"
+    outcome: Optional[str] = None
+    consumed: bool = False
+    consumed_at: Optional[int] = None
+    consumed_by_attempt_id: Optional[str] = None
+
+
+@dataclass
+class Notice:
+    notice_id: str
+    kind: str  # PostHint | HumanSteer
+    source: str
+    target: str
+    summary: str
+    severity: Optional[str]
+    state: str = "queued"
+    issued_at: int = 0
+    queued_step: int = 0
+    ttl_steps: Optional[int] = None
+    cooldown_key: Optional[str] = None
+    evidence_refs: List[str] = field(default_factory=list)
+    params: Dict[str, Any] = field(default_factory=dict)
+    reason: str = ""
+
+
+class Meter:
+    """Pure deterministic meter. It sees only observed fields, never message content."""
+
+    def __init__(self, stall_threshold: int = 150):
+        self.stall_threshold = stall_threshold
+
+    def read(self, job: Job, now: int, watch_due: bool) -> Dict[str, Any]:
+        elapsed = max(0, now - job.last_event_at)
+        return {
+            "reading_id": "reading:%s:%d:%s" % (job.job_id, now, "1" if watch_due else "0"),
+            "job_id": job.job_id,
+            "now": now,
+            "watch_due": bool(watch_due),
+            "no_output_elapsed": elapsed,
+            "last_progress_kind": job.last_progress_kind,
+            "stall_suspected": bool(elapsed >= self.stall_threshold),
+            "state_revision": 0,  # filled by World
+            "policy_rev": 0,
+        }
+
+
+class Gate:
+    """0-token deterministic router. No LLM handle, no conversation text."""
+
+    def evaluate(self, reading: Dict[str, Any], state_revision: int, policy_rev: int) -> GateDecision:
+        if reading.get("state_revision") != state_revision or reading.get("policy_rev") != policy_rev:
+            return GateDecision("Reject", error="STALE_STATE_REVISION", reading_id=reading.get("reading_id"))
+        if reading.get("stall_suspected"):
+            return GateDecision(
+                "Escalate",
+                reason="suspected_stall",
+                trigger_source="meter:no_output_elapsed",
+                rule_id="RB-STALL-001",
+                reading_id=reading.get("reading_id"),
+            )
+        # Mechanical is deliberately unused in this first prototype. Any non-Ignore
+        # must still carry a trigger/rule id if it is ever added.
+        return GateDecision("Ignore", reading_id=reading.get("reading_id"))
+
+
+def canonical(value: Any) -> str:
+    import json
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+class World:
+    """O3-A in-memory runtime. All records here are runtime views, not production facts."""
+
+    def __init__(self, boot_epoch: int = 1, stall_threshold: int = 150,
+                 watch_interval: int = 60, read_budget: int = 120):
+        self.now = 0
+        self.boot_epoch = boot_epoch
+        self.state_revision = 1
+        self.policy_rev = 1
+        self._seq = 0
+        self._job_counter = 0
+        self._approval_counter = 0
+        self._notice_counter = 0
+        self._wake_counter = 0
+        self.stage_events: List[Dict[str, Any]] = []
+        self.ledger: List[Dict[str, Any]] = []
+        self.evidence: Dict[str, Any] = {}
+        self.contexts: Dict[str, Any] = {}
+        self.checkpoints: Dict[str, Any] = {}
+        self.jobs: Dict[str, Job] = {}
+        self.approvals: Dict[str, Approval] = {}
+        self.notices: Dict[str, Notice] = {}
+        self.idempotency: Dict[str, Dict[str, Any]] = {}
+        self.cooldowns: Dict[str, int] = {}
+        self.worker_id = "worker-1"
+        self.owner_id = "owner-1"
+        self.task_ref = "task-1"
+        self.worker_state = "at_safe_point"
+        self.current_job_id: Optional[str] = None
+        self.worker_steps = 0
+        self.evidence_epoch = 1
+        self.read_budget = read_budget
+        self.meter = Meter(stall_threshold=stall_threshold)
+        self.gate = Gate()
+        self.watch_interval = watch_interval
+        self.stats: Counter = Counter(
+            supervisor_wakes=0, supervisor_llm_calls=0, gate_llm_calls=0,
+            stage2_calls=0, hints_sent=0, hints_seen=0, hints_accepted=0,
+            hints_ignored=0, hints_dismissed=0, hints_expired_unseen=0,
+            human_steers=0, supervisor_log_read_count=0, read_tokens=0,
+            stop_jobs=0, stop_lost_race_count=0, hitl_requests=0,
+            hitl_resolved=0, approvals_consumed=0, approvals_rejected=0,
+            gate_escalations=0, gate_decisions=0, timer_due_count=0,
+            wake_packets=0, reconcile_count=0, stall_detect_latency=0,
+        )
+        self._last_hitl_ref: Optional[str] = None
+
+    # ---------- records ----------
+    def _next_seq(self) -> int:
+        self._seq += 1
+        return self._seq
+
+    def _stage(self, event_kind: str, **fields: Any) -> Dict[str, Any]:
+        if any(k in fields for k in ("seq", "kind", "now", "layer")):
+            raise ProbeError("RESERVED_EVENT_FIELD")
+        rec = {"seq": self._next_seq(), "kind": event_kind, "now": self.now, "layer": "process"}
+        rec.update(fields)
+        self.stage_events.append(rec)
+        return rec
+
+    def _ledger(self, kind: str, **fields: Any) -> Dict[str, Any]:
+        if any(k in fields for k in ("seq", "kind", "now", "layer")):
+            raise ProbeError("RESERVED_EVENT_FIELD")
+        rec = {"seq": self._next_seq(), "kind": kind, "now": self.now, "layer": "fact"}
+        rec.update(fields)
+        self.ledger.append(rec)
+        return rec
+
+    def _reject(self, code: str, command: Optional[Dict[str, Any]] = None, detail: str = "") -> CommandResult:
+        command = command or {}
+        self._stage("command_rejected", command_id=command.get("id"), code=code, detail=detail)
+        if code in ("UNAUTHORIZED_ISSUER", "PRINCIPAL_MISMATCH"):
+            pass
+        return CommandResult(False, code, str(command.get("id", "")), False, detail=detail)
+
+    def register_context(self, ref: str, payload: Any) -> None:
+        self.contexts[ref] = payload
+
+    def register_checkpoint(self, ref: str, payload: Any) -> None:
+        self.checkpoints[ref] = payload
+
+    def register_evidence(self, ref: str, payload: Any) -> None:
+        self.evidence[ref] = payload
+
+    def has_ref(self, ref: str) -> bool:
+        return ref in self.evidence
+
+    # ---------- job runtime ----------
+    def submit_job(self, *, owner_id: Optional[str] = None, task_ref: Optional[str] = None,
+                   tool_name: str = "cargo test", tool_decl: str = "idempotent_write",
+                   idempotency_key: str = "job-1", args_fingerprint: str = "fp-job-1",
+                   origin_context_ref: str = "ctx:task-1") -> str:
+        owner_id = owner_id or self.owner_id
+        task_ref = task_ref or self.task_ref
+        if tool_decl not in TOOL_DECLS:
+            raise ProbeError("INVALID_TOOL_DECL", tool_decl)
+        if origin_context_ref not in self.contexts:
+            raise ProbeError("UNRESOLVED_REFERENCE", origin_context_ref)
+        if self.current_job_id and self.jobs[self.current_job_id].state in ("running", "waiting", "stop_requested"):
+            raise ProbeError("JOB_ALREADY_ACTIVE")
+        self._job_counter += 1
+        jid = "job-%d" % self._job_counter
+        self.owner_id = owner_id
+        self.task_ref = task_ref
+        j = Job(
+            job_id=jid, task_ref=task_ref, owner_id=owner_id, tool_name=tool_name,
+            tool_decl=tool_decl, idempotency_key=idempotency_key,
+            args_fingerprint=args_fingerprint, origin_context_ref=origin_context_ref,
+            created_at=self.now, last_event_at=self.now,
+        )
+        self.jobs[jid] = j
+        self.current_job_id = jid
+        self._stage("job_submitted", job_id=jid, owner_id=owner_id, task_ref=task_ref,
+                    tool_name=tool_name, tool_decl=tool_decl)
+        return jid
+
+    def write_checkpoint(self, job_id: str) -> str:
+        j = self.jobs[job_id]
+        if j.checkpoint_ref:
+            return j.checkpoint_ref
+        ref = "checkpoint-%s" % job_id
+        self.register_checkpoint(ref, {
+            "job_id": job_id, "owner_id": j.owner_id, "task_ref": j.task_ref,
+            "step": "after_submit_before_yield",
+        })
+        j.checkpoint_ref = ref
+        j.last_event_at = self.now
+        self._stage("checkpoint_written", job_id=job_id, checkpoint_ref=ref)
+        return ref
+
+    def yield_worker(self, job_id: str) -> None:
+        j = self.jobs[job_id]
+        if j.state != "submitted" or not j.checkpoint_ref:
+            raise ProbeError("CHECKPOINT_BEFORE_YIELD_REQUIRED")
+        self.worker_state = "waiting_on_job"
+        self._stage("worker_yielded", job_id=job_id, owner_id=j.owner_id,
+                    checkpoint_ref=j.checkpoint_ref)
+
+    def start_job(self, job_id: str) -> None:
+        j = self.jobs[job_id]
+        if j.state != "submitted":
+            raise ProbeError("JOB_STATE_MISMATCH", j.state)
+        j.state = "running"
+        j.started_at = self.now
+        j.last_event_at = self.now
+        self._stage("job_started", job_id=job_id)
+
+    def open_job(self, *, watch_due_at: Optional[int] = None, **kwargs: Any) -> str:
+        """Convenience driver for the required submit -> checkpoint -> yield order."""
+        jid = self.submit_job(**kwargs)
+        self.write_checkpoint(jid)
+        self.yield_worker(jid)
+        self.start_job(jid)
+        j = self.jobs[jid]
+        if watch_due_at is not None:
+            self.schedule_watch(jid, watch_due_at)
+        return jid
+
+    def schedule_watch(self, job_id: str, at: int) -> None:
+        j = self.jobs[job_id]
+        if j.state != "running":
+            raise ProbeError("JOB_NOT_RUNNING", j.state)
+        if at < self.now:
+            raise ProbeError("WATCH_IN_PAST")
+        j.watch_due_at = at
+
+    def record_progress(self, job_id: str, kind: str = "output") -> None:
+        j = self.jobs[job_id]
+        if j.state != "running":
+            raise ProbeError("JOB_NOT_RUNNING", j.state)
+        j.last_event_at = self.now
+        j.last_progress_kind = kind
+        self._stage("job_progress", job_id=job_id, progress_kind=kind)
+        if kind in ("phase_change", "heartbeat"):
+            # Phase activity is an observation signal, not a stop decision.
+            self._stage("phase_signal", job_id=job_id, signal_kind=kind)
+
+    def finish_job(self, job_id: str, exit_code: int = 0,
+                   output_ref: Optional[str] = None) -> None:
+        j = self.jobs[job_id]
+        if j.state not in ("running", "stop_requested"):
+            raise ProbeError("JOB_STATE_MISMATCH", j.state)
+        was_stopping = j.state == "stop_requested"
+        j.state = "completed"
+        j.exit_code = exit_code
+        j.output_ref = output_ref
+        j.last_event_at = self.now
+        j.stop_lost_race = bool(was_stopping)
+        if was_stopping:
+            self.stats["stop_lost_race_count"] += 1
+        self._ledger("job_exit", job_id=job_id, exit_code=exit_code,
+                     output_ref=output_ref, stop_lost_race=j.stop_lost_race)
+        self._stage("job_completed", job_id=job_id, stop_lost_race=j.stop_lost_race)
+
+    def fail_job(self, job_id: str, reason: str = "failed") -> None:
+        j = self.jobs[job_id]
+        if j.state not in ("running", "stop_requested"):
+            raise ProbeError("JOB_STATE_MISMATCH", j.state)
+        j.state = "failed"
+        j.last_event_at = self.now
+        self._ledger("job_failed", job_id=job_id, reason=reason)
+
+    def apply_stop(self, job_id: str, command_id: str) -> None:
+        j = self.jobs[job_id]
+        if j.state != "running":
+            raise ProbeError("STATE_MISMATCH", j.state)
+        j.state = "stop_requested"
+        j.stop_requested_at = self.now
+        j.last_event_at = self.now
+        self._stage("stop_requested", job_id=job_id, command_id=command_id)
+        self.stats["stop_jobs"] += 1
+
+    def confirm_stopped(self, job_id: str, result: str) -> None:
+        j = self.jobs[job_id]
+        if j.state != "stop_requested":
+            raise ProbeError("JOB_STATE_MISMATCH", j.state)
+        result = result.lower()
+        if result not in ("cancelled", "completed", "unknown"):
+            raise ProbeError("INVALID_STOP_RESULT", result)
+        if result == "completed":
+            j.state = "completed"
+            j.stop_lost_race = True
+            self.stats["stop_lost_race_count"] += 1
+            self._ledger("job_exit", job_id=job_id, exit_code=j.exit_code,
+                         output_ref=j.output_ref, stop_lost_race=True)
+        elif result == "cancelled":
+            j.state = "cancelled"
+            self._ledger("stop_receipt", job_id=job_id, result="cancelled",
+                         confirmed_no_side_effect=True)
+            self._stage("job_cancelled", job_id=job_id)
+        else:
+            j.state = "unknown"
+            j.reconcile_status = "pending"
+            self._ledger("stop_receipt", job_id=job_id, result="unknown",
+                         confirmed_no_side_effect=None)
+            self._stage("job_unknown", job_id=job_id)
+
+    def reconcile_unknown(self, job_id: str, conclusion: str = "cancelled_no_side_effect") -> None:
+        j = self.jobs[job_id]
+        if j.state != "unknown" or j.reconcile_status != "pending":
+            raise ProbeError("RECONCILE_NOT_REQUIRED", "%s/%s" % (j.state, j.reconcile_status))
+        if conclusion != "cancelled_no_side_effect":
+            raise ProbeError("UNSUPPORTED_RECONCILIATION", conclusion)
+        j.state = "cancelled"
+        j.reconcile_status = "reconciled"
+        j.last_event_at = self.now
+        self.stats["reconcile_count"] += 1
+        self._ledger("reconcile_result", job_id=job_id,
+                     conclusion=conclusion, repeated_side_effect=False)
+        self._stage("job_reconciled", job_id=job_id, conclusion=conclusion)
+
+    def can_cancel_or_retry(self, job_id: str) -> bool:
+        """Prototype guard: undeclared recoverability never enters Cancel/Retry."""
+        j = self.jobs.get(job_id)
+        return bool(j and j.tool_decl in ("pure_read", "idempotent_write", "irreversible"))
+
+    def can_auto_stop(self, job_id: str) -> bool:
+        j = self.jobs.get(job_id)
+        return bool(j and j.tool_decl == "pure_read")
+
+    # ---------- watch / gate ----------
+    def _timer_due(self, job: Job) -> None:
+        self.stats["timer_due_count"] += 1
+        self._stage("timer_due", job_id=job.job_id, watch_due_at=self.now)
+        reading = self.meter.read(job, self.now, watch_due=True)
+        reading["state_revision"] = self.state_revision
+        reading["policy_rev"] = self.policy_rev
+        observed = dict(reading)
+        observed["observed_at"] = observed.pop("now")
+        self._stage("meter_reading", **observed)
+        decision = self.gate.evaluate(reading, self.state_revision, self.policy_rev)
+        self.stats["gate_decisions"] += 1
+        self._stage("gate_decision", decision_kind=decision.kind,
+                    reason=decision.reason, trigger_source=decision.trigger_source,
+                    rule_id=decision.rule_id, error=decision.error,
+                    reading_id=decision.reading_id)
+        if decision.kind == "Escalate":
+            self.stats["gate_escalations"] += 1
+            self.supervisor_wake(decision)
+        job.watch_due_at = None
+        # Assigning a simple latency proxy for the prototype report.
+        if job.started_at is not None and decision.kind == "Escalate" and not self.stats["stall_detect_latency"]:
+            self.stats["stall_detect_latency"] = self.now - job.started_at
+
+    def supervisor_wake(self, decision: GateDecision) -> None:
+        if not decision.trigger_source or not decision.rule_id:
+            raise ProbeError("ESCALATE_REQUIRES_TRIGGER_AND_RULE")
+        self.stats["supervisor_wakes"] += 1
+        self._stage("supervisor_wake", reason=decision.reason,
+                    trigger_source=decision.trigger_source, rule_id=decision.rule_id)
+
+    def advance_to(self, target: int) -> int:
+        if target < self.now:
+            raise ProbeError("CLOCK_REWIND")
+        while True:
+            self._expire_approvals(self.now)
+            due_jobs = [j for j in self.jobs.values()
+                        if j.state == "running" and j.watch_due_at is not None and j.watch_due_at <= target]
+            if not due_jobs:
+                break
+            nxt = min(j.watch_due_at for j in due_jobs)
+            if nxt > self.now:
+                self.now = nxt
+            for j in due_jobs:
+                if j.watch_due_at == self.now:
+                    self._timer_due(j)
+        self.now = target
+        self._expire_approvals(self.now)
+        return self.now
+
+    def bump_evidence_epoch(self) -> None:
+        self.evidence_epoch += 1
+
+    def bump_boot_epoch(self) -> None:
+        # O3-A only: old approvals survive only as test-visible history and must fail closed.
+        self.boot_epoch += 1
+        self._stage("boot_epoch_changed", boot_epoch=self.boot_epoch)
+
+    # ---------- approvals ----------
+    def request_approval(self, requested_by: str, command_id: str, args_fingerprint: str,
+                         deadline_at: int) -> str:
+        if not requested_by.startswith("supervisor:"):
+            raise ProbeError("UNAUTHORIZED_ISSUER")
+        self._approval_counter += 1
+        aid = "approval-%d" % self._approval_counter
+        ap = Approval(approval_id=aid, command_id=command_id,
+                      args_fingerprint=args_fingerprint, requested_by=requested_by,
+                      created_at=self.now, deadline_at=deadline_at, boot_epoch=self.boot_epoch)
+        self.approvals[aid] = ap
+        self._last_hitl_ref = aid
+        self.stats["hitl_requests"] += 1
+        self._stage("hitl_requested", approval_id=aid, command_id=command_id,
+                    deadline_at=deadline_at)
+        return aid
+
+    def expire_approvals(self, now: int) -> None:
+        self._expire_approvals(now)
+
+    def _expire_approvals(self, now: int) -> None:
+        for ap in self.approvals.values():
+            if ap.state == "awaiting_decision" and now >= ap.deadline_at:
+                ap.state = "resolved"
+                ap.outcome = "Cancelled"
+                self.stats["hitl_resolved"] += 1
+                self.stats["approvals_rejected"] += 1
+                self._ledger("approval_decision", approval_id=ap.approval_id,
+                             outcome="Cancelled", reason="deadline")
+                self._stage("hitl_resolved", approval_id=ap.approval_id, outcome="Cancelled")
+
+    def decide_approval(self, approval_id: str, outcome: str, human_principal: str) -> None:
+        if not human_principal.startswith("human:"):
+            raise ProbeError("UNAUTHORIZED_ISSUER")
+        if outcome not in ALLOWED_OUTCOMES:
+            raise ProbeError("INVALID_OUTCOME", outcome)
+        ap = self.approvals.get(approval_id)
+        if not ap:
+            raise ProbeError("APPROVAL_NOT_FOUND")
+        self._expire_approvals(self.now)
+        if ap.state != "awaiting_decision":
+            raise ProbeError("APPROVAL_NOT_PENDING", ap.state)
+        ap.outcome = outcome
+        ap.state = "resolved"
+        self.stats["hitl_resolved"] += 1
+        if outcome != "AllowedOnce":
+            self.stats["approvals_rejected"] += 1
+        self._ledger("approval_decision", approval_id=approval_id, outcome=outcome,
+                     decided_by=human_principal)
+        self._stage("hitl_resolved", approval_id=approval_id, outcome=outcome)
+
+    def mark_approval_unavailable(self, approval_id: str) -> None:
+        ap = self.approvals.get(approval_id)
+        if not ap:
+            raise ProbeError("APPROVAL_NOT_FOUND")
+        self._expire_approvals(self.now)
+        if ap.state != "awaiting_decision":
+            raise ProbeError("APPROVAL_NOT_PENDING", ap.state)
+        ap.outcome = "Unavailable"
+        ap.state = "resolved"
+        self.stats["hitl_resolved"] += 1
+        self.stats["approvals_rejected"] += 1
+        self._ledger("approval_decision", approval_id=approval_id, outcome="Unavailable",
+                     reason="no_responder")
+        self._stage("hitl_resolved", approval_id=approval_id, outcome="Unavailable")
+
+    def _consume_approval(self, approval_id: str, command_id: str, args_fingerprint: str,
+                          attempt_id: str) -> CommandResult:
+        ap = self.approvals.get(approval_id)
+        if not ap:
+            return CommandResult(False, "APPROVAL_NOT_FOUND", command_id)
+        if ap.boot_epoch != self.boot_epoch:
+            return CommandResult(False, "APPROVAL_EPOCH_INVALID", command_id)
+        if ap.outcome != "AllowedOnce":
+            outcome_code = {
+                "Rejected": "APPROVAL_REJECTED",
+                "Cancelled": "APPROVAL_CANCELLED",
+                "Unavailable": "APPROVAL_UNAVAILABLE",
+            }.get(str(ap.outcome), "APPROVAL_NOT_ALLOWED")
+            return CommandResult(False, outcome_code, command_id, False,
+                                 detail=str(ap.outcome))
+        if ap.consumed:
+            return CommandResult(False, "APPROVAL_ALREADY_CONSUMED", command_id)
+        if ap.command_id != command_id or ap.args_fingerprint != args_fingerprint:
+            return CommandResult(False, "APPROVAL_BINDING_MISMATCH", command_id)
+        ap.consumed = True
+        ap.consumed_at = self.now
+        ap.consumed_by_attempt_id = attempt_id
+        self.stats["approvals_consumed"] += 1
+        self._ledger("approval_consumed", approval_id=approval_id, command_id=command_id,
+                     args_fingerprint=args_fingerprint, attempt_id=attempt_id,
+                     boot_epoch=self.boot_epoch)
+        self._stage("approval_consumed", approval_id=approval_id, command_id=command_id)
+        return CommandResult(True, "APPROVED", command_id, True)
+
+    # ---------- command dispatch ----------
+    def dispatch(self, authenticated_principal: str, command: Dict[str, Any]) -> CommandResult:
+        """Control Plane entry.
+
+        The caller supplies the authenticated principal (from a trusted channel).
+        `issued_by` is only a claim and must match it.
+        """
+        if not isinstance(command, dict):
+            return self._reject("INVALID_ENVELOPE", {})
+        missing = [f for f in COMMON_FIELDS if f not in command]
+        if missing:
+            return self._reject("INVALID_ENVELOPE", command, "missing=" + ",".join(missing))
+        # A caller-supplied authenticated_principal is never trusted; it is supplied
+        # as the first argument. Reject an inconsistent self-report if present.
+        if command.get("authenticated_principal") not in (None, authenticated_principal):
+            return self._reject("PRINCIPAL_MISMATCH", command)
+        cmd = dict(command)
+        cmd["authenticated_principal"] = authenticated_principal
+        if cmd["issued_by"] != authenticated_principal:
+            return self._reject("PRINCIPAL_MISMATCH", cmd)
+        if self.now > cmd["ttl"]:
+            return self._reject("COMMAND_EXPIRED", cmd)
+
+        # Idempotency: a repeat with the same key returns the first settlement and
+        # applies no side effect. attempt_id may change; the key may not.
+        key = cmd["idempotency_key"]
+        if key in self.idempotency:
+            first = dict(self.idempotency[key])
+            first["code"] = "IDEMPOTENT_REPLAY"
+            first["applied"] = False
+            first["detail"] = "original code=" + str(first.get("code_original", first.get("code")))
+            return CommandResult(**{k: first.get(k) for k in
+                                    ("ok", "code", "command_id", "applied", "job_state", "detail", "notice_id")})
+
+        cid = cmd["id"]
+        params = cmd.get("params") or {}
+        if not isinstance(params, dict):
+            return self._reject("INVALID_ENVELOPE", cmd)
+
+        try:
+            result = self._dispatch_kind(authenticated_principal, cmd, params)
+        except ProbeError as e:
+            return self._reject(e.code, cmd, e.detail)
+
+        # Cache settlement for idempotency (including refusals that reached a settlement).
+        self.idempotency[key] = {
+            "ok": result.ok, "code_original": result.code, "command_id": result.command_id,
+            "applied": result.applied, "job_state": result.job_state,
+            "detail": result.detail, "notice_id": result.notice_id,
+        }
+        # Record the command settlement (process layer); notice/idempotency detail also lives in stages.
+        self._stage("command_settled", command_id=cid, command_kind=cmd.get("kind", "?"),
+                    principal=authenticated_principal, code=result.code,
+                    applied=result.applied, job_id=cmd.get("target"))
+        return result
+
+    def _dispatch_kind(self, principal: str, cmd: Dict[str, Any], params: Dict[str, Any]) -> CommandResult:
+        kind = cmd.get("kind")
+        if kind == "PostHint":
+            return self._post_hint(principal, cmd, params)
+        if kind == "HumanSteer":
+            return self._human_steer(principal, cmd, params)
+        if kind == "StopJob":
+            return self._stop_job(principal, cmd, params)
+        return CommandResult(False, "UNSUPPORTED_COMMAND", str(cmd.get("id", "")))
+
+    def _check_worker_state(self, cmd: Dict[str, Any]) -> Optional[CommandResult]:
+        es = cmd.get("expected_state")
+        if self.worker_state != es:
+            return CommandResult(False, "STATE_MISMATCH", str(cmd.get("id", "")), False,
+                                 detail="expected=%s actual=%s" % (es, self.worker_state))
+        return None
+
+    def _post_hint(self, principal: str, cmd: Dict[str, Any], params: Dict[str, Any]) -> CommandResult:
+        if not principal.startswith("supervisor:"):
+            return CommandResult(False, "UNAUTHORIZED_ISSUER", str(cmd.get("id", "")))
+        if cmd["target"] != self.worker_id:
+            return CommandResult(False, "TARGET_NOT_FOUND", str(cmd.get("id", "")))
+        bad = self._check_worker_state(cmd)
+        if bad:
+            return bad
+        if any(k in params for k in POSTHINT_FORBIDDEN_KEYS):
+            return CommandResult(False, "HINT_MAY_NOT_MUTATE", str(cmd.get("id", "")))
+        sev = params.get("severity")
+        if sev == "ADVISORY_HINT":
+            # O5 is OPEN and default-closed for this prototype.
+            return CommandResult(False, "ADVISORY_DISABLED", str(cmd.get("id", "")))
+        if sev != "HARD_SIGNAL":
+            return CommandResult(False, "INVALID_ENVELOPE", str(cmd.get("id", "")),
+                                 detail="severity must be HARD_SIGNAL in probe")
+        if params.get("advisory_only") or params.get("unverified"):
+            return CommandResult(False, "ADVISORY_DISABLED", str(cmd.get("id", "")))
+        refs = params.get("evidence_refs") or []
+        if not refs or any(not self.has_ref(r) for r in refs):
+            return CommandResult(False, "UNRESOLVED_REFERENCE", str(cmd.get("id", "")))
+        ck = params.get("cooldown_key")
+        if ck and self.cooldowns.get(ck) == self.evidence_epoch:
+            return CommandResult(False, "COOLDOWN_ACTIVE", str(cmd.get("id", "")))
+        self._notice_counter += 1
+        nid = "notice-%d" % self._notice_counter
+        n = Notice(
+            notice_id=nid, kind="PostHint", source=principal, target=cmd["target"],
+            summary=str(params.get("summary", "")), severity=sev, state="queued",
+            issued_at=self.now, queued_step=self.worker_steps,
+            ttl_steps=params.get("ttl_steps"), cooldown_key=ck,
+            evidence_refs=list(refs), params=dict(params), reason=str(cmd.get("reason", "")),
+        )
+        self.notices[nid] = n
+        if ck:
+            self.cooldowns[ck] = self.evidence_epoch
+        self.stats["hints_sent"] += 1
+        self._stage("posthint_queued", notice_id=nid, command_id=cmd["id"],
+                    severity=sev, cooldown_key=ck)
+        return CommandResult(True, "QUEUED", str(cmd.get("id", "")), True,
+                             self.worker_state, notice_id=nid)
+
+    def _human_steer(self, principal: str, cmd: Dict[str, Any], params: Dict[str, Any]) -> CommandResult:
+        if not principal.startswith("human:"):
+            return CommandResult(False, "UNAUTHORIZED_ISSUER", str(cmd.get("id", "")))
+        if cmd["target"] not in (self.worker_id, self.task_ref):
+            return CommandResult(False, "TARGET_NOT_FOUND", str(cmd.get("id", "")))
+        if self.current_job_id and self.jobs[self.current_job_id].state in (
+                "completed", "failed", "cancelled"):
+            return CommandResult(False, "STATE_MISMATCH", str(cmd.get("id", "")), False,
+                                 detail="task_terminal; create a new task")
+        bad = self._check_worker_state(cmd)
+        if bad:
+            return bad
+        self._notice_counter += 1
+        nid = "notice-%d" % self._notice_counter
+        n = Notice(
+            notice_id=nid, kind="HumanSteer", source=principal, target=cmd["target"],
+            summary=str(params.get("message", "")), severity="HUMAN_STEER",
+            state="queued", issued_at=self.now, queued_step=self.worker_steps,
+            ttl_steps=None, evidence_refs=[], params=dict(params),
+            reason=str(cmd.get("reason", "")),
+        )
+        self.notices[nid] = n
+        self.stats["human_steers"] += 1
+        self._stage("human_steer_queued", notice_id=nid, command_id=cmd["id"],
+                    priority=params.get("priority", "normal"))
+        return CommandResult(True, "QUEUED", str(cmd.get("id", "")), True,
+                             self.worker_state, notice_id=nid)
+
+    def _stop_job(self, principal: str, cmd: Dict[str, Any], params: Dict[str, Any]) -> CommandResult:
+        j = self.jobs.get(cmd["target"])
+        if not j:
+            return CommandResult(False, "TARGET_NOT_FOUND", str(cmd.get("id", "")))
+        if not (principal.startswith("supervisor:") or principal.startswith("human:")):
+            return CommandResult(False, "UNAUTHORIZED_ISSUER", str(cmd.get("id", "")))
+        if j.tool_decl == "undeclared":
+            return CommandResult(False, "TOOL_DECL_MISSING", str(cmd.get("id", "")))
+        if j.tool_decl == "irreversible":
+            return CommandResult(False, "IRREVERSIBLE_REQUIRES_ADMIN", str(cmd.get("id", "")))
+        if j.state != cmd["expected_state"]:
+            return CommandResult(False, "STATE_MISMATCH", str(cmd.get("id", "")), False,
+                                 detail="expected=%s actual=%s" % (cmd["expected_state"], j.state))
+        if j.state != "running":
+            return CommandResult(False, "STATE_MISMATCH", str(cmd.get("id", "")))
+        fp = str(params.get("args_fingerprint", cmd.get("args_fingerprint", "")))
+        if principal.startswith("supervisor:"):
+            ref = params.get("approval_ref")
+            if not ref:
+                return CommandResult(False, "HITL_REQUIRED", str(cmd.get("id", "")))
+            consumed = self._consume_approval(str(ref), cmd["id"], fp, cmd["attempt_id"])
+            if not consumed.ok:
+                return consumed
+        elif principal.startswith("human:"):
+            # O1-A: human direct action is the authorization; record a single-use
+            # AllowedOnce bound to this command and consume it immediately.
+            ref = params.get("approval_ref")
+            if ref:
+                consumed = self._consume_approval(str(ref), cmd["id"], fp, cmd["attempt_id"])
+                if not consumed.ok:
+                    return consumed
+            else:
+                self._approval_counter += 1
+                aid = "approval-%d" % self._approval_counter
+                ap = Approval(approval_id=aid, command_id=cmd["id"], args_fingerprint=fp,
+                              requested_by=principal, created_at=self.now,
+                              deadline_at=self.now, boot_epoch=self.boot_epoch,
+                              state="resolved", outcome="AllowedOnce")
+                self.approvals[aid] = ap
+                consumed = self._consume_approval(aid, cmd["id"], fp, cmd["attempt_id"])
+                if not consumed.ok:
+                    return consumed
+                self.stats["hitl_requests"] += 1
+        else:
+            return CommandResult(False, "UNAUTHORIZED_ISSUER", str(cmd.get("id", "")))
+        self.apply_stop(j.job_id, str(cmd["id"]))
+        return CommandResult(True, "STOP_REQUESTED", str(cmd.get("id", "")), True,
+                             j.state)
+
+    # ---------- notice delivery / worker steps ----------
+    def mark_worker_at_safe_point(self) -> None:
+        self.worker_state = "at_safe_point"
+        self._stage("worker_at_safe_point")
+
+    def deliver_notices_at_safe_point(self) -> List[str]:
+        if self.worker_state != "at_safe_point":
+            return []
+        delivered = []
+        for n in self.notices.values():
+            if n.state == "queued":
+                n.state = "delivered"
+                self._stage("notice_delivered", notice_id=n.notice_id, notice_kind=n.kind)
+                delivered.append(n.notice_id)
+        return delivered
+
+    def mark_notice_seen(self, notice_id: str) -> None:
+        n = self.notices.get(notice_id)
+        if not n or n.state != "delivered":
+            raise ProbeError("NOTICE_NOT_DELIVERED")
+        n.state = "seen"
+        self.stats["hints_seen"] += 1
+        self._stage("notice_seen", notice_id=notice_id)
+
+    def resolve_notice(self, notice_id: str, action: str, reason: str = "") -> None:
+        n = self.notices.get(notice_id)
+        if not n or n.state != "seen":
+            raise ProbeError("NOTICE_NOT_SEEN")
+        if action not in ("accepted", "ignored", "dismissed"):
+            raise ProbeError("INVALID_NOTICE_ACTION", action)
+        n.state = action
+        if action == "accepted":
+            self.stats["hints_accepted"] += 1
+        elif action == "ignored":
+            self.stats["hints_ignored"] += 1
+        else:
+            self.stats["hints_dismissed"] += 1
+        self._stage("notice_resolved", notice_id=notice_id, action=action, reason=reason)
+
+    def worker_step(self) -> None:
+        """Advance logical worker steps; expire delivered-unseen notices by ttl_steps."""
+        self.worker_steps += 1
+        for n in self.notices.values():
+            if n.state in ("queued", "delivered") and n.ttl_steps is not None:
+                if self.worker_steps - n.queued_step >= n.ttl_steps:
+                    n.state = "expired_unseen"
+                    self.stats["hints_expired_unseen"] += 1
+                    self._stage("notice_expired_unseen", notice_id=n.notice_id)
+
+    # ---------- wake / resume ----------
+    def build_wake_packet(self, job_id: str, reason: str = "job_terminal",
+                          trigger_event_seq: Optional[int] = None) -> Dict[str, Any]:
+        j = self.jobs[job_id]
+        if j.state not in ("completed", "failed", "cancelled", "unknown"):
+            raise ProbeError("JOB_NOT_TERMINAL", j.state)
+        if not j.checkpoint_ref or j.checkpoint_ref not in self.checkpoints:
+            raise ProbeError("UNRESOLVED_REFERENCE", str(j.checkpoint_ref))
+        if not j.origin_context_ref or j.origin_context_ref not in self.contexts:
+            raise ProbeError("UNRESOLVED_REFERENCE", str(j.origin_context_ref))
+        unread: List[Dict[str, Any]] = []
+        for n in sorted(self.notices.values(), key=lambda x: x.issued_at):
+            if n.state in ("queued", "delivered") and n.target in (self.worker_id, self.task_ref):
+                if n.state == "queued":
+                    n.state = "delivered"
+                    self._stage("notice_delivered", notice_id=n.notice_id, notice_kind=n.kind)
+                unread.append({"notice_id": n.notice_id, "kind": n.kind,
+                               "source": n.source, "state": n.state})
+        self._wake_counter += 1
+        packet = {
+            "wake_id": "wake-%d" % self._wake_counter,
+            "trigger_event_seq": trigger_event_seq if trigger_event_seq is not None else self._seq,
+            "issued_at": self.now,
+            "target_owner_id": j.owner_id,
+            "task_ref": j.task_ref,
+            "checkpoint_ref": j.checkpoint_ref,
+            "origin_context_ref": j.origin_context_ref,
+            "job_outcome": {
+                "job_id": j.job_id, "state": j.state, "exit_code": j.exit_code,
+                "output_summary_ref": j.output_ref,
+                "reconcile_required": j.state == "unknown" and j.reconcile_status == "pending",
+            },
+            "unread_notices": unread,
+            "hitl_ref": self._last_hitl_ref,
+            "state_revision": self.state_revision,
+            "policy_rev": self.policy_rev,
+        }
+        self.stats["wake_packets"] += 1
+        self.worker_state = "at_safe_point"
+        self._stage("worker_woken", wake_id=packet["wake_id"], job_id=job_id,
+                    target_owner_id=j.owner_id, reason=reason)
+        return packet
+
+    # ---------- supervisor read audit ----------
+    def supervisor_read_log(self, principal: str, job_id: str, text: str,
+                            reason: str = "inspect") -> CommandResult:
+        if not principal.startswith("supervisor:"):
+            return CommandResult(False, "UNAUTHORIZED_ISSUER", "", False)
+        if job_id not in self.jobs:
+            return CommandResult(False, "TARGET_NOT_FOUND", "", False)
+        tokens = (len(text) + 3) // 4
+        if self.stats["read_tokens"] + tokens > self.read_budget:
+            self._stage("log_read_denied", job_id=job_id, reason=reason,
+                        requested_tokens=tokens, budget=self.read_budget)
+            return CommandResult(False, "READ_BUDGET_EXCEEDED", "", False,
+                                 detail="requested=%d remaining=%d" %
+                                        (tokens, self.read_budget - self.stats["read_tokens"]))
+        self.stats["read_tokens"] += tokens
+        self.stats["supervisor_log_read_count"] += 1
+        self._ledger("supervisor_log_read", job_id=job_id, principal=principal,
+                     reason=reason, tokens=tokens, read_tokens=self.stats["read_tokens"])
+        self._stage("log_read", job_id=job_id, tokens=tokens)
+        return CommandResult(True, "READ", "", True)
+
+    # ---------- projections / reports ----------
+    def gantt_projection(self) -> List[Dict[str, Any]]:
+        view = []
+        for ev in self.stage_events:
+            if ev["kind"] in ("job_started", "job_completed", "stop_requested", "timer_due", "gate_decision"):
+                view.append({"seq": ev["seq"], "kind": ev["kind"], "now": ev["now"],
+                             "data": {k: v for k, v in ev.items()
+                                      if k not in ("seq", "kind", "now", "layer")}})
+        return view
+
+    def replay_snapshot(self) -> Dict[str, Any]:
+        return {
+            "now": self.now, "boot_epoch": self.boot_epoch,
+            "state_revision": self.state_revision, "policy_rev": self.policy_rev,
+            "worker_state": self.worker_state, "worker_steps": self.worker_steps,
+            "jobs": [asdict(j) for j in self.jobs.values()],
+            "approvals": [asdict(a) for a in self.approvals.values()],
+            "notices": [asdict(n) for n in self.notices.values()],
+            "stage_events": self.stage_events, "ledger": self.ledger,
+            "idempotency": self.idempotency, "cooldowns": self.cooldowns,
+            "stats": dict(self.stats), "evidence_keys": sorted(self.evidence),
+        }
+
+    def replay_signature(self) -> str:
+        return canonical(self.replay_snapshot())
+
+    def dual_report(self) -> Dict[str, Any]:
+        strength = {
+            "hints_sent": self.stats["hints_sent"],
+            "hints_accepted": self.stats["hints_accepted"],
+            "hints_ignored": self.stats["hints_ignored"],
+            "hints_dismissed": self.stats["hints_dismissed"],
+            "hints_expired_unseen": self.stats["hints_expired_unseen"],
+            "supervisor_llm_calls": self.stats["supervisor_llm_calls"],
+            "supervisor_log_read_count": self.stats["supervisor_log_read_count"],
+            "read_tokens": self.stats["read_tokens"],
+            "gate_llm_calls": self.stats["gate_llm_calls"],
+            "stage2_calls": self.stats["stage2_calls"],
+            "stall_detect_latency": self.stats["stall_detect_latency"],
+            "stop_lost_race_count": self.stats["stop_lost_race_count"],
+        }
+        total = {
+            "total_tokens": 0,
+            "process_event_count": len(self.stage_events),
+            "fact_audit_line_count": len(self.ledger),
+            "total_llm_calls": 0,
+            "hitl_count": self.stats["hitl_requests"],
+        }
+        return {"strength": strength, "total": total}
+
+    # ---------- small helpers used by cases ----------
+    def latest_event(self, kind: str) -> Optional[Dict[str, Any]]:
+        for ev in reversed(self.stage_events):
+            if ev["kind"] == kind:
+                return ev
+        return None
+
+    def has_event(self, kind: str) -> bool:
+        return self.latest_event(kind) is not None
+
+
+def make_command(command_id: str, principal: str, target: str, expected_state: str,
+                 kind: str = "PostHint", ttl: int = 10_000, attempt_id: str = "a1",
+                 idempotency_key: Optional[str] = None, reason: str = "test",
+                 params: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Build a v4 common envelope for tests/cases (issued_by is only a claim)."""
+    return {
+        "id": command_id, "attempt_id": attempt_id, "issued_by": principal,
+        "reason": reason, "target": target, "ttl": ttl,
+        "expected_state": expected_state,
+        "idempotency_key": idempotency_key or command_id,
+        "kind": kind, "params": dict(params or {}),
+    }
