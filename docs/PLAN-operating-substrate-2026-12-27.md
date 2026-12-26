@@ -1,11 +1,16 @@
 # 铺路计划 · 最小 Task / Job / 事件时间线基座（2026-12-27）
 
 - **状态**：`PROPOSED`（待 Accountable 审）；**不是实施授权**，本轮只出计划。
+- **返修**：吸收审查的 3 个硬问题 + 2 处隐患：P3 与 O3-B 边界改为路径 A（pilot_only 隔离）、
+  Task 补失败/取消/证据/权限与 per-object revision、补 Gate 2/3 与 process/fact 事件词典、
+  priority 确定性 tie-break + `depends_on_refs` 演进位、all-off 基线捕获与真实 watch_due 判据。
 - **定位**：在“左右脑+前额叶”进入半自动试点之前，先把它们能站住的**机械地面**铺好。
   配套的试点/自动续跑计划见 `docs/PLAN-rightbrain-prefrontal-rollout-2026-12-27.md`。
 - **已批准前置**：O3-A 内存原型通过二轮独立复核；其后两条可修残留已补（当前 25/25、12/12 real mutants）。
   这证明的是**协议/状态机**，不是真实 Task 层已建。
-- **边界**：不改生产 WAL/storage/core，不写 O3-B，不新增 LLM，不开始自动续跑，不改 v2/VISION。
+- **边界**：不改生产 WAL/storage/core，不进行 O3-B（权威源扩展），不新增 LLM，不开始自动续跑，不改 v2/VISION。
+  **P3 在 O3-B 之前只走路径 A**：独立、标注 `non_ssot / pilot_only` 的隔离存储；它不获得生产权威、
+  不被生产模块读取、不声称跨重启保证，O3-B 签后迁移或废弃（见 §4 P3）。
 
 ## 1. 为什么先铺这个
 
@@ -38,33 +43,67 @@
 ### Task（最小）
 
 ```text
-task_id, title, owner_id, status(open|waiting|blocked|done)
+task_id, title, owner_id,
+status(open|waiting|blocked|done|failed|cancelled)
 goal_ref, constraints_ref, acceptance_ref
 priority: P0 | P1 | P2       # 首版只作简单排序；不代表抢占
 current_step_ref, latest_checkpoint_ref
-context_ref, state_revision, created_at, updated_at
+completion_evidence_refs[]   # done 必填；必须是可展开的客观证据
+close_reason?                 # failed / cancelled 必填，不得写空
+depends_on_refs[]            # P1 预留可选字段；本轮只存，不做依赖排程
+context_ref, task_revision, created_at, updated_at
 ```
+
+- **终态诚实**：`failed` / `cancelled` 不得折进 `done`；`done` 缺可展开的
+  `completion_evidence_refs` 不得成立（同 `unknown` 不折成 `failed` 的原则）。
+- **改状态权限**：`Task.status` 只能由 ControlPlane 经授权命令修改。Task owner（worker）可以
+  提交 `done`/`failed` 并附证据；已认证人类/Accountable 可以提供取消/终止；
+  **Gate / Supervisor 不得直接改 Task 状态，不得口头宣布 done。**
+- **依赖演进位**：`depends_on_refs` 可为空/省略，P1 只冻结字段与只读表示，
+  **本轮不实现依赖调度、关键路径或自动排序依赖**；这是给“硅基原生依赖图”留口，不先造轮子。
+- **同刻排序（确定性）**：`(priority_rank: P0<P1<P2, due_at, submission_seq, task_id, job_id)`；
+  多任务同刻按此键稳定排序，**不依赖 dict 插入顺序/随机**。`priority` 只决定同刻谁先看，
+  不抢占、不自动调权；`submission_seq` 由 ControlPlane 单调发号。`depends_on_refs` 不参与本轮排序。
 
 ### Job
 
 沿用 v4 的 Job 字段（`job_id, task_id, owner_id, tool_name, tool_decl,
 idempotency_key, args_fingerprint, state, created/started/last_event_at,
 last_progress_kind, watch_due_at, checkpoint_ref, output_ref, exit_code,
-reconcile_status, stop_lost_race`）；此处只加一个 `task_id` 外键和 `priority` 继承/快照。
+reconcile_status, stop_lost_race`）；此处只加 `task_id` 外键、`priority` 继承/快照、
+`submission_seq` 与 `job_revision`。
 **`stop_lost_race` 是标记，不是状态。** 未声明的 `tool_decl` 不得进入 Cancel/Retry。
+
+### `state_revision` 作用域（定稿）
+
+- **每对象版本**：`Task` 有自己的 `task_revision`，每个 `Job` 有自己的 `job_revision`；
+  不使用一个跨 Task/Job 的全局 `state_revision` 当写校验锁。
+- `Job` 的进度/状态变更只递增该 `job_revision`；Task 自身的 status/current_step/priority 等变更
+  递增 `task_revision`；Job 状态迁移必要时同时记录 Task 的派生更新（不要无端递增别的 Job）。
+- 命令的 `expected_state` 校验只对照**目标对象**的 revision：Job 命令（StopJob 等）用 `job_revision`；
+  Task 命令用 `task_revision`。GateInput 的 `state_revision` 必须带对象种类与 id（或明确的
+  per-object pair），不能凭一个全局数判 stale。
+- 同一条事件可携带 `rev_scope{task_revision?, job_revision?}` 快照；比较“陈旧”只比较判定所读的
+  那个对象。**这样 JobA 的进度不会把 JobB 或 Task 的 expected_state 无端判成 stale。**
 
 ### Event（最小）
 
 ```text
 seq, now, kind, layer(process|fact), actor_id
-task_id? job_id?, refs{...}, state_revision, policy_rev
+task_id? job_id?, rev_scope{task_revision?, job_revision?}, policy_rev, refs{...}
 ```
 
-- `kind` 例子：`task_opened`, `job_submitted`, `checkpoint_written`, `worker_yielded`,
-  `job_started`, `job_progress`, `phase_signal`, `timer_due`, `meter_reading`,
-  `gate_decision`, `supervisor_wake`, `notice_queued/delivered/seen/resolved`,
-  `hitl_requested/resolved`, `stop_requested`, `job_completed/failed/cancelled/unknown`,
-  `job_reconciled`, `worker_woken`。
+- **process（过程，示例）**：`task_opened`, `job_submitted`, `checkpoint_written`, `worker_yielded`,
+  `job_started`, `job_progress`, `phase_signal`, `timer_due`, `meter_reading`, `gate_decision`,
+  `supervisor_wake`, `notice_queued/delivered/seen/resolved`, `hitl_requested`, `stop_requested`,
+  **Job 状态跃迁** `job_completed/failed/cancelled/unknown`, `job_reconciled`, `worker_woken`,
+  **`switch_changed`**, **`escalate_held`**（与 rollout 计划同词典）。
+- **fact（事实/证据，示例；不得只存环形缓冲）**：`job_exit` 退出回执/exit_code、产物与 `output_ref`、
+  外部副作用对账结论、HITL 裁决（`AllowedOnce/Rejected/Cancelled/Unavailable`）、已消费
+  `approval_nonce`、`authenticated_principal`、StopJob 执行收据、Supervisor 读日志的预算/审计。
+- **同一事实的两面不得同名混层**：`job_completed` 是过程跃迁；`job_exit` 是事实回执。
+  `hitl_requested` 是过程；`hitl_decision` 是事实；`hitl_resolved` 不是唯一字典。
+  `switch_changed` 与 `escalate_held` 必须进入两计划共用的 kind 词典（供审计与回放）。
 - `layer=process`（过程）与 `layer=fact`（事实/证据）分开；**哪一层最终写进哪个现有账本是 O3 的裁决，不是本计划先斩后奏。**
 - `now` 是显式时间；Gate 不读系统墙钟。
 - 任何 Timeline / Snapshot / Gantt 都是只读投影；删除视图不能影响运行。
@@ -73,7 +112,7 @@ task_id? job_id?, refs{...}, state_revision, policy_rev
 
 - `now`、`last_event_at`、`last_progress_kind`、`no_output_elapsed`、`phase_active`、`watch_due_at`；
 - `budget`（token/时间/步数）、重复工具/指纹计数；
-- `state_revision` / `policy_rev`（陈旧读数 ⇒ `STALE_STATE_REVISION`）；
+- per-object `task_revision` / `job_revision` + `policy_rev`（按判定所读对象判陈旧 ⇒ `STALE_STATE_REVISION`）；
 - 由 Meter 产出只读读数，不由左脑或右脑手动填“我觉得卡了”。
 
 ## 4. 铺路的工作包（按顺序）
@@ -83,7 +122,11 @@ task_id? job_id?, refs{...}, state_revision, policy_rev
 - rg 现有 `Task` 类似物：`anaphase:job_id`、`period_id`、`stage_events`、`WAL`、`Session DAG`、
   `Cellrix` 视图、既有 trace。列出“已有 / 缺 / 名字冲突”。
 - 产出：`docs/reviews/...-inventory-2026-12-27.md`（清单 + 行号 + 仓 + 结论）。
-- **Gate 0**：术语表；**O3 的权威源归属**没有裁决前，不写任何真实持久化。
+- 产出**当前基线捕获**（P0 必做）：固定夹具在当前全关路径跑出的 canonical 结果 + sha256
+  （至少含 user-visible response / job exit / turn 计数 / LLM 调用数）；存为
+  `...-baseline-before.json`。以后 `all off` 与它对比，不能只写“与当前相同”。
+- **Gate 0**：术语表；**O3 的权威源归属**没有裁决前，不写任何**生产/权威**持久化
+  （P3 的 Path A pilot_only 隔离存储是后面允许的非权威沙盒，不是这里说的持久化）。
 
 ### P1 · 最小合同（可并存两份：Task 运行合同 / Event 读写合同）
 
@@ -98,13 +141,26 @@ task_id? job_id?, refs{...}, state_revision, policy_rev
 - 验证：`Task → Job → checkpoint → yield → watch_due → wake → 原 owner resume`；
   `task_id` 与现存 `job_id` 命名不混；所有状态迁移可重放。
 - 不实现自动续跑、不实现多 worker 调度、不实现 Gantt。
+- **Gate 2（P2 放行）**：扩展 twin 通过 Task（含 failed/cancelled/done 证据）、per-object
+  revision（jobA 进度不令 jobB/Task stale）、同刻 tie-break 的两次 byte 相同、
+  process/fact kind 分层、`switch_changed`/`escalate_held` 入词典、all-off 基线 diff；
+  无 O3-B、无生产写入。
 
 ### P3 · 真实机体接一层（仍无自动决策）
 
+- **O3-B 未签前，P3 只允许路径 A（pilot_only 隔离）**：独立、标注 `non_ssot / pilot_only` 的隔离
+  存储（沙盒文件/本地库均可，明确不属于生产事实源）；**生产模块不得读取、不得写生产
+  WAL/storage/core、不得宣称长存/跨重启权威**；所有记录带 `pilot_only`，O3-B 签后迁移或废弃。
+  **这不是 O3 裁决，也不冒充授权；若要把 pilot 数据升格为权威，必须先过 Path B/O3-B。**
+- **路径 B 只在 O3 权威源裁决 + O3-B 的 N→D→A 签后启用**；本计划不自行选 B。
 - 先选**一个**真实工作入口和一个明确安全的命令（后续再选；绝不以“测试”名义默认 `pure_read`）；
-- 把假时钟替换成真实 timer/adapter（方案依 O3 裁决）；接一个真实 Task 使用它；
+  把假时钟替换成真实 timer/adapter（路径 A 下仅 pilot_only）；接一个真实 Task 使用它；
 - 每次 Job 结束必须回到原 owner 的 WakePacket/上下文；失败/未知态按 v4 对账；
 - 右脑和 Gate 在这一步可以仍关闭；这是“测尺子”阶段。
+- **Gate 3（P3 放行）**：一个真实任务 + 真实 `watch_due`；TimerDue 实测落在 `[Δ, Δ+ε]` 容差窗、
+  期间**周期轮询计数 = 0**（调度器自计）；Path A 进程等待窗内重启 ⇒ **不保证恢复**，显式
+  `pilot_only`/lost 标记、不盲重跑；若未来 Path B 则必须报告 `TimerDue(late=true)` 且不得静默漏触发；
+  未写生产账本、无生产模块读 pilot store。
 
 ### P4 · 最小可读视图
 
@@ -121,13 +177,17 @@ task_id? job_id?, refs{...}, state_revision, policy_rev
 ## 5. 验收（最小）
 
 - 一条真实 Task 能挂至少两个 Job；事件完整、`seq` 单调、时间显式、无墙钟。
-- 断电/进程重启（按 O3 裁决可持久时）或 O3-A 下明确标注“不保证”；`unknown` 先对账，重复副作用=0。
+- 断电/进程重启：**路径 A = 明确不保证**（`pilot_only`/lost 标记；不盲重跑）；只有 O3-B/路径 B
+  才可在重启后恢复触发（`TimerDue(late=true)` 不得静默漏）；`unknown` 先对账，重复副作用=0。
 - `WakePacket.target_owner_id == task.owner_id`；`context_ref`/`checkpoint_ref` 可展开；缺失则
   `UNRESOLVED_REFERENCE`。
 - `watch_due` 在无其他事件时也会触发；不依赖心跳轮询；FakeClock 同输入两次逐字一致。
+  真实 `watch_due`：设 `T0+Δ`，无新输出时 TimerDue 必须落在 `[Δ, Δ+ε]`（ε 由 P1 先定），
+  **期间周期轮询计数 = 0**；进程在等待窗内重启的 Path A/B 行为按上一条。
 - `priority` 只影响同刻谁先看；不会自动抢占/自动调权；`Reprioritize` 另需 v2 合同与签。
 - Gantt/时间线删掉再构建，状态/决策/恢复结果不变。
-- **all off**（Gate/右脑/自动续跑全关）行为与当前基线相同。
+- **all off**（Gate/右脑/自动续跑全关）行为与 **P0 捕获的 `baseline-before.json`** 相同
+  （按字段/哈希比对，不是只凭口头），这是 P5/Gate 4 的必须证据。
 
 ## 6. 非目标（本轮不做）
 
