@@ -16,7 +16,9 @@
 
 现在的“轮子”（Job Runtime 协议）能在试验台上转，但“车架”还缺：
 
-- 没有真正的 **Task** 对象：原型里的 `task_ref` 只是字符串字段；`owner_id`、目标、约束、验收、优先级没有落成记录。
+- 没有 **runtime Task** 对象：原型里的 `task_ref` 只是字符串字段；`owner_id`、目标、约束、验收、优先级没有落成记录。
+  P0 清点发现生态已有**休眠**的 `TaskNode`/`TaskDag`（记忆模型/任务分支树，无运行消费者）与 2026-10-10 的
+  WorkItem DAG 提案（裁定暂不造）；它们不能冒充 runtime Task。见 `docs/reviews/rightbrain-task-inventory-2026-12-27.md`。
 - 没有真实的 **Job Runtime** 接入：原型的 Job 是内存 dict，不是真实进程/真实计时器。
 - 没有真实 **事件时间线**：`stage_events` 只是 prototype 的列表；哪个现有账本才是唯一源（O3）还没冻结。
 - 没有真实 **timer / watch_due** 调度：`advance_to` 是假时钟；生产侧谁来触发 `TimerDue` 尚未接线。
@@ -127,9 +129,15 @@ task_id? job_id?, rev_scope{task_revision?, job_revision?}, policy_rev, refs{...
   `...-baseline-before.json`。以后 `all off` 与它对比，不能只写“与当前相同”。
 - **Gate 0**：术语表；**O3 的权威源归属**没有裁决前，不写任何**生产/权威**持久化
   （P3 的 Path A pilot_only 隔离存储是后面允许的非权威沙盒，不是这里说的持久化）。
+- **P0 产物（2026-12-27）**：`docs/reviews/rightbrain-task-inventory-2026-12-27.md`、
+  `docs/reviews/assets/rightbrain-task-inventory-2026-12-27/baseline-before.json`。
+  命名建议（待 Accountable 确认）：`RuntimeTask` / `RuntimeJob` / `RuntimeEvent`；
+  不得使用 `anaphase:job_id`、`period_id`、`TaskNode`、`TaskDag`、`Session DAG` 当新原语名。
 
 ### P1 · 最小合同（可并存两份：Task 运行合同 / Event 读写合同）
 
+- **P1 草案（待 Gate 1）**：`docs/spec/rightbrain-task-contract-v0.md`（RuntimeTask/RuntimeJob/RuntimeEvent；
+  含状态、权限、per-object revision、priority tie-break、process/fact 词典）。
 - 写 Task / Job / Event / Measurement 的字段与合法状态迁移；说明每个事件由谁产生、谁消费。
 - 写清“什么必须写事实层、什么只是过程、什么可以只是投影”（不预设 O3 结论）。
 - **Gate 1**：架构师审 + Accountable 签；不然不能动源码/存储。

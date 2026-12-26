@@ -1,0 +1,118 @@
+# RuntimeTask / RuntimeJob / Event 合同 v0（P1 草案，待 Gate 1）
+
+- **状态**：`PROPOSED`；Gate 1 未签，**不是实施授权**。只写合同，不动源码/存储。
+- **来源**：`docs/PLAN-operating-substrate-2026-12-27.md` P1；P0 清点见
+  `docs/reviews/rightbrain-task-inventory-2026-12-27.md`。
+- **边界**：不改现生产 WAL/storage/core；不决定 O3 权威源；不实现自动续跑/右脑/LLM Gate。
+- **名字先行（P0 建议，待 Gate 1 定）**：`RuntimeTask`、`RuntimeJob`、`RuntimeEvent`。
+  不重用 `TaskNode`、`TaskDag`、`anaphase:job_id`、`period_id`、`Session DAG` 作为新原语名。
+
+## 1. RuntimeTask
+
+```text
+runtime_task_id, title, owner_id,
+status: open | waiting | blocked | done | failed | cancelled
+goal_ref, constraints_ref, acceptance_ref
+runtime_priority: P0 | P1 | P2     # 与旧 TaskNode.priority(1..10)、WorkItem prio 隔离；不抢占
+current_step_ref, latest_checkpoint_ref
+completion_evidence_refs[]          # done 必填，必须可展开/验证
+close_reason?                       # failed / cancelled 必填
+depends_on_refs[]                   # 可选，P1 只冻结字段，不实现依赖调度/关键路径
+context_ref, task_revision, created_at, updated_at
+```
+
+### 1.1 合法状态迁移
+
+| 从 | 到 | 谁/条件 |
+|---|---|---|
+| `open` | `waiting` | 为它提交/挂了一个运行中 Job；ControlPlane 写 |
+| `waiting` / `blocked` / `open` | `blocked` | 明确需要外部输入或条件；ControlPlane 写，记 reason |
+| `blocked` / `waiting` | `open` | 阻塞解除且无活动 Job；ControlPlane 写 |
+| `waiting` / `blocked` / `open` | `done` | owner 提证据；ControlPlane 验证 `completion_evidence_refs` 可展开且非空 |
+| `open` / `waiting` / `blocked` | `failed` | owner/ControlPlane，要求 `close_reason` + 证据/失败读数 |
+| 任何非终态 | `cancelled` | 已认证人类/Accountable 或授权命令；要求 `close_reason` |
+| `done`/`failed`/`cancelled` | — | 终态不可回写；要重做须新 Task 并引用前一个 |
+
+- 终态 `failed` / `cancelled` **不得折叠成 `done`**；`done` 不得以口头代替证据。
+- **修改权限**：只有 ControlPlane 能写 `RuntimeTask.status`。Task owner 可提交 `done`/`failed`
+  的意图+证据；已认证人类可取消/终止；**Gate/Supervisor 不能直接改 Task 状态或伪造证据**。
+- 迁移本身写一条 process `task_status_changed`；若 `done/failed/cancelled`，另写 fact/证据引用。
+
+### 1.2 版本作用域（避免全局 stale）
+
+- `task_revision`: 每个 RuntimeTask 自己；只有该 Task 的 status/current_step/priority/证据/关闭原因等
+  字段变化时递增。**子 Job 的进度不递增 task_revision**（除非确实改了 Task 字段）。
+- `job_revision`: 每个 RuntimeJob 自己；该 Job 的记录变化（状态、watch、进度计数、结果、对账）递增。
+- `GateInput.state_revision` 是**对象 revision**：必须带 `object_kind + object_id`（或等价的
+  per-object pair）；**不把任何一个 job 的 revision 当作全局版本**。
+- 命令的 `expected_state` / `expected_revision` 只校验**命令目标对象**：
+  RuntimeJob 目标用 `job_revision`；RuntimeTask 目标用 `task_revision`。
+- 事件里存 `rev_scope{task_revision?, job_revision?}` 快照；陈旧比较只比较判断实际读到的对象。
+  例：JobA 的进度只令 `job_revision(A)++`，不会让 JobB / Task 的 expected_state 无端 stale。
+
+## 2. RuntimeJob
+
+沿用已批准 v4 的 Job 字段与状态机：`submitted → running → completed | failed | unknown`，
+`running → stop_requested → completed | cancelled | unknown`；`stop_lost_race` 只是
+`completed` 上的标记，不是状态；`reconcile_status` 独立。必须保留 v4 的 `tool_decl`、
+`idempotency_key`、`args_fingerprint`、`checkpoint_ref`、`output_ref`、`watch_due_at`。
+
+- 本计划只加 `task_id` 外键、`runtime_priority` 继承/快照、`submission_seq`、`job_revision`。
+- 任一 Job 状态迁移写 process；退出回执/产物/对账结论写 fact（见 §3）。
+- `StopJob`/`PostHint`/`HumanSteer` 不在本 P1 实现范围；它们由 Gate B 后的 v2 §5 修订批准。
+
+## 3. RuntimeEvent 词典（process / fact 分层）
+
+公共字段：`seq, now, kind, layer(process|fact), actor_id, task_id?, job_id?`,
+`rev_scope{task_revision?, job_revision?}`, `policy_rev`, `refs{}`。
+
+- **process 例子**：`task_opened`、`task_status_changed`、`job_submitted`、`checkpoint_written`、
+  `worker_yielded`、`job_started`、`job_progress`、`phase_signal`、`timer_due`、`meter_reading`、
+  `gate_decision`、`supervisor_wake`、`notice_queued/delivered/seen/resolved`、`hitl_requested`、
+  `stop_requested`、Job 状态跃迁 `job_completed/failed/cancelled/unknown`、`job_reconciled`、
+  `worker_woken`、`switch_changed`、`escalate_held`。
+- **fact 例子**：`task_done_evidence`、`job_exit`（退出回执/exit_code）、`output_ref` 与产物引用、
+  外部副作用对账结论、`hitl_decision`（`AllowedOnce/Rejected/Cancelled/Unavailable`）、
+  已消费 `approval_nonce`、`authenticated_principal`、StopJob 执行收据、Supervisor 读日志预算/审计。
+- **禁止同名混层**：`job_completed` 是过程；`job_exit` 是事实回执；`hitl_requested` 是过程，
+  `hitl_decision` 是事实；`hitl_resolved` 不是唯一字典。
+- **默认静默 & `escalate_held`**：被 `gate.armed=false` 暂扣的常规升级写显式 `escalate_held`
+  （含 rule_id/trigger_source/fingerprint/job_id），不得伪装成 `Ignore`；`switch_changed` 记录
+  所有开关变化。
+- **词典一致性**：此表是 rollout 计划 R1–R4 的事件基础；P1 定稿前，两计划不得各用一套名字。
+
+## 4. Measurement / watch_due
+
+- 测量字段：`now`, `last_event_at`, `last_progress_kind`, `no_output_elapsed`, `phase_active`,
+  `watch_due_at`、`budget`、重复工具/错误指纹计数、`job_revision`/`policy_rev`。
+- `now` 是显式输入；Gate 不得读系统墙钟。FakeClock 同输入两次字节相同。
+- `watch_due` 触发：安排 `T0+Δ`；无新输出时 `TimerDue` 须落在 `[Δ, Δ+ε]`，期间**周期轮询计数 = 0**。
+  `ε` 由 Gate 1 前冻结；P3 才接真实 timer，以 `TimerDue` 事件自证。
+- 重启：Path A（pilot_only）不保证恢复，显式 `lost`/pilot_only 标记；Path B（O3-B）才可
+  恢复并报 `TimerDue(late=true)`，不得静默漏触发。
+
+## 5. Priority / 排序（确定性）
+
+- `runtime_priority` 值 `P0|P1|P2`；P0 最高。**不是旧 TaskNode 1–10**，不复用 WorkItem `prio`。
+- 同刻排序键：`(runtime_priority_rank, due_at, submission_seq, task_id, job_id)`；
+  `submission_seq` 由 ControlPlane 单调发号；不得依赖 dict 插入顺序或随机。
+- 优先级只决定**同刻谁先看**，不抢占、不自动调权、不自动 `Reprioritize`。
+- `depends_on_refs` 只作可选演进字段：P1 可存空/引用，不参与本轮排序/调度/关键路径。
+
+## 6. 权限 / 事实 / 存储边界
+
+- 只有 ControlPlane 经授权命令改 `RuntimeTask`/`RuntimeJob` 的持久字段；Gate/Supervisor 不直接写。
+- 事件过程/事实的分层见 §3；具体写进现有哪个账本仍由 O3 决定。**本合约不选源。**
+- P3 在 O3-B 前只能走 Path A：独立、`non_ssot / pilot_only` 隔离存储，非生产事实源；
+  生产模块不读；O3-B 签后迁移或废弃。
+
+## 7. Gate 1 待签清单
+
+- [ ] 接受/改名 `RuntimeTask` / `RuntimeJob` / `RuntimeEvent`（或给最终名）；
+- [ ] 接受 RuntimeTask 状态机 + `done` 证据 + 改状态权限；
+- [ ] 接受 per-object revision 规则和事件 `rev_scope`；
+- [ ] 接受 `runtime_priority` 尺度 + tie-break；是否把 `depends_on_refs` 留入 v0 schema；
+- [ ] 接受 §3 的 process/fact 词典；`switch_changed`/`escalate_held` 共用；
+- [ ] 接受 `watch_due` 的 Δ/ε 与重启 Path A/B 规定（具体数值可在 P1 结项前定）；
+- [ ] 决定是否有意复用 `TaskNode`/WorkItem 的任何字段；当前建议：**不复用，不改旧模型**。
+- **Gate 1 签前不写 P2 代码、不写任何真实持久化；不把本草案当合同生效。**

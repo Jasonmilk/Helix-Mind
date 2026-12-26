@@ -1,0 +1,26 @@
+{
+  "schema": "rightbrain.substrate-baseline/0.1",
+  "captured_on": "2026-12-27",
+  "status": "PROVISIONAL_PRE_SUBSTRATE",
+  "scope": "Existing O3-A rightbrain_gate in-memory prototype probe baseline only. NOT the final user-visible all-off baseline and NOT a production/runtime baseline.",
+  "why_provisional": "There is no RuntimeTask layer yet; P1 has not frozen the fields to compare (user-visible response, job exit, turn count, LLM calls). This capture records the pre-P1 sandbox reference so later changes can be compared honestly.",
+  "repo_heads": {
+    "helix-mind": "85739b3",
+    "anaphase-helix": "d25f713"
+  },
+  "probe": {
+    "command": "python3 prototypes/rightbrain_gate/probe.py --all --json",
+    "exit_code": 0,
+    "summary": {"passed": 25, "failed": 0, "total": 25},
+    "result_json_sha256": "469e0d04b15bf4be8c52c687bc17a967bd5efdca850d2677ed7bb97e4f07cbad",
+    "result_path": "docs/reviews/assets/rightbrain-gate-probe-2026-12-26/result.json"
+  },
+  "not_yet_captured": [
+    "user-visible response fixture under fixed input",
+    "job exit under fixed input",
+    "turn count under fixed input",
+    "LLM call count under fixed input",
+    "all-off switch baseline (no switches exist in the O3-A probe yet)"
+  ],
+  "next": "After P1 freezes comparable fields and before P2 wiring, recapture the user-visible all-off baseline; compare later all-off runs against that artifact."
+}
