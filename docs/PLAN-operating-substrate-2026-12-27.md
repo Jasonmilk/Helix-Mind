@@ -138,7 +138,8 @@ task_id? job_id?, refs{...}, state_revision, policy_rev
 
 ## 7. 完成门槛与下一步
 
-**Gate 4（试点前）**：P0–P3 过、P4 最小只读视图可读、P5 清单签。此前不进入半自动试点，更不自动续跑。
+**Gate 4（试点前）**：P0–P3 过、P4 最小只读视图可读、P5 清单签。其验收必须包含 §5 的
+**显式 `now`、机械读数、`watch_due` 自动排程可用、不产生第二事实源**——不是只看文档。此前不进入半自动试点，更不自动续跑。
 若 P0 发现已有 Task/engine 可直接复用，应改变的是**实现路线**，不是重新发明一套。
 
 完成本计划后，再按 `docs/PLAN-rightbrain-prefrontal-rollout-2026-12-27.md` 从 **R0 off → R1 shadow →
