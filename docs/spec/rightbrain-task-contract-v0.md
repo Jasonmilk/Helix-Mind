@@ -115,12 +115,13 @@ context_ref, task_revision, created_at, updated_at
 ## 5. Priority / 排序（确定性）
 
 - `runtime_priority` 值 `P0|P1|P2`；P0 最高。**不是旧 TaskNode 1–10**，不复用 WorkItem `prio`。
-- 同刻排序键：`(runtime_priority_rank, due_at, submission_seq, runtime_task_id, runtime_job_id)`；
+- 全局排序键：`(due_at, runtime_priority_rank, submission_seq, runtime_task_id, runtime_job_id)`；
   `submission_seq` 由 ControlPlane 单调发号；不得依赖 dict 插入顺序或随机。
 - **`due_at`（即 RuntimeJob.watch_due_at）为 null 排最后（nulls last）**：非空 due 先按升序，
-  全部非空处理完后才是 null；同类内部再按 `submission_seq, runtime_task_id, runtime_job_id`。
+  全部非空处理完后才是 null；同 due 内再按 `runtime_priority_rank, submission_seq, runtime_task_id, runtime_job_id`。
   null due 不表示“马上到点”，也不表示会被自动唤醒。
-- 优先级只决定**同刻谁先看**，不抢占、不自动调权、不自动 `Reprioritize`。
+- 优先级只决定**同刻谁先看**，不抢占更早 due、不自动调权、不自动 `Reprioritize`；
+  晚到期的 P0 不得越过早到期的 P1。
 - `depends_on_refs` 只作可选演进字段：P1 可存空/引用，不参与本轮排序/调度/关键路径。
 
 ## 6. 权限 / 事实 / 存储边界

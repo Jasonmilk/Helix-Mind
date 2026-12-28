@@ -158,7 +158,7 @@ task_id? job_id?, rev_scope{task_revision?, job_revision?}, policy_rev, refs{...
   process/fact kind 分层、`switch_changed`/`escalate_held` 入词典、all-off 基线 diff；
   无 O3-B、无生产写入。
 - **P2 证据（2026-12-27）**：`docs/reviews/rightbrain-task-p2-2026-12-27.md`；
-  `--all` 30/30；mutants 16/16；result sha `eb5026248ac1f26d8534e4df41527bfe64c10e3e9b36747f6f10558b64c32fd7`；
+  `--all` 30/30；mutants 16/16；result sha `5dad3c0a8f6d04391088bbd206872de0385d3ac511a74a1ef8888b19d7166d12`；
   all-off before/after sha `8b98200b…` 相同。Gate 2 仍待 Accountable/复核签。
 
 ### P3 · 真实机体接一层（仍无自动决策）

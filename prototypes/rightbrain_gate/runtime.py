@@ -730,7 +730,7 @@ class World:
         priority = job.runtime_priority or (task.runtime_priority if task else "P2")
         rank = RUNTIME_PRIORITY_RANK.get(priority, RUNTIME_PRIORITY_RANK["P2"])
         due_key = (0, job.watch_due_at) if job.watch_due_at is not None else (1, 0)
-        return (rank, due_key, job.submission_seq,
+        return (due_key, rank, job.submission_seq,
                 job.runtime_task_id or job.task_ref or "", job.job_id)
 
     def scheduling_order(self) -> List[Job]:

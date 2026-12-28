@@ -1006,7 +1006,7 @@ def case_task_priority_tie_break() -> Dict[str, Any]:
                       idempotency_key="due-a", args_fingerprint="fp-due-a")
     order = [j.job_id for j in w.scheduling_order()]
     _assert(order == [jdue, jnull], "null due not last in same priority: %r" % order)
-    # priority does not preempt a later higher-priority due before an earlier due.
+    # due_at comes before priority in the canonical order: an early due is not preempted.
     w2 = _fresh(stall_threshold=9999)
     tl = w2.create_task("later", runtime_priority="P0")
     te = w2.create_task("early", runtime_priority="P1")
@@ -1014,10 +1014,13 @@ def case_task_priority_tie_break() -> Dict[str, Any]:
                      idempotency_key="early", args_fingerprint="fp-early")
     jl = w2.open_job(runtime_task_id=tl, watch_due_at=200,
                      idempotency_key="later", args_fingerprint="fp-later")
+    pre = [j.job_id for j in w2.scheduling_order()]
+    _assert(pre == [je, jl], "scheduling_order let later P0 preempt earlier P1: %r" % pre)
     w2.advance_to(200)
     dut = [e["runtime_job_id"] for e in w2.stage_events if e["kind"] == "timer_due"]
     _assert(dut == [je, jl], "priority preempted earlier due: %r" % dut)
-    return {"order": due, "nulls_last": order, "no_preempt": dut}
+    return {"order": due, "nulls_last": order, "no_preempt": dut,
+            "scheduling_order_no_preempt": pre}
 
 
 def case_event_dictionary_and_exit_order() -> Dict[str, Any]:

@@ -32,7 +32,7 @@ assertion and traceback; there is no skip-green path.
 the JSON output is byte-identical across two runs. This is a P2 twin reading,
 not production acceptance and not Gate 2 approval. See
 `docs/reviews/rightbrain-task-p2-2026-12-27.md` and
-`docs/reviews/assets/rightbrain-task-p2-2026-12-27/result.json` (sha256 begins `eb5026248ac1f26d`).
+`docs/reviews/assets/rightbrain-task-p2-2026-12-27/result.json` (sha256 begins `5dad3c0a8f6d0439`).
 The earlier 25/25 O3-A evidence remains at `docs/reviews/rightbrain-gate-probe-2026-12-26.md`.
 
 `--case mutants` is now a **real source mutation** check: it copies the three
@@ -82,9 +82,9 @@ mutation testing.
   `done` needs expandable `completion_evidence_refs`; failed/cancelled need
   `close_reason`; Gate/Supervisor cannot change status. A Task can link two
   concurrent in-memory Jobs via `runtime_task_id`; `task_revision` and per-Job
-  `job_revision` are independent. Same-time order is
-  `(runtime_priority_rank, due_at, submission_seq, runtime_task_id, runtime_job_id)`
-  with null `due_at` last; priority does not preempt an earlier due.
+  `job_revision` are independent. Canonical order is
+  `(due_at, runtime_priority_rank, submission_seq, runtime_task_id, runtime_job_id)`
+  with null `due_at` last; priority only breaks a same-due tie and never preempts an earlier due.
 - **P2 event dictionary** — process and fact are separate, all events carry a
   schema and `runtime_*` IDs (no bare `job_id`/`task_ref`); `job_exit` fact is
   ordered before `job_completed`; `switch_changed`/`escalate_held` are dictionary
