@@ -13,7 +13,7 @@
 | 项 | 值 |
 |---|---|
 | 基线 HEAD | Tuck `6a9fadd` / helix-mind `cbc9fcb` / anaphase-helix `b4dea4c`（均 `rs`，均干净） |
-| 结果 commit | `__RESULT_COMMIT__`（仅本文件；其后仅有一个回填本行 hash 的元数据提交） |
+| 结果 commit | 交付 commit `e4a8818`（仅本文件）；其后仅有一个回填本行 hash 的元数据提交（`git log -1` 可见） |
 | 推荐案（**提案**，待 Accountable 签） | **C（每调用方独立密钥表，仅单一固定调用方）**，并附 7 条实施前置条件（§1.5）；B2 作为未来多调用方/外部边界的演进终点 |
 | D1 A/B/C（含 B1/B2）对照 | **done** —— §1 |
 | D2 两仓最小契约 | **done** —— §2：401/403 语义、优先级、Anaphase `AuthFailure`/`GateUnavailable` 与 `HitlRequired` 分离、两仓施工单与测试矩阵 |
