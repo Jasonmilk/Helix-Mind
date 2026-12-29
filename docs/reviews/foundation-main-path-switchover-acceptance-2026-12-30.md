@@ -80,7 +80,7 @@ GM 的复核意见已由 lead 对照本地代码吸收/校正如下；本节覆�
 3. **Foundation 3 已放行准备交接单。** lead 已按路线写出：[Foundation 3 · Tentacle 统一执行 runtime/loader 交接单](/Users/jason/Developer/Jasonmilk/临时资料存放/db-agent-handoff-foundation-3-tentacle-runtime-2026-12-30.md)。其硬约束包含：至少一个真实常用工具（如 `calc`）走统一受支持路径；**禁止不支持/加载失败时静默回落绕过 loader 的 `ProcessTool` 旁路**（必须具名拒绝或显式列名的受控信任层）；仍不实现 SD-03/SD-05 策略本体、不碰 live/真实凭据、不混入 Anaphase 默认切换。
 4. **节奏**：Foundation 3 与上述跨仓消费端小单不互相阻塞；后者是默认切换的前置条件，不阻塞 Foundation 3 开工。旧内核归档条件不变，仍待真实 E2E、默认切换与上述缺口闭合。
 
-- **GM 复核追加记录提交**：`helix-mind rs@<to-backfill-gm>`（本节 + 两份交接单的路径记录）。
+- **GM 复核追加记录提交**：`helix-mind rs@321b30b`（本节 + 两份交接单的路径记录）。
 
 ## 证据索引
 
