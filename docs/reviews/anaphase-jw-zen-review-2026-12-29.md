@@ -9,7 +9,9 @@
   [只读基线：cargo test 尝试 + 变化共现](anaphase-baseline-readonly-2026-12-29.md)、
   [跨仓盘点](anaphase-crossrepo-inventory-2026-12-29.md)、
   [waiver / K-033 选项](anaphase-waiver-k033-options-2026-12-29.md)。
-  **cargo test 未绿：exit 101，5 个 `run_cycle_pipeline` 测试失败，11 个集成测试文件未运行。**
+  **cargo test 未绿：exit 101；补跑剩余 11 个目标后，全部 56 个测试目标合计
+  591 passed / 9 failed / 11 ignored（分段覆盖，不是单次运行）；完整清单与诊断见
+  [只读诊断](anaphase-run-cycle-pipeline-failures-diagnosis-2026-12-29.md)。**
   §3 第 5 条“未开始”由盘点取代；本稿其余判断不改。
 
 ## 0. JW-Zen 版本：owner 已确认 v4 为最新，HANDOFF 已改为历史存档

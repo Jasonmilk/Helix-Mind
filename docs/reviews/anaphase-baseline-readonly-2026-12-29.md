@@ -6,9 +6,14 @@
 - **事实底座**：`/Users/jason/Developer/Jasonmilk/anaphase-helix`，分支 `rs`，HEAD `d25f713`，
   开工前/后工作区干净；本轮**只读、未改任何 Anaphase 源文件、未修测试、未拆 main、未解环、未进 P3**。
 - **结论摘要**：
-  - `cargo test --all-targets` **未通过**：最终运行退出码 **101**；已运行的 45 个测试二进制共
-    **550 passed / 5 failed / 6 ignored**。5 个失败都在 `tests/run_cycle_pipeline.rs`。
-  - cargo 在首个失败目标处停止，`tests/` 下另有 **11 个集成测试文件未运行**（见 §1.2）。
+  - `cargo test --all-targets` **未通过**：第一段运行（`CARGO_INCREMENTAL=0 -j4`）退出码 **101**，
+    45 个测试目标 **550 passed / 5 failed / 6 ignored**，停在 `tests/run_cycle_pipeline.rs`；
+    随后用 `--no-fail-fast` 单独补跑剩余 11 个集成目标（复用产物），退出码 **101**，
+    **41 passed / 4 failed / 5 ignored**。**合并覆盖全部 56 个测试目标：591 passed / 9 failed / 11 ignored**
+    （见 §1.4）。
+  - 9 个失败分布在 `tests/run_cycle_pipeline.rs`（5）、`tests/stage_events.rs`（2）、
+    `tests/run_cycle_snapshot.rs`（1）、`tests/security_gate.rs`（1）。根因与测试/行为归类见
+    [只读诊断](anaphase-run-cycle-pipeline-failures-diagnosis-2026-12-29.md)。
   - 默认调用与 `-j4` 首次尝试在本机编译阶段停滞（环境现象，因果未证）；最终先由串行非增量构建完成，
     再用 `-j4` 复用产物运行测试（见 §1）。
   - **这不是绿色基线**；后续不得以“测试全绿”为由开始重构。
@@ -52,7 +57,8 @@
    - 已运行的 45 个测试二进制：**550 passed / 5 failed / 6 ignored**
      （4 个 lib/bin 单元测试目标 + 41 个集成测试文件）。
    - 失败目标 `tests/run_cycle_pipeline.rs`：24 tests，**19 passed / 5 failed / 0 ignored**；
-     5 个断言失败如下（`left/right` 来自日志原文；本轮**未分析根因、未改测试/代码**）。
+     5 个断言失败如下（`left/right` 来自日志原文；根因诊断见
+     [诊断](anaphase-run-cycle-pipeline-failures-diagnosis-2026-12-29.md)，测试诊断阶段未改测试/代码）。
 
 | 失败测试 | 失败位置 | 日志断言 |
 |---|---|---|
@@ -63,11 +69,13 @@
 | `continued_loop_stops_on_a_b_a_cycle_too` | [`tests/run_cycle_pipeline.rs:789`](/Users/jason/Developer/Jasonmilk/anaphase-helix/tests/run_cycle_pipeline.rs#L789) | `left: 27`, `right: 3`，message：`it stopped on the second A, not after a turn cap` |
 
    - 该二进制在 0.03s 内报出这 5 个断言失败；**不是超时/网络等待**的形态。
-   - cargo 默认在首个失败测试目标处停止。**以下 11 个集成测试文件没有运行**（结果未知，不按通过计）：
+   - cargo 默认在首个失败测试目标处停止。**以下 11 个集成测试文件在该次运行中没有运行**
+     （随后 §1.4 已补跑，结果见下）：
      `run_cycle_snapshot.rs`、`security_gate.rs`、`session_convergence.rs`、`session_events_snapshot.rs`、
      `sse_frames_have_no_duplicate_keys.rs`、`stage_events.rs`、`tentacle_live.rs`、
      `tentacle_live_web_search_p0g.rs`、`tuck_gate.rs`、`upstream_live.rs`、`wakeup_trigger.rs`。
-   - 本轮未隔离环境变量，未分析这 5 个失败是否与环境/并行测试有关；未只重跑失败目标。
+   - 未隔离环境变量，未只重跑单个失败目标；根因诊断见诊断报告（与 `19db334` 的 ReAct loop 改动同族；
+     A-B-A 早停粒度另需拍板）。
 
 ### 1.3 其他事实与限制
 
@@ -75,12 +83,32 @@
   但也不是“干净”。
 - 测试运行日志中另有 14 条 lib test warnings（含重复）及若干集成测试 warnings；不再逐条列。
 - `git -C anaphase-helix status --short` 在测试启动前、首次运行终止后、最终运行结束后均为空；`target/` 属于构建产物，
-  未被纳入 git。**本轮没有任何 Anaphase 代码/配置改动。**
+  未被纳入 git。**测试诊断阶段没有任何 Anaphase 代码/配置改动；后续 D1/D2 实施见各自独立提交。**
 - 本机此前已有近似卡住记录：2026-12-16 的
   [本地观察页](../helixECO/observations/2026-12-16/convergence-instruments-and-real-cycle.md#L67)
   写到 `cargo test` 编译 `anaphase` lib 时 0% CPU 卡住约 3 分钟、未宣称本地测试通过（不同提交 `b90dda7`）；
-  本次的停滞与那次是相似的**环境现象**，不是本次测试红的原因。**5 个断言失败来自实际运行到测试阶段的结果。**
+  本次的停滞与那次是相似的**环境现象**，不是本次测试红的原因。**9 个断言失败来自实际运行到测试阶段的结果。**
 - 结论：**基线未绿**；任何“先确认基线全绿再拆 main / 解环”的计划当前**不满足前提**。
+
+### 1.4 补齐剩余 11 个目标（`--no-fail-fast`，2026-12-29 晚）
+
+- 命令（只选剩余 11 个，复用已有构建产物）：
+  `CARGO_INCREMENTAL=0 cargo test --no-fail-fast -j 4 --test run_cycle_snapshot --test security_gate --test session_convergence --test session_events_snapshot --test sse_frames_have_no_duplicate_keys --test stage_events --test tentacle_live --test tentacle_live_web_search_p0g --test tuck_gate --test upstream_live --test wakeup_trigger`
+- 运行：22:12:46 开始，22:21:37 结束；`Finished \`test\` profile ... in 0.51s`（未重新编译）；**`EXIT_CODE=101`**。
+  日志：[cargo-test-remaining11-nofailfast.txt](assets/anaphase-baseline-readonly-2026-12-29/cargo-test-remaining11-nofailfast.txt)。
+- 本段 11 个目标：**41 passed / 4 failed / 5 ignored**。与第一段 45 个目标合计 **56 个目标：
+  591 passed / 9 failed / 11 ignored**。测试目标已全部覆盖，但**不是一个单次运行**。
+- 新增 4 个失败（第一段停在这些目标之前，未运行它们）：
+
+| 测试 | 位置/断言 | 归类 |
+|---|---|---|
+| `a_whole_cycle_matches_the_snapshot` | `tests/run_cycle_snapshot.rs:235`；golden 的 `assistant/attempt` 缺新增字段 `"say":""` | golden 未随 `cb1eabe` 更新的测试失配 |
+| `the_declared_hook_repo_list_covers_every_repo_in_the_workspace` | `tests/security_gate.rs:739`；workspace 的 `lumtract-v14` 未列入 `install-hooks.sh` 的 REPOS/EXCLUDE | workspace/hook 声明漂移 |
+| `run_cycle_emits_full_six_stage_trail` | `tests/stage_events.rs:52`；`outcome.done && outcome.success` 不成立 | 与 5 个同族（ReAct loop 后 stub 不进入 Reflection） |
+| `verdict_status_matches_ledger` | `tests/stage_events.rs:136`；缺 `stage6 end` | 同上 |
+
+- 完整 9 个失败清单、5 个原失败的根因与待拍板选项：
+  [Anaphase 既有测试失败 · 只读诊断（2026-12-29 晚）](anaphase-run-cycle-pipeline-failures-diagnosis-2026-12-29.md)。
 
 ## 2. 变化共现分析（90 天为主）
 

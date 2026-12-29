@@ -1,0 +1,387 @@
+start 2026-12-29 22:12:46
+warning: unused imports: `contains_tool_request`, `contradicts_evidence`, and `parse_reasoning_output`
+  --> src/run_cycle/mod.rs:20:5
+   |
+20 |     contains_tool_request, contradicts_evidence, derive_episode_id, parse_reasoning_output, Call,
+   |     ^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^                     ^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `trace`
+  --> src/run_cycle/mod.rs:34:28
+   |
+34 | use tracing::{debug, info, trace, warn};
+   |                            ^^^^^
+
+warning: unused import: `fold_memory_nodes_with_report`
+  --> src/run_cycle/reasoning.rs:20:13
+   |
+20 | use super::{fold_memory_nodes_with_report, usage, AgentLoop, TransitionCondition};
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `debug` and `trace`
+  --> src/run_cycle/reasoning.rs:23:15
+   |
+23 | use tracing::{debug, info, trace, warn};
+   |               ^^^^^        ^^^^^
+
+warning: unused imports: `debug` and `trace`
+  --> src/run_cycle/reflection.rs:20:15
+   |
+20 | use tracing::{debug, info, trace, warn};
+   |               ^^^^^        ^^^^^
+
+warning: unused import: `debug`
+  --> src/run_cycle/memory_retrieval.rs:18:15
+   |
+18 | use tracing::{debug, info, trace, warn};
+   |               ^^^^^
+
+warning: duplicated attribute
+   --> src/session_events/query_tests.rs:541:1
+    |
+541 | #[test]
+    | ^^^^^^^
+    |
+    = note: `#[warn(duplicate_macro_attributes)]` on by default
+
+warning: unused import: `super::*`
+  --> src/session_events/query_tests.rs:3:9
+   |
+ 3 |     use super::*;
+   |         ^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:64:1
+   |
+64 | mod query_tests;
+   | ^^^^^^^^^^^^^^^^
+
+warning: unused import: `super::naming::period_name`
+  --> src/session_events/query_tests.rs:4:9
+   |
+ 4 |     use super::naming::period_name;
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:64:1
+   |
+64 | mod query_tests;
+   | ^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::trace::Redaction`
+  --> src/session_events/query_tests.rs:5:9
+   |
+ 5 |     use crate::trace::Redaction;
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:64:1
+   |
+64 | mod query_tests;
+   | ^^^^^^^^^^^^^^^^
+
+warning: unused import: `super::*`
+  --> src/session_events/gc_tests.rs:5:5
+   |
+ 5 | use super::*;   /* `test_support` and the re-exports, exactly like the sibling test modules */
+   |     ^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:65:1
+   |
+65 | mod gc_tests;
+   | ^^^^^^^^^^^^^
+
+warning: unused imports: `GcInput`, `Vacancy`, and `plan`
+  --> src/session_events/gc_tests.rs:6:17
+   |
+ 6 | use super::gc::{plan, GcInput, Object, Vacancy};
+   |                 ^^^^  ^^^^^^^          ^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:65:1
+   |
+65 | mod gc_tests;
+   | ^^^^^^^^^^^^^
+
+warning: unused import: `super::refs::check_ref_name`
+  --> src/session_events/refs_tests.rs:9:5
+   |
+ 9 | use super::refs::check_ref_name;   /* the traversal guard needs its own name in scope */
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:66:1
+   |
+66 | mod refs_tests;
+   | ^^^^^^^^^^^^^^^
+
+warning: unused import: `std::fs`
+  --> src/session_events/refs_tests.rs:12:5
+   |
+12 | use std::fs;
+   |     ^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:66:1
+   |
+66 | mod refs_tests;
+   | ^^^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+  --> src/run_cycle/usage.rs:33:395
+   |
+33 | ...::new(&dir), usize::MAX).unwrap_or_default(); let mut out: Vec<(String, String)> = crate::session_events::group_into_conversation...
+   |                                                      ----^^^
+   |                                                      |
+   |                                                      help: remove this `mut`
+   |
+   = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `ecosystem_nodes`
+   --> src/ci144/mod.rs:271:9
+    |
+271 |     let ecosystem_nodes: Vec<SemanticNode> = snap
+    |         ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_ecosystem_nodes`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src/config.rs:487:9
+    |
+487 |     let mut take = |field: &mut Option<String>, var: &str| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/session_events/gc.rs:148:9
+    |
+148 |     let mut sort = |v: &mut Vec<String>| v.sort();
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: function `append_tombstone` is never used
+   --> src/session_events/query_tests.rs:422:4
+    |
+422 | fn append_tombstone(dir: &std::path::Path, pid: &str, seq: u64) {
+    |    ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `obj` is never used
+ --> src/session_events/gc_tests.rs:8:4
+  |
+8 | fn obj(id: &str, parent: Option<&str>, stamped: bool) -> Object {
+  |    ^^^
+
+warning: function `period` is never used
+  --> src/session_events/refs_tests.rs:14:4
+   |
+14 | fn period(dir: &std::path::Path, pid: &str, job: &str) {
+   |    ^^^^^^
+
+warning: `anaphase` (lib) generated 21 warnings (run `cargo fix --lib -p anaphase` to apply 17 suggestions)
+warning: function `mode_label` is never used
+   --> src/bin/up.rs:581:4
+    |
+581 | fn mode_label(mode: anaphase::config::Mode) -> &'static str {
+    |    ^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `anaphase` (bin "up") generated 1 warning
+warning: unused imports: `Child`, `Command`, and `Stdio`
+  --> tests/tentacle_live.rs:30:20
+   |
+30 | use std::process::{Child, Command, Stdio};
+   |                    ^^^^^  ^^^^^^^  ^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `anaphase` (test "tentacle_live") generated 1 warning (run `cargo fix --test "tentacle_live" -p anaphase` to apply 1 suggestion)
+warning: unused imports: `NoopReasoningAdapter` and `QueryResult`
+  --> tests/run_cycle_snapshot.rs:27:56
+   |
+27 |     MemoryAdapter, NoopFearAdapter, NoopMemoryAdapter, NoopReasoningAdapter, NoopSafetyAdapter,
+   |                                                        ^^^^^^^^^^^^^^^^^^^^
+28 |     NoopToolAdapter, NoopUiAdapter, QueryResult, ReasoningAdapter, ToolAdapter, UiAdapter,
+   |                                     ^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `anaphase` (test "run_cycle_snapshot") generated 1 warning (run `cargo fix --test "run_cycle_snapshot" -p anaphase` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.51s
+     Running tests/run_cycle_snapshot.rs (target/debug/deps/run_cycle_snapshot-f14b24c752295036)
+
+running 3 tests
+test a_whole_cycle_matches_the_snapshot ... FAILED
+test a_tool_free_attempt_does_not_repeat_its_reply ... ok
+test the_snapshot_is_stable_and_can_differ ... ok
+
+failures:
+
+---- a_whole_cycle_matches_the_snapshot stdout ----
+⛔ tool calls parsed (n=1) but execution pipeline unbound: no pipeline assembled yet (this build runs read-only: think/record/report keep working, tool calls do not) ⇒ not executed, no tool/call event
+⛔ execution point refused: execution pipeline unbound: no pipeline assembled yet (this build runs read-only: think/record/report keep working, tool calls do not)
+
+thread 'a_whole_cycle_matches_the_snapshot' (42589438) panicked at tests/run_cycle_snapshot.rs:235:5:
+assertion `left == right` failed: the cycle's observable output changed; a pure move must not change it
+  left: "done = true\nsuccess = true\nimpasse = false\ncurrent_state = Perception\nevent_rows = 8\n  {\"data\":{\"allowed_once\":0,\"cancelled\":0,\"kinds\":{},\"phase\":\"hitl\",\"rejected\":0,\"unavailable\":0},\"job_id\":\"run-35718410f20c6cda\",\"seq\":7,\"time\":\"2023-11-14T22:13:20Z\",\"type\":\"check/status\"}\n  {\"data\":{\"bypass\":null,\"chars\":29,\"model\":null,\"text\":\"（这轮我只发出了工具请求，没有实际执行；换个说法我再试。）\"},\"job_id\":\"run-35718410f20c6cda\",\"seq\":5,\"time\":\"2023-11-14T22:13:20Z\",\"type\":\"assistant/reply\"}\n  {\"data\":{\"bypass\":null,\"done\":true,\"impasse\":false,\"model\":null,\"reply\":\"（这轮我只发出了工具请求，没有实际执行；换个说法我再试。）\",\"success\":true,\"verdict\":null},\"job_id\":\"run-35718410f20c6cda\",\"seq\":6,\"time\":\"2023-11-14T22:13:20Z\",\"type\":\"turn/end\"}\n  {\"data\":{\"chars\":800,\"fold_report\":{\"injected_chars\":0,\"reason\":\"mind_unavailable\",\"source\":\"anaphase_degrade\"},\"injected_chars\":0,\"nodes\":0},\"job_id\":\"run-35718410f20c6cda\",\"seq\":2,\"time\":\"2023-11-14T22:13:20Z\",\"type\":\"context/inject\"}\n  {\"data\":{\"empty\":false,\"say\":\"\",\"text\":\"planned calls: numbers\"},\"job_id\":\"run-35718410f20c6cda\",\"seq\":4,\"time\":\"2023-11-14T22:13:20Z\",\"type\":\"assistant/attempt\"}\n  {\"data\":{\"text\":\"\"},\"job_id\":\"run-35718410f20c6cda\",\"seq\":3,\"time\":\"2023-11-14T22:13:20Z\",\"type\":\"assistant/think\"}\n  {\"data\":{\"text\":\"用计算器算 7 的 9 次方\"},\"job_id\":\"run-35718410f20c6cda\",\"seq\":1,\"time\":\"2023-11-14T22:13:20Z\",\"type\":\"user/message\"}\n  {\"data\":{},\"job_id\":\"run-35718410f20c6cda\",\"seq\":0,\"time\":\"2023-11-14T22:13:20Z\",\"type\":\"turn/start\"}\n"
+ right: "done = true\nsuccess = true\nimpasse = false\ncurrent_state = Perception\nevent_rows = 8\n  {\"data\":{\"allowed_once\":0,\"cancelled\":0,\"kinds\":{},\"phase\":\"hitl\",\"rejected\":0,\"unavailable\":0},\"job_id\":\"run-35718410f20c6cda\",\"seq\":7,\"time\":\"2023-11-14T22:13:20Z\",\"type\":\"check/status\"}\n  {\"data\":{\"bypass\":null,\"chars\":29,\"model\":null,\"text\":\"（这轮我只发出了工具请求，没有实际执行；换个说法我再试。）\"},\"job_id\":\"run-35718410f20c6cda\",\"seq\":5,\"time\":\"2023-11-14T22:13:20Z\",\"type\":\"assistant/reply\"}\n  {\"data\":{\"bypass\":null,\"done\":true,\"impasse\":false,\"model\":null,\"reply\":\"（这轮我只发出了工具请求，没有实际执行；换个说法我再试。）\",\"success\":true,\"verdict\":null},\"job_id\":\"run-35718410f20c6cda\",\"seq\":6,\"time\":\"2023-11-14T22:13:20Z\",\"type\":\"turn/end\"}\n  {\"data\":{\"chars\":800,\"fold_report\":{\"injected_chars\":0,\"reason\":\"mind_unavailable\",\"source\":\"anaphase_degrade\"},\"injected_chars\":0,\"nodes\":0},\"job_id\":\"run-35718410f20c6cda\",\"seq\":2,\"time\":\"2023-11-14T22:13:20Z\",\"type\":\"context/inject\"}\n  {\"data\":{\"empty\":false,\"text\":\"planned calls: numbers\"},\"job_id\":\"run-35718410f20c6cda\",\"seq\":4,\"time\":\"2023-11-14T22:13:20Z\",\"type\":\"assistant/attempt\"}\n  {\"data\":{\"text\":\"\"},\"job_id\":\"run-35718410f20c6cda\",\"seq\":3,\"time\":\"2023-11-14T22:13:20Z\",\"type\":\"assistant/think\"}\n  {\"data\":{\"text\":\"用计算器算 7 的 9 次方\"},\"job_id\":\"run-35718410f20c6cda\",\"seq\":1,\"time\":\"2023-11-14T22:13:20Z\",\"type\":\"user/message\"}\n  {\"data\":{},\"job_id\":\"run-35718410f20c6cda\",\"seq\":0,\"time\":\"2023-11-14T22:13:20Z\",\"type\":\"turn/start\"}\n"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    a_whole_cycle_matches_the_snapshot
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test run_cycle_snapshot`
+     Running tests/security_gate.rs (target/debug/deps/security_gate-42d9c198a4ea9d25)
+
+running 13 tests
+test hitl_required_blocks_and_records_blocked ... ok
+test no_gate_blocks_a_high_risk_call ... ok
+test hard_override_proceeds ... ok
+test no_gate_installed_is_recorded_as_absent_not_as_a_pass ... ok
+test no_gate_still_allows_a_low_risk_call ... ok
+test gate_check_carries_full_facts ... ok
+test reject_gate_blocks_and_records_blocked ... ok
+test no_gate_is_legacy_compatible ... ok
+test permissive_gate_is_the_explicit_opt_out ... ok
+test pass_gate_proceeds_and_verdicts ... ok
+test gate_presence_distinguishes_none_from_an_installed_passing_gate ... ok
+test the_i5_reader_actually_reads_the_declaration_and_the_workspace ... ok
+test the_declared_hook_repo_list_covers_every_repo_in_the_workspace ... FAILED
+
+failures:
+
+---- the_declared_hook_repo_list_covers_every_repo_in_the_workspace stdout ----
+
+thread 'the_declared_hook_repo_list_covers_every_repo_in_the_workspace' (42594674) panicked at tests/security_gate.rs:739:5:
+I5 RED: 1 repo(s) exist in the workspace but are in neither install-hooks.sh's REPOS list nor its EXCLUDE list: ["lumtract-v14"]. Declared coverage is not actual coverage — the hooks (ADR first-line gate, [large] marker gate) do not run in those repos, and nothing said so (K-104a). Declared: ["Cellrix", "Tuck", "anaphase-helix", "helix-mind", "FlowModus", "helix-tentacle", "HelixECO-Glove", "Helix-MCP-Learner", "lodestone-md", "lodestone-spec", "lumtract", "phyt-DNA", "commonintents/.github", "commonintents/BIND-19", "commonintents/CAPABILITY-13", "commonintents/INTENT-7", "commonintents/INTENT-7-SECURE", "commonintents/PFP-xCF14", "commonintents/SAP-xCF14"]. Excluded: ["thinking/phyt-DNA的任务编排思路"]. Actual: ["Cellrix", "FlowModus", "Helix-MCP-Learner", "HelixECO-Glove", "Tuck", "anaphase-helix", "commonintents/BIND-19", "commonintents/CAPABILITY-13", "commonintents/INTENT-7", "commonintents/INTENT-7-SECURE", "commonintents/PFP-xCF14", "commonintents/SAP-xCF14", "helix-mind", "helix-tentacle", "lodestone-md", "lodestone-spec", "lumtract", "lumtract-v14", "phyt-DNA", "thinking/phyt-DNA的任务编排思路"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    the_declared_hook_repo_list_covers_every_repo_in_the_workspace
+
+test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `--test security_gate`
+     Running tests/session_convergence.rs (target/debug/deps/session_convergence-8f0a21abeb58c5b5)
+
+running 15 tests
+test k15_target_one_episode_lands_in_one_file ... ignored, K15 目标判据：先判据后实现 —— 实现落地后取消 ignore
+test degenerate_inputs_are_named ... ok
+test a_sunk_round_is_still_known_through_its_gist ... ok
+test observation_one_conversation_currently_maps_to_one_file_per_turn ... ok
+test chain_walks_lineage_only_and_survives_a_cycle ... ok
+test gist_is_one_bounded_blob_and_the_remainder_is_named ... ok
+test skeleton_keeps_the_newest_rounds ... ok
+test skeleton_is_bounded_and_the_gist_is_named ... ok
+test status_stored_beats_age_and_the_switch_disables_everything ... ok
+test the_reject_answer_states_all_three_facts ... ok
+test a_reason_that_points_at_nothing_observable_is_refused ... ok
+test a_non_generalizable_reason_is_refused ... ok
+test the_read_only_projection_carries_the_whole_rejection_ledger ... ok
+test a_revocation_appends_a_fact_and_restores_the_subtree ... ok
+test a_rejection_leaves_the_injection_but_stays_readable ... ok
+
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/session_events_snapshot.rs (target/debug/deps/session_events_snapshot-25e8da4e5023fd04)
+
+running 2 tests
+test the_stream_writes_the_byte_identical_snapshot ... ok
+test the_snapshot_notices_a_changed_byte ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sse_frames_have_no_duplicate_keys.rs (target/debug/deps/sse_frames_have_no_duplicate_keys-c205f16ceb286eb7)
+
+running 1 test
+test no_sse_frame_declares_the_same_key_twice ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/stage_events.rs (target/debug/deps/stage_events-4cb8d8661986f0c9)
+
+running 4 tests
+test incremental_pull_after_seq ... ok
+test verdict_status_matches_ledger ... FAILED
+test run_cycle_emits_full_six_stage_trail ... FAILED
+test deterministic_replay_same_clock_same_trail ... ok
+
+failures:
+
+---- verdict_status_matches_ledger stdout ----
+
+thread 'verdict_status_matches_ledger' (42613376) panicked at tests/stage_events.rs:136:79:
+stage6 end
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- run_cycle_emits_full_six_stage_trail stdout ----
+
+thread 'run_cycle_emits_full_six_stage_trail' (42613375) panicked at tests/stage_events.rs:52:5:
+assertion failed: outcome.done && outcome.success
+
+
+failures:
+    run_cycle_emits_full_six_stage_trail
+    verdict_status_matches_ledger
+
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--test stage_events`
+     Running tests/tentacle_live.rs (target/debug/deps/tentacle_live-fadda81cc3b2c9ae)
+
+running 3 tests
+test tentacle_live_met ... ignored, requires real tentacle binary + node (manual integration)
+test tentacle_live_run_cycle ... ignored, requires real tentacle binary + node (manual integration)
+test tentacle_live_unmet ... ignored, requires real tentacle binary + node (manual integration)
+
+test result: ok. 0 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tentacle_live_web_search_p0g.rs (target/debug/deps/tentacle_live_web_search_p0g-a40d1115f2338863)
+
+running 1 test
+test p0g_web_search_three_consecutive_runs_dispatch ... ignored, requires real tentacle binary + node (manual integration)
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tuck_gate.rs (target/debug/deps/tuck_gate-c05fbef060a97ddd)
+
+running 3 tests
+test tuck_critical_risk_escalates_to_hitl ... ok
+test tuck_catastrophic_risk_blocks_and_records_blocked ... ok
+test tuck_low_risk_passes_and_executes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/upstream_live.rs (target/debug/deps/upstream_live-6c2091cac80f624e)
+
+running 1 test
+test upstream_live_links ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wakeup_trigger.rs (target/debug/deps/wakeup_trigger-552c98d4f274734a)
+
+running 4 tests
+test unavailable_wakeup_degrades_silently ... ok
+test no_due_alarm_no_calls ... ok
+test unsupported_action_acked_without_consolidate ... ok
+test due_alarm_runs_consolidate_then_acks_done ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: 3 targets failed:
+    `--test run_cycle_snapshot`
+    `--test security_gate`
+    `--test stage_events`
+EXIT_CODE=101
+end 2026-12-29 22:21:37
