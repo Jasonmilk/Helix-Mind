@@ -24,6 +24,8 @@ JWT／静态 key（按 handler 接入，未接入 `/v1/security/gate`），不�
    caller auth 或握手面，不承担信任边界。
 4. 所以：不能把「Tuck 守出站 / Tentacle 读写分离 / CallerVerify 已有」写成现状。**本轮不设计
    CallerVerify、不改任何仓。**
+5. 其中「Tuck gate 无调用方认证」「Tuck README 的目录/能力声明过期」「Tentacle `network`/`execute`
+   权限未见强制执行」三条，已在 **§7** 登记为独立安全债务 SD-01..03，是未来 CallerVerify / 外部边界提案的硬前置。
 
 ## 1. 三仓基线
 
@@ -182,3 +184,16 @@ crate 表、Tentacle security policy 文档），已在正文标明。**本轮�
 - 仍然缺的事实：外部来客如何证明身份、由谁验证、入站/出站信任边界在哪、sense/act 如何分离、
   Tentacle network/execute 权限是否/如何强制、与 Anaphase 的接缝。
 - **不要在没有任何架构 ADR 与 Accountable 签字前，把这些写成已实现，更不要开始 CallerVerify 工作。**
+
+## 7. 独立安全债务登记（2026-12-29）
+
+以下三条已从本盘点**独立登记**为安全债务（SD-01..SD-03），**不混入当前 Anaphase 清理**
+（不进入 D1=A / D2=A / K-033 / main / 解环），而是未来 **CallerVerify / 外部边界提案的硬前置**：
+
+- **SD-01**：Tuck `/v1/security/gate` 按请求体 `scope` 查准入表，不是经认证的 caller 身份门；
+- **SD-02**：Tuck README 的 `tuck-policy/`、`tuck-credential/` 目录不在当前 `crates/`，安全能力声明与现状不符；
+- **SD-03**：helix-tentacle 的 `permissions.network` / `execute` 未找到强制执行点（仅找到 WASM 文件系统），
+  safety 文档中的策略键只在文档命中。
+
+登记、证据行号、关闭判据与限制：
+[独立安全债务 · CallerVerify / 外部边界硬前置](../helixECO/SECURITY-DEBTS-callerverify-2026-12-29.md)。
