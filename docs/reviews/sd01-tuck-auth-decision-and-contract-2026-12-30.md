@@ -2,7 +2,7 @@
 
 > **实施附注（2026-12-30，lead 验收记录）**：Accountable 已批准 C 案与 B 变体迁移顺序；实现与验收见 [SD-01 实现验收报告](sd01-implementation-acceptance-2026-12-30.md)。三条 note 的最终口径：`decision` 只承载 200 行策略结果，401/403 行为空——这取代 §4.1 表中“401/403 行写 `unauthenticated`/`insufficient_scope`”的旧格；`sub`/`key_id` 在 401/403 行仍按表为 `null`。SD-01 状态见[安全债登记](../helixECO/SECURITY-DEBTS-callerverify-2026-12-29.md)。
 
-> **后续状态（2026-12-30，第 3 单）**：实施单曾包含的临时 opt-out 已撤除并合入 `Tuck rs@7cf8942`；新审计行不再写 `opt_out_sunset`，历史 opt-out 行仍可查、仍计数。§3 的 opt-out 过渡规则与 §4.1 的 `opt_out_sunset` 自此仅作为历史契约/旧行兼容口径。第 3 单验收见 [SD-01 第 3 单验收报告](sd01-opt-out-removal-acceptance-2026-12-30.md)；SD-04（`token::verify` 的 `iss`）仍 OPEN。
+> **后续状态（2026-12-30，第 3 单）**：实施单曾包含的临时 opt-out 已撤除并合入 `Tuck rs@7cf8942`；新审计行不再写 `opt_out_sunset`，历史 opt-out 行仍可查、仍计数。§3 的 opt-out 过渡规则与 §4.1 的 `opt_out_sunset` 自此仅作为历史契约/旧行兼容口径。第 3 单验收见 [SD-01 第 3 单验收报告](sd01-opt-out-removal-acceptance-2026-12-30.md)；SD-04（`token::verify` 的 `iss`）随后由单独小单关闭（`Tuck rs@b2389ce`，见 [SD-04 验收报告](sd04-jwt-issuer-acceptance-2026-12-30.md)）。
 
 - **日期**：2026-12-30
 - **执行 owner**：db-agent

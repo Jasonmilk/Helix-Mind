@@ -1,6 +1,6 @@
 # SD-01 实现验收 · Anaphase 适配 + Tuck 调用方认证（2026-12-30）
 
-> **后续状态（2026-12-30，第 3 单已验收）**：临时 opt-out 已由第 3 单撤除并合入 `Tuck rs@7cf8942`（db-agent `23e440a` + lead `7cf8942`），见 [第 3 单验收报告](sd01-opt-out-removal-acceptance-2026-12-30.md)。本报告 §4 的“后续 1”已完成；SD-04（`token::verify` 的 `iss`）仍 OPEN；live/部署验证仍未做。
+> **后续状态（2026-12-30，第 3 单已验收）**：临时 opt-out 已由第 3 单撤除并合入 `Tuck rs@7cf8942`（db-agent `23e440a` + lead `7cf8942`），见 [第 3 单验收报告](sd01-opt-out-removal-acceptance-2026-12-30.md)。本报告 §4 的“后续 1”已完成；SD-04（`token::verify` 的 `iss`）随后已由单独小单关闭（`Tuck rs@b2389ce`，见 [SD-04 验收报告](sd04-jwt-issuer-acceptance-2026-12-30.md)）；live/部署验证仍未做。
 
 - **日期**：2026-12-30
 - **执行 owner**：db-agent（第 1、2 单实现）；lead（独立验收、行预算登记、合入、本报告）
@@ -24,7 +24,7 @@
 | 第 2 单独立复跑（lead） | `bash tools/verify.sh` exit 0 / `TUCK-VERIFY: 全绿`；定向测试见 §3；`--no-default-features`、`--features access` 构建 exit 0 |
 | 交付范围 | 两单合计只改白名单文件；无新增依赖；未改 `helix-mind`；未动 Tuck 旧 `api_key`/JWT 认证契约（gate 除外） |
 | 未验证 | live / 真实凭据 / 部署；clean build、bench、release；Anaphase 全量 `--all-targets`；Tuck opt-out 每请求 WARN 的 tracing 抓包（opt-out 已在第 3 单撤除，该项不再适用） |
-| 后续 | opt-out 已按第 3 单撤除（`Tuck rs@7cf8942`）；`token::verify` 的 `iss` 缺口另立 [SD-04](../helixECO/SECURITY-DEBTS-callerverify-2026-12-29.md)；Anaphase `security_gate.rs` 的 bounded rewrite window 到期日 **2027-06-30** |
+| 后续 | opt-out 已按第 3 单撤除（`Tuck rs@7cf8942`）；`token::verify` 的 `iss` 缺口已由 [SD-04 验收报告](sd04-jwt-issuer-acceptance-2026-12-30.md)关闭（`Tuck rs@b2389ce`）；Anaphase `security_gate.rs` 的 bounded rewrite window 到期日 **2027-06-30** |
 
 ---
 
@@ -126,7 +126,7 @@
 
 - **未验证**：live Tuck/Anaphase 进程、真实凭据、部署与端到端调用；真实 socket 成功路径仍为既有 open item。Anaphase 未跑全量 `--all-targets`；Tuck 未跑 clean/bench/release；opt-out 每请求 WARN 未做 tracing subscriber 抓包（已审代码路径与审计/统计测试）。
 - **后续 1（已完成）**：第 3 单已删除 opt-out 分支、配置字段与相关测试并验收，合并 `Tuck rs@7cf8942`；见[第 3 单验收报告](sd01-opt-out-removal-acceptance-2026-12-30.md)。
-- **后续 2**：`token::verify` 不校验 `iss` 的小债务另立为 **SD-04**（见安全债登记）；不在本单顺手改。
+- **后续 2（已完成）**：`token::verify` 不校验 `iss` 的小债务由 **SD-04** 小单补齐并验收（`Tuck rs@b2389ce`，见 [SD-04 验收报告](sd04-jwt-issuer-acceptance-2026-12-30.md)）；未改其它 claim 语义。
 - **后续 3**：`anaphase-helix/ci/baseline.toml` 的 `security_gate.rs` bounded rewrite window 到期日 **2027-06-30**；`SD-01` pit 在此仅为行预算引用，不是安全债关闭标志。
 - **未 push**：所有合并仅在本地 `rs` 分支；远端 `origin/rs` 未更新。
 

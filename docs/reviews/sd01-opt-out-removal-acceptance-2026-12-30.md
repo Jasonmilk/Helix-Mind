@@ -30,7 +30,7 @@
 
 - 401/403/503/200 的判定顺序与失败语义未变；503 `gate_auth_unavailable` 兜底保留。
 - 密钥表、SHA-256 只存哈希、常数时间比较、未知 key 的固定成本伪比较、`scope` 绑定（空 scope 仅单 allowed）、`not_after`/`revoked`、统一 `invalid_token` 细因仅审计、`observe_only` 仅策略层均未变。
-- `token.rs` 未改；`token::verify` 的 `iss` 问题仍是另行登记的 SD-04。
+- `token.rs` 未改；`token::verify` 的 `iss` 问题仍另行登记为 SD-04（后续已由 SD-04 小单关闭，见 [SD-04 验收报告](sd04-jwt-issuer-acceptance-2026-12-30.md)）。
 
 ---
 
@@ -80,7 +80,7 @@
 ## 4. 未验证 / 限制 / 后续
 
 - **未验证**：live 服务/端口/数据库、真实凭据、部署与端到端 Anaphase 联调；clean build、bench、release；启动日志订阅抓包（无 `not_after` 的启动 WARN 代码路径仍保留）。
-- **SD-04 仍 OPEN**：`token::verify` 不校验 `Claims.iss`，另立小单；本单未修改 `token.rs`。
+- **SD-04 已关闭**：`token::verify` 的 `iss` 校验由 SD-04 小单补齐并合入 `Tuck rs@b2389ce`（见 [SD-04 验收报告](sd04-jwt-issuer-acceptance-2026-12-30.md)）；本单未修改 `token.rs`。
 - **审计 schema 历史说明**：新行不再写 `opt_out_sunset`，旧行保留；契约 §4.1 的 `opt_out_sunset`/`opt_out` 现只作为历史兼容口径（决策报告已加后续附注）。
 - **没有部署动作**：本单是代码收口；部署/首次启用由 Accountable/运维另行决定，B 变体迁移顺序仍要求 Anaphase 先带凭据。
 - **未 push**：合并仅在本地 `Tuck rs`；远端未更新。
