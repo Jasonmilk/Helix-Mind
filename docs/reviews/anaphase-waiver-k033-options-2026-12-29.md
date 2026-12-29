@@ -1,21 +1,34 @@
 # Anaphase 待裁两项 · 过期 CI-6 waiver 与 K-033 安全终判（2026-12-29 · 只读）
 
-- **状态**：`DECISION_REQUEST`（只列事实、选项与建议）；**不是施工令、不是裁决、不是默认同意**。
+- **状态**：成稿时为 `DECISION_REQUEST`（只列事实、选项与建议，不是施工令或默认同意）；
+  **2026-12-29 晚 Accountable 已批准 D1=A、D2=A 并实施，记录见下**；原选项保留为历史依据。
 - **授权**：Accountable 2026-12-29「同意! 执行!」中的第四项：过期 waiver 如何收口、K-033 两路径如何选。
-- **边界**：本轮**没有**修改 `ci/baseline.toml`、`ci/check_line_budget.py`、`src/run_cycle/safety_gate.rs`、
-  `src/run_cycle/mod.rs` 或任何测试；**没有**拆 `main`、解 `ci144 ↔ run_cycle`、进 P3、动右脑原型。
+- **边界**：成稿阶段（只读）**没有**修改 `ci/baseline.toml`、`ci/check_line_budget.py`、
+  `src/run_cycle/safety_gate.rs`、`src/run_cycle/mod.rs` 或任何测试；后经 Accountable 批准才实施 D1/D2
+  （见下）。**始终没有**拆 `main`、解 `ci144 ↔ run_cycle`、进 P3、动右脑原型。
 - **事实底座**：Anaphase `rs`，HEAD `d25f713`；2026-12-29 只读测量。测试基线另见
   [只读基线报告](anaphase-baseline-readonly-2026-12-29.md)（若 cargo test 未完成，该报告会明说，不代填绿）。
 
+> **裁决与实施记录（2026-12-29 晚）**
+>
+> - Accountable「**批准实施!**」：**D1 = A**（仅让过期 waiver 在 PASS 时显著警告 + 补测试；不恢复阈值、不改 waiver 表、不改退出码语义）；**D2 = A**（两路径统一 fail-closed，同步更新固定旧分歧的测试断言）。要求 D1/D2 独立提交，先查清测试真相，再实施；本阶段不拆 main、不解环、不进 P3。
+> - **测试真相**：先补齐剩余 11 个集成目标。全部 56 个测试目标分段覆盖合计 **591 passed / 9 failed / 11 ignored**；完整 9 个失败与只读诊断见 [Anaphase 既有测试失败 · 只读诊断](anaphase-run-cycle-pipeline-failures-diagnosis-2026-12-29.md)。**这 9 个既有失败没有修，待 Accountable 另行拍板**；原 5 个 `run_cycle_pipeline` 失败与 D2 无关（其 safety stub 走 `Ok(true)`，不经过 audit-Err 分支）。
+> - **D1 已实施并独立提交**：`anaphase-helix` `76677d8`（`fix(ci): show expired CI-6 waivers on PASS (D1=A)`）。验证：`python3 ci/check_line_budget.py --root .` → 输出 `WARN  8 waiver(s) are past due...` 后再 `PASS`，exit **0**；NOCL 708 未增；`cargo test --test ci_line_budget` → **19 passed / 0 failed**（含新增 expired-on-PASS 与 active-quiet 两条）。未恢复阈值，未改 `ci/baseline.toml`。
+> - **D2 已实施并独立提交**：`anaphase-helix` `16266ef`（`fix(safety): fail closed on audit errors in both paths (D2=A)`）。删除 `OnAuditError` 参数与 `ReportSuccess` 分支；两条 Execution 路径在 audit Err 时都返回 `Refused(Failure)`。验证：`cargo test --lib` → **356 passed / 0 failed**；`ci/check_line_budget.py --root .` exit **0**；guard/tag 静态对账 11 guards / 11 tags、无悬空；`ci/pits.toml` 的 K-033 → `status = "fixed"`，原 `gate-directions-differ` guard 退役（`hitl-error-blocks` 保留）。测试通过后只做了一处同文件注释收尾，未改代码语义。
+> - **独立安全债务**：SD-01..SD-03 另立 [独立安全债务 · CallerVerify / 外部边界硬前置](../helixECO/SECURITY-DEBTS-callerverify-2026-12-29.md)，不并入 D1/D2/K-033 清理。
+> - 未拆 main、未解 `ci144 ↔ run_cycle`、未进 P3、未动右脑/Anaphase 其它范围。
+
 ## 0. 需要 Accountable 拍板的两件事
+
+> 本节是成稿时的待裁表；两项已于 2026-12-29 晚由 Accountable 批准（D1=A、D2=A），实施与验证见顶部记录。
 
 | 编号 | 问题 | 建议（仅供裁决，不是已定） |
 |---|---|---|
 | **D1** | 8 条已过期 CI-6 waiver 如何收口？ | **先做方案 A（只让过期可见）**；是否恢复行数阈值（B）、是否重签/删除 waiver（C）另行决定 |
 | **D2** | K-033：safety audit 不可用时，legacy 与 structured 两条路径如何统一？ | **选 A：两路径都 fail-closed（`Block`）**；若你选择保留双路径（C），必须记录这就是被接受的风险 |
 
-两项都需要**你本人签字**；我（执行者）不替你选。决定后还需要一句“批准实施改动”才会动代码；
-本轮只读。
+成稿时两项需要**你本人签字**；我（执行者）不替你选。2026-12-29 晚 Accountable 已批准并完成 D1/D2 实施，
+见顶部记录。
 
 ## 1. D1 · 过期 CI-6 waiver
 
