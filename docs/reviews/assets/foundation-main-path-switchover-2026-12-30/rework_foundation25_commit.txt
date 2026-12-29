@@ -1,0 +1,29 @@
+41a9877 (HEAD -> db-agent/foundation-switchover) docs(foundation): record /v1/chat contract ADR and recovery boundaries
+ .../decisions/ADR-0057-foundation-chat-contract.md | 96 ++++++++++++++++++++++
+ docs/decisions/README.md                           |  1 +
+ docs/design/FOUNDATION-main-path-2026-12-30.md     | 32 +++++++-
+ tests/foundation_main_path.rs                      | 93 ++++++++++++++++++++-
+ 4 files changed, 216 insertions(+), 6 deletions(-)
+commit 41a9877bf7c221dd20c674900c9a7317fd63b798
+parent fe9e636560d951c6ff47561b8ef3ce19e414203d
+subject docs(foundation): record /v1/chat contract ADR and recovery boundaries
+
+[large] This is primarily the new ADR-0057 (contract record) plus design
+documentation and the contract-locking test assertions; production logic is
+unchanged.
+
+- add Proposed ADR-0057 defining Foundation /v1/chat job_id as the unique
+  period anchor, replay_job_id as the derived digest, SSE/JSON field contract,
+  relation to ADR-0026/0041 dual identity, two resume paths, and the read-only
+  /v1/runtime/period fields (input, parent_period_id)
+- document /v1/sessions job_id=digest vs period_id=identity and the known
+  live-agent resume_session parent_ambiguous gap
+- lock replay_job_id=derive_job_id(message), duplicate-input anchors,
+  /v1/sessions digest repeat, and /v1/runtime/period fields in tests
+- rename the continuation boundary test accurately
+
+
+A	docs/decisions/ADR-0057-foundation-chat-contract.md
+M	docs/decisions/README.md
+M	docs/design/FOUNDATION-main-path-2026-12-30.md
+M	tests/foundation_main_path.rs

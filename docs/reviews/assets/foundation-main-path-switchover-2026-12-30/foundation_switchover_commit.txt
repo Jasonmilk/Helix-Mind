@@ -1,0 +1,38 @@
+fe9e636 (HEAD -> db-agent/foundation-switchover) feat(foundation): prepare main path for switchover
+ ci/baseline.toml                               |  47 +--
+ docs/design/FOUNDATION-main-path-2026-12-30.md |  61 +++-
+ src/foundation_entry.rs                        |  61 ++--
+ src/identity_prompt.rs                         | 271 ++++++++++++++++
+ src/kernel/engine.rs                           |  25 +-
+ src/kernel/journal.rs                          |  17 +-
+ src/kernel/mod.rs                              |   3 +-
+ src/kernel/state.rs                            |  47 +++
+ src/lib.rs                                     |   1 +
+ src/main.rs                                    | 233 +------------
+ src/runtime/main_path.rs                       |  57 +++-
+ src/runtime/mod.rs                             |  52 ++-
+ src/runtime/period.rs                          |  79 ++++-
+ src/runtime/prompt.rs                          |  30 +-
+ tests/common/mod.rs                            |  29 +-
+ tests/foundation_main_path.rs                  | 431 ++++++++++++++++++++++++-
+ 16 files changed, 1118 insertions(+), 326 deletions(-)
+commit fe9e636560d951c6ff47561b8ef3ce19e414203d
+parent 76477673d36ea54ca53b933ae63f6a403e16508c
+subject feat(foundation): prepare main path for switchover
+
+M	ci/baseline.toml
+M	docs/design/FOUNDATION-main-path-2026-12-30.md
+M	src/foundation_entry.rs
+A	src/identity_prompt.rs
+M	src/kernel/engine.rs
+M	src/kernel/journal.rs
+M	src/kernel/mod.rs
+M	src/kernel/state.rs
+M	src/lib.rs
+M	src/main.rs
+M	src/runtime/main_path.rs
+M	src/runtime/mod.rs
+M	src/runtime/period.rs
+M	src/runtime/prompt.rs
+M	tests/common/mod.rs
+M	tests/foundation_main_path.rs

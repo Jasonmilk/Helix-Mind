@@ -1,0 +1,24 @@
+== worktree: /Users/jason/Developer/Jasonmilk/.foundation-main-path/anaphase-helix
+db-agent/foundation-switchover
+41a9877bf7c221dd20c674900c9a7317fd63b798
+status_clean=0
+
+== /Users/jason/Developer/Jasonmilk/anaphase-helix
+head=76477673d36ea54ca53b933ae63f6a403e16508c
+status_clean=yes
+
+== /Users/jason/Developer/Jasonmilk/helix-mind
+head=90994686a1dcfea374aa4a01778b88e8d46d59c6
+status_clean=yes
+
+== /Users/jason/Developer/Jasonmilk/helix-tentacle
+head=afc3ebdcc9f8807f91478bed2c4b95f604175d15
+status_clean=yes
+
+== /Users/jason/Developer/Jasonmilk/Tuck
+head=b2389ce4ce64fbe8c2cc24ef4b9997bdcce26e8f
+status_clean=yes
+
+== /Users/jason/Developer/Jasonmilk/Cellrix/live-agent
+head=31487526735cd503bc000ef7e30f3cc0f0107b57
+status_clean=yes
