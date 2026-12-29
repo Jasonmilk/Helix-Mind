@@ -5,6 +5,7 @@
 - **状态**：`ACCEPTED_AND_MERGED` —— issuer 校验已实现并合入 `Tuck rs@b2389ce`；**未部署、未做 live/真实凭据验证**
 - **依据**：SD-01 决策报告 §4.4（选 C 时另立小单，加 `iss` 精确匹配 + 测试，不动其它 claim 语义）；安全债总账 SD-04。
 - **基线**：`Tuck rs@7cf8942`（干净）；交付 commit **`b2389ce`**（2 个白名单文件）；**fast-forward 合入 `Tuck rs@b2389ce`**；worktree `.sd04-jwt-issuer` 已移除，分支 `db-agent/sd04-jwt-issuer` 保留。
+- **交付 commit（helix-mind）**：`rs@dbf3378`（本报告 + 2 份 `.txt` 证据 + SD 总账/相关报告后续状态更新）；其后仅一个回填本行的元数据提交。
 - **未 push**；未改 `anaphase-helix rs@325246f`。
 
 ---
