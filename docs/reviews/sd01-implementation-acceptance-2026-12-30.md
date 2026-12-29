@@ -5,6 +5,7 @@
 - **状态**：`ACCEPTED_AND_MERGED` —— 两单代码与功能验收通过并已合入 `rs`；**未部署、未做 live/真实凭据端到端验证**
 - **批准依据**：Accountable 2026-12-30 批准 **C 案**（每调用方独立高熵密钥表）与 **B 变体迁移顺序**（Anaphase 先带凭据并拆分结果 → Tuck 切默认强制）；并明确**行预算不是硬指标**，不得为凑行数写不优雅代码。
 - **批准契约**：[SD-01 决策与两仓契约](sd01-tuck-auth-decision-and-contract-2026-12-30.md)（§1.5 / §2 / §3 / §4 + 三条 note）；实施单见 [第 1 单](</Users/jason/Developer/Jasonmilk/临时资料存放/db-agent-handoff-sd01-step1-anaphase-adapter-2026-12-30.md>)、[第 2 单](</Users/jason/Developer/Jasonmilk/临时资料存放/db-agent-handoff-sd01-step2-tuck-auth-2026-12-30.md>)。
+- **交付 commit**：`helix-mind rs@44a2c0f`（本报告 + 5 份证据日志 + SD 总账/后续状态更新）；其后仅一个只回填本行的元数据提交。
 - **不碰**：live 服务/端口/数据库、真实凭据、私有资料、`main` 拆分、`ci144 ↔ run_cycle`、P3；未 push。
 
 ---
