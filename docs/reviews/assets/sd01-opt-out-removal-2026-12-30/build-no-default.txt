@@ -1,0 +1,2 @@
+   Compiling tuck-gateway v0.1.0 (/Users/jason/Developer/Jasonmilk/Tuck/crates/tuck-gateway)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.27s

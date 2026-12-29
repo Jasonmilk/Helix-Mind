@@ -1,11 +1,13 @@
 # SD-01 实现验收 · Anaphase 适配 + Tuck 调用方认证（2026-12-30）
 
+> **后续状态（2026-12-30，第 3 单已验收）**：临时 opt-out 已由第 3 单撤除并合入 `Tuck rs@7cf8942`（db-agent `23e440a` + lead `7cf8942`），见 [第 3 单验收报告](sd01-opt-out-removal-acceptance-2026-12-30.md)。本报告 §4 的“后续 1”已完成；SD-04（`token::verify` 的 `iss`）仍 OPEN；live/部署验证仍未做。
+
 - **日期**：2026-12-30
 - **执行 owner**：db-agent（第 1、2 单实现）；lead（独立验收、行预算登记、合入、本报告）
 - **状态**：`ACCEPTED_AND_MERGED` —— 两单代码与功能验收通过并已合入 `rs`；**未部署、未做 live/真实凭据端到端验证**
 - **批准依据**：Accountable 2026-12-30 批准 **C 案**（每调用方独立高熵密钥表）与 **B 变体迁移顺序**（Anaphase 先带凭据并拆分结果 → Tuck 切默认强制）；并明确**行预算不是硬指标**，不得为凑行数写不优雅代码。
 - **批准契约**：[SD-01 决策与两仓契约](sd01-tuck-auth-decision-and-contract-2026-12-30.md)（§1.5 / §2 / §3 / §4 + 三条 note）；实施单见 [第 1 单](</Users/jason/Developer/Jasonmilk/临时资料存放/db-agent-handoff-sd01-step1-anaphase-adapter-2026-12-30.md>)、[第 2 单](</Users/jason/Developer/Jasonmilk/临时资料存放/db-agent-handoff-sd01-step2-tuck-auth-2026-12-30.md>)。
-- **交付 commit**：`helix-mind rs@44a2c0f`（本报告 + 5 份证据日志 + SD 总账/后续状态更新）；其后仅一个只回填本行的元数据提交。
+- **交付 commit**：`helix-mind rs@44a2c0f`（本报告 + SD 总账/后续状态更新）；证据日志在后续证据补入提交中以 `.txt` 名跟踪（仓库 `.gitignore` 忽略 `*.log`）。
 - **不碰**：live 服务/端口/数据库、真实凭据、私有资料、`main` 拆分、`ci144 ↔ run_cycle`、P3；未 push。
 
 ---
@@ -21,8 +23,8 @@
 | 第 1 单合入后复核（lead，主树） | `check_line_budget.py` exit 0 / PASS；`cargo test --lib` 366、`--test security_gate` 15；均 exit 0 |
 | 第 2 单独立复跑（lead） | `bash tools/verify.sh` exit 0 / `TUCK-VERIFY: 全绿`；定向测试见 §3；`--no-default-features`、`--features access` 构建 exit 0 |
 | 交付范围 | 两单合计只改白名单文件；无新增依赖；未改 `helix-mind`；未动 Tuck 旧 `api_key`/JWT 认证契约（gate 除外） |
-| 未验证 | live / 真实凭据 / 部署；clean build、bench、release；Anaphase 全量 `--all-targets`；Tuck opt-out 每请求 WARN 的 tracing 抓包 |
-| 后续 | 下一单按契约撤除 opt-out 分支/字段；`token::verify` 的 `iss` 缺口另立 [SD-04](../helixECO/SECURITY-DEBTS-callerverify-2026-12-29.md)；Anaphase `security_gate.rs` 的 bounded rewrite window 到期日 **2027-06-30** |
+| 未验证 | live / 真实凭据 / 部署；clean build、bench、release；Anaphase 全量 `--all-targets`；Tuck opt-out 每请求 WARN 的 tracing 抓包（opt-out 已在第 3 单撤除，该项不再适用） |
+| 后续 | opt-out 已按第 3 单撤除（`Tuck rs@7cf8942`）；`token::verify` 的 `iss` 缺口另立 [SD-04](../helixECO/SECURITY-DEBTS-callerverify-2026-12-29.md)；Anaphase `security_gate.rs` 的 bounded rewrite window 到期日 **2027-06-30** |
 
 ---
 
@@ -40,7 +42,7 @@
 
 ### 1.2 独立测试读数（lead，在隐藏 worktree 内）
 
-日志：[anaphase-step1-lead-verify.log](assets/sd01-implementation-acceptance-2026-12-30/anaphase-step1-lead-verify.log)
+日志：[anaphase-step1-lead-verify.txt](assets/sd01-implementation-acceptance-2026-12-30/anaphase-step1-lead-verify.txt)
 
 | 命令 | 结果 | Exit |
 |---|---|---|
@@ -82,9 +84,9 @@
 ### 2.2 独立测试读数（lead）
 
 - `CARGO_NET_OFFLINE=true bash tools/verify.sh` → **exit 0**，`TUCK-VERIFY: 全绿`；workspace tests **17 个测试组绿**；K24 **4 个 crate** 各自 `--all-features` 编译通过；`tuck --features gateway` 编译通过；clippy 存量警告 **3 条**（无新增；见日志）。
-  - 原始日志：[tuck-step2-lead-verify.log](assets/sd01-implementation-acceptance-2026-12-30/tuck-step2-lead-verify.log)、修正后 [tuck-step2-lead-verify-after-fixup.log](assets/sd01-implementation-acceptance-2026-12-30/tuck-step2-lead-verify-after-fixup.log)。
+  - 原始日志：[tuck-step2-lead-verify.txt](assets/sd01-implementation-acceptance-2026-12-30/tuck-step2-lead-verify.txt)、修正后 [tuck-step2-lead-verify-after-fixup.txt](assets/sd01-implementation-acceptance-2026-12-30/tuck-step2-lead-verify-after-fixup.txt)。
   - `verify.sh` 按其设计写入 gitignored 的 `ledger/hits-2026.jsonl`；lead 已把该行复制到 `/tmp` 并从 worktree 删除，未提交任何账本/产物。
-- 定向复跑（[tuck-step2-lead-focused-tests.log](assets/sd01-implementation-acceptance-2026-12-30/tuck-step2-lead-focused-tests.log)）：
+- 定向复跑（[tuck-step2-lead-focused-tests.txt](assets/sd01-implementation-acceptance-2026-12-30/tuck-step2-lead-focused-tests.txt)）：
 
 | 命令 | 结果 | Exit |
 |---|---|---|
@@ -115,7 +117,7 @@
 1. **`decision` 字段**：批准契约 §4.1 表中“401/403 行写 `unauthenticated`/`insufficient_scope`”被 Accountable 的三条 note 取代；实施单明确要求 `decision` 只承载 200 行策略结果，401/403 为空。实现按 note 与实施单执行，测试也如此断言。
 2. **403 行的 `sub`/`key_id`**：按契约 §4.1 表为 `null`；403 表示认证已通过但 scope 绑定失败，主体不写入审计行（`requested_scope` 仍保留）。如后续希望 403 行也可归因，需要修改契约，不是本次实现缺陷。
 3. **`--init` 的凭据**：仅本地开发初始化生成；明文只打印一次给运维/调用方，配置只写哈希。属于既有 `--init` 打 API key 的同类行为。
-4. **opt-out 保留**：`gate_auth_enforce=false` 是经批准的服务端临时例外，不是“默认关闭”。按契约下一单删除该分支与字段；本单不算该后续已完成，SD-01 的“部署/撤例外”仍未验证。
+4. **opt-out 保留（历史）**：`gate_auth_enforce=false` 是经批准的服务端临时例外，不是“默认关闭”。**后续：第 3 单已删除该分支、配置字段与新行 `opt_out_sunset`，见[第 3 单验收报告](sd01-opt-out-removal-acceptance-2026-12-30.md)**；SD-01 的“部署/首次启用”仍未验证。
 5. **Anaphase 行预算**：本次不是靠压代码/拆模块通过，而是按批准口径登记 fix window + 有到期日的 rewrite window；这两个额度也会在到期后重新暴露，需届时评估。
 
 ---
@@ -123,7 +125,7 @@
 ## 4. 未验证 / 限制 / 后续
 
 - **未验证**：live Tuck/Anaphase 进程、真实凭据、部署与端到端调用；真实 socket 成功路径仍为既有 open item。Anaphase 未跑全量 `--all-targets`；Tuck 未跑 clean/bench/release；opt-out 每请求 WARN 未做 tracing subscriber 抓包（已审代码路径与审计/统计测试）。
-- **后续 1**：下一单按批准契约删除 opt-out 分支、配置字段与相关测试，之后再次验收。
+- **后续 1（已完成）**：第 3 单已删除 opt-out 分支、配置字段与相关测试并验收，合并 `Tuck rs@7cf8942`；见[第 3 单验收报告](sd01-opt-out-removal-acceptance-2026-12-30.md)。
 - **后续 2**：`token::verify` 不校验 `iss` 的小债务另立为 **SD-04**（见安全债登记）；不在本单顺手改。
 - **后续 3**：`anaphase-helix/ci/baseline.toml` 的 `security_gate.rs` bounded rewrite window 到期日 **2027-06-30**；`SD-01` pit 在此仅为行预算引用，不是安全债关闭标志。
 - **未 push**：所有合并仅在本地 `rs` 分支；远端 `origin/rs` 未更新。
@@ -132,8 +134,8 @@
 
 本报告与以下原始日志已提交 `helix-mind rs`（未 push）：
 
-- [anaphase-step1-lead-verify.log](assets/sd01-implementation-acceptance-2026-12-30/anaphase-step1-lead-verify.log)
+- [anaphase-step1-lead-verify.txt](assets/sd01-implementation-acceptance-2026-12-30/anaphase-step1-lead-verify.txt)
 - [anaphase-step1-lead-line-budget.txt](assets/sd01-implementation-acceptance-2026-12-30/anaphase-step1-lead-line-budget.txt)
-- [tuck-step2-lead-verify.log](assets/sd01-implementation-acceptance-2026-12-30/tuck-step2-lead-verify.log)
-- [tuck-step2-lead-verify-after-fixup.log](assets/sd01-implementation-acceptance-2026-12-30/tuck-step2-lead-verify-after-fixup.log)
-- [tuck-step2-lead-focused-tests.log](assets/sd01-implementation-acceptance-2026-12-30/tuck-step2-lead-focused-tests.log)
+- [tuck-step2-lead-verify.txt](assets/sd01-implementation-acceptance-2026-12-30/tuck-step2-lead-verify.txt)
+- [tuck-step2-lead-verify-after-fixup.txt](assets/sd01-implementation-acceptance-2026-12-30/tuck-step2-lead-verify-after-fixup.txt)
+- [tuck-step2-lead-focused-tests.txt](assets/sd01-implementation-acceptance-2026-12-30/tuck-step2-lead-focused-tests.txt)

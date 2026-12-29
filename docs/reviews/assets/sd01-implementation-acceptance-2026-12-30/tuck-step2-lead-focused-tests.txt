@@ -1,0 +1,17 @@
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+SEC_GATE_EXIT=0
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+GATE_AUTH_EXIT=0
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+AUDIT_QUERY_EXIT=0
+test result: ok. 321 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.52s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+test result: ok. 0 passed; 0 failed; 8 ignored; 0 measured; 0 filtered out; finished in 0.00s
+TUCK_CORE_EXIT=0
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+NO_DEFAULT_TEST_EXIT=0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+BUILD_NODEF_EXIT=0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+BUILD_ACCESS_EXIT=0
