@@ -3,7 +3,14 @@
 - **状态**：`READ_ONLY_REVIEW`；不是施工令、不是新架构定案、不是确认「已符合 JW-Zen」。
 - **审视依据**：Accountable 指定的 [JW-Zen 工程哲学 v4](</Users/jason/Developer/Jasonmilk/临时资料存放/JW-Zen 工程哲学-v4.md>)（189 行，2026-12-20；含 JM-Zen 设计模块与链-1..6）。
 - **事实底座**：[Anaphase-Helix 现状解剖](/Users/jason/Developer/Jasonmilk/helix-mind/docs/reviews/anaphase-helix-rs-anatomy-2026-12-28.md)
-  （branch `rs`，HEAD `d25f713`，本地只读）。**没有改 Anaphase 文件；没有跑 `cargo test`。**
+  （branch `rs`，HEAD `d25f713`，本地只读）。**没有改 Anaphase 文件；本稿成稿时没有跑 `cargo test`**
+  （后续只读尝试见下方补记与基线报告）。
+- **后续补记（2026-12-29，只读）**：Accountable「同意! 执行!」后已完成三块拼图并另立报告：
+  [只读基线：cargo test 尝试 + 变化共现](anaphase-baseline-readonly-2026-12-29.md)、
+  [跨仓盘点](anaphase-crossrepo-inventory-2026-12-29.md)、
+  [waiver / K-033 选项](anaphase-waiver-k033-options-2026-12-29.md)。
+  **cargo test 未绿：exit 101，5 个 `run_cycle_pipeline` 测试失败，11 个集成测试文件未运行。**
+  §3 第 5 条“未开始”由盘点取代；本稿其余判断不改。
 
 ## 0. JW-Zen 版本：owner 已确认 v4 为最新，HANDOFF 已改为历史存档
 
@@ -62,7 +69,8 @@
 4. **然后才选边界手术的一刀**：按“隐藏的变化决策”拆 `main.rs` / `run_cycle/mod.rs` 的候选，
    或先解 `ci144 ↔ run_cycle`（具体方案需新 ADR；**不提前建 `helix-runtime` 包、不拆多仓**）。
    每刀必须有：意图、可测行为不变的回归、谁负责、回退开关（链-5/链-6）。
-5. **`Tuck / Tentacle` 只读盘点**是另一条线（为 CallerVerify / 外部来客防注入）；未开始。
+5. **`Tuck / Tentacle` 只读盘点**是另一条线（为 CallerVerify / 外部来客防注入）；**成稿时未开始，
+   2026-12-29 后续已完成**，见 [跨仓盘点](anaphase-crossrepo-inventory-2026-12-29.md)。
    在盘点前不把它们写成“已支持出站守门/读写分离”。不可与第 4 步混装成一个“重构”。
 
 ## 4. 不该做 / 未声称

@@ -55,3 +55,11 @@ GM 已接受硬错与修改方向。**无实施授权；P2 Gate 2 已窄签（Ac
 - 未改四份提案源文件、未改 `COLLABORATIVE-MIND.md` / `VISION.md`（本记录只是 review）；不把“审查通过/建议”当已合入。
 - 未做 `Tuck/Tentacle` 现状盘点（B 未开工）；未运行 Anaphase `cargo test`。P2 独立轻复核已做并复审 `PASS_WITH_NOTES`。
 - 未批准 `helix-runtime`、`CallerVerify` 正式名、任何安全实现。
+
+## 6. 后续补记（2026-12-29）
+
+- 按 Accountable「同意! 执行!」完成只读拼图：[跨仓盘点](anaphase-crossrepo-inventory-2026-12-29.md)、
+  [只读基线（cargo test 尝试 + 变化共现）](anaphase-baseline-readonly-2026-12-29.md)、
+  [waiver / K-033 选项](anaphase-waiver-k033-options-2026-12-29.md)。§5 的“未做盘点/未运行 cargo test”是
+  **成稿时**状态；现在以这三份报告为准，本稿对提案的审查结论不改。
+  **cargo test 未绿：exit 101，5 个 `run_cycle_pipeline` 测试失败，11 个集成测试文件未运行。**
