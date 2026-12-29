@@ -1,0 +1,21 @@
+# Final repository status after replay/redaction rework (2026-12-30)
+--- /Users/jason/Developer/Jasonmilk/helix-mind
+HEAD: a570fbacbe6c4cf431716f14499a5fc6bf4c2ac6
+BRANCH: rs
+STATUS:
+--- /Users/jason/Developer/Jasonmilk/anaphase-helix
+HEAD: 325246f764ffa5bd4850f29558b1efbff26baee5
+BRANCH: rs
+STATUS:
+--- /Users/jason/Developer/Jasonmilk/helix-tentacle
+HEAD: afc3ebdcc9f8807f91478bed2c4b95f604175d15
+BRANCH: rs
+STATUS:
+--- /Users/jason/Developer/Jasonmilk/Tuck
+HEAD: b2389ce4ce64fbe8c2cc24ef4b9997bdcce26e8f
+BRANCH: rs
+STATUS:
+--- worktree: /Users/jason/Developer/Jasonmilk/.foundation-kernel-runtime/anaphase-helix
+HEAD: 3c06c758ba68b61a70e6f95eaf4a35cef35cc83f
+BRANCH: db-agent/foundation-kernel-runtime
+STATUS:

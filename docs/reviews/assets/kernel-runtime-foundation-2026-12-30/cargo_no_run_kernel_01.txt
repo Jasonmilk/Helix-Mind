@@ -1,0 +1,379 @@
+   Compiling cfg-if v1.0.4
+   Compiling bytes v1.11.1
+   Compiling pin-project-lite v0.2.17
+   Compiling smallvec v1.15.1
+   Compiling once_cell v1.21.4
+   Compiling itoa v1.0.18
+   Compiling futures-core v0.3.32
+   Compiling libc v0.2.186
+   Compiling scopeguard v1.2.0
+   Compiling hashbrown v0.17.1
+   Compiling errno v0.3.14
+   Compiling parking_lot_core v0.9.12
+   Compiling lock_api v0.4.14
+   Compiling equivalent v1.0.2
+   Compiling signal-hook-registry v1.4.8
+   Compiling indexmap v2.14.0
+   Compiling mio v1.2.0
+   Compiling parking_lot v0.12.5
+   Compiling socket2 v0.6.3
+   Compiling getrandom v0.2.17
+   Compiling tokio v1.52.3
+   Compiling tracing-core v0.1.36
+   Compiling log v0.4.30
+   Compiling rand_core v0.6.4
+   Compiling slab v0.4.12
+   Compiling bitflags v2.11.1
+   Compiling serde_core v1.0.228
+   Compiling tracing v0.1.44
+   Compiling zerofrom v0.1.8
+   Compiling futures-task v0.3.32
+   Compiling core-foundation-sys v0.8.7
+   Compiling stable_deref_trait v1.2.1
+   Compiling typenum v1.20.1
+   Compiling yoke v0.8.2
+   Compiling futures-util v0.3.32
+   Compiling fnv v1.0.7
+   Compiling tower-service v0.3.3
+   Compiling either v1.16.0
+   Compiling generic-array v0.14.7
+   Compiling futures-sink v0.3.32
+   Compiling zerovec v0.11.6
+   Compiling tokio-util v0.7.18
+   Compiling serde v1.0.228
+   Compiling crypto-common v0.1.7
+   Compiling itertools v0.12.1
+   Compiling http v1.4.1
+   Compiling try-lock v0.2.5
+   Compiling percent-encoding v2.3.2
+   Compiling fastrand v2.4.1
+   Compiling want v0.3.1
+   Compiling httparse v1.10.1
+   Compiling tinystr v0.8.3
+   Compiling futures-channel v0.3.32
+   Compiling writeable v0.6.3
+   Compiling tower-layer v0.3.3
+   Compiling prost-derive v0.12.6
+   Compiling httpdate v1.0.3
+   Compiling litemap v0.8.2
+   Compiling icu_locale_core v2.2.0
+   Compiling http-body v1.0.1
+   Compiling zerotrie v0.2.4
+   Compiling potential_utf v0.1.5
+   Compiling socket2 v0.5.10
+   Compiling utf8_iter v1.0.4
+   Compiling icu_collections v2.2.0
+   Compiling icu_provider v2.2.0
+   Compiling zerocopy v0.8.48
+   Compiling http v0.2.12
+   Compiling getrandom v0.4.2
+   Compiling icu_normalizer_data v2.2.0
+   Compiling icu_properties_data v2.2.0
+   Compiling cpufeatures v0.2.17
+   Compiling memchr v2.8.0
+   Compiling fixedbitset v0.4.2
+   Compiling mime v0.3.17
+   Compiling atomic-waker v1.1.2
+   Compiling h2 v0.4.14
+   Compiling ppv-lite86 v0.2.21
+   Compiling prost v0.12.6
+   Compiling rand_chacha v0.3.1
+   Compiling rustix v1.1.4
+   Compiling icu_properties v2.2.0
+   Compiling http-body v0.4.6
+   Compiling icu_normalizer v2.2.0
+   Compiling crossbeam-utils v0.8.22
+   Compiling system-configuration-sys v0.6.0
+   Compiling form_urlencoded v1.2.2
+   Compiling core-foundation v0.9.4
+   Compiling security-framework-sys v2.17.0
+   Compiling core-foundation v0.10.1
+   Compiling sync_wrapper v1.0.2
+   Compiling tempfile v3.27.0
+   Compiling security-framework v3.7.0
+   Compiling system-configuration v0.7.0
+   Compiling hyper v1.9.0
+   Compiling crossbeam-epoch v0.9.20
+   Compiling idna_adapter v1.2.2
+   Compiling prost-types v0.12.6
+   Compiling rand v0.8.6
+   Compiling zmij v1.0.21
+   Compiling petgraph v0.6.5
+   Compiling h2 v0.3.27
+   Compiling http-body-util v0.1.3
+   Compiling zeroize_derive v1.5.0
+   Compiling base64 v0.22.1
+   Compiling hashbrown v0.12.3
+   Compiling ipnet v2.12.0
+   Compiling indexmap v1.9.3
+   Compiling hyper-util v0.1.20
+   Compiling prost-build v0.12.6
+   Compiling pin-project v1.1.13
+   Compiling hyper v0.14.32
+   Compiling serde_json v1.0.150
+   Compiling zeroize v1.8.2
+   Compiling idna v1.1.0
+   Compiling crossbeam-deque v0.8.7
+   Compiling num-traits v0.2.19
+   Compiling native-tls v0.2.18
+   Compiling tower v0.5.3
+   Compiling toml_datetime v0.6.11
+   Compiling serde_spanned v0.6.9
+   Compiling block-buffer v0.10.4
+   Compiling toml_write v0.1.2
+   Compiling winnow v0.7.15
+   Compiling ryu v1.0.23
+   Compiling matchit v0.7.3
+   Compiling serde_urlencoded v0.7.1
+   Compiling digest v0.10.7
+   Compiling toml_edit v0.22.27
+   Compiling tokio-native-tls v0.3.1
+   Compiling rayon-core v1.13.0
+   Compiling url v2.5.8
+   Compiling axum-core v0.3.4
+   Compiling tonic-build v0.10.2
+   Compiling tower v0.4.13
+   Compiling tokio-io-timeout v1.2.1
+   Compiling sha1_smol v1.0.1
+   Compiling lazy_static v1.5.0
+   Compiling sync_wrapper v0.1.2
+   Compiling bitflags v1.3.2
+   Compiling axum v0.6.20
+   Compiling anaphase v0.1.0 (/Users/jason/Developer/Jasonmilk/.foundation-kernel-runtime/anaphase-helix)
+   Compiling sharded-slab v0.1.7
+   Compiling uuid v1.23.1
+   Compiling async-stream v0.3.6
+   Compiling hyper-timeout v0.4.1
+   Compiling toml v0.8.23
+   Compiling tower-http v0.6.11
+   Compiling rayon v1.12.0
+   Compiling hyper-tls v0.6.0
+   Compiling sha2 v0.10.9
+   Compiling rmp v0.8.15
+   Compiling rustls-pki-types v1.14.1
+   Compiling axum-core v0.4.5
+   Compiling tokio-stream v0.1.18
+   Compiling iana-time-zone v0.1.65
+   Compiling serde_path_to_error v0.1.20
+   Compiling tracing-log v0.2.0
+   Compiling thread_local v1.1.9
+   Compiling encoding_rs v0.8.35
+   Compiling base64 v0.21.7
+   Compiling nu-ansi-term v0.50.3
+   Compiling tonic v0.10.2
+   Compiling axum v0.7.9
+   Compiling reqwest v0.12.28
+   Compiling tracing-subscriber v0.3.23
+   Compiling chrono v0.4.44
+   Compiling sysinfo v0.30.13
+   Compiling rmp-serde v1.3.1
+   Compiling inout v0.1.4
+   Compiling subtle v2.6.1
+   Compiling universal-hash v0.5.1
+   Compiling cipher v0.4.4
+warning: unused imports: `contains_tool_request`, `contradicts_evidence`, and `parse_reasoning_output`
+  --> src/run_cycle/mod.rs:16:5
+   |
+16 |     contains_tool_request, contradicts_evidence, derive_episode_id, parse_reasoning_output, Call,
+   |     ^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^                     ^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `trace`
+  --> src/run_cycle/mod.rs:30:28
+   |
+30 | use tracing::{debug, info, trace, warn};
+   |                            ^^^^^
+
+warning: unused import: `fold_memory_nodes_with_report`
+  --> src/run_cycle/reasoning.rs:20:13
+   |
+20 | use super::{fold_memory_nodes_with_report, usage, AgentLoop, TransitionCondition};
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `debug` and `trace`
+  --> src/run_cycle/reasoning.rs:23:15
+   |
+23 | use tracing::{debug, info, trace, warn};
+   |               ^^^^^        ^^^^^
+
+warning: unused imports: `debug` and `trace`
+  --> src/run_cycle/reflection.rs:20:15
+   |
+20 | use tracing::{debug, info, trace, warn};
+   |               ^^^^^        ^^^^^
+
+warning: unused import: `debug`
+  --> src/run_cycle/memory_retrieval.rs:18:15
+   |
+18 | use tracing::{debug, info, trace, warn};
+   |               ^^^^^
+
+warning: duplicated attribute
+   --> src/session_events/query_tests.rs:541:1
+    |
+541 | #[test]
+    | ^^^^^^^
+    |
+    = note: `#[warn(duplicate_macro_attributes)]` on by default
+
+warning: unused import: `super::*`
+  --> src/session_events/query_tests.rs:3:9
+   |
+ 3 |     use super::*;
+   |         ^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:64:1
+   |
+64 | mod query_tests;
+   | ^^^^^^^^^^^^^^^^
+
+warning: unused import: `super::naming::period_name`
+  --> src/session_events/query_tests.rs:4:9
+   |
+ 4 |     use super::naming::period_name;
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:64:1
+   |
+64 | mod query_tests;
+   | ^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::trace::Redaction`
+  --> src/session_events/query_tests.rs:5:9
+   |
+ 5 |     use crate::trace::Redaction;
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:64:1
+   |
+64 | mod query_tests;
+   | ^^^^^^^^^^^^^^^^
+
+warning: unused import: `super::*`
+  --> src/session_events/gc_tests.rs:5:5
+   |
+ 5 | use super::*;   /* `test_support` and the re-exports, exactly like the sibling test modules */
+   |     ^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:65:1
+   |
+65 | mod gc_tests;
+   | ^^^^^^^^^^^^^
+
+warning: unused imports: `GcInput`, `Vacancy`, and `plan`
+  --> src/session_events/gc_tests.rs:6:17
+   |
+ 6 | use super::gc::{plan, GcInput, Object, Vacancy};
+   |                 ^^^^  ^^^^^^^          ^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:65:1
+   |
+65 | mod gc_tests;
+   | ^^^^^^^^^^^^^
+
+warning: unused import: `super::refs::check_ref_name`
+  --> src/session_events/refs_tests.rs:9:5
+   |
+ 9 | use super::refs::check_ref_name;   /* the traversal guard needs its own name in scope */
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:66:1
+   |
+66 | mod refs_tests;
+   | ^^^^^^^^^^^^^^^
+
+warning: unused import: `std::fs`
+  --> src/session_events/refs_tests.rs:12:5
+   |
+12 | use std::fs;
+   |     ^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:66:1
+   |
+66 | mod refs_tests;
+   | ^^^^^^^^^^^^^^^
+
+   Compiling opaque-debug v0.3.1
+   Compiling thiserror v1.0.69
+   Compiling polyval v0.6.2
+   Compiling ctr v0.9.2
+   Compiling ghash v0.5.1
+   Compiling aes v0.8.4
+   Compiling aead v0.5.2
+   Compiling thiserror-impl v1.0.69
+   Compiling aes-gcm v0.10.3
+   Compiling tuck-core v0.1.0 (https://github.com/Jasonmilk/Tuck?branch=rs#c8d6d905)
+warning: variable does not need to be mutable
+  --> src/run_cycle/usage.rs:33:395
+   |
+33 | ...::new(&dir), usize::MAX).unwrap_or_default(); let mut out: Vec<(String, String)> = crate::session_events::group_into_conversation...
+   |                                                      ----^^^
+   |                                                      |
+   |                                                      help: remove this `mut`
+   |
+   = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `ecosystem_nodes`
+   --> src/ci144/mod.rs:271:9
+    |
+271 |     let ecosystem_nodes: Vec<SemanticNode> = snap
+    |         ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_ecosystem_nodes`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src/config.rs:487:9
+    |
+487 |     let mut take = |field: &mut Option<String>, var: &str| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/session_events/gc.rs:148:9
+    |
+148 |     let mut sort = |v: &mut Vec<String>| v.sort();
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: function `append_tombstone` is never used
+   --> src/session_events/query_tests.rs:422:4
+    |
+422 | fn append_tombstone(dir: &std::path::Path, pid: &str, seq: u64) {
+    |    ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `obj` is never used
+ --> src/session_events/gc_tests.rs:8:4
+  |
+8 | fn obj(id: &str, parent: Option<&str>, stamped: bool) -> Object {
+  |    ^^^
+
+warning: function `period` is never used
+  --> src/session_events/refs_tests.rs:14:4
+   |
+14 | fn period(dir: &std::path::Path, pid: &str, job: &str) {
+   |    ^^^^^^
+
+warning: `anaphase` (lib) generated 21 warnings (run `cargo fix --lib -p anaphase` to apply 17 suggestions)
+warning: function `mode_label` is never used
+   --> src/bin/up.rs:581:4
+    |
+581 | fn mode_label(mode: anaphase::config::Mode) -> &'static str {
+    |    ^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `anaphase` (bin "up") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 43.24s
+  Executable tests/kernel_foundation.rs (target/debug/deps/kernel_foundation-b3e267a7969f177c)

@@ -1,0 +1,9 @@
+CHECKER ERROR: 8 key(s) have no valid signed seed:
+        src/bin/foundation_run.rs: no [[seed]] entry, so the automatic write-back would be setting a baseline for the first time. A seed is a decision: add [[seed]] target = "src/bin/foundation_run.rs" ncloc = <current> k_id = "<pit>".
+        src/runtime/action.rs: no [[seed]] entry, so the automatic write-back would be setting a baseline for the first time. A seed is a decision: add [[seed]] target = "src/runtime/action.rs" ncloc = <current> k_id = "<pit>".
+        src/runtime/mod.rs: no [[seed]] entry, so the automatic write-back would be setting a baseline for the first time. A seed is a decision: add [[seed]] target = "src/runtime/mod.rs" ncloc = <current> k_id = "<pit>".
+        src/runtime/prompt.rs: no [[seed]] entry, so the automatic write-back would be setting a baseline for the first time. A seed is a decision: add [[seed]] target = "src/runtime/prompt.rs" ncloc = <current> k_id = "<pit>".
+        src/kernel/engine.rs: no [[seed]] entry, so the automatic write-back would be setting a baseline for the first time. A seed is a decision: add [[seed]] target = "src/kernel/engine.rs" ncloc = <current> k_id = "<pit>".
+        src/kernel/journal.rs: no [[seed]] entry, so the automatic write-back would be setting a baseline for the first time. A seed is a decision: add [[seed]] target = "src/kernel/journal.rs" ncloc = <current> k_id = "<pit>".
+        src/kernel/mod.rs: no [[seed]] entry, so the automatic write-back would be setting a baseline for the first time. A seed is a decision: add [[seed]] target = "src/kernel/mod.rs" ncloc = <current> k_id = "<pit>".
+        src/kernel/state.rs: no [[seed]] entry, so the automatic write-back would be setting a baseline for the first time. A seed is a decision: add [[seed]] target = "src/kernel/state.rs" ncloc = <current> k_id = "<pit>".

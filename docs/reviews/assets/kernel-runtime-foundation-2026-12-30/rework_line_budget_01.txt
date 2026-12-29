@@ -1,0 +1,4 @@
+CHECKER ERROR: 3 key(s) have no valid signed seed:
+        src/kernel/engine.rs: signed for 166 but measures 167. Re-take the seed by editing baseline.toml deliberately; letting the checker follow the code upward is the one direction a ratchet must not move.
+        src/kernel/journal.rs: signed for 261 but measures 270. Re-take the seed by editing baseline.toml deliberately; letting the checker follow the code upward is the one direction a ratchet must not move.
+        src/kernel/state.rs: signed for 481 but measures 482. Re-take the seed by editing baseline.toml deliberately; letting the checker follow the code upward is the one direction a ratchet must not move.
