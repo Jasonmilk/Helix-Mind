@@ -5,6 +5,7 @@
 - **交付**：`ffe546b`（Kernel+Runtime 第一切片）+ `3c06c75`（脱敏/重放返修），基线 `anaphase-helix rs@325246f`；**fast-forward 合入 `anaphase-helix rs@3c06c75`**。分支 `db-agent/foundation-kernel-runtime` 保留；worktree 已移除。
 - **依据**：Accountable 2026-12-30 的方向——先地基后安全；内核、runtime、解耦与归属清晰优先。SD-03/SD-05 本单不实现，仍 OPEN。
 - **未 push**；`helix-mind`、`helix-tentacle`、`Tuck` 源码未改动。
+- **验收记录提交**：`helix-mind rs@562ec5a`（本报告 + 归档的交付报告、返修报告与证据）；其后仅一个回填本行的元数据提交。
 
 ## 交付内容（实际合入）
 
