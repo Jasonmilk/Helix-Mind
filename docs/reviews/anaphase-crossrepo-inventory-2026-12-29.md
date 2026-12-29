@@ -1,5 +1,7 @@
 # Anaphase 相邻三仓只读盘点 · Tuck / helix-tentacle / FlowModus（2026-12-29）
 
+> **后续状态（2026-12-30）**：SD-02 已按 Tuck README 纯文档校正关闭为 `FIXED（仅文档；规划中 crate 仍未建）`，见 [独立安全债务登记](../helixECO/SECURITY-DEBTS-callerverify-2026-12-29.md)；SD-01、SD-03 仍 **OPEN**。以下保留 2026-12-29 的只读盘点原文。
+
 - **状态**：`READ_ONLY_INVENTORY`；不是 CallerVerify 设计、不是施工令、不是验收。
 - **授权**：Accountable 2026-12-29「同意! 执行!」——三块只读拼图之一（另两块：`cargo test` 基线、变化共现）。
 - **范围**：`/Users/jason/Developer/Jasonmilk` 下 `Tuck/`、`helix-tentacle/`（实际目录名，不是 `Tentacle/`）、
