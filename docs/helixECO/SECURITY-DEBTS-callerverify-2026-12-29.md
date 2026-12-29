@@ -5,7 +5,8 @@
   [只读跨仓盘点](../reviews/anaphase-crossrepo-inventory-2026-12-29.md) 中的三条显著事实，
   独立记为安全债务，作为未来 **CallerVerify / 外部边界提案**的硬前置。
 - **边界**：**不混入当前 Anaphase 清理**（不进入 D1=A、D2=A、K-033、main/解环讨论，也不改
-  `anaphase-helix/ci/` 的 pit/waiver）；本轮没有改 Tuck、helix-tentacle、FlowModus 或 Anaphase 的任何源码。
+  `anaphase-helix/ci/` 的 pit/waiver）；**本安全债务登记没有改** Tuck、helix-tentacle、FlowModus；
+  Anaphase 的 D1/D2 清理是独立提交，不是本债务的一部分。
 - **事实底座**（只读，2026-12-29）：Tuck `rs@7bcd861`、helix-tentacle `rs@afc3ebd`、FlowModus `rs@94d5f22`；
   三仓干净、**未跑其测试**。`NO_IMPLEMENTATION_FOUND` 表示在指定搜索范围未找到实现，不证明别处一定没有。
 
