@@ -6,6 +6,7 @@
 - **批准依据**：Accountable 批准 C 案 + **B 变体迁移顺序**（不需要 opt-out）；[SD-01 实现验收报告](sd01-implementation-acceptance-2026-12-30.md) §4 后续 1；批准契约 §3.1.4 的移除节点。
 - **基线**：`Tuck rs@427e0a1`（干净）
 - **交付**：db-agent commit `23e440a`（11 个文件）+ lead 修正 commit `7cf8942`；**fast-forward 合入 `Tuck rs@7cf8942`**；worktree `.sd01-remove-opt-out` 已移除，分支 `db-agent/sd01-remove-opt-out` 保留。
+- **交付 commit（helix-mind）**：`rs@31d730d`（本报告 + 4 份 `.txt` 证据 + SD 总账/决策报告后续状态更新）；其后仅一个回填本行的元数据提交。
 - **未 push**；未动 `anaphase-helix rs@325246f`。
 
 ---
