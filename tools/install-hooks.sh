@@ -25,8 +25,12 @@ set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOKS="$HERE/hooks"
 WS="$(cd "$HERE/../.." && pwd)"
+# lumtract-v14 is a linked worktree of lumtract (its .git points at
+# lumtract/.git/worktrees/lumtract-v14), so it shares the same core.hooksPath.
+# The I5 assertion treats each worktree root as a repo; declaring it here is the
+# truthful coverage statement and keeps it out of EXCLUDE.
 REPOS="Cellrix Tuck anaphase-helix helix-mind FlowModus helix-tentacle
-       HelixECO-Glove Helix-MCP-Learner lodestone-md lodestone-spec lumtract phyt-DNA
+       HelixECO-Glove Helix-MCP-Learner lodestone-md lodestone-spec lumtract lumtract-v14 phyt-DNA
        commonintents/.github
        commonintents/BIND-19 commonintents/CAPABILITY-13 commonintents/INTENT-7
        commonintents/INTENT-7-SECURE commonintents/PFP-xCF14 commonintents/SAP-xCF14"
@@ -115,7 +119,9 @@ for h in "$HOOKS"/*.sh; do [ -f "$h" ] && chmod +x "$h" 2>/dev/null; done
 
 for r in $REPOS; do
   d="$WS/$r"
-  [ -d "$d/.git" ] || continue
+  # A linked worktree has a .git file, not a directory (lumtract-v14); it shares
+  # the common git config/hooks path with its parent, so include it in the loop.
+  [ -e "$d/.git" ] || continue
   cur="$(git -C "$d" config --get core.hooksPath || true)"
   if [ "$MODE" = "--check" ]; then
     if [ "$cur" = "$HOOKS" ]; then printf "  %-18s ok\n" "$r"
