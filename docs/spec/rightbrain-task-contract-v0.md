@@ -1,7 +1,8 @@
 # RuntimeTask / RuntimeJob / Event 合同 v0（Gate 1 已签；P2 实施合同）
 
 - **状态**：`GATE1_SIGNED_P2_ACTIVE`。Accountable **2026-12-27「同意! 并继续!」** → Gate 1 通过；
-  P2 按本合同实施。**Gate 2 待审签**，仍未进入 Gate 3/P3，不是生产验收。
+  P2 按本合同实施；**Accountable 2026-12-29「窄签确认!」→ Gate 2 已窄签（仅 P2 内存语义，失败/复审见
+  P2 报告）**。仍未进入 Gate 3/P3，不是生产验收。
 - **来源**：`docs/PLAN-operating-substrate-2026-12-27.md` P1；P0 清点见
   `docs/reviews/rightbrain-task-inventory-2026-12-27.md`。
 - **边界**：不改现生产 WAL/storage/core；不决定 O3 权威源；不实现自动续跑/右脑/LLM Gate。
@@ -139,8 +140,9 @@ context_ref, task_revision, created_at, updated_at
 
 ## 7. Gate 1 签署记录（2026-12-27）
 
-- **签署**：Accountable 2026-12-27「同意! 并继续!」→ Gate 1 通过；P2 开始实施（当前已出 30/30 证据，
-  Gate 2 待签）。
+- **签署**：Accountable 2026-12-27「同意! 并继续!」→ Gate 1 通过；P2 开始实施。
+- **后续签署**：Accountable 2026-12-29「窄签确认!」→ Gate 2 已窄签（P2 30/30、21/21、PASS_WITH_NOTES）；
+  仅限 `helix-mind/prototypes/rightbrain_gate` 的内存语义证据，不授权 P3/Anaphase/新 crate/O3-B。
 - **本轮补入的 4 条签前细节**：§0 `runtime_*` wire 命名（不发裸 `job_id`）；§3.1 `job_exit` fact
   先于/原子同提交 `job_completed`；§5 `due_at=null` 排最后；§6 Path A 不得未经对账自动导入生产 ledger。
 - **本轮再校正**：`Session DAG` 是 VISION 方向锚（不是现成 API）；WAL=Mind 记忆事实、

@@ -1,7 +1,7 @@
 # P2 独立轻复核 · 回应与修复（2026-12-29）
 
 - **复核输入**：[独立轻复核报告](rightbrain-task-p2-independent-light-review-2026-12-29.md)，结论 `REQUEST_CHANGES`（锁定 HEAD `2ddf471`，代码 = `b4bd270`）。
-- **处置**：**全部接受，零辩解**；只修 P2 原型代码/测试/合同表述/本轮文档。**没有**改独立复核报告、Anaphase、生产层、O3-B；**Gate 2 仍未签**，P3 未开始。
+- **处置**：**全部接受，零辩解**；只修 P2 原型代码/测试/合同表述/本轮文档。**没有**改独立复核报告、Anaphase、生产层、O3-B；**Gate 2 仍未签（至复审时）**，P3 未开始。
 - **范围**：`prototypes/rightbrain_gate/{runtime.py,cases.py}` + `docs/spec/rightbrain-task-contract-v0.md` + `docs/PLAN-operating-substrate-2026-12-27.md` + P2/README 当前读数。
 
 ## 逐项修复
@@ -38,15 +38,16 @@ mutants 21, killed 21
 - evidence `has_ref` 仍只检“引用存在”，不验证 payload 客观性（原型限制）。
 - `actor_id` 缺省由事件内 `principal/decided_by` 或 `control-plane` 提供；不是真实主体认证。
 - all-off `after` 文件未在 case 里参与比对（case 只读 before 并重算 live）；独立复核已手动验证当前三者相等。保留为测试卫生注记。
-- 真实 timer、持久化、真实 auth、并发、O3-B、Anaphase 改动均未做；Gate 2 仍待复核。
+- 真实 timer、持久化、真实 auth、并发、O3-B、Anaphase 改动均未做；修复时 Gate 2 仍待复核（随后已复审并窄签，见下）。
 - 复核报告未改；它仍记录修复前的 `REQUEST_CHANGES`，作为反证/历史。
 
-**下一步**：请原独立复核者（`p2-light-reviewer`）对修复后的 HEAD 重看 R1–R6 + 新 mutant/新 sha；通过后才由 Accountable 签**窄范围 Gate 2**。不进入 P3。
+**当时的下一步**：请原独立复核者（`p2-light-reviewer`）对修复后的 HEAD 重看 R1–R6 + 新 mutant/新 sha；
+随后复审 `PASS_WITH_NOTES`，Accountable 已窄签 Gate 2（见下）。不进入 P3。
 
 ---
 
 **复审结果（2026-12-29）**：`PASS_WITH_NOTES`，R1–R6 全部闭合、无 Gate 2 阻断项；
 见 [独立复审报告](rightbrain-task-p2-independent-light-review-recheck-2026-12-29.md)。
-**Gate 2 仍未签，待 Accountable 按窄范围声明签；不进入 P3。**
+**Accountable 2026-12-29「窄签确认!」→ Gate 2 已窄签（仅 P2 内存语义证据）；不进入 P3。**
 
-**当前状态：修复已复审 PASS_WITH_NOTES；Gate 2 未签。**
+**当前状态：修复已复审 PASS_WITH_NOTES；Gate 2 已窄签（仅 P2）；P3 不授权。**

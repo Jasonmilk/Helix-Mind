@@ -28,14 +28,14 @@ Python 3.9+ standard library only. Exit 0 means every selected case passed;
 any failed or unknown case makes the command exit 1. A failure prints the
 assertion and traceback; there is no skip-green path.
 
-**Current reading (2026-12-29, P2 after independent review fixes; Gate 1 signed, Gate 2 unsigned)**: `--all` → `SUMMARY passed=30 failed=0 total=30`;
+**Current reading (2026-12-29, P2 after independent review fixes; Gate 1 signed, Gate 2 narrow-signed)**: `--all` → `SUMMARY passed=30 failed=0 total=30`;
 the JSON output is byte-identical across two runs. This is a P2 twin reading,
-not production acceptance and not Gate 2 approval. See
+not production acceptance; Gate 2 approval is narrow to the P2 in-memory twin only. See
 `docs/reviews/rightbrain-task-p2-2026-12-27.md` and
 `docs/reviews/assets/rightbrain-task-p2-2026-12-27/result.json` (sha256 begins `c1457f2cfa7ddc19`).
 The independent light review first returned `REQUEST_CHANGES`; see
 `docs/reviews/rightbrain-task-p2-review-response-2026-12-29.md`.
-The recheck returned `PASS_WITH_NOTES` (R1–R6 closed; Gate 2 still unsigned).
+The recheck returned `PASS_WITH_NOTES` (R1–R6 closed; Accountable gave narrow Gate 2 sign-off on 2026-12-29; P3 not authorized).
 The earlier 25/25 O3-A evidence remains at `docs/reviews/rightbrain-gate-probe-2026-12-26.md`.
 
 `--case mutants` is now a **real source mutation** check: it copies the three

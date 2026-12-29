@@ -1,10 +1,9 @@
 # 铺路计划 · 最小 Task / Job / 事件时间线基座（2026-12-27）
 
 - **状态**：`IN_PROGRESS`。Gate 0 清点完成；**Gate 1 已签（Accountable 2026-12-27「同意! 并继续!」）**；
-  P2 独立轻复核首轮 `REQUEST_CHANGES` → 修复后 30/30、21/21 → **复审 `PASS_WITH_NOTES`（R1–R6 闭合）；
-  Gate 2 待 Accountable 签**；
-  不是生产验收，也未进入 Gate 3/P3。
-- **Gate 2 范围约定（Accountable 2026-12-29 同意）**：**独立轻复核已过（复审 PASS_WITH_NOTES）**，待 Accountable 签带范围声明的 Gate 2；
+  P2 独立轻复核首轮 `REQUEST_CHANGES` → 修复后 30/30、21/21 → **复审 `PASS_WITH_NOTES`（R1–R6 闭合）→
+  Accountable 2026-12-29「窄签确认!」→ Gate 2 已窄签**；不是生产验收，也未进入 Gate 3/P3。
+- **Gate 2 签署记录（Accountable 2026-12-29「窄签确认!」）**：独立轻复核已过（复审 PASS_WITH_NOTES），Gate 2 已窄签；
   Gate 2 **仅确认 P2 内存语义证据**（`helix-mind/prototypes/rightbrain_gate`），**不授权 P3、不授权修改
   Anaphase、不授权新 crate、不授权 O3-B**。P3 另走架构审查（JW-Zen v4）后单独签，当前不启动。
 - **返修**：吸收审查的 3 个硬问题 + 2 处隐患：P3 与 O3-B 边界改为路径 A（pilot_only 隔离）、
@@ -164,7 +163,7 @@ task_id? job_id?, rev_scope{task_revision?, job_revision?}, policy_rev, refs{...
   无 O3-B、无生产写入。
 - **P2 证据（2026-12-27）**：`docs/reviews/rightbrain-task-p2-2026-12-27.md`；
   `--all` 30/30；mutants 21/21；result sha `c1457f2cfa7ddc198bb290f87dd0a2a50cc28835752ae28244291ec50b080120`；
-  all-off before/after sha `8b98200b…` 相同。Gate 2 仍待 Accountable/复核签。
+  all-off before/after sha `8b98200b…` 相同。**Gate 2 已窄签（Accountable 2026-12-29）；P3 仍不授权。**
 
 ### P3 · 真实机体接一层（仍无自动决策）
 

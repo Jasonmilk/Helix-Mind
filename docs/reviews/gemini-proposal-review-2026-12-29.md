@@ -7,7 +7,7 @@
 ## 1. 总判
 
 `CONDITIONAL REVIEW`：1/2 可作候选哲学/边界稿；3 不另起来源（与已签 rollout 重复且状态过时）；4 独立挂起、术语与边界先修。
-GM 已接受硬错与修改方向。**无实施授权；当前 P2 仍停 Gate 2、未进 P3。**
+GM 已接受硬错与修改方向。**无实施授权；P2 Gate 2 已窄签（Accountable 2026-12-29），P3 仍未进。**
 
 ## 2. 硬冲突与已收口修法
 
@@ -28,7 +28,7 @@ GM 已接受硬错与修改方向。**无实施授权；当前 P2 仍停 Gate 2�
 - **提案 4** 移出原 AITL 名称、独立挂起。**`CallerVerify` 在 helix-mind/anaphase 全仓搜无撞名（2026-12-29）**，仍是临时占位；正式定名要查重 + 新 ADR。
 - **当前状态**：P2 独立轻复核首轮 `REQUEST_CHANGES` → 5 个阻断 + 1 个计划旧排序已修复 → **复审 `PASS_WITH_NOTES`**；
   当前 30/30、mutants 21/21；result sha `c1457f2cfa7ddc198bb290f87dd0a2a50cc28835752ae28244291ec50b080120`；
-  **Gate 2 未签（待 Accountable 按窄范围声明签）；未进 P3**（详见 [P2 修复回应](rightbrain-task-p2-review-response-2026-12-29.md)、[复审](rightbrain-task-p2-independent-light-review-recheck-2026-12-29.md)）。
+  **Accountable 2026-12-29「窄签确认!」→ Gate 2 已窄签（仅 P2 内存语义证据）；未进 P3**（详见 [P2 修复回应](rightbrain-task-p2-review-response-2026-12-29.md)、[复审](rightbrain-task-p2-independent-light-review-recheck-2026-12-29.md)）。
 
 ## 4. 外部研究数字：本轮核到什么程度
 
