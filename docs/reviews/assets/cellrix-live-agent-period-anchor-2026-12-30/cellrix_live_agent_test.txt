@@ -1,0 +1,98 @@
+   Compiling live-agent v0.1.0 (/Users/jason/Developer/Jasonmilk/.cellrix-live-agent-period-anchor/live-agent)
+warning: unused import: `std::sync::Arc`
+  --> live-agent/tests/cold_start_says_which_chain.rs:14:5
+   |
+14 | use std::sync::Arc;
+   |     ^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `live-agent` (test "cold_start_says_which_chain") generated 1 warning (run `cargo fix --test "cold_start_says_which_chain" -p live-agent` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.50s
+     Running unittests src/main.rs (target/debug/deps/live_agent-ae59a209d8df5d70)
+
+running 7 tests
+test tests::a_blank_first_chunk_does_not_decide_the_kind ... ok
+test tests::a_plan_stream_is_never_forwarded_as_body_text ... ok
+test tests::the_decision_cannot_flip_mid_stream ... ok
+test tests::period_anchor_is_period_id_only ... ok
+test tests::the_unreachable_notice_escalates_on_the_third_round ... ok
+test tests::the_tool_line_shows_outcome_and_duration ... ok
+test tests::the_streak_is_not_a_per_turn_local_again ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bridge_roundtrip.rs (target/debug/deps/bridge_roundtrip-6c5ba2475b234e2d)
+
+running 1 test
+test a_message_round_trips_through_the_real_transport ... ignored, live chain: anaphase + model (run with --ignored)
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cold_start_says_which_chain.rs (target/debug/deps/cold_start_says_which_chain-73d4a408509349e2)
+
+running 2 tests
+test a_cold_start_without_upstream_declares_the_fixture_and_stays_quiet ... ok
+test a_reachable_upstream_does_not_claim_the_fixture ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.37s
+
+     Running tests/degraded_upstream_escalates.rs (target/debug/deps/degraded_upstream_escalates-b97ba35422cbfc90)
+
+running 2 tests
+test a_plan_stream_never_reaches_the_body_end_to_end ... ok
+test the_streak_accumulates_across_turns_and_resets_after_recovery ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.19s
+
+     Running tests/fixture_has_no_duplicate_process_panels.rs (target/debug/deps/fixture_has_no_duplicate_process_panels-160006bf5dbe468e)
+
+running 1 test
+test the_fixture_has_no_separate_process_panels ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/period_anchor_recovery.rs (target/debug/deps/period_anchor_recovery-005ba563121383d6)
+
+running 4 tests
+test direct_chat_without_period_id_is_named_failure_and_never_uses_digest_anchor ... ok
+test resume_without_period_id_is_named_failure_not_digest_fallback ... ok
+test resume_uses_selected_period_id_when_two_periods_share_a_job_digest ... ok
+test direct_chat_anchors_next_turn_on_period_id_for_both_runtimes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/real_chain_never_publishes_the_fixture.rs (target/debug/deps/real_chain_never_publishes_the_fixture-c7c425afd68626fc)
+
+running 1 test
+test the_real_chain_branch_has_no_fixture_snapshot ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sessions_panel_says_why_it_is_empty.rs (target/debug/deps/sessions_panel_says_why_it_is_empty-8f720aef4184da2f)
+
+running 5 tests
+test a_non_empty_sessions_list_shows_them ... ok
+test an_unreachable_sessions_endpoint_says_so_instead_of_claiming_zero ... ok
+test an_empty_sessions_list_says_zero ... ok
+test resuming_when_the_list_is_unreachable_says_unreachable_not_missing ... ok
+test resuming_a_missing_index_names_the_index_and_the_count ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/tools_payload_failures_are_named.rs (target/debug/deps/tools_payload_failures_are_named-741acbfea9205bfb)
+
+running 2 tests
+test a_tools_payload_that_is_not_an_array_is_named ... ok
+test a_healthy_tools_array_produces_tool_events_without_noise ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.57s
+
+     Running tests/upstream_shape_is_not_unreachability.rs (target/debug/deps/upstream_shape_is_not_unreachability-8707a7163fba6102)
+
+running 3 tests
+test a_projection_without_a_tree_is_named_as_malformed ... ok
+test a_500_is_not_reported_as_a_malformed_shape ... ok
+test a_projection_without_metrics_is_named_as_malformed ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.23s

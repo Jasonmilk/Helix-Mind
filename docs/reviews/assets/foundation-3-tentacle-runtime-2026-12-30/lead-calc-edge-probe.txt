@@ -1,0 +1,23 @@
+# Lead probe: calc edge semantics after Foundation 3 migration (new sandbox JS vs old Python behavior)
+# new binary: target/debug/tentacle (main rs@1546828)
+-7%3 -> {"ok":true,"data":{"ok":true,"result":"-1"},"error":null,"stop_reason":null,"duration_ms":null}
+7%-3 -> {"ok":true,"data":{"ok":true,"result":"1"},"error":null,"stop_reason":null,"duration_ms":null}
+-7.5%2 -> {"ok":true,"data":{"ok":true,"result":"-1.5"},"error":null,"stop_reason":null,"duration_ms":null}
+7.5%-2 -> {"ok":true,"data":{"ok":true,"result":"1.5"},"error":null,"stop_reason":null,"duration_ms":null}
+(-2)^0.5 -> {"ok":true,"data":{"error":"non-finite result","ok":false},"error":null,"stop_reason":null,"duration_ms":null}
+(-8)^(1/3) -> {"ok":true,"data":{"error":"non-finite result","ok":false},"error":null,"stop_reason":null,"duration_ms":null}
+2^3^2 -> {"ok":true,"data":{"ok":true,"result":"512"},"error":null,"stop_reason":null,"duration_ms":null}
+-2^2 -> {"ok":true,"data":{"ok":true,"result":"-4"},"error":null,"stop_reason":null,"duration_ms":null}
+7/2 -> {"ok":true,"data":{"ok":true,"result":"3.5"},"error":null,"stop_reason":null,"duration_ms":null}
+10/2 -> {"ok":true,"data":{"ok":true,"result":"5.0"},"error":null,"stop_reason":null,"duration_ms":null}
+# old behavior was Python eval (whitelist: digits + - * / ( ) . % ^ whitespace; ^ rewritten to **):
+-7%3 -> 2
+7%-3 -> -2
+-7.5%2 -> 0.5
+7.5%-2 -> -0.5
+(-2)**0.5 -> (8.659560562354934e-17+1.4142135623730951j)
+(-8)**(1/3) -> (1.0000000000000002+1.7320508075688772j)
+2**3**2 -> 512
+-2**2 -> -4
+7/2 -> 3.5
+10/2 -> 5.0

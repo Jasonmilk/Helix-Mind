@@ -1,0 +1,85 @@
+tentacle v0.1.0 (/Users/jason/Developer/Jasonmilk/.tentacle-unified-runtime/crates/tentacle)
+├── axum v0.7.9
+├── clap v4.6.7
+├── serde_json v1.0.151
+├── tentacle-core v0.1.0 (/Users/jason/Developer/Jasonmilk/.tentacle-unified-runtime/crates/tentacle-core)
+├── tentacle-js v0.1.0 (/Users/jason/Developer/Jasonmilk/.tentacle-unified-runtime/crates/tentacle-js)
+├── tentacle-tools v0.1.0 (/Users/jason/Developer/Jasonmilk/.tentacle-unified-runtime/crates/tentacle-tools)
+├── tentacle-transport-grpc v0.1.0 (/Users/jason/Developer/Jasonmilk/.tentacle-unified-runtime/crates/tentacle-transport-grpc)
+│   [build-dependencies]
+├── tentacle-transport-http v0.1.0 (/Users/jason/Developer/Jasonmilk/.tentacle-unified-runtime/crates/tentacle-transport-http)
+├── tentacle-wasm v0.1.0 (/Users/jason/Developer/Jasonmilk/.tentacle-unified-runtime/crates/tentacle-wasm)
+├── tokio v1.53.1
+├── tonic v0.12.3
+├── tower-http v0.5.2
+├── tracing v0.1.44
+└── tracing-subscriber v0.3.23
+--- tree depth 1 ---
+--- reverse deps ---
+tentacle-tools v0.1.0 (/Users/jason/Developer/Jasonmilk/.tentacle-unified-runtime/crates/tentacle-tools)
+└── tentacle v0.1.0 (/Users/jason/Developer/Jasonmilk/.tentacle-unified-runtime/crates/tentacle)
+tentacle-js v0.1.0 (/Users/jason/Developer/Jasonmilk/.tentacle-unified-runtime/crates/tentacle-js)
+├── tentacle v0.1.0 (/Users/jason/Developer/Jasonmilk/.tentacle-unified-runtime/crates/tentacle)
+└── tentacle-tools v0.1.0 (/Users/jason/Developer/Jasonmilk/.tentacle-unified-runtime/crates/tentacle-tools)
+    └── tentacle v0.1.0 (/Users/jason/Developer/Jasonmilk/.tentacle-unified-runtime/crates/tentacle)
+tentacle-wasm v0.1.0 (/Users/jason/Developer/Jasonmilk/.tentacle-unified-runtime/crates/tentacle-wasm)
+├── tentacle v0.1.0 (/Users/jason/Developer/Jasonmilk/.tentacle-unified-runtime/crates/tentacle)
+└── tentacle-tools v0.1.0 (/Users/jason/Developer/Jasonmilk/.tentacle-unified-runtime/crates/tentacle-tools)
+    └── tentacle v0.1.0 (/Users/jason/Developer/Jasonmilk/.tentacle-unified-runtime/crates/tentacle)
+--- status ---
+ M README.md
+ M README.zh-CN.md
+ M crates/tentacle-js/Cargo.toml
+ M crates/tentacle-js/src/lib.rs
+ M crates/tentacle-tools/src/lib.rs
+ M crates/tentacle-tools/src/wasm_tool.rs
+ M crates/tentacle/Cargo.toml
+ M crates/tentacle/src/main.rs
+ M docs/spec/architecture.md
+ M docs/spec/safety.md
+ M fixtures/calc.js
+ M fixtures/calc.manifest.json
+ M fixtures/numbers.js
+ M fixtures/numbers.manifest.json
+ M fixtures/rate.js
+ M fixtures/rate.manifest.json
+?? crates/tentacle-tools/src/runtime_loader.rs
+?? crates/tentacle/tests/
+?? docs/decisions/ADR-0002-unified-plugin-runtime-and-trust-layer.md
+--- diff stat ---
+ README.md                              |  39 ++++---
+ README.zh-CN.md                        |  32 +++++-
+ crates/tentacle-js/Cargo.toml          |   1 +
+ crates/tentacle-js/src/lib.rs          |  60 ++++++++++-
+ crates/tentacle-tools/src/lib.rs       |   7 ++
+ crates/tentacle-tools/src/wasm_tool.rs |   4 +
+ crates/tentacle/Cargo.toml             |   3 +
+ crates/tentacle/src/main.rs            | 189 +++++++++++++--------------------
+ docs/spec/architecture.md              |  13 ++-
+ docs/spec/safety.md                    |  12 ++-
+ fixtures/calc.js                       | 167 +++++++++++++++++++++++++----
+ fixtures/calc.manifest.json            |   6 +-
+ fixtures/numbers.js                    |  36 ++-----
+ fixtures/numbers.manifest.json         |   6 +-
+ fixtures/rate.js                       |  34 ++----
+ fixtures/rate.manifest.json            |   6 +-
+ 16 files changed, 387 insertions(+), 228 deletions(-)
+--- HEAD ---
+afc3ebdcc9f8807f91478bed2c4b95f604175d15
+db-agent/tentacle-unified-runtime
+--- other repos ---
+/Users/jason/Developer/Jasonmilk/anaphase-helix 41a9877
+       0
+/Users/jason/Developer/Jasonmilk/Tuck b2389ce
+       0
+/Users/jason/Developer/Jasonmilk/Cellrix 3148752
+       0
+/Users/jason/Developer/Jasonmilk/helix-mind 421c5ae
+       0
+/Users/jason/Developer/Jasonmilk/helix-tentacle afc3ebd
+       0
+
+--- final post-commit ---
+a19a6755078318d2a1aa423ad64e8ee330a0b5f9
+db-agent/tentacle-unified-runtime
+a19a675 feat(runtime): unify tentacle plugin runtime loader and explicit trust layer (ADR-0002 §1-§7) [large] 新增统一 RuntimeLoader/显式信任层、主二进制接线、fixtures 迁移、docs/ADR 与真实二进制 e2e，改动必然跨越加载/执行/文档多文件
