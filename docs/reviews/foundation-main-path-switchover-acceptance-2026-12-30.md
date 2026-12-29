@@ -49,7 +49,7 @@ Foundation 模式真实 `POST /v1/chat` 的**直接 chat 路径**现已支持 ke
 
 ## 已知限制（切换默认/归档前须处理或明确接受）
 
-1. **`/v1/sessions` 恢复路径缺口**：`GET /v1/sessions` 的 `job_id` 仍是派生摘要，`period_id` 是身份；`Cellrix/live-agent` 的 `fetch_session_jobs`/`resume_session` 仍取摘要。同一输入重复执行时，该路径回传摘要会让 Foundation `/v1/chat` 返回 `parent_ambiguous`。直接 chat 路径（响应 `job_id` = 唯一 period id）已验证；恢复路径未做进程级联调，未在本仓修复。消费者应改用 `period_id`（或另开跨仓变更授权）。已写入 ADR-0057 §2.3、设计说明与报告。
+1. **`/v1/sessions` 恢复路径缺口**：`GET /v1/sessions` 的 `job_id` 仍是派生摘要，`period_id` 是身份；`Cellrix/live-agent` 的 `fetch_session_jobs`/`resume_session` 仍取摘要。同一输入重复执行时，该路径回传摘要会让 Foundation `/v1/chat` 返回 `parent_ambiguous`。直接 chat 路径（响应 `job_id` = 唯一 period id）已验证；恢复路径未做进程级联调，未在本仓修复。**2026-12-30 GM 复核后 lead 决定：不再只登记为“可接受限制”；默认切换前必须修复，见文末“GM 复核后的 lead 决定”。**
 2. **ADR-0057 仍为 Proposed**：需 Accountable 确认后转 Active；在此之前不得把它当作已冻结契约宣称。
 3. **未做真实 E2E / live-agent 进程级联调**：未连接 live FlowModus/Tuck/Mind/Tentacle/真实 LLM；`Cellrix/live-agent` 仅按源码解析器语义对照，未启动进程；未验证真实模型在 identity/工具/多轮历史下的行为质量。
 4. **不实现跨进程/崩溃续聊或并发抢占**；续聊按新 period + lineage 实现；历史只注入最近 8 轮 user/assistant 文本（每字段 800 字符），不含前序工具原始证据；需要更多历史时另行设计。
@@ -70,6 +70,17 @@ Accountable 已授权“新内核测试通过后旧内核可归档/删除，并�
 ## 下一步
 
 按已确认路线继续 **Foundation 3（Tentacle runtime 统一）→ 真实 E2E → 安全加固**。在进入真实 E2E 或默认切换前，lead 需明确处理/接受 ADR-0057 的 Active 状态与 `/v1/sessions` 恢复路径的消费端缺口；二者不阻塞当前 opt-in 切片，但属于“旧内核退役”的前置条件。SD-03 / SD-05 仍 OPEN，不在本单实现。
+
+## GM 复核后的 lead 决定（2026-12-30 追加）
+
+GM 的复核意见已由 lead 对照本地代码吸收/校正如下；本节覆盖前文与 `/v1/sessions` 缺口相关的“可接受限制”表述（opt-in 合入 `41a9877` 不变）：
+
+1. **`/v1/sessions` / live-agent `resume_session` 缺口：不再作为可接受限制。** 默认切换前必须另开跨仓小单，让 `Cellrix/live-agent` 的会话恢复与直接 chat 续聊都使用唯一 `period_id` 作为锚点（`/v1/chat` 入参字段名仍是 `job_id`，值传 `period_id`）；不得再从 `/v1/sessions.job_id` 的摘要取恢复锚点。已另发：[Cellrix/live-agent 以 period_id 统一锚点交接单](/Users/jason/Developer/Jasonmilk/临时资料存放/db-agent-handoff-cellrix-live-agent-period-anchor-2026-12-30.md)。
+2. **`ADR-0057` 继续 `Proposed`。** 在转 `Active` 前，先补跨仓消费面核对：lead 已核对 Anaphase CI-144 stdio 的 `resume_session` 使用 `conversation_id` + `period_id`（`src/main.rs:1350`），不读取 `/v1/chat` 响应 `job_id`；`helix-window` 使用响应 `period_id`。**当前确认受影响的恢复路径是 `Cellrix/live-agent` 的 `/v1/sessions.job_id`，CI-144 本身不直接受 `/v1/chat` 字段反转影响。** 这一点与“统一以 `period_id` 为唯一恢复/身份句柄、`job_id` 只是直接 chat 兼容别名”的结论，应补入 ADR-0057 后再由 Accountable 决定 `Active`。
+3. **Foundation 3 已放行准备交接单。** lead 已按路线写出：[Foundation 3 · Tentacle 统一执行 runtime/loader 交接单](/Users/jason/Developer/Jasonmilk/临时资料存放/db-agent-handoff-foundation-3-tentacle-runtime-2026-12-30.md)。其硬约束包含：至少一个真实常用工具（如 `calc`）走统一受支持路径；**禁止不支持/加载失败时静默回落绕过 loader 的 `ProcessTool` 旁路**（必须具名拒绝或显式列名的受控信任层）；仍不实现 SD-03/SD-05 策略本体、不碰 live/真实凭据、不混入 Anaphase 默认切换。
+4. **节奏**：Foundation 3 与上述跨仓消费端小单不互相阻塞；后者是默认切换的前置条件，不阻塞 Foundation 3 开工。旧内核归档条件不变，仍待真实 E2E、默认切换与上述缺口闭合。
+
+- **GM 复核追加记录提交**：`helix-mind rs@<to-backfill-gm>`（本节 + 两份交接单的路径记录）。
 
 ## 证据索引
 
