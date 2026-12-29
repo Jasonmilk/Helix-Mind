@@ -1,0 +1,223 @@
+# Execution-surface grep evidence (read-only, helix-tentacle rs@afc3ebd)
+date_utc: 2026-12-29T19:19:36Z
+
+$ grep -rn "Command::new\|std::process::Command\|execFileSync\|spawn(" crates --include="*.rs"
+crates/tentacle-js/src/lib.rs:134:                let thread_handle = thread::spawn(move || {
+crates/tentacle-js/src/lib.rs:166:                        let timeout_handle = thread::spawn(move || {
+crates/tentacle-js/src/lib.rs:535:            handles.push(thread::spawn(move || {
+crates/tentacle-wasm/src/lib.rs:156:            let epoch_handle = thread::spawn(move || {
+crates/tentacle-integration-tests/tests/transport_integration.rs:77:    tokio::spawn(async move {
+crates/tentacle-integration-tests/tests/transport_integration.rs:103:    tokio::spawn(async move {
+crates/tentacle-integration-tests/tests/transport_integration.rs:133:    tokio::spawn(async move {
+crates/tentacle-integration-tests/tests/transport_integration.rs:160:    tokio::spawn(async move {
+crates/tentacle-integration-tests/tests/transport_integration.rs:194:    tokio::spawn(async move {
+crates/tentacle-integration-tests/tests/transport_integration.rs:236:    tokio::spawn(async move {
+crates/tentacle-integration-tests/tests/transport_integration.rs:345:    tokio::spawn(async move {
+crates/tentacle-integration-tests/tests/transport_integration.rs:354:    tokio::spawn(async move {
+crates/tentacle-integration-tests/tests/transport_integration.rs:423:    tokio::spawn(async move {
+crates/tentacle-integration-tests/tests/transport_integration.rs:431:    tokio::spawn(async move {
+crates/tentacle-benchmarks/benches/transport_benchmarks.rs:88:    rt.spawn(async move {
+crates/tentacle-benchmarks/benches/transport_benchmarks.rs:133:    rt.spawn(async move {
+crates/tentacle-benchmarks/benches/transport_benchmarks.rs:154:                    handles.push(tokio::spawn(async move {
+crates/tentacle-benchmarks/benches/transport_benchmarks.rs:198:    rt.spawn(async move {
+crates/tentacle/src/main.rs:288:/// 这个实现直接通过 std::process::Command 执行 executable 脚本。
+crates/tentacle/src/main.rs:312:        use std::process::Command;
+crates/tentacle/src/main.rs:320:            Command::new("node")
+crates/tentacle/src/main.rs:328:            Command::new(&self.executable_path)
+
+$ grep -rn "reqwest\|IdentityHttpClient\|\.send()" crates --include="*.rs"
+crates/tentacle-tools/src/targeted_scraper.rs:6://! - HTTP 请求（IdentityHttpClient，凭证标签流转，四修正1）
+crates/tentacle-tools/src/targeted_scraper.rs:20:use tentacle_http::IdentityHttpClient;
+crates/tentacle-tools/src/targeted_scraper.rs:27:    http_client: IdentityHttpClient,
+crates/tentacle-tools/src/targeted_scraper.rs:35:            http_client: IdentityHttpClient::new(),
+crates/tentacle-tools/src/targeted_scraper.rs:46:            http_client: IdentityHttpClient::with_identity_labels(labels),
+crates/tentacle-tools/src/targeted_scraper.rs:110:                    .send()
+crates/tentacle-integration-tests/tests/transport_integration.rs:81:    let client = reqwest::Client::new();
+crates/tentacle-integration-tests/tests/transport_integration.rs:84:        .send()
+crates/tentacle-integration-tests/tests/transport_integration.rs:107:    let client = reqwest::Client::new();
+crates/tentacle-integration-tests/tests/transport_integration.rs:114:        .send()
+crates/tentacle-integration-tests/tests/transport_integration.rs:137:    let client = reqwest::Client::new();
+crates/tentacle-integration-tests/tests/transport_integration.rs:141:        .send()
+crates/tentacle-integration-tests/tests/transport_integration.rs:366:    let client = reqwest::Client::new();
+crates/tentacle-integration-tests/tests/transport_integration.rs:370:        .send()
+crates/tentacle-integration-tests/tests/transport_integration.rs:442:    let client = reqwest::Client::new();
+crates/tentacle-integration-tests/tests/transport_integration.rs:445:        .send()
+crates/tentacle-benchmarks/benches/transport_benchmarks.rs:95:    let client = reqwest::Client::new();
+crates/tentacle-benchmarks/benches/transport_benchmarks.rs:110:                .send()
+crates/tentacle-benchmarks/benches/transport_benchmarks.rs:139:    let client = Arc::new(reqwest::Client::new());
+crates/tentacle-benchmarks/benches/transport_benchmarks.rs:161:                            .send()
+crates/tentacle-http/src/lib.rs:6:use reqwest::{Client, RequestBuilder};
+crates/tentacle-http/src/lib.rs:14:pub struct IdentityHttpClient {
+crates/tentacle-http/src/lib.rs:19:impl IdentityHttpClient {
+crates/tentacle-http/src/lib.rs:68:impl Default for IdentityHttpClient {
+crates/tentacle-http/src/lib.rs:78:        let client = IdentityHttpClient::new();
+crates/tentacle-http/src/lib.rs:86:        let client = IdentityHttpClient::with_identity_labels(labels);
+crates/tentacle-http/src/lib.rs:92:        let client = IdentityHttpClient::new().add_label("weibo", "session_1");
+crates/tentacle-http/src/lib.rs:98:        let client = IdentityHttpClient::new().add_label("weibo", "session_1");
+crates/tentacle-http/src/lib.rs:106:        let client = IdentityHttpClient::new();
+crates/tentacle-http/src/lib.rs:113:        let client = IdentityHttpClient::new()
+
+$ grep -rn "std::fs::\|fs::read\|fs::write\|File::open\|File::create" crates --include="*.rs" | grep -v "mod tests"
+crates/tentacle-core/src/registry.rs:243:            let content = match std::fs::read_to_string(path) {
+crates/tentacle-core/src/registry.rs:375:        std::fs::write(dir.path().join("scraper.wasm"), exe_content).unwrap();
+crates/tentacle-core/src/registry.rs:386:        std::fs::write(
+crates/tentacle-core/src/registry.rs:405:        std::fs::write(dir.path().join("bad.wasm"), b"real-content").unwrap();
+crates/tentacle-core/src/registry.rs:415:        std::fs::write(
+crates/tentacle-core/src/registry.rs:431:        std::fs::write(dir.path().join("readme.txt"), b"hello").unwrap();
+crates/tentacle-core/src/registry.rs:432:        std::fs::write(dir.path().join("scraper.wasm"), b"data").unwrap();
+crates/tentacle-core/src/registry.rs:440:        std::fs::write(dir.path().join("scraper.manifest.json"),
+crates/tentacle-core/src/registry.rs:452:        std::fs::write(dir.path().join("t.wasm"), b"v1").unwrap();
+crates/tentacle-core/src/registry.rs:460:        std::fs::write(dir.path().join("t.manifest.json"),
+crates/tentacle-core/src/manifest.rs:238:    let data = std::fs::read(path)?;
+crates/tentacle-core/src/manifest.rs:328:        std::fs::write(&path, b"hello").unwrap();
+crates/tentacle-core/src/plugin_watcher.rs:138:    let content = std::fs::read_to_string(path)?;
+crates/tentacle-core/src/plugin_watcher.rs:201:        fs::write(&manifest_path, serde_json::to_string_pretty(&manifest).unwrap()).unwrap();
+crates/tentacle-core/src/plugin_watcher.rs:250:        fs::write(&manifest_path, serde_json::to_string_pretty(&manifest).unwrap()).unwrap();
+crates/tentacle-core/src/plugin_watcher.rs:264:        fs::write(&manifest_path, serde_json::to_string_pretty(&updated).unwrap()).unwrap();
+crates/tentacle-wasm/src/lib.rs:499:        fs::write(&test_file, "file content here").unwrap();
+crates/tentacle-wasm/src/lib.rs:528:        fs::write(&test_file, "secret content").unwrap();
+crates/tentacle-tools/src/loader.rs:146:        let wasm_bytes = std::fs::read(exe_path)
+crates/tentacle-tools/src/loader.rs:180:        let js_code = std::fs::read_to_string(exe_path)
+crates/tentacle-tools/src/loader.rs:233:        std::fs::write(dir.path().join("calc.js"), js_code).unwrap();
+crates/tentacle-tools/src/loader.rs:246:        std::fs::write(
+crates/tentacle/src/main.rs:319:            let server_config = sidecar.and_then(|p| std::fs::read_to_string(p).ok()).and_then(|s| serde_json::from_str::<serde_json::Value>(&s).ok()).and_then(|v| v.get("ci144").cloned()).unwrap_or_else(|| serde_json::json!({}));
+crates/tentacle-transport-http/tests/integration.rs:138:    std::fs::write(dir.path().join("greet.js"), js_code).unwrap();
+crates/tentacle-transport-http/tests/integration.rs:151:    std::fs::write(
+
+$ grep -rn "TcpStream\|UdpSocket\|TcpListener\|std::net::\|tokio::net::\|hyper::" crates scripts fixtures --include="*.rs" --include="*.js"
+crates/tentacle-integration-tests/tests/transport_integration.rs:75:    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+crates/tentacle-integration-tests/tests/transport_integration.rs:101:    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+crates/tentacle-integration-tests/tests/transport_integration.rs:131:    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+crates/tentacle-integration-tests/tests/transport_integration.rs:158:    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+crates/tentacle-integration-tests/tests/transport_integration.rs:163:            .serve_with_incoming(tokio_stream::wrappers::TcpListenerStream::new(listener))
+crates/tentacle-integration-tests/tests/transport_integration.rs:192:    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+crates/tentacle-integration-tests/tests/transport_integration.rs:197:            .serve_with_incoming(tokio_stream::wrappers::TcpListenerStream::new(listener))
+crates/tentacle-integration-tests/tests/transport_integration.rs:234:    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+crates/tentacle-integration-tests/tests/transport_integration.rs:239:            .serve_with_incoming(tokio_stream::wrappers::TcpListenerStream::new(listener))
+crates/tentacle-integration-tests/tests/transport_integration.rs:343:    let http_listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+crates/tentacle-integration-tests/tests/transport_integration.rs:352:    let grpc_listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+crates/tentacle-integration-tests/tests/transport_integration.rs:357:            .serve_with_incoming(tokio_stream::wrappers::TcpListenerStream::new(grpc_listener))
+crates/tentacle-integration-tests/tests/transport_integration.rs:421:    let http_listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+crates/tentacle-integration-tests/tests/transport_integration.rs:429:    let grpc_listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+crates/tentacle-integration-tests/tests/transport_integration.rs:434:            .serve_with_incoming(tokio_stream::wrappers::TcpListenerStream::new(grpc_listener))
+crates/tentacle-benchmarks/benches/transport_benchmarks.rs:84:        tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap()
+crates/tentacle-benchmarks/benches/transport_benchmarks.rs:129:        tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap()
+crates/tentacle-benchmarks/benches/transport_benchmarks.rs:194:        tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap()
+crates/tentacle-benchmarks/benches/transport_benchmarks.rs:201:            .serve_with_incoming(tokio_stream::wrappers::TcpListenerStream::new(listener))
+crates/tentacle/src/main.rs:131:    let addr: std::net::SocketAddr = match addr.parse() {
+crates/tentacle/src/main.rs:271:    let listener = match tokio::net::TcpListener::bind(&addr).await {
+
+$ grep -rn "require('\|require(\"\|import .*from\|child_process\|fetch(\|http\|https" scripts/mcp-sdk-bridge/mcp_sdk_proxy.js fixtures/*.js
+scripts/mcp-sdk-bridge/mcp_sdk_proxy.js:4:import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+scripts/mcp-sdk-bridge/mcp_sdk_proxy.js:5:import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+fixtures/calc.js:5:const fs = require('fs');
+fixtures/calc.js:6:const { execFileSync } = require('child_process');
+fixtures/weather.js:7:const { execFileSync } = require('child_process');
+fixtures/weather.js:28:    const g = JSON.parse(curl('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(name) + '&count=1&language=zh&format=json'));
+fixtures/weather.js:40:const url = 'https://wttr.in/' + String(geo.latitude) + ',' + String(geo.longitude) + '?format=j1';
+fixtures/web_search.js:6:const { execFileSync } = require('child_process');
+fixtures/web_search.js:17:const url = 'https://lite.duckduckgo.com/lite/?q=' + encodeURIComponent(q);
+fixtures/web_search.js:28:      const u = new URL(url.startsWith('//') ? 'https:' + url : url);
+
+$ grep -rn "PluginLoader\|load_all\|load_tool" crates --include="*.rs"
+crates/tentacle-core/src/registry.rs:295:    pub fn load_tool(&self, _name: &str) -> Option<Arc<dyn Tool>> {
+crates/tentacle-core/src/registry.rs:367:        assert!(reg.load_tool("nonexistent").is_none());
+crates/tentacle-tools/src/wasm_tool.rs:18:/// - 完整性校验：加载前校验 SHA-256（由 PluginLoader 负责）
+crates/tentacle-tools/src/lib.rs:22:pub use loader::PluginLoader;
+crates/tentacle-tools/src/js_tool.rs:18:/// - 完整性校验：加载前校验 SHA-256（由 PluginLoader 负责）
+crates/tentacle-tools/src/loader.rs:1://! PluginLoader — 插件加载器（扫描 → 校验 → 加载 → 注册）
+crates/tentacle-tools/src/loader.rs:35:pub struct PluginLoader {
+crates/tentacle-tools/src/loader.rs:43:impl PluginLoader {
+crates/tentacle-tools/src/loader.rs:78:    pub fn load_all(&self, registry: &mut ToolRegistry) -> Result<ScanReport, ToolError> {
+crates/tentacle-tools/src/loader.rs:89:                match self.load_tool(&manifest) {
+crates/tentacle-tools/src/loader.rs:98:                        eprintln!("[PluginLoader] 加载工具 {} 失败: {}", name, e);
+crates/tentacle-tools/src/loader.rs:108:    fn load_tool(&self, manifest: &Manifest) -> Result<Arc<dyn Tool>, ToolError> {
+crates/tentacle-tools/src/loader.rs:210:        let loader = PluginLoader::new("/tmp/plugins");
+crates/tentacle-tools/src/loader.rs:215:    fn test_load_all_empty_dir() {
+crates/tentacle-tools/src/loader.rs:217:        let loader = PluginLoader::new(dir.path());
+crates/tentacle-tools/src/loader.rs:220:        let report = loader.load_all(&mut registry).unwrap();
+crates/tentacle-tools/src/loader.rs:254:        let loader = PluginLoader::new(dir.path()).with_js_sandbox(sandbox);
+crates/tentacle-tools/src/loader.rs:257:        let report = loader.load_all(&mut registry).unwrap();
+crates/tentacle/src/main.rs:89:    // 这是懒加载的临时实现，生产环境应使用专门的 PluginLoader
+crates/tentacle/src/main.rs:287:/// 生产环境应使用专门的 PluginLoader（支持 WASM/JS 沙箱、资源限制等）。
+crates/tentacle-transport-http/tests/integration.rs:6://! - HTTP 传输层 + PluginLoader（插件加载 → 注册 → HTTP 执行，完整链路）
+crates/tentacle-transport-http/tests/integration.rs:22:use tentacle_tools::{JsTool, PluginLoader, WasmTool};
+crates/tentacle-transport-http/tests/integration.rs:129:// === 测试 3：HTTP 传输层 + PluginLoader（完整链路） ===
+crates/tentacle-transport-http/tests/integration.rs:156:    // 4. PluginLoader 加载插件
+crates/tentacle-transport-http/tests/integration.rs:158:    let loader = PluginLoader::new(dir.path()).with_js_sandbox(js_sandbox);
+crates/tentacle-transport-http/tests/integration.rs:160:    let report = loader.load_all(&mut registry).unwrap();
+
+$ grep -n "tentacle-transport-mcp\|tentacle-tools\|tentacle-wasm\|tentacle-js" crates/tentacle/Cargo.toml crates/tentacle-transport-http/Cargo.toml crates/tentacle-transport-grpc/Cargo.toml
+crates/tentacle-transport-http/Cargo.toml:20:tentacle-tools = { path = "../tentacle-tools", features = ["runtime"] }
+crates/tentacle-transport-http/Cargo.toml:21:tentacle-wasm = { path = "../tentacle-wasm", features = ["runtime"] }
+crates/tentacle-transport-http/Cargo.toml:22:tentacle-js = { path = "../tentacle-js", features = ["runtime"] }
+
+$ grep -rn "args.consensus\|consensus" crates/tentacle/src/main.rs
+crates/tentacle/src/main.rs:15:    consensus::{ConsensusHook, NoopConsensus},
+crates/tentacle/src/main.rs:46:    consensus: String,
+crates/tentacle/src/main.rs:169:    let consensus = Arc::new(NoopConsensus);
+crates/tentacle/src/main.rs:211:            match consensus.request_approval(&req.tool, &req.params) {
+
+$ grep -rn "impl ConsensusHook\|with_consensus\|NoopConsensus" crates --include="*.rs"
+crates/tentacle-core/src/consensus.rs:66:pub struct NoopConsensus;
+crates/tentacle-core/src/consensus.rs:67:impl ConsensusHook for NoopConsensus {
+crates/tentacle-core/src/consensus.rs:91:        let hook = NoopConsensus;
+crates/tentacle/src/main.rs:15:    consensus::{ConsensusHook, NoopConsensus},
+crates/tentacle/src/main.rs:169:    let consensus = Arc::new(NoopConsensus);
+crates/tentacle-transport-http/src/lib.rs:20:    consensus::{ConsensusHook, NoopConsensus},
+crates/tentacle-transport-http/src/lib.rs:45:            consensus: Arc::new(NoopConsensus),
+crates/tentacle-transport-http/src/lib.rs:50:    pub fn with_consensus(mut self, consensus: Arc<dyn ConsensusHook>) -> Self {
+
+$ grep -rn "PermissionDenied" crates --include="*.rs"
+crates/tentacle-core/src/error.rs:9:    PermissionDenied(String),
+crates/tentacle-core/src/error.rs:22:            ToolError::PermissionDenied(m) => write!(f, "permission denied: {}", m),
+
+$ grep -rn "no-native-commands\|default_policy\|allow_file_write\|allowed_network_domains\|require_consensus_for" Cargo.toml crates --include="*.toml" --include="*.rs"
+(no matches above means these documented keys/features have no Rust/TOML carrier)
+
+$ grep -rn "limiter\.\|check_all\|ResourceLimiter for\|Store::limiter\|limiter(" crates/tentacle-wasm/src/lib.rs crates/tentacle-js/src/lib.rs crates/tentacle-core/src/resource.rs
+crates/tentacle-wasm/src/lib.rs:229:            limiter.start();
+crates/tentacle-wasm/src/lib.rs:301:            limiter.record_output(stdout_len);
+crates/tentacle-wasm/src/lib.rs:302:            if let Err(e) = limiter.check_output(stdout_len) {
+crates/tentacle-wasm/src/lib.rs:309:            let _usage = limiter.stop();
+crates/tentacle-js/src/lib.rs:329:            limiter.start();
+crates/tentacle-js/src/lib.rs:366:                limiter.record_output(output_len);
+crates/tentacle-js/src/lib.rs:367:                if let Err(e) = limiter.check_output(output_len) {
+crates/tentacle-js/src/lib.rs:373:            let _usage = limiter.stop();
+crates/tentacle-core/src/resource.rs:225:    fn check_all(&self) -> Result<(), ResourceLimitError>;
+crates/tentacle-core/src/resource.rs:295:impl ResourceLimiter for AtomicResourceLimiter {
+crates/tentacle-core/src/resource.rs:317:    fn check_all(&self) -> Result<(), ResourceLimitError> {
+crates/tentacle-core/src/resource.rs:536:        limiter.start();
+crates/tentacle-core/src/resource.rs:537:        limiter.record_memory(512);
+crates/tentacle-core/src/resource.rs:538:        limiter.record_fd(5);
+crates/tentacle-core/src/resource.rs:539:        limiter.record_output(256);
+crates/tentacle-core/src/resource.rs:541:        let usage = limiter.usage();
+crates/tentacle-core/src/resource.rs:547:        assert!(limiter.check_all().is_ok());
+crates/tentacle-core/src/resource.rs:548:        let final_usage = limiter.stop();
+crates/tentacle-core/src/resource.rs:559:        limiter.start();
+crates/tentacle-core/src/resource.rs:560:        limiter.record_memory(200);
+crates/tentacle-core/src/resource.rs:562:        let result = limiter.check_all();
+crates/tentacle-core/src/resource.rs:580:        limiter.start();
+crates/tentacle-core/src/resource.rs:581:        limiter.record_fd(10);
+crates/tentacle-core/src/resource.rs:583:        let result = limiter.check_all();
+crates/tentacle-core/src/resource.rs:595:        limiter.record_memory(100);
+crates/tentacle-core/src/resource.rs:596:        limiter.record_memory(50);
+crates/tentacle-core/src/resource.rs:597:        limiter.record_memory(200);
+crates/tentacle-core/src/resource.rs:598:        limiter.record_memory(150);
+crates/tentacle-core/src/resource.rs:600:        let usage = limiter.usage();
+crates/tentacle-core/src/resource.rs:612:        assert!(limiter.check_memory(50).is_ok());
+crates/tentacle-core/src/resource.rs:613:        assert!(limiter.check_memory(150).is_err());
+crates/tentacle-core/src/resource.rs:623:        assert!(limiter.check_output(50).is_ok());
+crates/tentacle-core/src/resource.rs:624:        assert!(limiter.check_output(150).is_err());
+
+$ grep -n "std::fs\|Command\|reqwest\|TcpStream\|File::" crates/tentacle-tools/src/forager.rs
+(no matches above: forager.rs has no direct process/network/filesystem primitive)
+
+$ grep -rn "PluginWatcher" crates --include="*.rs"
+crates/tentacle-core/src/plugin_watcher.rs:1://! PluginWatcher——插件热插拔监听器（可选 feature: hot-reload）
+crates/tentacle-core/src/plugin_watcher.rs:23:pub struct PluginWatcher {
+crates/tentacle-core/src/plugin_watcher.rs:29:impl PluginWatcher {
+crates/tentacle-core/src/plugin_watcher.rs:51:                        eprintln!("[PluginWatcher] Error handling event: {}", e);
+crates/tentacle-core/src/plugin_watcher.rs:55:                    eprintln!("[PluginWatcher] Watch error: {}", e);
+crates/tentacle-core/src/plugin_watcher.rs:78:impl Drop for PluginWatcher {
+crates/tentacle-core/src/plugin_watcher.rs:242:        let mut watcher = PluginWatcher::new(registry.clone(), dir.path());

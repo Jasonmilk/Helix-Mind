@@ -1,0 +1,43 @@
+# SD-03 Step 0 baseline / git status (before evidence collection)
+date_utc: 2026-12-29T19:19:36Z
+
+$ git -C /Users/jason/Developer/Jasonmilk/helix-tentacle rev-parse --short HEAD
+afc3ebd
+$ git -C /Users/jason/Developer/Jasonmilk/helix-tentacle branch --show-current
+rs
+$ git -C /Users/jason/Developer/Jasonmilk/helix-tentacle status --short
+(empty above means clean)
+
+$ git -C /Users/jason/Developer/Jasonmilk/helix-mind rev-parse --short HEAD
+e8b46e0
+$ git -C /Users/jason/Developer/Jasonmilk/helix-mind branch --show-current
+rs
+$ git -C /Users/jason/Developer/Jasonmilk/helix-mind status --short
+(empty above means clean)
+
+$ git -C /Users/jason/Developer/Jasonmilk/Tuck rev-parse --short HEAD
+b2389ce
+$ git -C /Users/jason/Developer/Jasonmilk/Tuck branch --show-current
+rs
+$ git -C /Users/jason/Developer/Jasonmilk/Tuck status --short
+(empty above means clean)
+
+$ git -C /Users/jason/Developer/Jasonmilk/anaphase-helix rev-parse --short HEAD
+325246f
+$ git -C /Users/jason/Developer/Jasonmilk/anaphase-helix branch --show-current
+rs
+$ git -C /Users/jason/Developer/Jasonmilk/anaphase-helix status --short
+(empty above means clean)
+
+$ git -C /Users/jason/Developer/Jasonmilk/.sd03-step0 rev-parse --short HEAD
+e8b46e0
+$ git -C /Users/jason/Developer/Jasonmilk/.sd03-step0 branch --show-current
+db-agent/sd03-step0
+$ git -C /Users/jason/Developer/Jasonmilk/.sd03-step0 status --short
+?? docs/reviews/assets/sd03-tentacle-permissions-baseline-2026-12-30/
+
+$ git -C /Users/jason/Developer/Jasonmilk/helix-mind worktree list --porcelain | grep -A2 sd03-step0
+worktree /Users/jason/Developer/Jasonmilk/.sd03-step0
+HEAD e8b46e05ab14463c6fad3903076b054a1923ec00
+branch refs/heads/db-agent/sd03-step0
+

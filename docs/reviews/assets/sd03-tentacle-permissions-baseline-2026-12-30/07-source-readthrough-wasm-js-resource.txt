@@ -1,0 +1,427 @@
+# Source readthrough: WASM/JS sandboxes and resource limit wiring (helix-tentacle rs@afc3ebd)
+date_utc: 2026-12-29T19:19:48Z
+
+$ nl -ba crates/tentacle-wasm/src/lib.rs | sed -n "69,98p;181,315p"
+    69	/// 解析 Manifest filesystem 权限配置
+    70	///
+    71	/// 支持格式：
+    72	/// - "/tmp" → 只读（DirPerms::READ | FilePerms::READ）
+    73	/// - "read:/tmp" → 只读
+    74	/// - "write:/tmp" → 读写（DirPerms::READ|MUTATE | FilePerms::READ|WRITE）
+    75	/// - "rw:/tmp" → 读写
+    76	#[cfg(feature = "runtime")]
+    77	fn parse_filesystem_perm(entry: &str) -> (String, DirPerms, FilePerms) {
+    78	    let (path, dir_perms, file_perms) = if let Some(rest) = entry.strip_prefix("write:") {
+    79	        (
+    80	            rest.to_string(),
+    81	            DirPerms::READ | DirPerms::MUTATE,
+    82	            FilePerms::READ | FilePerms::WRITE,
+    83	        )
+    84	    } else if let Some(rest) = entry.strip_prefix("rw:") {
+    85	        (
+    86	            rest.to_string(),
+    87	            DirPerms::READ | DirPerms::MUTATE,
+    88	            FilePerms::READ | FilePerms::WRITE,
+    89	        )
+    90	    } else if let Some(rest) = entry.strip_prefix("read:") {
+    91	        (rest.to_string(), DirPerms::READ, FilePerms::READ)
+    92	    } else {
+    93	        // 默认只读
+    94	        (entry.to_string(), DirPerms::READ, FilePerms::READ)
+    95	    };
+    96	
+    97	    (path, dir_perms, file_perms)
+    98	}
+   181	    /// 执行 WASM 模块
+   182	    ///
+   183	    /// # 参数
+   184	    /// - `wasm_bytes`: WASM 二进制或 WAT 文本（wasmtime 自动检测）
+   185	    /// - `manifest`: 工具说明书（permissions.filesystem 控制文件系统访问）
+   186	    /// - `timeout_ms`: 超时时间（毫秒），epoch_deadline 强制终止
+   187	    ///
+   188	    /// # 流程
+   189	    /// 1. 编译 WASM 模块
+   190	    /// 2. 构建 WASI 上下文（stdout 捕获 + 文件系统权限）
+   191	    /// 3. 创建 Store（data = WasiP1Ctx，独立内存空间）
+   192	    /// 4. 设置 epoch_deadline（超时强制终止）
+   193	    /// 5. 实例化模块（链接 WASI 函数）
+   194	    /// 6. 获取 `call` 导出函数并执行
+   195	    /// 7. 提取 stdout 内容
+   196	    ///
+   197	    /// # 错误
+   198	    /// - `Timeout`: epoch_deadline 触发，执行被强制终止
+   199	    /// - `MissingEntry`: 模块缺少 `call` 导出函数
+   200	    /// - `PreopenDir`: 预打开目录失败（路径不存在或权限不足）
+   201	    /// - `Compile`/`Instantiate`/`Execute`: WASM 编译/实例化/执行失败
+   202	    pub fn execute(
+   203	        &self,
+   204	        wasm_bytes: &[u8],
+   205	        manifest: &Manifest,
+   206	        timeout_ms: u64,
+   207	    ) -> Result<WasmOutput, WasmError> {
+   208	        // 使用默认配额，超时时间由参数覆盖
+   209	        let mut quota = self.default_quota.clone();
+   210	        if timeout_ms > 0 {
+   211	            quota.timeout_ms = timeout_ms;
+   212	        }
+   213	        self.execute_with_quota(wasm_bytes, manifest, &quota)
+   214	    }
+   215	
+   216	    /// 执行 WASM 模块（带自定义资源配额，P5-T2）
+   217	    pub fn execute_with_quota(
+   218	        &self,
+   219	        wasm_bytes: &[u8],
+   220	        manifest: &Manifest,
+   221	        quota: &tentacle_core::ResourceQuota,
+   222	    ) -> Result<WasmOutput, WasmError> {
+   223	        #[cfg(feature = "runtime")]
+   224	        {
+   225	            use tentacle_core::{AtomicResourceLimiter, ResourceLimiter};
+   226	
+   227	            // 启动资源限制器
+   228	            let limiter = AtomicResourceLimiter::new(quota.clone());
+   229	            limiter.start();
+   230	
+   231	            // 1. 编译模块（支持 WAT 文本自动检测）
+   232	            let module = Module::new(&self.engine, wasm_bytes)
+   233	                .map_err(|e| WasmError::Compile(e.to_string()))?;
+   234	
+   235	            // 2. 构建 WASI 上下文
+   236	            // stdout：MemoryOutputPipe（可 clone，执行后通过 contents() 获取）
+   237	            let stdout_pipe = MemoryOutputPipe::new(4096);
+   238	            let stdout_handle = stdout_pipe.clone(); // 保存引用，执行后提取内容
+   239	            let mut wasi_builder = WasiCtxBuilder::new();
+   240	            wasi_builder.stdout(stdout_pipe);
+   241	            // stdin：空（WASM 工具不需要交互输入）
+   242	            wasi_builder.stdin(MemoryInputPipe::new(bytes::Bytes::new()));
+   243	            // stderr：也用 MemoryOutputPipe（暂不单独提取）
+   244	            wasi_builder.stderr(MemoryOutputPipe::new(4096));
+   245	
+   246	            // 3. 配置文件系统权限（按 manifest.permissions.filesystem）
+   247	            for entry in &manifest.permissions.filesystem {
+   248	                let (path, dir_perms, file_perms) = parse_filesystem_perm(entry);
+   249	                // guest_path：模块内看到的路径（使用 host_path 的 basename 或完整路径）
+   250	                let guest_path = path.clone();
+   251	                wasi_builder
+   252	                    .preopened_dir(&path, &guest_path, dir_perms, file_perms)
+   253	                    .map_err(|e| WasmError::PreopenDir(format!("{}: {}", path, e)))?;
+   254	            }
+   255	
+   256	            let wasi = wasi_builder.build_p1();
+   257	
+   258	            // 4. 创建 Store（data = WasiP1Ctx，独立内存空间）
+   259	            let mut store = Store::new(&self.engine, wasi);
+   260	
+   261	            // 5. 设置 epoch_deadline（每 10ms 一个 epoch）
+   262	            //    超时时间取 quota.timeout_ms 和原参数的较小值
+   263	            let effective_timeout = if quota.timeout_ms > 0 {
+   264	                quota.timeout_ms
+   265	            } else {
+   266	                u64::MAX
+   267	            };
+   268	            let epoch_ticks = (effective_timeout / EPOCH_INTERVAL_MS).max(1);
+   269	            store.set_epoch_deadline(epoch_ticks);
+   270	
+   271	            // 6. 创建 Linker，添加 WASI preview1 函数
+   272	            //    Store data = WasiP1Ctx，闭包 |s| s 返回 &mut WasiP1Ctx
+   273	            let mut linker = Linker::new(&self.engine);
+   274	            add_to_linker_sync(&mut linker, |s| s)
+   275	                .map_err(|e| WasmError::Instantiate(format!("WASI linker: {}", e)))?;
+   276	
+   277	            // 7. 实例化模块
+   278	            let instance = linker
+   279	                .instantiate(&mut store, &module)
+   280	                .map_err(|e| WasmError::Instantiate(e.to_string()))?;
+   281	
+   282	            // 8. 获取 `call` 导出函数并执行
+   283	            let func: TypedFunc<(), i32> = instance
+   284	                .get_typed_func(&mut store, "call")
+   285	                .map_err(|_| WasmError::MissingEntry)?;
+   286	
+   287	            let result = func.call(&mut store, ()).map_err(|e| {
+   288	                // epoch_deadline 触发时，wasmtime 返回 Trap
+   289	                if e.downcast_ref::<wasmtime::Trap>().is_some() {
+   290	                    WasmError::Timeout
+   291	                } else {
+   292	                    WasmError::Execute(e.to_string())
+   293	                }
+   294	            })?;
+   295	
+   296	            // 9. 提取 stdout 内容（通过 clone 的 MemoryOutputPipe 引用）
+   297	            let stdout_bytes = stdout_handle.contents();
+   298	            let stdout_len = stdout_bytes.len();
+   299	
+   300	            // 10. 检查输出大小限制（P5-T2）
+   301	            limiter.record_output(stdout_len);
+   302	            if let Err(e) = limiter.check_output(stdout_len) {
+   303	                return Err(WasmError::ResourceLimit(e.to_string()));
+   304	            }
+   305	
+   306	            let stdout = String::from_utf8_lossy(&stdout_bytes).to_string();
+   307	
+   308	            // 11. 停止资源限制器，记录最终使用量
+   309	            let _usage = limiter.stop();
+   310	
+   311	            Ok(WasmOutput {
+   312	                exit_code: result,
+   313	                stdout,
+   314	            })
+   315	        }
+
+$ nl -ba crates/tentacle-js/src/lib.rs | sed -n "15,22p;284,385p"
+    15	//! 安全模型：
+    16	//! - worker 池执行：固定线程数，不阻塞主线程，线程级兜底超时
+    17	//! - 协变中断：`set_interrupt_handler` + `AtomicBool`，JS 执行到下一个安全点时检查取消信号
+    18	//! - 内存限制：`set_memory_limit`，防止 JS 代码耗尽内存
+    19	//! - 危险 API 移除：rquickjs 默认不提供 require/import/文件/网络 API（需显式启用 loader feature）
+    20	//!
+    21	//! 启用方式：cargo build -p tentacle-js --features runtime
+    22	//! （rquickjs 编译时间长，默认不启用，保持 workspace 轻量）
+   284	    /// 执行 JS 代码（round-robin 分配给 worker）
+   285	    ///
+   286	    /// # 参数
+   287	    /// - `js_code`: JS 源代码
+   288	    /// - `_manifest`: 工具说明书（预留权限配置）
+   289	    /// - `timeout_ms`: 超时时间（毫秒），协变中断 + 线程兜底双重保障
+   290	    ///
+   291	    /// # 流程
+   292	    /// 1. round-robin 选择一个 worker
+   293	    /// 2. 创建任务（含取消信号和结果通道）
+   294	    /// 3. 发送任务给 worker
+   295	    /// 4. 等待结果（兜底超时 = timeout_ms + 1s，防止 worker 卡死）
+   296	    ///
+   297	    /// # 错误
+   298	    /// - `Timeout`: 协变中断触发
+   299	    /// - `MemoryLimit`: JS 代码耗尽内存
+   300	    /// - `Execute`: JS 语法错误或运行时错误
+   301	    /// - `WorkerStopped`: worker 线程已停止（发送失败）
+   302	    pub fn execute(
+   303	        &self,
+   304	        js_code: &str,
+   305	        _manifest: &Manifest,
+   306	        timeout_ms: u64,
+   307	    ) -> Result<JsOutput, JsError> {
+   308	        // 使用默认配额，超时时间由参数覆盖
+   309	        let mut quota = self.default_quota.clone();
+   310	        if timeout_ms > 0 {
+   311	            quota.timeout_ms = timeout_ms;
+   312	        }
+   313	        self.execute_with_quota(js_code, _manifest, &quota)
+   314	    }
+   315	
+   316	    /// 执行 JS 代码（带自定义资源配额，P5-T2）
+   317	    pub fn execute_with_quota(
+   318	        &self,
+   319	        js_code: &str,
+   320	        _manifest: &Manifest,
+   321	        quota: &tentacle_core::ResourceQuota,
+   322	    ) -> Result<JsOutput, JsError> {
+   323	        #[cfg(feature = "runtime")]
+   324	        {
+   325	            use tentacle_core::{AtomicResourceLimiter, ResourceLimiter};
+   326	
+   327	            // 启动资源限制器
+   328	            let limiter = AtomicResourceLimiter::new(quota.clone());
+   329	            limiter.start();
+   330	
+   331	            // round-robin 选择 worker
+   332	            let worker_idx = self.next_worker.fetch_add(1, Ordering::Relaxed) % self.workers.len();
+   333	            let worker = &self.workers[worker_idx];
+   334	
+   335	            // 创建任务
+   336	            let (result_tx, result_rx) = mpsc::channel::<Result<JsOutput, JsError>>();
+   337	            let cancel = Arc::new(AtomicBool::new(false));
+   338	            let effective_timeout = if quota.timeout_ms > 0 {
+   339	                quota.timeout_ms
+   340	            } else {
+   341	                u64::MAX
+   342	            };
+   343	            let task = JsTask {
+   344	                code: js_code.to_string(),
+   345	                timeout_ms: effective_timeout,
+   346	                result_tx,
+   347	                cancel: cancel.clone(),
+   348	            };
+   349	
+   350	            // 发送任务给 worker
+   351	            worker.task_tx.send(task).map_err(|_| JsError::WorkerStopped)?;
+   352	
+   353	            // 等待结果（兜底超时 = timeout_ms + 1s）
+   354	            let result = match result_rx.recv_timeout(Duration::from_millis(effective_timeout + 1000)) {
+   355	                Ok(result) => result,
+   356	                Err(_) => {
+   357	                    // 兜底超时：设置取消信号，返回 Timeout
+   358	                    cancel.store(true, Ordering::Relaxed);
+   359	                    Err(JsError::Timeout)
+   360	                }
+   361	            };
+   362	
+   363	            // 检查输出大小限制（P5-T2）
+   364	            if let Ok(ref output) = result {
+   365	                let output_len = output.value.len();
+   366	                limiter.record_output(output_len);
+   367	                if let Err(e) = limiter.check_output(output_len) {
+   368	                    return Err(JsError::ResourceLimit(e.to_string()));
+   369	                }
+   370	            }
+   371	
+   372	            // 停止资源限制器
+   373	            let _usage = limiter.stop();
+   374	
+   375	            result
+   376	        }
+   377	
+   378	        #[cfg(not(feature = "runtime"))]
+   379	        {
+   380	            let _ = (js_code, _manifest, quota);
+   381	            Err(JsError::Runtime(
+   382	                "runtime feature 未启用，请使用 --features runtime 编译".to_string(),
+   383	            ))
+   384	        }
+   385	    }
+
+$ nl -ba crates/tentacle-tools/src/wasm_tool.rs | sed -n "56,73p"
+    56	impl Tool for WasmTool {
+    57	    fn name(&self) -> &str {
+    58	        &self.manifest.name
+    59	    }
+    60	
+    61	    fn manifest(&self) -> &Manifest {
+    62	        &self.manifest
+    63	    }
+    64	
+    65	    fn execute(&self, _req: ExecutionRequest) -> Result<ToolOutput, ToolError> {
+    66	        let timeout_ms = self.manifest.timeout_ms as u64;
+    67	        let output = self
+    68	            .sandbox
+    69	            .execute(&self.wasm_bytes, &self.manifest, timeout_ms)
+    70	            .map_err(|e| ToolError::ExecutionFailed(e.to_string()))?;
+    71	        Ok(self.convert_output(output))
+    72	    }
+    73	}
+
+$ nl -ba crates/tentacle-tools/src/js_tool.rs | sed -n "54,71p"
+    54	impl Tool for JsTool {
+    55	    fn name(&self) -> &str {
+    56	        &self.manifest.name
+    57	    }
+    58	
+    59	    fn manifest(&self) -> &Manifest {
+    60	        &self.manifest
+    61	    }
+    62	
+    63	    fn execute(&self, _req: ExecutionRequest) -> Result<ToolOutput, ToolError> {
+    64	        let timeout_ms = self.manifest.timeout_ms as u64;
+    65	        let output = self
+    66	            .sandbox
+    67	            .execute(&self.js_code, &self.manifest, timeout_ms)
+    68	            .map_err(|e| ToolError::ExecutionFailed(e.to_string()))?;
+    69	        Ok(self.convert_output(output))
+    70	    }
+    71	}
+
+$ nl -ba crates/tentacle-core/src/resource.rs | sed -n "21,53p;295,365p"
+    21	/// 资源配额（Resource Quota）
+    22	///
+    23	/// 定义沙箱执行的资源上限。0 表示无限制。
+    24	#[derive(Debug, Clone, Serialize, Deserialize)]
+    25	pub struct ResourceQuota {
+    26	    /// 内存限制（字节），0 表示无限制
+    27	    #[serde(default)]
+    28	    pub memory_limit_bytes: usize,
+    29	    /// CPU 时间限制（毫秒），0 表示无限制
+    30	    #[serde(default)]
+    31	    pub cpu_time_limit_ms: u64,
+    32	    /// 文件描述符限制（数量），0 表示无限制
+    33	    #[serde(default)]
+    34	    pub fd_limit: usize,
+    35	    /// 执行超时（毫秒），0 表示无限制
+    36	    #[serde(default)]
+    37	    pub timeout_ms: u64,
+    38	    /// 输出大小限制（字节），0 表示无限制
+    39	    #[serde(default)]
+    40	    pub output_limit_bytes: usize,
+    41	}
+    42	
+    43	impl Default for ResourceQuota {
+    44	    fn default() -> Self {
+    45	        Self {
+    46	            memory_limit_bytes: 50 * 1024 * 1024, // 50MB
+    47	            cpu_time_limit_ms: 5000,                 // 5秒
+    48	            fd_limit: 64,
+    49	            timeout_ms: 10000, // 10秒
+    50	            output_limit_bytes: 1024 * 1024, // 1MB
+    51	        }
+    52	    }
+    53	}
+   295	impl ResourceLimiter for AtomicResourceLimiter {
+   296	    fn quota(&self) -> &ResourceQuota {
+   297	        &self.quota
+   298	    }
+   299	
+   300	    fn usage(&self) -> ResourceUsage {
+   301	        ResourceUsage {
+   302	            memory_used_bytes: self.memory_used.load(Ordering::Relaxed),
+   303	            memory_peak_bytes: self.memory_peak.load(Ordering::Relaxed),
+   304	            cpu_time_used_ms: self.cpu_time_ms.load(Ordering::Relaxed),
+   305	            fd_used: self.fd_used.load(Ordering::Relaxed),
+   306	            output_bytes: self.output_bytes.load(Ordering::Relaxed),
+   307	            elapsed_ms: self.elapsed_ms(),
+   308	        }
+   309	    }
+   310	
+   311	    fn start(&self) {
+   312	        if let Ok(mut guard) = self.start_time.lock() {
+   313	            *guard = Some(Instant::now());
+   314	        }
+   315	    }
+   316	
+   317	    fn check_all(&self) -> Result<(), ResourceLimitError> {
+   318	        let elapsed = self.elapsed_ms();
+   319	
+   320	        // 检查超时
+   321	        if !self.quota.check_timeout(elapsed) {
+   322	            return Err(ResourceLimitError::Timeout {
+   323	                elapsed_ms: elapsed,
+   324	                limit_ms: self.quota.timeout_ms,
+   325	            });
+   326	        }
+   327	
+   328	        // 检查 CPU 时间
+   329	        let cpu_used = self.cpu_time_ms.load(Ordering::Relaxed);
+   330	        if !self.quota.check_cpu_time(cpu_used) {
+   331	            return Err(ResourceLimitError::CpuTimeLimitExceeded {
+   332	                current_ms: cpu_used,
+   333	                limit_ms: self.quota.cpu_time_limit_ms,
+   334	            });
+   335	        }
+   336	
+   337	        // 检查内存
+   338	        let mem_used = self.memory_used.load(Ordering::Relaxed);
+   339	        if !self.quota.check_memory(mem_used) {
+   340	            return Err(ResourceLimitError::MemoryLimitExceeded {
+   341	                current: mem_used,
+   342	                limit: self.quota.memory_limit_bytes,
+   343	            });
+   344	        }
+   345	
+   346	        // 检查文件描述符
+   347	        let fd_used = self.fd_used.load(Ordering::Relaxed);
+   348	        if !self.quota.check_fd(fd_used) {
+   349	            return Err(ResourceLimitError::FdLimitExceeded {
+   350	                current: fd_used,
+   351	                limit: self.quota.fd_limit,
+   352	            });
+   353	        }
+   354	
+   355	        // 检查输出大小
+   356	        let output_used = self.output_bytes.load(Ordering::Relaxed);
+   357	        if !self.quota.check_output(output_used) {
+   358	            return Err(ResourceLimitError::OutputLimitExceeded {
+   359	                current: output_used,
+   360	                limit: self.quota.output_limit_bytes,
+   361	            });
+   362	        }
+   363	
+   364	        Ok(())
+   365	    }

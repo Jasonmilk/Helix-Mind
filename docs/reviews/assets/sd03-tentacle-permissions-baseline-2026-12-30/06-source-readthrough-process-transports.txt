@@ -1,0 +1,620 @@
+# Source readthrough: ProcessTool and transport dispatch paths (helix-tentacle rs@afc3ebd)
+date_utc: 2026-12-29T19:19:48Z
+
+$ nl -ba crates/tentacle/src/main.rs | sed -n "40,47p;62,120p;165,246p;248,283p;285,357p"
+    40	    /// 插件目录（可选，启动时自动扫描）
+    41	    #[arg(long)]
+    42	    plugins_dir: Option<String>,
+    43	
+    44	    /// 共识模式：noop 或 interactive（默认 noop）
+    45	    #[arg(long, default_value = "noop")]
+    46	    consensus: String,
+    47	}
+    62	    // 构建工具注册表
+    63	    let mut registry = if let Some(ref dir) = args.plugins_dir {
+    64	        info!("插件目录: {}", dir);
+    65	        ToolRegistry::with_plugin_dir(dir)
+    66	    } else {
+    67	        ToolRegistry::new()
+    68	    };
+    69	
+    70	    // 扫描插件
+    71	    match registry.scan_plugins() {
+    72	        Ok(report) => {
+    73	            info!("插件扫描完成: 扫描 {} 个, 成功注册 {} 个, 跳过 {} 个",
+    74	                report.scanned, report.registered, report.skipped.len());
+    75	            if !report.skipped.is_empty() {
+    76	                for entry in &report.skipped {
+    77	                    warn!("插件跳过 [{}]: {}", entry.manifest_path.display(), entry.reason);
+    78	                }
+    79	            }
+    80	        }
+    81	        Err(e) => {
+    82	            warn!("插件扫描失败: {}（继续以空注册表运行）", e);
+    83	        }
+    84	    }
+    85	
+    86	    info!("已注册工具数: {}", registry.len());
+    87	
+    88	    // 为每个已注册的 Manifest 实例化 ProcessTool（执行外部命令/脚本）
+    89	    // 这是懒加载的临时实现，生产环境应使用专门的 PluginLoader
+    90	    if let Some(ref dir) = args.plugins_dir {
+    91	        let manifests: Vec<tentacle_core::Manifest> = registry
+    92	            .index()
+    93	            .iter()
+    94	            .filter_map(|idx| registry.get_manifest(&idx.name).cloned())
+    95	            .collect();
+    96	
+    97	        for manifest in manifests {
+    98	            let executable_path = std::path::Path::new(dir).join(&manifest.executable);
+    99	            if executable_path.exists() {
+   100	                let tool = ProcessTool::new(manifest, executable_path, std::path::PathBuf::from(dir));
+   101	                if let Err(e) = registry.register_tool(std::sync::Arc::new(tool)) {
+   102	                    warn!("工具注册失败: {}", e);
+   103	                }
+   104	            } else {
+   105	                warn!("执行体不存在: {} (工具: {})", executable_path.display(), manifest.name);
+   106	            }
+   107	        }
+   108	        info!("已实例化工具数: {}", registry.len());
+   109	    }
+   110	
+   111	    // 根据传输模式启动
+   112	    match args.transport.as_str() {
+   113	        "stdio" => run_stdio(registry),
+   114	        "http" => run_http(registry, args.port).await,
+   115	        "grpc" => run_grpc(registry, args.grpc_port).await,
+   116	        other => {
+   117	            error!("不支持的传输模式: {}（请使用 stdio、http 或 grpc）", other);
+   118	            std::process::exit(1);
+   119	        }
+   120	    }
+   165	fn run_stdio(registry: ToolRegistry) {
+   166	    info!("STDIO 模式启动（每行一个 JSON 请求，Ctrl+D 结束）");
+   167	
+   168	    let redactor = Arc::new(Redactor::default());
+   169	    let consensus = Arc::new(NoopConsensus);
+   170	    let stdin = io::stdin();
+   171	    let mut stdout = io::stdout();
+   172	
+   173	    for (line_num, line) in stdin.lock().lines().enumerate() {
+   174	        let line = match line {
+   175	            Ok(l) => l,
+   176	            Err(e) => {
+   177	                error!("读取 stdin 失败: {}", e);
+   178	                break;
+   179	            }
+   180	        };
+   181	
+   182	        // 跳过空行和注释行
+   183	        let trimmed = line.trim();
+   184	        if trimmed.is_empty() || trimmed.starts_with('#') {
+   185	            continue;
+   186	        }
+   187	
+   188	        // 解析请求
+   189	        let req: ExecutionRequest = match serde_json::from_str(trimmed) {
+   190	            Ok(r) => r,
+   191	            Err(e) => {
+   192	                let err_output = ToolOutput::failure(format!("JSON 解析失败(行{}): {}", line_num + 1, e));
+   193	                writeln!(stdout, "{}", serde_json::to_string(&err_output).unwrap()).ok();
+   194	                continue;
+   195	            }
+   196	        };
+   197	
+   198	        // 查找工具
+   199	        let tool = match registry.get_tool(&req.tool) {
+   200	            Some(t) => t.clone(),
+   201	            None => {
+   202	                let err_output = ToolOutput::failure(format!("工具未找到: {}", req.tool));
+   203	                writeln!(stdout, "{}", serde_json::to_string(&err_output).unwrap()).ok();
+   204	                continue;
+   205	            }
+   206	        };
+   207	
+   208	        // Critical 级工具需共识审批（四修正4）
+   209	        let manifest = tool.manifest().clone();
+   210	        if matches!(manifest.security_level, tentacle_core::manifest::SecurityLevel::Critical) {
+   211	            match consensus.request_approval(&req.tool, &req.params) {
+   212	                Ok(approval) if !approval.approved => {
+   213	                    let err_output = ToolOutput::failure(format!("共识被拒绝: {}", approval.reason.unwrap_or_default()));
+   214	                    writeln!(stdout, "{}", serde_json::to_string(&err_output).unwrap()).ok();
+   215	                    continue;
+   216	                }
+   217	                Err(e) => {
+   218	                    let err_output = ToolOutput::failure(format!("共识不可用: {}", e));
+   219	                    writeln!(stdout, "{}", serde_json::to_string(&err_output).unwrap()).ok();
+   220	                    continue;
+   221	                }
+   222	                _ => {}
+   223	            }
+   224	        }
+   225	
+   226	        // 执行工具
+   227	        match tool.execute(req) {
+   228	            Ok(mut output) => {
+   229	                // 脱敏输出（默认开启不可绕过）
+   230	                if let Some(ref mut data) = output.data {
+   231	                    redactor.redact(data);
+   232	                }
+   233	                writeln!(stdout, "{}", serde_json::to_string(&output).unwrap()).ok();
+   234	            }
+   235	            Err(e) => {
+   236	                let err_output = ToolOutput::failure(format!("执行失败: {}", e));
+   237	                writeln!(stdout, "{}", serde_json::to_string(&err_output).unwrap()).ok();
+   238	            }
+   239	        }
+   240	
+   241	        // 刷新 stdout，确保输出立即可见
+   242	        stdout.flush().ok();
+   243	    }
+   244	
+   245	    info!("STDIO 模式结束");
+   246	}
+   248	/// HTTP 模式：启动 axum RESTful 服务器
+   249	async fn run_http(registry: ToolRegistry, port: u16) {
+   250	    let state = AppState::new(registry);
+   251	
+   252	    // 扫描插件（AppState 内部已封装）
+   253	    match state.scan_plugins() {
+   254	        Ok(report) => {
+   255	            info!("插件扫描完成: 扫描 {} 个, 成功注册 {} 个", report.scanned, report.registered);
+   256	        }
+   257	        Err(e) => {
+   258	            warn!("插件扫描失败: {}", e);
+   259	        }
+   260	    }
+   261	
+   262	    let app = router(state);
+   263	    let addr = format!("0.0.0.0:{}", port);
+   264	    info!("HTTP 服务器监听: http://{}", addr);
+   265	    info!("端点:");
+   266	    info!("  GET  /v1/manifest              — 工具索引");
+   267	    info!("  GET  /v1/tools/{{name}}/manifest — 工具说明书");
+   268	    info!("  POST /v1/tools/{{name}}/execute  — 执行工具");
+   269	    info!("  GET  /metrics                    — Prometheus 指标");
+   270	
+   271	    let listener = match tokio::net::TcpListener::bind(&addr).await {
+   272	        Ok(l) => l,
+   273	        Err(e) => {
+   274	            error!("无法绑定端口 {}: {}", port, e);
+   275	            std::process::exit(1);
+   276	        }
+   277	    };
+   278	
+   279	    if let Err(e) = axum::serve(listener, app).await {
+   280	        error!("HTTP 服务器错误: {}", e);
+   281	        std::process::exit(1);
+   282	    }
+   283	}
+   285	/// ProcessTool — 通过外部进程执行工具（临时实现，用于联调验证）
+   286	///
+   287	/// 生产环境应使用专门的 PluginLoader（支持 WASM/JS 沙箱、资源限制等）。
+   288	/// 这个实现直接通过 std::process::Command 执行 executable 脚本。
+   289	struct ProcessTool {
+   290	    manifest: tentacle_core::Manifest,
+   291	    executable_path: std::path::PathBuf,
+   292	    /// Directory holding the *.manifest.json sidecars (not necessarily where executable lives).
+   293	    plugin_dir: std::path::PathBuf,
+   294	}
+   295	
+   296	impl ProcessTool {
+   297	    fn new(manifest: tentacle_core::Manifest, executable_path: std::path::PathBuf, plugin_dir: std::path::PathBuf) -> Self {
+   298	        Self { manifest, executable_path, plugin_dir }
+   299	    }
+   300	}
+   301	
+   302	impl tentacle_core::Tool for ProcessTool {
+   303	    fn name(&self) -> &str {
+   304	        &self.manifest.name
+   305	    }
+   306	
+   307	    fn manifest(&self) -> &tentacle_core::Manifest {
+   308	        &self.manifest
+   309	    }
+   310	
+   311	    fn execute(&self, req: tentacle_core::ExecutionRequest) -> Result<tentacle_core::ToolOutput, tentacle_core::ToolError> {
+   312	        use std::process::Command;
+   313	
+   314	        // 根据 executable 扩展名选择执行方式
+   315	        let output = if self.executable_path.extension().and_then(|e| e.to_str()) == Some("js") {
+   316	            // JS 文件用 node 执行。MCP-Learner manifest 的 ci144 块含 mcp_server
+   317	            // 配置；从同目录 <name>.manifest.json 读出来交给 proxy（不猜命令）。
+   318	            let sidecar = Some(self.plugin_dir.join(format!("{}.manifest.json", self.manifest.name)));
+   319	            let server_config = sidecar.and_then(|p| std::fs::read_to_string(p).ok()).and_then(|s| serde_json::from_str::<serde_json::Value>(&s).ok()).and_then(|v| v.get("ci144").cloned()).unwrap_or_else(|| serde_json::json!({}));
+   320	            Command::new("node")
+   321	                .arg(&self.executable_path)
+   322	                .arg(&req.tool)
+   323	                .arg(serde_json::to_string(&req.params).unwrap_or_default())
+   324	                .arg(serde_json::to_string(&server_config).unwrap_or_default())
+   325	                .output()
+   326	        } else {
+   327	            // 其他文件直接执行
+   328	            Command::new(&self.executable_path)
+   329	                .arg(&req.tool)
+   330	                .arg(serde_json::to_string(&req.params).unwrap_or_default())
+   331	                .output()
+   332	        };
+   333	
+   334	        match output {
+   335	            Ok(output) => {
+   336	                let stdout = String::from_utf8_lossy(&output.stdout).to_string();
+   337	                let stderr = String::from_utf8_lossy(&output.stderr).to_string();
+   338	
+   339	                if output.status.success() {
+   340	                    // 尝试解析 stdout 为 JSON
+   341	                    let data = serde_json::from_str(&stdout).unwrap_or(serde_json::json!({ "raw_output": stdout }));
+   342	                    Ok(tentacle_core::ToolOutput::success(data))
+   343	                } else {
+   344	                    Err(tentacle_core::ToolError::ExecutionFailed(format!(
+   345	                        "执行失败 (exit code: {:?}): {}",
+   346	                        output.status.code(),
+   347	                        stderr
+   348	                    )))
+   349	                }
+   350	            }
+   351	            Err(e) => Err(tentacle_core::ToolError::ExecutionFailed(format!(
+   352	                "无法启动进程: {}",
+   353	                e
+   354	            ))),
+   355	        }
+   356	    }
+   357	}
+
+$ nl -ba crates/tentacle-transport-http/src/lib.rs | sed -n "28,64p;88,217p"
+    28	/// 应用状态
+    29	#[derive(Clone)]
+    30	pub struct AppState {
+    31	    pub registry: Arc<Mutex<ToolRegistry>>,
+    32	    pub redactor: Arc<Redactor>,
+    33	    pub consensus: Arc<dyn ConsensusHook>,
+    34	    /// 指标收集器（P5-T3：可观测性）
+    35	    pub metrics: Arc<InMemoryMetrics>,
+    36	}
+    37	
+    38	impl AppState {
+    39	    pub fn new(registry: ToolRegistry) -> Self {
+    40	        let metrics = Arc::new(InMemoryMetrics::new());
+    41	        tentacle_core::metrics::register_standard_metrics(metrics.as_ref());
+    42	        Self {
+    43	            registry: Arc::new(Mutex::new(registry)),
+    44	            redactor: Arc::new(Redactor::default()),
+    45	            consensus: Arc::new(NoopConsensus),
+    46	            metrics,
+    47	        }
+    48	    }
+    49	
+    50	    pub fn with_consensus(mut self, consensus: Arc<dyn ConsensusHook>) -> Self {
+    51	        self.consensus = consensus;
+    52	        self
+    53	    }
+    54	
+    55	    /// 扫描插件目录
+    56	    pub fn scan_plugins(&self) -> Result<ScanReport, tentacle_core::error::RegistryError> {
+    57	        self.registry.lock().unwrap().scan_plugins()
+    58	    }
+    59	
+    60	    /// 注册已实例化的工具（用于内置工具或测试）
+    61	    pub fn register_tool(&self, tool: Arc<dyn Tool>) -> Result<(), tentacle_core::error::RegistryError> {
+    62	        self.registry.lock().unwrap().register_tool(tool)
+    63	    }
+    64	}
+    88	/// GET /v1/manifest — 说明书索引（渐进披露，只暴露名称+描述+版本+安全等级）
+    89	async fn list_manifests(State(state): State<AppState>) -> impl IntoResponse {
+    90	    let registry = state.registry.lock().unwrap();
+    91	    let index = registry.index();
+    92	    Json(index)
+    93	}
+    94	
+    95	/// GET /v1/tools/{name}/manifest — 完整说明书
+    96	async fn get_manifest(
+    97	    State(state): State<AppState>,
+    98	    Path(name): Path<String>,
+    99	) -> impl IntoResponse {
+   100	    let registry = state.registry.lock().unwrap();
+   101	    match registry.get_manifest(&name) {
+   102	        Some(m) => Json(m.clone()).into_response(),
+   103	        None => (StatusCode::NOT_FOUND, Json(serde_json::json!({"error": "tool not found"}))).into_response(),
+   104	    }
+   105	}
+   106	
+   107	/// POST /v1/tools/{name}/execute — 执行工具
+   108	async fn execute_tool(
+   109	    State(state): State<AppState>,
+   110	    Path(name): Path<String>,
+   111	    Json(req): Json<ExecutionRequest>,
+   112	) -> impl IntoResponse {
+   113	    // 校验工具名匹配
+   114	    if req.tool != name {
+   115	        return (
+   116	            StatusCode::BAD_REQUEST,
+   117	            Json(serde_json::json!({"error": "tool name mismatch"})),
+   118	        ).into_response();
+   119	    }
+   120	
+   121	    let registry = state.registry.lock().unwrap();
+   122	    let tool = match registry.get_tool(&name) {
+   123	        Some(t) => t.clone(),
+   124	        None => {
+   125	            return (
+   126	                StatusCode::NOT_FOUND,
+   127	                Json(serde_json::json!({"error": "tool not found or not instantiated"})),
+   128	            ).into_response();
+   129	        }
+   130	    };
+   131	
+   132	    // Critical 级工具需共识审批（四修正4）
+   133	    let manifest = tool.manifest().clone();
+   134	    if matches!(manifest.security_level, tentacle_core::manifest::SecurityLevel::Critical) {
+   135	        match state.consensus.request_approval(&name, &req.params) {
+   136	            Ok(approval) if !approval.approved => {
+   137	                return (
+   138	                    StatusCode::FORBIDDEN,
+   139	                    Json(serde_json::json!({"error": "consensus denied", "reason": approval.reason})),
+   140	                ).into_response();
+   141	            }
+   142	            Err(e) => {
+   143	                return (
+   144	                    StatusCode::SERVICE_UNAVAILABLE,
+   145	                    Json(serde_json::json!({"error": "consensus unavailable", "detail": e.to_string()})),
+   146	                ).into_response();
+   147	            }
+   148	            _ => {}
+   149	        }
+   150	    }
+   151	
+   152	    drop(registry);
+   153	
+   154	    // 指标记录（P5-T3：可观测性）
+   155	    let exec_metrics = tentacle_core::metrics::ToolExecutionMetrics::new(state.metrics.as_ref(), &name)
+   156	        .with_label("transport", "http");
+   157	
+   158	    // 执行工具
+   159	    match tool.execute(req) {
+   160	        Ok(mut output) => {
+   161	            // 脱敏输出（默认开启不可绕过）
+   162	            if let Some(ref mut data) = output.data {
+   163	                state.redactor.redact(data);
+   164	            }
+   165	            exec_metrics.record_success();
+   166	            Json(output).into_response()
+   167	        }
+   168	        Err(e) => {
+   169	            exec_metrics.record_failure(&e.to_string());
+   170	            (
+   171	                StatusCode::INTERNAL_SERVER_ERROR,
+   172	                Json(serde_json::json!({"error": e.to_string()})),
+   173	            ).into_response()
+   174	        }
+   175	    }
+   176	}
+   177	
+   178	/// POST /v1/tools/{name}/execute_stream — SSE 流式执行
+   179	async fn execute_stream(
+   180	    State(state): State<AppState>,
+   181	    Path(name): Path<String>,
+   182	    Json(req): Json<ExecutionRequest>,
+   183	) -> impl IntoResponse {
+   184	    if req.tool != name {
+   185	        return (
+   186	            StatusCode::BAD_REQUEST,
+   187	            Sse::new(stream::empty::<Result<Event, Infallible>>()).into_response(),
+   188	        ).into_response();
+   189	    }
+   190	
+   191	    let registry = state.registry.lock().unwrap();
+   192	    let tool = match registry.get_tool(&name) {
+   193	        Some(t) => t.clone(),
+   194	        None => {
+   195	            return (
+   196	                StatusCode::NOT_FOUND,
+   197	                Sse::new(stream::empty::<Result<Event, Infallible>>()).into_response(),
+   198	            ).into_response();
+   199	        }
+   200	    };
+   201	    drop(registry);
+   202	
+   203	    // T4：流式执行简化为一次性输出（完整流式在 P2 工具实现后完善）
+   204	    match tool.execute(req) {
+   205	        Ok(output) => {
+   206	            let json = serde_json::to_string(&output).unwrap_or_default();
+   207	            let sse_stream = stream::once(async move {
+   208	                Ok::<_, Infallible>(Event::default().data(json))
+   209	            });
+   210	            Sse::new(sse_stream).into_response()
+   211	        }
+   212	        Err(_) => (
+   213	            StatusCode::INTERNAL_SERVER_ERROR,
+   214	            Sse::new(stream::empty::<Result<Event, Infallible>>()).into_response(),
+   215	        ).into_response(),
+   216	    }
+   217	}
+
+$ nl -ba crates/tentacle-transport-grpc/src/lib.rs | sed -n "108,203p"
+   108	    async fn execute_tool(
+   109	        &self,
+   110	        request: Request<ExecuteToolRequest>,
+   111	    ) -> Result<Response<ExecuteToolResponse>, Status> {
+   112	        let req = request.into_inner();
+   113	
+   114	        // 校验工具名
+   115	        if req.tool.is_empty() {
+   116	            return Err(Status::invalid_argument("tool name is required"));
+   117	        }
+   118	
+   119	        let registry = self.state.registry.lock().await;
+   120	        let tool = match registry.get_tool(&req.tool) {
+   121	            Some(t) => t.clone(),
+   122	            None => {
+   123	                return Err(Status::not_found(format!(
+   124	                    "tool not found or not instantiated: {}",
+   125	                    req.tool
+   126	                )))
+   127	            }
+   128	        };
+   129	        drop(registry);
+   130	
+   131	        // 构建执行请求
+   132	        let params: serde_json::Value = serde_json::from_str(&req.params)
+   133	            .unwrap_or(serde_json::json!({}));
+   134	        let execution_req = ExecutionRequest {
+   135	            tool: req.tool.clone(),
+   136	            params,
+   137	            identity_labels: req.identity_labels,
+   138	            trace_id: if req.trace_id.is_empty() { None } else { Some(req.trace_id) },
+   139	            seen_entropy_bloom: if req.seen_entropy_bloom.is_empty() { None } else { Some(req.seen_entropy_bloom) },
+   140	        };
+   141	
+   142	        // 执行工具（同步阻塞，在 tokio 任务中执行）
+   143	        let tool_clone = tool.clone();
+   144	        let result = tokio::task::spawn_blocking(move || {
+   145	            tool_clone.execute(execution_req)
+   146	        })
+   147	        .await
+   148	        .map_err(|e| Status::internal(format!("task join error: {}", e)))?;
+   149	
+   150	        match result {
+   151	            Ok(output) => Ok(Response::new(tool_output_to_proto(output))),
+   152	            Err(e) => Err(Status::internal(format!("execution failed: {}", e))),
+   153	        }
+   154	    }
+   155	
+   156	    /// 流式执行（简化为一次性输出，完整流式在后续优化）
+   157	    async fn execute_tool_stream(
+   158	        &self,
+   159	        request: Request<ExecuteToolRequest>,
+   160	    ) -> Result<Response<Self::ExecuteToolStreamStream>, Status> {
+   161	        let req = request.into_inner();
+   162	
+   163	        if req.tool.is_empty() {
+   164	            return Err(Status::invalid_argument("tool name is required"));
+   165	        }
+   166	
+   167	        let registry = self.state.registry.lock().await;
+   168	        let tool = match registry.get_tool(&req.tool) {
+   169	            Some(t) => t.clone(),
+   170	            None => {
+   171	                return Err(Status::not_found(format!(
+   172	                    "tool not found or not instantiated: {}",
+   173	                    req.tool
+   174	                )))
+   175	            }
+   176	        };
+   177	        drop(registry);
+   178	
+   179	        let params: serde_json::Value = serde_json::from_str(&req.params)
+   180	            .unwrap_or(serde_json::json!({}));
+   181	        let execution_req = ExecutionRequest {
+   182	            tool: req.tool.clone(),
+   183	            params,
+   184	            identity_labels: req.identity_labels,
+   185	            trace_id: if req.trace_id.is_empty() { None } else { Some(req.trace_id) },
+   186	            seen_entropy_bloom: if req.seen_entropy_bloom.is_empty() { None } else { Some(req.seen_entropy_bloom) },
+   187	        };
+   188	
+   189	        let tool_clone = tool.clone();
+   190	        let result = tokio::task::spawn_blocking(move || {
+   191	            tool_clone.execute(execution_req)
+   192	        })
+   193	        .await
+   194	        .map_err(|e| Status::internal(format!("task join error: {}", e)))?;
+   195	
+   196	        let output = result.map_err(|e| Status::internal(format!("execution failed: {}", e)))?;
+   197	        let data = serde_json::to_string(&output).unwrap_or_default();
+   198	
+   199	        // 简化：一次性输出，然后 done
+   200	        let response = ExecuteToolStreamResponse { data, done: true };
+   201	        let stream: Self::ExecuteToolStreamStream = tokio_stream::iter(vec![Ok(response)]);
+   202	        Ok(Response::new(stream))
+   203	    }
+
+$ nl -ba crates/tentacle-transport-mcp/src/lib.rs | sed -n "155,224p"
+   155	    /// 处理 tools/call 请求
+   156	    async fn handle_tools_call(&self, params: &Option<Value>) -> Value {
+   157	        let params = match params {
+   158	            Some(p) => p,
+   159	            None => {
+   160	                return tool_error("Missing params");
+   161	            }
+   162	        };
+   163	
+   164	        let tool_name = params["name"].as_str().unwrap_or("");
+   165	        let mut arguments = params["arguments"].as_object().cloned().unwrap_or_default();
+   166	
+   167	        if tool_name.is_empty() {
+   168	            return tool_error("Missing tool name");
+   169	        }
+   170	
+   171	        // 从 _meta 中提取 identity_labels（MCP 扩展字段，四修正1）
+   172	        let identity_labels = extract_identity_labels(&params["_meta"]);
+   173	
+   174	        // 从 _meta 中提取 trace_id
+   175	        let trace_id = params["_meta"]["traceId"].as_str().map(|s| s.to_string());
+   176	
+   177	        // 从 _meta 中提取 seen_entropy_bloom（四修正2）
+   178	        let seen_entropy_bloom = params["_meta"]["seenEntropyBloom"]
+   179	            .as_str()
+   180	            .map(|s| s.to_string());
+   181	
+   182	        let registry = self.registry.lock().unwrap();
+   183	        let tool = match registry.get_tool(tool_name) {
+   184	            Some(t) => t.clone(),
+   185	            None => {
+   186	                return tool_error(&format!("Tool not found: {}", tool_name));
+   187	            }
+   188	        };
+   189	
+   190	        // 参数 Schema 校验（校验 arguments 是否符合 Manifest 的 parameters_schema）
+   191	        let manifest = tool.manifest();
+   192	        if let Err(e) = validate_arguments(&arguments, &manifest.parameters_schema) {
+   193	            drop(registry);
+   194	            return tool_error(&format!("Parameter validation failed: {}", e));
+   195	        }
+   196	
+   197	        // 移除 _identity_labels 等内部字段，不传递给工具
+   198	        arguments.remove("_identity_labels");
+   199	        arguments.remove("_trace_id");
+   200	
+   201	        drop(registry);
+   202	
+   203	        // 构建执行请求
+   204	        let execution_req = ExecutionRequest {
+   205	            tool: tool_name.to_string(),
+   206	            params: Value::Object(arguments),
+   207	            identity_labels,
+   208	            trace_id,
+   209	            seen_entropy_bloom,
+   210	        };
+   211	
+   212	        // 执行工具（同步阻塞，在 tokio 任务中执行）
+   213	        let tool_clone = tool.clone();
+   214	        let result = tokio::task::spawn_blocking(move || {
+   215	            tool_clone.execute(execution_req)
+   216	        })
+   217	        .await;
+   218	
+   219	        match result {
+   220	            Ok(Ok(output)) => tool_success(output),
+   221	            Ok(Err(e)) => tool_error(&format!("Execution failed: {}", e)),
+   222	            Err(e) => tool_error(&format!("Task join error: {}", e)),
+   223	        }
+   224	    }
+
+$ nl -ba crates/tentacle-core/src/consensus.rs | sed -n "56,72p"
+    56	/// 共识钩子 trait
+    57	pub trait ConsensusHook: Send + Sync {
+    58	    fn mode(&self) -> ConsensusMode;
+    59	    fn request_approval(
+    60	        &self,
+    61	        tool_name: &str,
+    62	        params: &serde_json::Value,
+    63	    ) -> Result<Approval, ConsensusError>;
+    64	}
+    65	
+    66	pub struct NoopConsensus;
+    67	impl ConsensusHook for NoopConsensus {
+    68	    fn mode(&self) -> ConsensusMode { ConsensusMode::Standalone }
+    69	    fn request_approval(&self, _tool: &str, _params: &serde_json::Value) -> Result<Approval, ConsensusError> {
+    70	        Ok(Approval::approve("noop"))
+    71	    }
+    72	}

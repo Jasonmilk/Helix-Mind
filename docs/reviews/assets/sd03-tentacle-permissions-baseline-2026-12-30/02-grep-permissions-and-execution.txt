@@ -1,0 +1,74 @@
+$ grep -rn "permissions\|max_memory_mb\|max_cpu_time_ms\|default_policy\|allowed_network_domains\|allow_file_write" crates docs scripts/mcp-sdk-bridge/mcp_sdk_proxy.js README.md --include="*.rs" --include="*.md" --include="*.js" --include="*.toml"
+crates/tentacle-core/src/manifest.rs:101:    pub max_memory_mb: Option<u32>,
+crates/tentacle-core/src/manifest.rs:103:    pub max_cpu_time_ms: Option<u32>,
+crates/tentacle-core/src/manifest.rs:173:    pub permissions: Permission,
+crates/tentacle-wasm/src/lib.rs:8://! - 文件系统：preopened_dir 按 manifest.permissions.filesystem 配置
+crates/tentacle-wasm/src/lib.rs:107:/// - 文件系统：preopened_dir 按 manifest.permissions.filesystem 配置
+crates/tentacle-wasm/src/lib.rs:185:    /// - `manifest`: 工具说明书（permissions.filesystem 控制文件系统访问）
+crates/tentacle-wasm/src/lib.rs:246:            // 3. 配置文件系统权限（按 manifest.permissions.filesystem）
+crates/tentacle-wasm/src/lib.rs:247:            for entry in &manifest.permissions.filesystem {
+crates/tentacle-wasm/src/lib.rs:504:            .permissions
+crates/tentacle-wasm/src/lib.rs:550:            .permissions
+crates/tentacle-benchmarks/src/lib.rs:42:            permissions: Default::default(),
+docs/spec/architecture.md:71:  - **P3-T1 WASI 细化已实现**：stdout 捕获到内存（MemoryOutputPipe）+ 文件系统权限按 Manifest permissions.filesystem 配置
+docs/spec/architecture.md:73:  - 文件系统：preopened_dir 按 Manifest permissions.filesystem 配置，支持 "read:/path"、"write:/path"、"rw:/path" 格式
+docs/spec/safety.md:12:| 权限声明 | Manifest `permissions` 越权拒绝 | 工具级 |
+docs/spec/safety.md:28:  "permissions": {
+docs/spec/safety.md:32:    "max_memory_mb": 50,
+docs/spec/safety.md:33:    "max_cpu_time_ms": 30000
+docs/spec/safety.md:70:default_policy = "deny_all"
+docs/spec/safety.md:71:allowed_network_domains = ["api.weibo.com", "www.zhihu.com"]
+docs/spec/safety.md:72:allow_file_write = false
+docs/spec/contract.md:110:| **CAPABILITY-13**（能力认证） | Manifest `security_level` + `permissions` | 工具能力声明，Anaphase 据此决定是否需要 HITL |
+docs/vision/tentacle-whitepaper-v3.4.md:152:（继承 v3.3.2）SHA-256 绑定；`permissions{network/filesystem/execute/max_memory_mb/max_cpu_time_ms}`。
+docs/decisions/ADR-0001-rust-rebuild.md:33:10. **CI-144 语义对齐（T3）**：Tentacle 的 gRPC 服务语义与 CI-144 各层对应（INTENT-7=tool+params，CAPABILITY-13=security_level+permissions，BIND-19=二进制/JSON双模，INTENT-7-SECURE=identity_labels+Tuck）。CI-144 v2.0 PAL（物理锚定层）待冻结后自然接入，不阻塞 P4。
+docs/GROWTH.md:14:1. **T1 WASI 细化**：接入 wasmtime-wasi v26 preview1。stdout 用 MemoryOutputPipe 捕获到内存（可 clone，执行后 contents() 获取）；文件系统用 preopened_dir 按 manifest.permissions.filesystem 配置（支持 read:/write:/rw: 前缀）；未声明目录无法访问，越权即拒绝
+README.md:57:| WASM sandbox | ✅ | wasmtime v26 + epoch_deadline timeout + WASI preview1 (stdout capture + filesystem permissions) |
+
+$ grep -rn "Command::new\|std::process\|reqwest\|tokio::fs\|std::fs::\|fs::\|TcpStream\|UdpSocket\|hyper::" crates --include="*.rs"
+crates/tentacle-core/src/registry.rs:243:            let content = match std::fs::read_to_string(path) {
+crates/tentacle-core/src/registry.rs:375:        std::fs::write(dir.path().join("scraper.wasm"), exe_content).unwrap();
+crates/tentacle-core/src/registry.rs:386:        std::fs::write(
+crates/tentacle-core/src/registry.rs:405:        std::fs::write(dir.path().join("bad.wasm"), b"real-content").unwrap();
+crates/tentacle-core/src/registry.rs:415:        std::fs::write(
+crates/tentacle-core/src/registry.rs:431:        std::fs::write(dir.path().join("readme.txt"), b"hello").unwrap();
+crates/tentacle-core/src/registry.rs:432:        std::fs::write(dir.path().join("scraper.wasm"), b"data").unwrap();
+crates/tentacle-core/src/registry.rs:440:        std::fs::write(dir.path().join("scraper.manifest.json"),
+crates/tentacle-core/src/registry.rs:452:        std::fs::write(dir.path().join("t.wasm"), b"v1").unwrap();
+crates/tentacle-core/src/registry.rs:460:        std::fs::write(dir.path().join("t.manifest.json"),
+crates/tentacle-core/src/manifest.rs:238:    let data = std::fs::read(path)?;
+crates/tentacle-core/src/manifest.rs:328:        std::fs::write(&path, b"hello").unwrap();
+crates/tentacle-core/src/plugin_watcher.rs:138:    let content = std::fs::read_to_string(path)?;
+crates/tentacle-core/src/plugin_watcher.rs:201:        fs::write(&manifest_path, serde_json::to_string_pretty(&manifest).unwrap()).unwrap();
+crates/tentacle-core/src/plugin_watcher.rs:250:        fs::write(&manifest_path, serde_json::to_string_pretty(&manifest).unwrap()).unwrap();
+crates/tentacle-core/src/plugin_watcher.rs:264:        fs::write(&manifest_path, serde_json::to_string_pretty(&updated).unwrap()).unwrap();
+crates/tentacle-wasm/src/lib.rs:497:        fs::create_dir_all(&temp_dir).unwrap();
+crates/tentacle-wasm/src/lib.rs:499:        fs::write(&test_file, "file content here").unwrap();
+crates/tentacle-wasm/src/lib.rs:516:        fs::remove_dir_all(&temp_dir).ok();
+crates/tentacle-wasm/src/lib.rs:526:        fs::create_dir_all(&temp_dir).unwrap();
+crates/tentacle-wasm/src/lib.rs:528:        fs::write(&test_file, "secret content").unwrap();
+crates/tentacle-wasm/src/lib.rs:541:        fs::remove_dir_all(&temp_dir).ok();
+crates/tentacle-tools/src/loader.rs:146:        let wasm_bytes = std::fs::read(exe_path)
+crates/tentacle-tools/src/loader.rs:180:        let js_code = std::fs::read_to_string(exe_path)
+crates/tentacle-tools/src/loader.rs:233:        std::fs::write(dir.path().join("calc.js"), js_code).unwrap();
+crates/tentacle-tools/src/loader.rs:246:        std::fs::write(
+crates/tentacle-integration-tests/tests/transport_integration.rs:81:    let client = reqwest::Client::new();
+crates/tentacle-integration-tests/tests/transport_integration.rs:107:    let client = reqwest::Client::new();
+crates/tentacle-integration-tests/tests/transport_integration.rs:137:    let client = reqwest::Client::new();
+crates/tentacle-integration-tests/tests/transport_integration.rs:366:    let client = reqwest::Client::new();
+crates/tentacle-integration-tests/tests/transport_integration.rs:442:    let client = reqwest::Client::new();
+crates/tentacle-benchmarks/benches/transport_benchmarks.rs:95:    let client = reqwest::Client::new();
+crates/tentacle-benchmarks/benches/transport_benchmarks.rs:139:    let client = Arc::new(reqwest::Client::new());
+crates/tentacle/src/main.rs:118:            std::process::exit(1);
+crates/tentacle/src/main.rs:135:            std::process::exit(1);
+crates/tentacle/src/main.rs:151:        std::process::exit(1);
+crates/tentacle/src/main.rs:275:            std::process::exit(1);
+crates/tentacle/src/main.rs:281:        std::process::exit(1);
+crates/tentacle/src/main.rs:288:/// 这个实现直接通过 std::process::Command 执行 executable 脚本。
+crates/tentacle/src/main.rs:312:        use std::process::Command;
+crates/tentacle/src/main.rs:319:            let server_config = sidecar.and_then(|p| std::fs::read_to_string(p).ok()).and_then(|s| serde_json::from_str::<serde_json::Value>(&s).ok()).and_then(|v| v.get("ci144").cloned()).unwrap_or_else(|| serde_json::json!({}));
+crates/tentacle/src/main.rs:320:            Command::new("node")
+crates/tentacle/src/main.rs:328:            Command::new(&self.executable_path)
+crates/tentacle-http/src/lib.rs:6:use reqwest::{Client, RequestBuilder};
+crates/tentacle-transport-http/tests/integration.rs:138:    std::fs::write(dir.path().join("greet.js"), js_code).unwrap();
+crates/tentacle-transport-http/tests/integration.rs:151:    std::fs::write(

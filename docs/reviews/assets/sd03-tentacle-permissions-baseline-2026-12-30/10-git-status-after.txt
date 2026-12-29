@@ -1,0 +1,47 @@
+# SD-03 Step 0 git status after evidence/report (pre-commit)
+date_utc: 2026-12-29T19:22:46Z
+
+=== helix-tentacle ===
+HEAD: afc3ebd
+status:
+(empty above means clean)
+
+=== helix-mind ===
+HEAD: e8b46e0
+status:
+(empty above means clean)
+
+=== Tuck ===
+HEAD: b2389ce
+status:
+(empty above means clean)
+
+=== anaphase-helix ===
+HEAD: 325246f
+status:
+(empty above means clean)
+
+=== worktree db-agent/sd03-step0 ===
+HEAD: e8b46e0
+branch: db-agent/sd03-step0
+status:
+?? docs/reviews/assets/sd03-tentacle-permissions-baseline-2026-12-30/
+?? docs/reviews/sd03-tentacle-permissions-baseline-and-options-2026-12-30.md
+
+=== whitelist files in worktree ===
+/Users/jason/Developer/Jasonmilk/.sd03-step0/docs/reviews/assets/sd03-tentacle-permissions-baseline-2026-12-30/01-baseline-and-git-status.txt
+/Users/jason/Developer/Jasonmilk/.sd03-step0/docs/reviews/assets/sd03-tentacle-permissions-baseline-2026-12-30/02-grep-permissions-and-execution.txt
+/Users/jason/Developer/Jasonmilk/.sd03-step0/docs/reviews/assets/sd03-tentacle-permissions-baseline-2026-12-30/03-cargo-test-workspace.txt
+/Users/jason/Developer/Jasonmilk/.sd03-step0/docs/reviews/assets/sd03-tentacle-permissions-baseline-2026-12-30/04-execution-surface-grep.txt
+/Users/jason/Developer/Jasonmilk/.sd03-step0/docs/reviews/assets/sd03-tentacle-permissions-baseline-2026-12-30/05-source-readthrough-manifest-registry-loader.txt
+/Users/jason/Developer/Jasonmilk/.sd03-step0/docs/reviews/assets/sd03-tentacle-permissions-baseline-2026-12-30/05b-source-readthrough-scraper-http-fixtures.txt
+/Users/jason/Developer/Jasonmilk/.sd03-step0/docs/reviews/assets/sd03-tentacle-permissions-baseline-2026-12-30/06-source-readthrough-process-transports.txt
+/Users/jason/Developer/Jasonmilk/.sd03-step0/docs/reviews/assets/sd03-tentacle-permissions-baseline-2026-12-30/07-source-readthrough-wasm-js-resource.txt
+/Users/jason/Developer/Jasonmilk/.sd03-step0/docs/reviews/assets/sd03-tentacle-permissions-baseline-2026-12-30/08-docs-fixtures-bridge.txt
+/Users/jason/Developer/Jasonmilk/.sd03-step0/docs/reviews/assets/sd03-tentacle-permissions-baseline-2026-12-30/09-test-coverage-grep.txt
+/Users/jason/Developer/Jasonmilk/.sd03-step0/docs/reviews/assets/sd03-tentacle-permissions-baseline-2026-12-30/10-git-status-after.txt
+/Users/jason/Developer/Jasonmilk/.sd03-step0/docs/reviews/sd03-tentacle-permissions-baseline-and-options-2026-12-30.md
+
+=== tracked diff in worktree (must be empty) ===
+
+=== helix-tentacle tracked diff (must be empty) ===

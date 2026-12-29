@@ -1,0 +1,371 @@
+# Source readthrough: permission schema, registry scanning, loader (helix-tentacle rs@afc3ebd)
+date_utc: 2026-12-29T19:19:48Z
+
+$ nl -ba crates/tentacle-core/src/manifest.rs | sed -n "91,104p;150,196p;224,271p"
+    91	/// 权限声明
+    92	#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+    93	pub struct Permission {
+    94	    #[serde(default)]
+    95	    pub network: Vec<String>,
+    96	    #[serde(default)]
+    97	    pub filesystem: Vec<String>,
+    98	    #[serde(default)]
+    99	    pub execute: bool,
+   100	    #[serde(default)]
+   101	    pub max_memory_mb: Option<u32>,
+   102	    #[serde(default)]
+   103	    pub max_cpu_time_ms: Option<u32>,
+   104	}
+   150	#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+   151	pub struct Manifest {
+   152	    pub name: String,
+   153	    pub version: String,
+   154	    pub description: String,
+   155	    #[serde(default)]
+   156	    pub author: Option<String>,
+   157	    #[serde(default)]
+   158	    pub tags: Vec<String>,
+   159	    /// 执行体文件名（如 "targeted_scraper.wasm"）
+   160	    pub executable: String,
+   161	    /// 完整性校验（SHA-256）
+   162	    pub integrity: Integrity,
+   163	    /// 参数 Schema（JSON Schema）
+   164	    #[serde(default)]
+   165	    pub parameters_schema: serde_json::Value,
+   166	    #[serde(default)]
+   167	    pub examples: Vec<serde_json::Value>,
+   168	    #[serde(default)]
+   169	    pub trigger_phrases: Vec<String>,
+   170	    #[serde(default)]
+   171	    pub security_level: SecurityLevel,
+   172	    #[serde(default)]
+   173	    pub permissions: Permission,
+   174	    #[serde(default)]
+   175	    pub requires_identity: Option<RequiresIdentity>,
+   176	    /// 是否需要外部签名（宿主代签）
+   177	    #[serde(default)]
+   178	    pub requires_external_signer: bool,
+   179	    /// 允许签名的目标域（requires_external_signer 为 true 时生效）
+   180	    #[serde(default)]
+   181	    pub allowed_signing_domains: Vec<String>,
+   182	    /// 代签频率限制（每分钟）
+   183	    #[serde(default)]
+   184	    pub rate_limit_per_minute: Option<u32>,
+   185	    /// 执行超时（毫秒）
+   186	    #[serde(default = "default_timeout")]
+   187	    pub timeout_ms: u32,
+   188	    /// 渐进式觅食配置
+   189	    #[serde(default)]
+   190	    pub foraging_config: ForagingConfig,
+   191	    /// 平台支持声明（用于平台感知加载器的白名单过滤）
+   192	    #[serde(default)]
+   193	    pub platform_support: PlatformSupport,
+   194	}
+   195	
+   196	fn default_timeout() -> u32 { 30000 }
+   224	/// 从 JSON 字符串解析 Manifest
+   225	pub fn parse_manifest(json: &str) -> Result<Manifest, serde_json::Error> {
+   226	    serde_json::from_str(json)
+   227	}
+   228	
+   229	/// 计算数据的 SHA-256 哈希，返回十六进制字符串
+   230	pub fn compute_sha256(data: &[u8]) -> String {
+   231	    let mut hasher = Sha256::new();
+   232	    hasher.update(data);
+   233	    hex::encode(hasher.finalize())
+   234	}
+   235	
+   236	/// 计算文件的 SHA-256 哈希
+   237	pub fn compute_file_sha256(path: &Path) -> Result<String, crate::error::RegistryError> {
+   238	    let data = std::fs::read(path)?;
+   239	    Ok(compute_sha256(&data))
+   240	}
+   241	
+   242	/// 校验 Manifest 声明的哈希与实际哈希是否一致
+   243	pub fn verify_integrity(
+   244	    manifest: &Manifest,
+   245	    actual_hash: &str,
+   246	) -> Result<(), crate::error::RegistryError> {
+   247	    if manifest.integrity.hash != actual_hash {
+   248	        return Err(crate::error::RegistryError::IntegrityMismatch {
+   249	            tool: manifest.name.clone(),
+   250	            expected: manifest.integrity.hash.clone(),
+   251	            actual: actual_hash.to_string(),
+   252	        });
+   253	    }
+   254	    Ok(())
+   255	}
+   256	
+   257	/// 校验执行体文件的完整性（读取文件 → 计算 SHA-256 → 与 Manifest 比对）
+   258	pub fn verify_file_integrity(
+   259	    manifest: &Manifest,
+   260	    plugin_dir: &Path,
+   261	) -> Result<(), crate::error::RegistryError> {
+   262	    let exe_path = plugin_dir.join(&manifest.executable);
+   263	    if !exe_path.exists() {
+   264	        return Err(crate::error::RegistryError::InvalidManifest(format!(
+   265	            "executable not found: {} (for tool {})",
+   266	            manifest.executable, manifest.name
+   267	        )));
+   268	    }
+   269	    let actual_hash = compute_file_sha256(&exe_path)?;
+   270	    verify_integrity(manifest, &actual_hash)
+   271	}
+
+$ nl -ba crates/tentacle-core/src/registry.rs | sed -n "63,84p;214,297p"
+    63	    /// 注册工具 Manifest（T2：手动注册；T3+：从插件目录扫描）
+    64	    pub fn register_manifest(&mut self, manifest: Manifest) -> Result<(), RegistryError> {
+    65	        if self.manifests.contains_key(&manifest.name) {
+    66	            return Err(RegistryError::Duplicate(manifest.name.clone()));
+    67	        }
+    68	        self.manifests.insert(manifest.name.clone(), manifest);
+    69	        Ok(())
+    70	    }
+    71	
+    72	    /// 注册已实例化的工具（用于内置工具或测试）
+    73	    pub fn register_tool(&mut self, tool: Arc<dyn Tool>) -> Result<(), RegistryError> {
+    74	        let name = tool.name().to_string();
+    75	        if self.tools.contains_key(&name) {
+    76	            return Err(RegistryError::Duplicate(name));
+    77	        }
+    78	        // 同步注册 Manifest
+    79	        if !self.manifests.contains_key(&name) {
+    80	            self.manifests.insert(name.clone(), tool.manifest().clone());
+    81	        }
+    82	        self.tools.insert(name, tool);
+    83	        Ok(())
+    84	    }
+   214	    pub fn scan_plugins(&mut self) -> Result<ScanReport, RegistryError> {
+   215	        let dir = match &self.plugin_dir {
+   216	            Some(d) => d.clone(),
+   217	            None => return Ok(ScanReport::default()),
+   218	        };
+   219	        if !dir.exists() {
+   220	            return Err(RegistryError::Io(std::io::Error::new(
+   221	                std::io::ErrorKind::NotFound,
+   222	                format!("plugin dir not found: {:?}", dir),
+   223	            )));
+   224	        }
+   225	        let mut report = ScanReport::default();
+   226	        for entry in walkdir::WalkDir::new(&dir).max_depth(1) {
+   227	            let entry = match entry {
+   228	                Ok(e) => e,
+   229	                Err(e) => {
+   230	                    report.skipped.push(SkippedEntry {
+   231	                        manifest_path: dir.clone(),
+   232	                        reason: format!("walkdir error: {}", e),
+   233	                    });
+   234	                    continue;
+   235	                }
+   236	            };
+   237	            let path = entry.path();
+   238	            if !path.is_file() { continue; }
+   239	            let fname = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+   240	            if !fname.ends_with(".manifest.json") { continue; }
+   241	            report.scanned += 1;
+   242	
+   243	            let content = match std::fs::read_to_string(path) {
+   244	                Ok(c) => c,
+   245	                Err(e) => {
+   246	                    report.skipped.push(SkippedEntry {
+   247	                        manifest_path: path.to_path_buf(),
+   248	                        reason: format!("read error: {}", e),
+   249	                    });
+   250	                    continue;
+   251	                }
+   252	            };
+   253	            let manifest: Manifest = match serde_json::from_str(&content) {
+   254	                Ok(m) => m,
+   255	                Err(e) => {
+   256	                    report.skipped.push(SkippedEntry {
+   257	                        manifest_path: path.to_path_buf(),
+   258	                        reason: format!("invalid manifest JSON: {}", e),
+   259	                    });
+   260	                    continue;
+   261	                }
+   262	            };
+   263	
+   264	            if let Err(e) = verify_file_integrity(&manifest, &dir) {
+   265	                report.skipped.push(SkippedEntry {
+   266	                    manifest_path: path.to_path_buf(),
+   267	                    reason: format!("integrity check failed: {}", e),
+   268	                });
+   269	                continue;
+   270	            }
+   271	
+   272	            if self.manifests.contains_key(&manifest.name) {
+   273	                report.skipped.push(SkippedEntry {
+   274	                    manifest_path: path.to_path_buf(),
+   275	                    reason: format!("duplicate tool: {}", manifest.name),
+   276	                });
+   277	                continue;
+   278	            }
+   279	            self.manifests.insert(manifest.name.clone(), manifest);
+   280	            report.registered += 1;
+   281	        }
+   282	        Ok(report)
+   283	    }
+   284	
+   285	    /// 重新扫描（清空已注册 Manifest 后重新扫描）
+   286	    pub fn rescan_plugins(&mut self) -> Result<ScanReport, RegistryError> {
+   287	        self.manifests.clear();
+   288	        self.tools.clear();
+   289	        self.scan_plugins()
+   290	    }
+   291	
+   292	    /// 懒加载工具（P2 实现：根据 Manifest 加载 WASM/JS 运行时）
+   293	    ///
+   294	    /// T3 阶段为占位，返回 None（工具需预先 register_tool）。
+   295	    pub fn load_tool(&self, _name: &str) -> Option<Arc<dyn Tool>> {
+   296	        None
+   297	    }
+
+$ nl -ba crates/tentacle-core/src/plugin_watcher.rs | sed -n "90,106p;136,141p"
+    90	    for path in &event.paths {
+    91	        // 只处理 .manifest.json 文件
+    92	        if !is_manifest_file(path) {
+    93	            continue;
+    94	        }
+    95	
+    96	        match event.kind {
+    97	            EventKind::Create(_) | EventKind::Modify(_) => {
+    98	                // 新增或修改：加载并注册/更新 Manifest
+    99	                if let Ok(manifest) = load_manifest(path) {
+   100	                    let mut reg = registry.lock().unwrap();
+   101	                    if reg.contains(&manifest.name) {
+   102	                        reg.update_manifest(manifest)?;
+   103	                    } else {
+   104	                        reg.register_manifest(manifest)?;
+   105	                    }
+   106	                }
+   136	/// 从文件路径加载 Manifest
+   137	fn load_manifest(path: &Path) -> Result<Manifest, Box<dyn std::error::Error>> {
+   138	    let content = std::fs::read_to_string(path)?;
+   139	    let manifest: Manifest = serde_json::from_str(&content)?;
+   140	    Ok(manifest)
+   141	}
+
+$ nl -ba crates/tentacle-tools/src/loader.rs | sed -n "78,133p;135,201p"
+    78	    pub fn load_all(&self, registry: &mut ToolRegistry) -> Result<ScanReport, ToolError> {
+    79	        // 1. 扫描插件目录（P1-T3 已实现：读取 .manifest.json + 校验完整性）
+    80	        let report = registry
+    81	            .scan_plugins()
+    82	            .map_err(|e| ToolError::ExecutionFailed(format!("scan failed: {}", e)))?;
+    83	
+    84	        // 2. 对每个已注册的 Manifest，加载执行体并创建 Tool
+    85	        let names: Vec<String> = registry.index().iter().map(|m| m.name.clone()).collect();
+    86	        for name in &names {
+    87	            if let Some(manifest) = registry.get_manifest(name) {
+    88	                let manifest = manifest.clone();
+    89	                match self.load_tool(&manifest) {
+    90	                    Ok(tool) => {
+    91	                        // 注册工具（如果尚未注册）
+    92	                        if registry.get_tool(name).is_none() {
+    93	                            let _ = registry.register_tool(tool);
+    94	                        }
+    95	                    }
+    96	                    Err(e) => {
+    97	                        // 加载失败，记录到报告（不中断其他工具的加载）
+    98	                        eprintln!("[PluginLoader] 加载工具 {} 失败: {}", name, e);
+    99	                    }
+   100	                }
+   101	            }
+   102	        }
+   103	
+   104	        Ok(report)
+   105	    }
+   106	
+   107	    /// 加载单个工具（根据 Manifest.executable 扩展名选择沙箱）
+   108	    fn load_tool(&self, manifest: &Manifest) -> Result<Arc<dyn Tool>, ToolError> {
+   109	        let exe_path = self.plugin_dir.join(&manifest.executable);
+   110	
+   111	        if !exe_path.exists() {
+   112	            return Err(ToolError::ExecutionFailed(format!(
+   113	                "执行体不存在: {:?}",
+   114	                exe_path
+   115	            )));
+   116	        }
+   117	
+   118	        // 根据扩展名判断工具类型
+   119	        let ext = exe_path
+   120	            .extension()
+   121	            .and_then(|e| e.to_str())
+   122	            .unwrap_or("")
+   123	            .to_lowercase();
+   124	
+   125	        match ext.as_str() {
+   126	            "wasm" => self.load_wasm_tool(manifest, &exe_path),
+   127	            "js" => self.load_js_tool(manifest, &exe_path),
+   128	            other => Err(ToolError::ExecutionFailed(format!(
+   129	                "不支持的执行体类型: .{}",
+   130	                other
+   131	            ))),
+   132	        }
+   133	    }
+   135	    /// 加载 WASM 工具
+   136	    #[cfg(feature = "wasm")]
+   137	    fn load_wasm_tool(
+   138	        &self,
+   139	        manifest: &Manifest,
+   140	        exe_path: &Path,
+   141	    ) -> Result<Arc<dyn Tool>, ToolError> {
+   142	        let sandbox = self.wasm_sandbox.as_ref().ok_or_else(|| {
+   143	            ToolError::ExecutionFailed("WASM 沙箱未初始化".to_string())
+   144	        })?;
+   145	
+   146	        let wasm_bytes = std::fs::read(exe_path)
+   147	            .map_err(|e| ToolError::ExecutionFailed(format!("读取 WASM 失败: {}", e)))?;
+   148	
+   149	        // 完整性校验（双重校验：scan_plugins 已校验，这里再校验一次）
+   150	        verify_file_integrity(manifest, &self.plugin_dir)
+   151	            .map_err(|e| ToolError::ExecutionFailed(format!("完整性校验失败: {}", e)))?;
+   152	
+   153	        let tool = WasmTool::new(manifest.clone(), wasm_bytes, sandbox.clone());
+   154	        Ok(Arc::new(tool))
+   155	    }
+   156	
+   157	    /// WASM feature 未启用时的占位
+   158	    #[cfg(not(feature = "wasm"))]
+   159	    fn load_wasm_tool(
+   160	        &self,
+   161	        _manifest: &Manifest,
+   162	        _exe_path: &Path,
+   163	    ) -> Result<Arc<dyn Tool>, ToolError> {
+   164	        Err(ToolError::ExecutionFailed(
+   165	            "WASM 支持未启用（请启用 --features wasm）".to_string(),
+   166	        ))
+   167	    }
+   168	
+   169	    /// 加载 JS 工具
+   170	    #[cfg(feature = "js")]
+   171	    fn load_js_tool(
+   172	        &self,
+   173	        manifest: &Manifest,
+   174	        exe_path: &Path,
+   175	    ) -> Result<Arc<dyn Tool>, ToolError> {
+   176	        let sandbox = self.js_sandbox.as_ref().ok_or_else(|| {
+   177	            ToolError::ExecutionFailed("JS 沙箱未初始化".to_string())
+   178	        })?;
+   179	
+   180	        let js_code = std::fs::read_to_string(exe_path)
+   181	            .map_err(|e| ToolError::ExecutionFailed(format!("读取 JS 失败: {}", e)))?;
+   182	
+   183	        // 完整性校验
+   184	        verify_file_integrity(manifest, &self.plugin_dir)
+   185	            .map_err(|e| ToolError::ExecutionFailed(format!("完整性校验失败: {}", e)))?;
+   186	
+   187	        let tool = JsTool::new(manifest.clone(), js_code, sandbox.clone());
+   188	        Ok(Arc::new(tool))
+   189	    }
+   190	
+   191	    /// JS feature 未启用时的占位
+   192	    #[cfg(not(feature = "js"))]
+   193	    fn load_js_tool(
+   194	        &self,
+   195	        _manifest: &Manifest,
+   196	        _exe_path: &Path,
+   197	    ) -> Result<Arc<dyn Tool>, ToolError> {
+   198	        Err(ToolError::ExecutionFailed(
+   199	            "JS 支持未启用（请启用 --features js）".to_string(),
+   200	        ))
+   201	    }

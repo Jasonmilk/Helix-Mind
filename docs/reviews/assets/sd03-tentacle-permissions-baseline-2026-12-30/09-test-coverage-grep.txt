@@ -1,0 +1,64 @@
+# Test coverage grep evidence (helix-tentacle rs@afc3ebd)
+date_utc: 2026-12-29T19:20:27Z
+
+$ grep -rn "fn test_.*permission\|fn test_.*denied\|fn test_.*consensus\|fn test_.*critical\|fn test_.*timeout\|fn test_.*memory_limit\|fn test_.*no_require\|fn test_.*no_file\|fn test_.*file_read" crates --include="*.rs"
+crates/tentacle-js/src/lib.rs:435:    fn test_js_timeout_infinite_loop() {
+crates/tentacle-js/src/lib.rs:458:    fn test_js_no_require_api() {
+crates/tentacle-js/src/lib.rs:470:    fn test_js_no_file_api() {
+crates/tentacle-js/src/lib.rs:479:    fn test_js_memory_limit() {
+crates/tentacle-wasm/src/lib.rs:443:    fn test_wasm_timeout_epoch_deadline() {
+crates/tentacle-wasm/src/lib.rs:491:    fn test_wasm_wasi_file_read_with_permission() {
+crates/tentacle-wasm/src/lib.rs:520:    fn test_wasm_wasi_file_read_without_permission() {
+
+$ grep -rn "SecurityLevel::Critical\|with_consensus" crates --include="*.rs"
+crates/tentacle-transport-grpc/src/lib.rs:282:        SecurityLevel::Critical => "critical".to_string(),
+crates/tentacle-benchmarks/src/lib.rs:97:        let level = if i % 2 == 0 { SecurityLevel::Normal } else { SecurityLevel::Critical };
+crates/tentacle/src/main.rs:210:        if matches!(manifest.security_level, tentacle_core::manifest::SecurityLevel::Critical) {
+crates/tentacle-transport-http/src/lib.rs:50:    pub fn with_consensus(mut self, consensus: Arc<dyn ConsensusHook>) -> Self {
+crates/tentacle-transport-http/src/lib.rs:134:    if matches!(manifest.security_level, tentacle_core::manifest::SecurityLevel::Critical) {
+
+$ grep -rn "PermissionDenied" crates --include="*.rs"
+crates/tentacle-core/src/error.rs:9:    PermissionDenied(String),
+crates/tentacle-core/src/error.rs:22:            ToolError::PermissionDenied(m) => write!(f, "permission denied: {}", m),
+
+$ grep -rn "#\[test\]\|#\[tokio::test\]" crates/tentacle/src/main.rs
+(no matches: main binary has no unit/integration tests)
+
+$ grep -rn "fn test_\|async fn test_" crates --include="*.rs" | wc -l
+     148
+
+
+# Test suite result summary extracted from 03-cargo-test-workspace.txt:
+99:     Running unittests src/main.rs (target/debug/deps/tentacle-2d7621fbfcc35f87)
+103:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+105:     Running unittests src/lib.rs (target/debug/deps/tentacle_benchmarks-a484b3879335c0f6)
+109:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+111:     Running unittests src/lib.rs (target/debug/deps/tentacle_core-67e62a1e85408c58)
+167:test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+169:     Running unittests src/lib.rs (target/debug/deps/tentacle_http-65a2b616d121fe00)
+179:test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+181:     Running tests/transport_integration.rs (target/debug/deps/transport_integration-e0d2118fd374090e)
+196:test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+198:     Running unittests src/lib.rs (target/debug/deps/tentacle_js-0339a96a20ba58e5)
+216:test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+218:     Running unittests src/lib.rs (target/debug/deps/tentacle_tools-fd9c3ff9d5f2e9f1)
+243:test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+245:     Running unittests src/lib.rs (target/debug/deps/tentacle_transport_grpc-eca734a77422f92d)
+257:test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+259:     Running unittests src/lib.rs (target/debug/deps/tentacle_transport_http-aca4ce9cdac715a7)
+269:test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+271:     Running tests/integration.rs (target/debug/deps/integration-c6a569502e7a0d47)
+282:test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+284:     Running unittests src/lib.rs (target/debug/deps/tentacle_transport_mcp-f59a4ac3e54e9695)
+305:test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+307:     Running unittests src/lib.rs (target/debug/deps/tentacle_wasm-33c8cd5b6fd3dd85)
+320:test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+326:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+332:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+338:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+345:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+351:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+357:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+363:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+369:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+376:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s

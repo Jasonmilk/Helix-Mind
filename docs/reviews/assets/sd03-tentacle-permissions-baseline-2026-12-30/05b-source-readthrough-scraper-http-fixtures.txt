@@ -1,0 +1,617 @@
+# Source readthrough: HTTP client, targeted_scraper, fixture JS (helix-tentacle rs@afc3ebd)
+date_utc: 2026-12-29T19:22:17Z
+
+$ nl -ba crates/tentacle-http/src/lib.rs | sed -n "1,70p"
+     1	//! tentacle-http — HTTP 客户端（凭证标签流转，四修正1）
+     2	//!
+     3	//! 出网请求强制添加 X-Identity-Label 头，不注入明文凭证。
+     4	//! 真实凭证由 Tuck（127.0.0.1:9000）在物理边缘识别标签并注入。
+     5	
+     6	use reqwest::{Client, RequestBuilder};
+     7	use std::collections::HashMap;
+     8	
+     9	/// X-Identity-Label 头名
+    10	pub const IDENTITY_LABEL_HEADER: &str = "X-Identity-Label";
+    11	
+    12	/// 带凭证标签的 HTTP 客户端
+    13	#[derive(Clone)]
+    14	pub struct IdentityHttpClient {
+    15	    client: Client,
+    16	    identity_labels: HashMap<String, String>,
+    17	}
+    18	
+    19	impl IdentityHttpClient {
+    20	    pub fn new() -> Self {
+    21	        Self { client: Client::new(), identity_labels: HashMap::new() }
+    22	    }
+    23	
+    24	    pub fn with_identity_labels(labels: HashMap<String, String>) -> Self {
+    25	        Self { client: Client::new(), identity_labels: labels }
+    26	    }
+    27	
+    28	    pub fn add_label(mut self, key: impl Into<String>, value: impl Into<String>) -> Self {
+    29	        self.identity_labels.insert(key.into(), value.into());
+    30	        self
+    31	    }
+    32	
+    33	    pub fn identity_labels(&self) -> &HashMap<String, String> {
+    34	        &self.identity_labels
+    35	    }
+    36	
+    37	    pub fn get(&self, url: &str) -> RequestBuilder {
+    38	        self.apply_labels(self.client.get(url))
+    39	    }
+    40	
+    41	    pub fn post(&self, url: &str) -> RequestBuilder {
+    42	        self.apply_labels(self.client.post(url))
+    43	    }
+    44	
+    45	    pub fn put(&self, url: &str) -> RequestBuilder {
+    46	        self.apply_labels(self.client.put(url))
+    47	    }
+    48	
+    49	    pub fn delete(&self, url: &str) -> RequestBuilder {
+    50	        self.apply_labels(self.client.delete(url))
+    51	    }
+    52	
+    53	    pub fn patch(&self, url: &str) -> RequestBuilder {
+    54	        self.apply_labels(self.client.patch(url))
+    55	    }
+    56	
+    57	    fn apply_labels(&self, builder: RequestBuilder) -> RequestBuilder {
+    58	        if self.identity_labels.is_empty() { return builder; }
+    59	        let header_value = self.identity_labels.iter()
+    60	            .map(|(k, v)| format!("{}={}", k, v))
+    61	            .collect::<Vec<_>>().join(", ");
+    62	        builder.header(IDENTITY_LABEL_HEADER, header_value)
+    63	    }
+    64	
+    65	    pub fn inner(&self) -> &Client { &self.client }
+    66	}
+    67	
+    68	impl Default for IdentityHttpClient {
+    69	    fn default() -> Self { Self::new() }
+    70	}
+
+$ nl -ba crates/tentacle-tools/src/targeted_scraper.rs | sed -n "30,191p"
+    30	impl TargetedScraper {
+    31	    /// 创建定向爬取工具
+    32	    pub fn new(manifest: Manifest) -> Self {
+    33	        Self {
+    34	            manifest,
+    35	            http_client: IdentityHttpClient::new(),
+    36	        }
+    37	    }
+    38	
+    39	    /// 带凭证标签创建
+    40	    pub fn with_identity_labels(
+    41	        manifest: Manifest,
+    42	        labels: std::collections::HashMap<String, String>,
+    43	    ) -> Self {
+    44	        Self {
+    45	            manifest,
+    46	            http_client: IdentityHttpClient::with_identity_labels(labels),
+    47	        }
+    48	    }
+    49	
+    50	    /// 执行定向爬取（同步阻塞，内部创建 tokio runtime）
+    51	    fn scrape(&self, req: &ExecutionRequest) -> Result<ToolOutput, ToolError> {
+    52	        // 解析参数
+    53	        let params = &req.params;
+    54	        let urls: Vec<String> = params
+    55	            .get("urls")
+    56	            .and_then(|v| v.as_array())
+    57	            .map(|arr| {
+    58	                arr.iter()
+    59	                    .filter_map(|v| v.as_str().map(|s| s.to_string()))
+    60	                    .collect()
+    61	            })
+    62	            .unwrap_or_default();
+    63	
+    64	        let query = params
+    65	            .get("query")
+    66	            .and_then(|v| v.as_str())
+    67	            .unwrap_or("")
+    68	            .to_string();
+    69	
+    70	        let threshold_delta = params
+    71	            .get("threshold_delta")
+    72	            .and_then(|v| v.as_f64())
+    73	            .unwrap_or(0.15);
+    74	
+    75	        let max_pages = params
+    76	            .get("max_pages_per_session")
+    77	            .and_then(|v| v.as_u64())
+    78	            .map(|v| v as u32)
+    79	            .unwrap_or(50);
+    80	
+    81	        if urls.is_empty() {
+    82	            return Err(ToolError::InvalidParams("urls 参数不能为空".to_string()));
+    83	        }
+    84	
+    85	        // 创建觅食评估器
+    86	        let mut evaluator = ForagingEvaluator::new(&query, threshold_delta, max_pages);
+    87	
+    88	        // 布隆过滤器对接（四修正2，可选 bloom feature）
+    89	        // 注意：布隆过滤器的序列化格式需与本地 bloom 实现对齐，P3-T4 先保留接口，
+    90	        // 完整的序列化/反序列化在 bloom feature 明确后实现。
+    91	        #[cfg(feature = "bloom")]
+    92	        {
+    93	            if req.seen_entropy_bloom.is_some() {
+    94	                eprintln!("[targeted_scraper] 收到已见熵布隆过滤器，待 bloom 序列化格式对齐后启用");
+    95	            }
+    96	        }
+    97	
+    98	        // 创建 tokio runtime（同步阻塞执行异步 HTTP 请求）
+    99	        let rt = tokio::runtime::Runtime::new()
+   100	            .map_err(|e| ToolError::ExecutionFailed(format!("创建 tokio runtime 失败: {}", e)))?;
+   101	
+   102	        let mut results: Vec<serde_json::Value> = Vec::new();
+   103	        let mut stop_reason: Option<StopReason> = None;
+   104	
+   105	        for url in &urls {
+   106	            // 发送 HTTP 请求
+   107	            let response = rt.block_on(async {
+   108	                self.http_client
+   109	                    .get(url)
+   110	                    .send()
+   111	                    .await
+   112	                    .map_err(|e| ToolError::ExecutionFailed(format!("HTTP 请求失败: {}", e)))
+   113	            })?;
+   114	
+   115	            let status = response.status();
+   116	            if !status.is_success() {
+   117	                results.push(serde_json::json!({
+   118	                    "url": url,
+   119	                    "status": status.as_u16(),
+   120	                    "error": format!("HTTP {}", status),
+   121	                }));
+   122	                continue;
+   123	            }
+   124	
+   125	            let html = rt.block_on(async {
+   126	                response
+   127	                    .text()
+   128	                    .await
+   129	                    .map_err(|e| ToolError::ExecutionFailed(format!("读取响应体失败: {}", e)))
+   130	            })?;
+   131	
+   132	            // HTML 解析：去除标签，提取纯文本
+   133	            let text = extract_text(&html);
+   134	
+   135	            // 渐进式觅食：评估信息增益
+   136	            let decision = evaluator.evaluate_gain(&text);
+   137	
+   138	            results.push(serde_json::json!({
+   139	                "url": url,
+   140	                "status": status.as_u16(),
+   141	                "content_length": text.len(),
+   142	                "content_preview": &text[..text.len().min(200)],
+   143	            }));
+   144	
+   145	            match decision {
+   146	                ForageDecision::Continue => {}
+   147	                ForageDecision::Stop { reason } => {
+   148	                    stop_reason = Some(match reason {
+   149	                        ForageStopReason::LowInformationGain { last_gain, threshold } => {
+   150	                            StopReason::LowInformationGain { last_gain, threshold }
+   151	                        }
+   152	                        ForageStopReason::MaxPagesReached { pages } => {
+   153	                            StopReason::MaxPagesReached { pages }
+   154	                        }
+   155	                        ForageStopReason::ZeroGainStreak { consecutive_pages } => {
+   156	                            StopReason::ZeroGainStreak { consecutive_pages }
+   157	                        }
+   158	                    });
+   159	                    break;
+   160	                }
+   161	            }
+   162	        }
+   163	
+   164	        // 构建输出
+   165	        let data = serde_json::json!({
+   166	            "query": query,
+   167	            "pages_fetched": results.len(),
+   168	            "results": results,
+   169	        });
+   170	
+   171	        if let Some(reason) = stop_reason {
+   172	            Ok(ToolOutput::foraging_stopped(data, reason))
+   173	        } else {
+   174	            Ok(ToolOutput::success(data))
+   175	        }
+   176	    }
+   177	}
+   178	
+   179	impl Tool for TargetedScraper {
+   180	    fn name(&self) -> &str {
+   181	        &self.manifest.name
+   182	    }
+   183	
+   184	    fn manifest(&self) -> &Manifest {
+   185	        &self.manifest
+   186	    }
+   187	
+   188	    fn execute(&self, req: ExecutionRequest) -> Result<ToolOutput, ToolError> {
+   189	        self.scrape(&req)
+   190	    }
+   191	}
+
+$ nl -ba crates/tentacle-tools/src/targeted_scraper.rs | sed -n "219,295p"
+   219	#[cfg(test)]
+   220	mod tests {
+   221	    use super::*;
+   222	    use std::collections::HashMap;
+   223	
+   224	    fn test_manifest() -> Manifest {
+   225	        Manifest {
+   226	            name: "targeted_scraper".into(),
+   227	            version: "1.0.0".into(),
+   228	            description: "定向爬取工具".into(),
+   229	            executable: "targeted_scraper".into(),
+   230	            timeout_ms: 30000,
+   231	            ..Default::default()
+   232	        }
+   233	    }
+   234	
+   235	    #[test]
+   236	    fn test_extract_text_basic() {
+   237	        let html = "<html><body><h1>Hello</h1><p>World</p></body></html>";
+   238	        let text = extract_text(html);
+   239	        assert!(text.contains("Hello"));
+   240	        assert!(text.contains("World"));
+   241	        assert!(!text.contains("<h1>"));
+   242	        assert!(!text.contains("<p>"));
+   243	    }
+   244	
+   245	    #[test]
+   246	    fn test_extract_text_removes_script() {
+   247	        let html = "<html><body><script>var x = 1;</script><p>Content</p></body></html>";
+   248	        let text = extract_text(html);
+   249	        assert!(text.contains("Content"));
+   250	        assert!(!text.contains("var x"));
+   251	    }
+   252	
+   253	    #[test]
+   254	    fn test_extract_text_decodes_entities() {
+   255	        let html = "<p>Tom &amp; Jerry</p>";
+   256	        let text = extract_text(html);
+   257	        assert!(text.contains("Tom & Jerry"));
+   258	    }
+   259	
+   260	    #[test]
+   261	    fn test_scraper_name_and_manifest() {
+   262	        let scraper = TargetedScraper::new(test_manifest());
+   263	        assert_eq!(scraper.name(), "targeted_scraper");
+   264	        assert_eq!(scraper.manifest().version, "1.0.0");
+   265	    }
+   266	
+   267	    #[test]
+   268	    fn test_scraper_trait_object() {
+   269	        let scraper = TargetedScraper::new(test_manifest());
+   270	        let tool: Box<dyn Tool> = Box::new(scraper);
+   271	        assert_eq!(tool.name(), "targeted_scraper");
+   272	    }
+   273	
+   274	    #[test]
+   275	    fn test_scraper_empty_urls_returns_error() {
+   276	        let scraper = TargetedScraper::new(test_manifest());
+   277	        let req = ExecutionRequest {
+   278	            tool: "targeted_scraper".into(),
+   279	            params: serde_json::json!({"urls": [], "query": "test"}),
+   280	            identity_labels: HashMap::new(),
+   281	            trace_id: None,
+   282	            seen_entropy_bloom: None,
+   283	        };
+   284	        let result = scraper.execute(req);
+   285	        assert!(result.is_err());
+   286	    }
+   287	
+   288	    #[test]
+   289	    fn test_scraper_with_identity_labels() {
+   290	        let mut labels = HashMap::new();
+   291	        labels.insert("weibo".to_string(), "weibo_session_1".to_string());
+   292	        let scraper = TargetedScraper::with_identity_labels(test_manifest(), labels);
+   293	        assert_eq!(scraper.http_client.identity_labels().get("weibo"), Some(&"weibo_session_1".to_string()));
+   294	    }
+   295	}
+
+$ nl -ba fixtures/calc.js | sed -n "1,20p"
+     1	#!/usr/bin/env node
+     2	// calc: safe arithmetic evaluation (whitelist-validated, deterministic).
+     3	// Only [0-9 + - * / ( ) . % ^ whitespace] may reach python3 — no letters,
+     4	// underscores, quotes or semicolons, so no import/exec/attribute access.
+     5	const fs = require('fs');
+     6	const { execFileSync } = require('child_process');
+     7	// args arrive via argv: [node, calc.js, tool_name, params_json, server_config]
+     8	let input = {};
+     9	try { input = JSON.parse(process.argv[3] || '{}'); } catch (_) { input = {}; }
+    10	const expr = String(input.expression || input.expr || '').trim();
+    11	if (!/^[0-9+\-*/().%^ \t]+$/.test(expr) || expr.length > 200) {
+    12	  console.log(JSON.stringify({ ok: false, error: 'expression not allowed' }));
+    13	  process.exit(0);
+    14	}
+    15	const py = expr.replace(/\^/g, '**');
+    16	try {
+    17	  const out = execFileSync('python3', ['-c', 'print(' + py + ')'], { timeout: 5000 }).toString().trim();
+    18	  console.log(JSON.stringify({ ok: true, result: out }));
+    19	} catch (e) {
+    20	  console.log(JSON.stringify({ ok: false, error: String(e.message || e) }));
+
+$ nl -ba fixtures/weather.js | sed -n "1,45p"
+     1	#!/usr/bin/env node
+     2	// weather: current + today conditions via wttr.in JSON (free, zero-key,
+     3	// deterministic). Output is trimmed to the minimum the LLM needs — full
+     4	// j1 payload is huge and would waste tokens (按需获取, 极致节能).
+     5	// Safety: fixed endpoint + URL-encoded city only; whitelist-validated
+     6	// (letters, digits, CJK, spaces, comma, dot, hyphen), never executed.
+     7	const { execFileSync } = require('child_process');
+     8	let input = {};
+     9	try { input = JSON.parse(process.argv[3] || '{}'); } catch (_) { input = {}; }
+    10	const city = String(input.city || input.q || '').trim();
+    11	if (!city || city.length > 60 || !/^[A-Za-z0-9\u4e00-\u9fa5\s,.\-]+$/.test(city)) {
+    12	  console.log(JSON.stringify({ ok: false, error: 'city not allowed' }));
+    13	  process.exit(0);
+    14	}
+    15	/* 2026-12-20: wttr.in resolves an ambiguous name like "广州"/"Guangzhou" by the
+    16	 * caller's IP and quietly returns a different place (measured: Shekpai, China).
+    17	 * Geocode first; weather is fetched by explicit coordinates. If the geocoder
+    18	 * cannot name a place we return an error — never a plausible-looking IP default. */
+    19	const curl = (url) => execFileSync('curl', ['-sL', '--max-time', '20', '-A', 'curl/8', url]).toString();
+    20	let geo;
+    21	try {
+    22	  const variants = [city];
+    23	  if (/^[\u4e00-\u9fa5]+$/.test(city)) {
+    24	    if (/[市县区旗盟]$/.test(city)) variants.push(city.replace(/[市县区旗盟]$/, ''));
+    25	    else variants.push(city + '市');
+    26	  }
+    27	  for (const name of variants) {
+    28	    const g = JSON.parse(curl('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(name) + '&count=1&language=zh&format=json'));
+    29	    geo = g.results && g.results[0];
+    30	    if (geo) break;
+    31	  }
+    32	} catch (e) {
+    33	  console.log(JSON.stringify({ ok: false, error: 'weather geocoding unavailable: ' + String(e.message || e) }));
+    34	  process.exit(0);
+    35	}
+    36	if (!geo) {
+    37	  console.log(JSON.stringify({ ok: false, error: 'city not found: ' + city }));
+    38	  process.exit(0);
+    39	}
+    40	const url = 'https://wttr.in/' + String(geo.latitude) + ',' + String(geo.longitude) + '?format=j1';
+    41	try {
+    42	  const raw = curl(url);
+    43	  const j = JSON.parse(raw);
+    44	  const cc = j.current_condition && j.current_condition[0];
+    45	  if (!cc) {
+
+$ nl -ba fixtures/web_search.js | sed -n "1,45p"
+     1	#!/usr/bin/env node
+     2	// web_search: deterministic top-N web search via DuckDuckGo Lite HTML endpoint.
+     3	// Params arrive via argv: [node, web_search.js, tool, params_json, cfg].
+     4	// Safety: fixed endpoint + URL-encoded query only; results are extracted
+     5	// from the HTML with a whitelist regex, never executed.
+     6	const { execFileSync } = require('child_process');
+     7	let input = {};
+     8	try { input = JSON.parse(process.argv[3] || '{}'); } catch (_) { input = {}; }
+     9	const q = String(input.q || input.query || '').trim();
+    10	const max = Math.min(Number(input.max) || 5, 8);
+    11	if (!q || q.length > 200) {
+    12	  console.log(JSON.stringify({ ok: false, error: 'empty or too-long query' }));
+    13	  process.exit(0);
+    14	}
+    15	// Bing HTML returned unrelated b_algo results in live tests (2026-12-22).
+    16	// DDG lite's table markup is stable and worked for the same query.
+    17	const url = 'https://lite.duckduckgo.com/lite/?q=' + encodeURIComponent(q);
+    18	try {
+    19	  const html = execFileSync('curl', ['-sL', '--max-time', '15', '-A', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_2)', url]).toString();
+    20	  // DDG lite: <a rel="nofollow" href="//duckduckgo.com/l/?uddg=..." class='result-link'>Title</a>
+    21	  const re = /<a[^>]*class=['"]result-link['"][^>]*>([\s\S]*?)<\/a>/g;
+    22	  const out = [];
+    23	  let m;
+    24	  while ((m = re.exec(html)) !== null && out.length < max) {
+    25	    const tag = m[0]; const hm = /href="([^"]+)"/.exec(tag); if (!hm) continue;
+    26	    let url = hm[1].replace(/&amp;/g, '&');
+    27	    try {
+    28	      const u = new URL(url.startsWith('//') ? 'https:' + url : url);
+    29	      const real = u.searchParams.get('uddg'); if (real) url = real;
+    30	    } catch (_) { /* keep the href as-is */ }
+    31	    const title = m[1].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#x27;/g, "'").trim();
+    32	    if (title) out.push({ title, url });
+    33	  }
+    34	  if (out.length === 0) {
+    35	    console.log(JSON.stringify({ ok: true, results: [], note: 'no results parsed (endpoint shape may have changed)' }));
+    36	  } else {
+    37	    console.log(JSON.stringify({ ok: true, results: out }));
+    38	  }
+    39	} catch (e) {
+    40	  console.log(JSON.stringify({ ok: false, error: String(e.message || e) }));
+    41	}
+
+$ for f in fixtures/fs-mcp.*.manifest.json; do echo "--- $f"; nl -ba "$f" | sed -n "1,70p"; done
+--- fixtures/fs-mcp.list_allowed_directories.manifest.json
+     1	{
+     2	  "name": "fs-mcp.list_allowed_directories",
+     3	  "version": "0.1.0",
+     4	  "description": "Returns the list of directories that this server is allowed to access. Subdirectories within these allowed directories are also accessible. Use this to understand which directories and their nested paths are available before trying to access files.",
+     5	  "tags": [
+     6	    "mcp",
+     7	    "risk:low"
+     8	  ],
+     9	  "executable": "../scripts/mcp-sdk-bridge/mcp_sdk_proxy.js",
+    10	  "integrity": {
+    11	    "algorithm": "sha256",
+    12	    "hash": "7080a8792d60f27fc5de59beda4edda95bb6c0a90b3587843710244a21f102be"
+    13	  },
+    14	  "parameters_schema": {
+    15	    "properties": {},
+    16	    "required": [],
+    17	    "type": "object"
+    18	  },
+    19	  "security_level": "normal",
+    20	  "permissions": {
+    21	    "network": [],
+    22	    "filesystem": [
+    23	      "read"
+    24	    ],
+    25	    "execute": false
+    26	  },
+    27	  "ci144": {
+    28	    "mcp_name": "list_allowed_directories",
+    29	    "pfp_risk_level": "LOW",
+    30	    "pfp_modality": "EXECUTIVE",
+    31	    "requires_confirmation": false,
+    32	    "risk_provenance": {
+    33	      "origin": "declared",
+    34	      "source": "fs-mcp#tool.annotations.readOnlyHint",
+    35	      "trusted": false
+    36	    },
+    37	    "mcp_annotations": {
+    38	      "readOnlyHint": true,
+    39	      "destructiveHint": false,
+    40	      "idempotentHint": true,
+    41	      "openWorldHint": false
+    42	    },
+    43	    "mcp_server": {
+    44	      "command": "node",
+    45	      "args": [
+    46	        "/Users/jason/Developer/Jasonmilk/helix-tentacle/scripts/mcp-sdk-bridge/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js",
+    47	        "/Users/jason/Developer/Jasonmilk/helix-tentacle/fixtures/mcp_files"
+    48	      ],
+    49	      "transport": "stdio"
+    50	    }
+    51	  },
+    52	  "timeout_ms": 30000
+    53	}
+--- fixtures/fs-mcp.list_directory.manifest.json
+     1	{
+     2	  "name": "fs-mcp.list_directory",
+     3	  "version": "0.1.0",
+     4	  "description": "List the files and directories directly inside a path, each marked [FILE] or [DIR]. Use it to see what a directory contains; when you also need each entry's size or want entries sorted by size, use list_directory_with_sizes instead, and for a recursive view use directory_tree. Returns one line per entry. A symlink is marked [DIR] when it leads to a directory within the allowed directories, [FILE] otherwise. Only works within allowed directories.",
+     5	  "tags": [
+     6	    "mcp",
+     7	    "risk:low"
+     8	  ],
+     9	  "executable": "../scripts/mcp-sdk-bridge/mcp_sdk_proxy.js",
+    10	  "integrity": {
+    11	    "algorithm": "sha256",
+    12	    "hash": "7080a8792d60f27fc5de59beda4edda95bb6c0a90b3587843710244a21f102be"
+    13	  },
+    14	  "parameters_schema": {
+    15	    "properties": {
+    16	      "path": {
+    17	        "description": "The directory to list. Absolute, or relative to an allowed directory; it must resolve inside the allowed directories.",
+    18	        "type": "string"
+    19	      }
+    20	    },
+    21	    "required": [
+    22	      "path"
+    23	    ],
+    24	    "type": "object"
+    25	  },
+    26	  "security_level": "normal",
+    27	  "permissions": {
+    28	    "network": [],
+    29	    "filesystem": [
+    30	      "read"
+    31	    ],
+    32	    "execute": false
+    33	  },
+    34	  "ci144": {
+    35	    "mcp_name": "list_directory",
+    36	    "pfp_risk_level": "LOW",
+    37	    "pfp_modality": "EXECUTIVE",
+    38	    "requires_confirmation": false,
+    39	    "risk_provenance": {
+    40	      "origin": "declared",
+    41	      "source": "fs-mcp#tool.annotations.readOnlyHint",
+    42	      "trusted": false
+    43	    },
+    44	    "mcp_annotations": {
+    45	      "readOnlyHint": true,
+    46	      "destructiveHint": false,
+    47	      "idempotentHint": true,
+    48	      "openWorldHint": false
+    49	    },
+    50	    "mcp_server": {
+    51	      "command": "node",
+    52	      "args": [
+    53	        "/Users/jason/Developer/Jasonmilk/helix-tentacle/scripts/mcp-sdk-bridge/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js",
+    54	        "/Users/jason/Developer/Jasonmilk/helix-tentacle/fixtures/mcp_files"
+    55	      ],
+    56	      "transport": "stdio"
+    57	    }
+    58	  },
+    59	  "timeout_ms": 30000
+    60	}
+--- fixtures/fs-mcp.read_text_file.manifest.json
+     1	{
+     2	  "name": "fs-mcp.read_text_file",
+     3	  "version": "0.1.0",
+     4	  "description": "Read the complete contents of a file from the file system as text. Always decodes the file as UTF-8, whatever its extension or actual encoding: bytes that are not valid UTF-8 come back as the replacement character U+FFFD, not as an error. To get the exact bytes of a binary file or a file in another encoding, use read_media_file, which returns them as base64. Use this tool when you need to examine the contents of a single file. Use the 'head' parameter to read only the first N lines of a file, or the 'tail' parameter to read only the last N lines of a file. Only works within allowed directories.",
+     5	  "tags": [
+     6	    "mcp",
+     7	    "risk:low"
+     8	  ],
+     9	  "executable": "../scripts/mcp-sdk-bridge/mcp_sdk_proxy.js",
+    10	  "integrity": {
+    11	    "algorithm": "sha256",
+    12	    "hash": "7080a8792d60f27fc5de59beda4edda95bb6c0a90b3587843710244a21f102be"
+    13	  },
+    14	  "parameters_schema": {
+    15	    "properties": {
+    16	      "head": {
+    17	        "description": "If provided, returns only the first N lines of the file",
+    18	        "maximum": 9007199254740991,
+    19	        "minimum": 0,
+    20	        "type": "integer"
+    21	      },
+    22	      "path": {
+    23	        "description": "The file to read as text. Absolute, or relative to an allowed directory; it must resolve inside the allowed directories.",
+    24	        "type": "string"
+    25	      },
+    26	      "tail": {
+    27	        "description": "If provided, returns only the last N lines of the file",
+    28	        "maximum": 9007199254740991,
+    29	        "minimum": 0,
+    30	        "type": "integer"
+    31	      }
+    32	    },
+    33	    "required": [
+    34	      "path"
+    35	    ],
+    36	    "type": "object"
+    37	  },
+    38	  "security_level": "normal",
+    39	  "permissions": {
+    40	    "network": [],
+    41	    "filesystem": [
+    42	      "read"
+    43	    ],
+    44	    "execute": false
+    45	  },
+    46	  "ci144": {
+    47	    "mcp_name": "read_text_file",
+    48	    "pfp_risk_level": "LOW",
+    49	    "pfp_modality": "EXECUTIVE",
+    50	    "requires_confirmation": false,
+    51	    "risk_provenance": {
+    52	      "origin": "declared",
+    53	      "source": "fs-mcp#tool.annotations.readOnlyHint",
+    54	      "trusted": false
+    55	    },
+    56	    "mcp_annotations": {
+    57	      "readOnlyHint": true,
+    58	      "destructiveHint": false,
+    59	      "idempotentHint": true,
+    60	      "openWorldHint": false
+    61	    },
+    62	    "mcp_server": {
+    63	      "command": "node",
+    64	      "args": [
+    65	        "/Users/jason/Developer/Jasonmilk/helix-tentacle/scripts/mcp-sdk-bridge/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js",
+    66	        "/Users/jason/Developer/Jasonmilk/helix-tentacle/fixtures/mcp_files"
+    67	      ],
+    68	      "transport": "stdio"
+    69	    }
+    70	  },

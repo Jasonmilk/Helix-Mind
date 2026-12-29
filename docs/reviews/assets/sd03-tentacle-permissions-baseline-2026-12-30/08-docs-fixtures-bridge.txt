@@ -1,0 +1,259 @@
+# Docs / fixtures / bridge readthrough (helix-tentacle rs@afc3ebd)
+date_utc: 2026-12-29T19:19:48Z
+
+$ nl -ba docs/spec/safety.md
+     1	# 安全卷（spec/safety.md）
+     2	> **来源**：Tentacle 工程白皮书 v3.4 第六部分提炼
+     3	> **性质**：Tentacle 的安全设计——内建、可配置、对所有传输层生效
+     4	
+     5	## 一、安全层总览
+     6	
+     7	安全内建，不依赖任何外部系统，任何调用者均可受益。
+     8	
+     9	| 层 | 机制 | 强度 |
+    10	|---|---|---|
+    11	| 完整性校验 | Manifest SHA-256 ↔ 执行体哈希 | 声明与执行密码学绑定 |
+    12	| 权限声明 | Manifest `permissions` 越权拒绝 | 工具级 |
+    13	| 运行时沙箱 | WASM（wasmtime）/ JS（QuickJS 协程）/ 命令（受限） | 隔离级 |
+    14	| 宿主代签 | `requires_external_signer` 验证链 | 高敏操作 |
+    15	| 审计脱敏 | Schema 感知脱敏管道，默认开启不可绕过 | 日志级 |
+    16	| 孤儿沙箱防御 | Stream Drop → 强制终止 | 流式级 |
+    17	| 安全策略引擎 | 全局策略（默认 deny_all） | 策略级 |
+    18	| 动态共识 | Standalone/Helix/MCP 三模式 | Critical 级 |
+    19	
+    20	## 二、关键安全机制
+    21	
+    22	### 2.1 完整性校验
+    23	注册工具时计算实际执行体 SHA-256，与 Manifest `integrity.hash` 比对。不一致 → 拒绝注册 + 告警。
+    24	
+    25	### 2.2 权限声明
+    26	```json
+    27	{
+    28	  "permissions": {
+    29	    "network": ["outbound"],
+    30	    "filesystem": ["read:/tmp", "write:/tmp/tentacle"],
+    31	    "execute": false,
+    32	    "max_memory_mb": 50,
+    33	    "max_cpu_time_ms": 30000
+    34	  }
+    35	}
+    36	```
+    37	
+    38	### 2.3 协程沙箱（四修正 3）
+    39	- **JS**：固定 worker 池（绑定物理核）+ QuickJS 多 context 协程调度；`set_interrupt_handler` + `AtomicBool` + `CancellationToken` → 协程级协作终止；`JS_SetMemoryLimit` 限内存；移除 require/import 和文件/网络 API。**不在端侧开 OS 线程**
+    40	- **WASM**：wasmtime，按权限配置 WASI，`epoch_deadline` 超时强制终止
+    41	- **命令**：默认编译期禁用（`no-native-commands`），启用时 `nobody` 用户 + ulimit + 可选 chroot
+    42	
+    43	### 2.4 宿主代签验证链
+    44	沙箱工具 `host_sign(payload)` → Manifest `requires_external_signer` → `target_domain ∈ allowed_signing_domains` → 频率限流 → 外部 KMS/MPC 代签。**私钥永不进入进程。**
+    45	
+    46	### 2.5 审计日志与脱敏
+    47	记录：时间/调用者/工具名/参数（脱敏）/凭证（脱敏）/时长/结果/资源。
+    48	脱敏管道：Manifest `sensitive_fields` + 通用敏感关键词（cookie/token/api_key/authorization/private_key）。**默认开启、不可绕过。**
+    49	
+    50	### 2.6 孤儿沙箱防御
+    51	客户端断开 → `SandboxStream::drop()` → `CancellationToken.cancel()` + `AtomicBool` 翻转 → 沙箱强制终止（协程/epoch/SIGKILL）→ 审计。
+    52	
+    53	### 2.7 动态共识适配（四修正 4）
+    54	```rust
+    55	pub enum ConsensusMode {
+    56	    Standalone,   // CLI → 终端物理确认
+    57	    Helix,        // Anaphase 生态 → gRPC 桥接 CAP
+    58	    MCP,          // MCP → MCP 协议回调确认
+    59	}
+    60	```
+    61	- Standalone：`eprintln!("[Tentacle] Critical operation requires approval. Type 'yes': ")` → stdin `yes`
+    62	- Helix：gRPC 调用 CAP 服务
+    63	- MCP：MCP sampling/自定义工具回调
+    64	- 共识不可达：Helix 模式拒绝 Critical（503）；**Standalone 永不 503**
+    65	- **职责边界**：与 Anaphase HITL（编排层执行闸）不重叠——HITL 管编排层，共识钩子管工具层 Critical
+    66	
+    67	### 2.8 安全策略引擎
+    68	```toml
+    69	[security]
+    70	default_policy = "deny_all"
+    71	allowed_network_domains = ["api.weibo.com", "www.zhihu.com"]
+    72	allow_file_write = false
+    73	require_consensus_for = ["critical"]
+    74	```
+    75	
+    76	## 三、零信任凭证（安全红线）
+    77	
+    78	Tentacle 内存中**永无明文 Cookie/Token**：
+    79	- 请求契约只接受 `identity_labels`（拒绝明文 credentials 字段）
+    80	- 出网强制 `X-Identity-Label` 头
+    81	- 真实凭证由 Tuck 在物理边缘注入（Helix 模式）
+    82	- 独立模式本地自担（用户知情）
+    83	
+    84	**验收**：`grep -r "cookie\|token\|api_key" tentacle-core/` 源码审计 + 运行时内存扫描，均不得出现明文凭证值。
+    85	
+    86	---
+    87	
+    88	*《安全卷》完。*
+
+$ nl -ba README.md | sed -n "18,19p;25,25p;37,38p;44,47p;57,64p;101,115p"
+    18	- **Sandbox security**: integrity verification / permission declaration / runtime isolation / automatic redaction / orphan-sandbox defense
+    19	- **Optional consensus**: dynamic consensus adaptation (Standalone terminal confirm / Helix CAP / MCP callback)
+    25	| **`rs`** (current) | Rust rebuild, governed by phyt-DNA methodology | **P6 ecosystem integration in progress (M1.5 grpc+fixture done)** (153 tests) |
+    37	| **P5** | **performance optimization + resource limits + observability + STDIO transport** | **✅ 2026-08-30** | **153 tests** |
+    38	| P6 | full ecosystem component integration + CI-144 v2.0 wiring + production deployment | ⏳ in preview | - |
+    44	| **HTTP/REST + SSE** | ✅ done | `GET /v1/manifest`, `GET /v1/tools/{name}/manifest`, `POST /v1/tools/{name}/execute`, `POST /v1/tools/{name}/execute_stream` | any HTTP client, remote deployment, cloud services |
+    45	| **gRPC** | ✅ done | `ListManifests`, `GetManifest`, `ExecuteTool`, `ExecuteStream` | Anaphase-Helix internal ecosystem, high-performance binary communication |
+    46	| **MCP** | ✅ done | `tools/list`, `tools/call` (JSON-RPC 2.0 over stdio/HTTP/SSE) | MCP clients: Claude Desktop, Codex, etc. |
+    47	| **STDIO** | ✅ done | zero-config local use (`echo '{"tool":"...","params":{}}' \| tentacle`) | debugging, script integration, minimal deployment, MCP compatibility |
+    57	| WASM sandbox | ✅ | wasmtime v26 + epoch_deadline timeout + WASI preview1 (stdout capture + filesystem permissions) |
+    58	| JS coroutine sandbox | ✅ | rquickjs + worker pool (bound to CPU core count) + cooperative interruption + memory limits |
+    59	| Plugin hot-plug | ✅ | optional `hot-reload` feature (disabled by default), filesystem monitoring, index real-time update |
+    60	| Dynamic consensus adaptation | ✅ | Standalone terminal confirm / Helix CAP / MCP callback three modes |
+    61	| Full-transport integration tests | ✅ | 11 end-to-end tests, cross-transport consistency verification for HTTP/gRPC/MCP |
+    62	| Performance benchmarks | ✅ | criterion framework, latency/throughput/concurrency benchmarks for core/HTTP/gRPC/MCP transports |
+    63	| Unified resource limits | ✅ | ResourceLimiter trait, five-dimension quotas (memory/CPU/FD/timeout/output), WASM/JS sandbox integration |
+    64	| Observability | ✅ | MetricsCollector trait + InMemoryMetrics, Prometheus /metrics endpoint, automatic metric recording per tool execution |
+   101	# build the main binary (workspace root; the main bin needs no feature flags —
+   102	# fixture plugins are executed out-of-process via `node`, see crates/tentacle)
+   103	cargo build --release
+   104	
+   105	# build the tool-kit crate WITH its optional features (forager / scraper /
+   106	# bloom live in crates/tentacle-tools, not in the main bin):
+   107	#   bloom  = seen-entropy Bloom filter for the forager
+   108	#   js     = JS tool execution inside tentacle-tools (experimental)
+   109	#   wasm   = WASM tool execution inside tentacle-tools (experimental)
+   110	#   scraper= HTTP client + targeted scraper + progressive foraging
+   111	# NOTE (2026-09-16): the main `tentacle` binary does NOT depend on
+   112	# tentacle-tools, so `--features runtime,scraper,bloom` at the workspace root
+   113	# only affects crates that actually declare them. The fixtures in ./fixtures/
+   114	# are executed as external `node` processes and need none of these features.
+   115	cargo build --release -p tentacle-tools --features runtime,scraper,bloom
+
+$ nl -ba docs/spec/architecture.md | sed -n "69,95p"
+    69	### 3.4 协程沙箱（T06）
+    70	- WASM：wasmtime + `epoch_deadline`（**P2-T3 已实现**，纯 WASM 零外部访问）
+    71	  - **P3-T1 WASI 细化已实现**：stdout 捕获到内存（MemoryOutputPipe）+ 文件系统权限按 Manifest permissions.filesystem 配置
+    72	  - stdout：MemoryOutputPipe（可 clone，执行后 contents() 获取），不泄露到宿主终端
+    73	  - 文件系统：preopened_dir 按 Manifest permissions.filesystem 配置，支持 "read:/path"、"write:/path"、"rw:/path" 格式
+    74	  - 未声明的目录无法访问，越权即拒绝；预打开不存在的目录返回 PreopenDir 错误
+    75	  - epoch 递增线程（10ms/次）+ `set_epoch_deadline` → 超时强制终止
+    76	  - `WasmSandbox` 可复用：一个实例执行多个模块，独立 Store 内存隔离
+    77	- JS：QuickJS 沙箱（**P3-T2 worker 池已实现**，rquickjs + 固定 worker 池 + 可复用 Runtime/Context + 协变中断）
+    78	  - 固定 worker 池：默认大小 = 物理核数（available_parallelism），可配置（with_workers）
+    79	  - 可复用 Runtime/Context：每个 worker 线程持有 1 个 Runtime + 1 个 Context，不每次创建
+    80	  - round-robin 任务分配：多 worker 并行利用多核，每个 worker 串行执行（JS 单线程模型）
+    81	  - 协变中断：每个任务独立 AtomicBool 取消信号，任务开始时更新中断处理器
+    82	  - 内存限制：set_memory_limit（默认 50MB）
+    83	  - 危险 API 移除：rquickjs 默认无 require/import/文件/网络
+    84	  - 超时优化：分段 sleep（10ms）+ done 标志，任务完成后定时器线程快速退出（不阻塞 worker）
+    85	  - 兜底超时：recv_timeout(timeout_ms + 1s)，防止 worker 卡死
+    86	
+    87	## 四、降级策略
+    88	
+    89	| 场景 | 行为 |
+    90	|---|---|
+    91	| 插件目录不可用 | 索引为空，仅内置工具 |
+    92	| WASM 未编译 | WASM 插件跳过，不影响其他 |
+    93	| 传输层端口冲突 | 仅该传输层不可用 |
+    94	| 共识服务不可达 | Helix 模式拒绝 Critical（503）；Standalone 终端确认 |
+    95	| 安全策略缺失 | 默认严格策略（deny_all） |
+
+$ grep -n "CAPABILITY-13\|403 Permission Denied" docs/spec/contract.md
+110:| **CAPABILITY-13**（能力认证） | Manifest `security_level` + `permissions` | 工具能力声明，Anaphase 据此决定是否需要 HITL |
+140:| `403 Permission Denied` | 越权被沙箱拦截 |
+
+$ for f in fixtures/*.manifest.json; do echo "--- $f"; grep -n -A7 "\"permissions\"" "$f" || echo "(no permissions block)"; done
+--- fixtures/calc.manifest.json
+(no permissions block; defaults apply)
+--- fixtures/fs-mcp.list_allowed_directories.manifest.json
+20:  "permissions": {
+21-    "network": [],
+22-    "filesystem": [
+23-      "read"
+24-    ],
+25-    "execute": false
+26-  },
+27-  "ci144": {
+--- fixtures/fs-mcp.list_directory.manifest.json
+27:  "permissions": {
+28-    "network": [],
+29-    "filesystem": [
+30-      "read"
+31-    ],
+32-    "execute": false
+33-  },
+34-  "ci144": {
+--- fixtures/fs-mcp.read_text_file.manifest.json
+39:  "permissions": {
+40-    "network": [],
+41-    "filesystem": [
+42-      "read"
+43-    ],
+44-    "execute": false
+45-  },
+46-  "ci144": {
+--- fixtures/numbers.manifest.json
+(no permissions block; defaults apply)
+--- fixtures/rate.manifest.json
+(no permissions block; defaults apply)
+--- fixtures/weather.manifest.json
+(no permissions block; defaults apply)
+--- fixtures/web_search.manifest.json
+(no permissions block; defaults apply)
+
+$ grep -n "child_process\|execFileSync\|curl(\|fs = require\|mcp_server" fixtures/*.js fixtures/*.manifest.json
+fixtures/calc.js:5:const fs = require('fs');
+fixtures/calc.js:6:const { execFileSync } = require('child_process');
+fixtures/calc.js:17:  const out = execFileSync('python3', ['-c', 'print(' + py + ')'], { timeout: 5000 }).toString().trim();
+fixtures/weather.js:7:const { execFileSync } = require('child_process');
+fixtures/weather.js:19:const curl = (url) => execFileSync('curl', ['-sL', '--max-time', '20', '-A', 'curl/8', url]).toString();
+fixtures/weather.js:28:    const g = JSON.parse(curl('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(name) + '&count=1&language=zh&format=json'));
+fixtures/weather.js:42:  const raw = curl(url);
+fixtures/web_search.js:6:const { execFileSync } = require('child_process');
+fixtures/web_search.js:19:  const html = execFileSync('curl', ['-sL', '--max-time', '15', '-A', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_2)', url]).toString();
+fixtures/fs-mcp.list_allowed_directories.manifest.json:43:    "mcp_server": {
+fixtures/fs-mcp.list_directory.manifest.json:50:    "mcp_server": {
+fixtures/fs-mcp.read_text_file.manifest.json:62:    "mcp_server": {
+
+$ nl -ba scripts/mcp-sdk-bridge/mcp_sdk_proxy.js
+     1	#!/usr/bin/env node
+     2	// Tentacle process-plugin bridge using the official MCP TypeScript SDK.
+     3	// argv: toolName paramsJson ci144Json   (the same seam as the retired MCP-Learner proxy)
+     4	import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+     5	import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+     6	const [,, toolName, paramsJson, serverConfigJson] = process.argv;
+     7	function finish(o, code) { (code === 0 ? console.log : console.error)(JSON.stringify(o)); process.exit(code); }
+     8	try {
+     9	  const args = JSON.parse(paramsJson || '{}');
+    10	  const cfg = JSON.parse(serverConfigJson || '{}');
+    11	  const srv = cfg.mcp_server;
+    12	  if (!srv || !srv.command) finish({ok:false,error:'mcp_server config missing (ci144.mcp_server)'},1);
+    13	  const name = cfg.mcp_name || String(toolName || '').split('.').pop();
+    14	  const transport = new StdioClientTransport({ command: srv.command, args: srv.args || [], env: { ...process.env }, stderr: 'pipe' });
+    15	  const client = new Client({ name: 'helix-tentacle-mcp-sdk-bridge', version: '0.1.0' }, { capabilities: {} });
+    16	  const timer = setTimeout(() => finish({ok:false,error:'MCP SDK bridge timeout 45000ms'},1), 45000);
+    17	  await client.connect(transport);
+    18	  const result = await client.callTool({ name, arguments: args });
+    19	  clearTimeout(timer);
+    20	  if (result && result.isError) finish({ok:false,error:'MCP tool returned isError: ' + JSON.stringify(result).slice(0,1000)},1);
+    21	  finish({ok:true,data:result},0);
+    22	} catch (e) {
+    23	  finish({ok:false,error:String(e && e.stack || e)},1);
+    24	}
+
+$ nl -ba scripts/mcp-sdk-bridge/README.md | sed -n "10,29p"
+    10	- The script starts the MCP server over stdio, `initialize`, `callTool`, maps `isError`
+    11	  to a non-zero exit, else prints `{"ok":true,"data":<MCP result>}`.
+    12	- ProcessTool now looks up `<manifest.name>.manifest.json` **in the plugin directory**
+    13	  (not beside the executable), so the bridge can live here while manifests stay in a
+    14	  plugin dir. `MANIFEST` `integrity.hash` must be SHA-256 of this script.
+    15	- Environment is inherited (e.g. an API key can be supplied to Tentacle); nothing here
+    16	  reads/stores secrets.
+    17	- Tested 2026-12-19: `@modelcontextprotocol/server-filesystem@2.5.0`, `read_text_file`
+    18	  succeeded through Tentacle; missing path returned isError → top-level `ok:false`.
+    19	  Not yet wired to Tuck-gated Anaphase (permission requires an explicit access rule).
+    20	
+    21	## Live fixtures added (2026-12-19)
+    22	
+    23	- `fixtures/fs-mcp.{read_text_file,list_directory,list_allowed_directories}.manifest.json`
+    24	  expose only 3 **read-only** filesystem tools, allowed root `fixtures/mcp_files/`.
+    25	- Their `ci144.mcp_server.args` point to this directory's installed
+    26	  `@modelcontextprotocol/server-filesystem@2.5.0` dist entrypoint + the allowed root.
+    27	- `~/.helix/tuck/access_rules.json` has explicit allow rules for these three names
+    28	  (scope `anaphase`). No blanket allow, no write/delete tools exposed.
