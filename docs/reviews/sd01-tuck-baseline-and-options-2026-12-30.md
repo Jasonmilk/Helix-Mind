@@ -12,7 +12,7 @@
 | 项 | 值 |
 |---|---|
 | 基线 HEAD（开工核对） | `Tuck` `rs@6a9fadd30f30b32d1cca9e862fc96855731883fd`（干净）；`helix-mind` `rs@76d4548`（干净） |
-| 结束 HEAD | `Tuck` `6a9fadd`（不变，工作树干净）；`helix-mind` 基线 `76d4548` → 结果 commit `__RESULT_COMMIT__`（仅本报告 + 证据目录；另有一个只回填本行 hash 的提交） |
+| 结束 HEAD | `Tuck` `6a9fadd`（不变，工作树干净）；`helix-mind` 基线 `76d4548` → 交付 commit `25d7b88`（本报告 + 证据目录 8 个文件）；其后仅有一个只回填本行 hash 的元数据提交（`git log -1` 可见） |
 | 改动文件 | `helix-mind/docs/reviews/sd01-tuck-baseline-and-options-2026-12-30.md`；`helix-mind/docs/reviews/assets/sd01-tuck-baseline-2026-12-30/`（7 个文件：README、前/后快照、verify 原始输出、cargo test 原始日志、clippy 原始日志、expected-red 输出） |
 | D1 基线收据 | **done** —— `bash tools/verify.sh`，cwd `Tuck`，**exit 0**，耗时 **21 s**（00:52:15→00:52:36 CST），输出 `TUCK-VERIFY: 全绿`；证据 `assets/sd01-tuck-baseline-2026-12-30/verify-run.txt`、`cargo-test-workspace-all-features.txt`、`clippy-all-features.txt` |
 | D2 SD-01 证据表 | **done** —— 见 §2；关键事实全部带 `file:line` 或本次原始输出 |
