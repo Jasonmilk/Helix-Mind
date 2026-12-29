@@ -45,4 +45,8 @@ mutants 21, killed 21
 
 ---
 
-**当前状态：修复待复审；不是 PASS，Gate 2 未签。**
+**复审结果（2026-12-29）**：`PASS_WITH_NOTES`，R1–R6 全部闭合、无 Gate 2 阻断项；
+见 [独立复审报告](rightbrain-task-p2-independent-light-review-recheck-2026-12-29.md)。
+**Gate 2 仍未签，待 Accountable 按窄范围声明签；不进入 P3。**
+
+**当前状态：修复已复审 PASS_WITH_NOTES；Gate 2 未签。**

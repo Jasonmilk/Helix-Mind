@@ -1,8 +1,8 @@
 # P2 证据 · RuntimeTask / 两 Job / per-object revision（2026-12-27；2026-12-29 独立复核后修订）
 
-- **状态**：P2 独立轻复核曾 `REQUEST_CHANGES`（5 阻断项）→ 本报告对应的修复已完成，**待原复核者复审；Gate 2 未签**；
-  不是生产验收、不是 O3-B、不是 Gate 3。复核：[独立轻复核](rightbrain-task-p2-independent-light-review-2026-12-29.md)、
-  [修复回应](rightbrain-task-p2-review-response-2026-12-29.md)。
+- **状态**：P2 独立轻复核曾 `REQUEST_CHANGES`（5 阻断项）→ 修复 → **复审 `PASS_WITH_NOTES`（R1–R6 闭合、无阻断）；
+  Gate 2 待 Accountable 签**；不是生产验收、不是 O3-B、不是 Gate 3。复核：[首轮](rightbrain-task-p2-independent-light-review-2026-12-29.md)、
+  [复审](rightbrain-task-p2-independent-light-review-recheck-2026-12-29.md)、[修复回应](rightbrain-task-p2-review-response-2026-12-29.md)。
 - **前置**：P0/P1 已完成；Accountable **2026-12-27「同意! 并继续!」**签署 Gate 1。
 - **范围**：在 `prototypes/rightbrain_gate` 的内存 twin 上扩展；**假时钟、单 worker、无真实 timer/持久化**。
   不改 WAL/storage/core，不写 O3-B，不实现自动续跑、gate 开关或真实 StopJob。
@@ -102,8 +102,8 @@ PASS mutants  {"mutants":21,"killed":21,"all_targeted_cases_red":true,...}
 
 ## 明确未做 / 边界
 
-- **Gate 2 未签**；2026-12-29 第一轮独立轻复核 `REQUEST_CHANGES`；修复已出，**待原复核者复审**。
-  P3 真实接入（真实 timer/存储）未开始，Anaphase 未改。
+- **Gate 2 未签**；2026-12-29 首轮 `REQUEST_CHANGES` → 修复 → **复审 `PASS_WITH_NOTES`**；
+  仍待 Accountable 签**窄范围** Gate 2。P3 真实接入（真实 timer/存储）未开始，Anaphase 未改。
 - `switch_changed` / `escalate_held` 只是事件词典+写入钩子（`record_switch_change` /
   `record_escalate_held`）；**没有实现 `gate.mode/armed/auto_continue`**——那是 rollout 计划 R1/R4。
 - 没有真实 `watch_due` 定时器；`advance_to` 是显式 FakeClock；也没有真实进程、真实并发或真实 OS kill。

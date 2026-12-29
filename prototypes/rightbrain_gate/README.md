@@ -35,6 +35,7 @@ not production acceptance and not Gate 2 approval. See
 `docs/reviews/assets/rightbrain-task-p2-2026-12-27/result.json` (sha256 begins `c1457f2cfa7ddc19`).
 The independent light review first returned `REQUEST_CHANGES`; see
 `docs/reviews/rightbrain-task-p2-review-response-2026-12-29.md`.
+The recheck returned `PASS_WITH_NOTES` (R1–R6 closed; Gate 2 still unsigned).
 The earlier 25/25 O3-A evidence remains at `docs/reviews/rightbrain-gate-probe-2026-12-26.md`.
 
 `--case mutants` is now a **real source mutation** check: it copies the three
