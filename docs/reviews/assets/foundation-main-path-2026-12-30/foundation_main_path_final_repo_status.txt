@@ -1,0 +1,18 @@
+$ pwd
+/Users/jason/Developer/Jasonmilk/.foundation-main-path/anaphase-helix
+$ git branch --show-current
+db-agent/foundation-main-path
+$ git rev-parse HEAD
+27361fab42afbb0b2bb686f6707dd7fa364db19c
+$ git status --short
+(exit=0, above is the complete output)
+
+--- baseline repos (read-only check) ---
+== /Users/jason/Developer/Jasonmilk/anaphase-helix
+3c06c75
+== /Users/jason/Developer/Jasonmilk/helix-mind
+0cca56f
+== /Users/jason/Developer/Jasonmilk/helix-tentacle
+afc3ebd
+== /Users/jason/Developer/Jasonmilk/Tuck
+b2389ce

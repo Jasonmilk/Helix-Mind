@@ -1,0 +1,23 @@
+$ pwd
+/Users/jason/Developer/Jasonmilk/.foundation-main-path/anaphase-helix
+$ git branch --show-current
+db-agent/foundation-main-path
+$ git rev-parse HEAD
+76477673d36ea54ca53b933ae63f6a403e16508c
+$ git status --short
+(exit=0, above is the complete output)
+
+--- recent commits ---
+7647767 fix(foundation): reject unresolvable continuation job ids
+27361fa foundation: wire accepted kernel runtime into explicit main path
+3c06c75 fix(kernel): canonicalize redacted events before fold and replay
+
+--- baseline repos (read-only check) ---
+== /Users/jason/Developer/Jasonmilk/anaphase-helix
+3c06c75
+== /Users/jason/Developer/Jasonmilk/helix-mind
+0cca56f
+== /Users/jason/Developer/Jasonmilk/helix-tentacle
+afc3ebd
+== /Users/jason/Developer/Jasonmilk/Tuck
+b2389ce
