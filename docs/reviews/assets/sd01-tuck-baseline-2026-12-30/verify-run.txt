@@ -1,0 +1,22 @@
+# command: bash tools/verify.sh
+# cwd: /Users/jason/Developer/Jasonmilk/Tuck
+# start_local: 2026-12-30 00:52:15 CST
+# start_epoch: 1798563135
+# head_before: 6a9fadd30f30b32d1cca9e862fc96855731883fd
+# status_before: []
+---- verify.sh output begins ----
+  workspace tests (--all-features)   OK  (16 个测试组绿；0 条 KNOWN-LIVE 已具名)
+      expected-red list is empty: every criterion has been fixed and de-listed
+      KNOWN-LIVE: 0  (since 2026-10-30, stale after 2026-11-14)
+  clippy (--all-features)            OK  （存量警告 4 条 —— 见 KNOWN_ISSUES 的债务行，不判红）
+  每个 crate 各自 --all-features 可编译（K24） OK  （4 个 crate）
+  gateway feature 真的把 tuck-gateway 拉进编译 OK  （tuck --features gateway）
+
+TUCK-VERIFY: 全绿（已写入 ledger/hits-2026.jsonl）
+---- verify.sh output ends ----
+# exit_code: 0
+# end_local: 2026-12-30 00:52:36 CST
+# end_epoch: 1798563156
+# duration_seconds: 21
+# head_after: 6a9fadd30f30b32d1cca9e862fc96855731883fd
+# status_after: []

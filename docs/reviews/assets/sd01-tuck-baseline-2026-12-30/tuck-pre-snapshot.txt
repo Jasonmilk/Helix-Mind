@@ -1,0 +1,20 @@
+# pre-run snapshot 2026-12-29T16:52:11Z (local: 2026-12-30 00:52:11 CST)
+## pwd: /Users/jason/Developer/Jasonmilk/Tuck
+## git rev-parse HEAD: 6a9fadd30f30b32d1cca9e862fc96855731883fd
+## git branch: rs
+## git status --porcelain:
+## git log -1:
+6a9fadd30f30b32d1cca9e862fc96855731883fd 2026-12-30 00:05:50 +0800 docs(readme): separate current crates from planned ones
+## ledger/hits-2026.jsonl (gitignored, untracked) lines: 37
+## ledger sha256 before: c60dc02105f636e777030fccb7c80a685396e0eb2ef6340b8a970a5242eee2c2
+## ledger last line before:
+{"ts":"2026-12-17T13:15:23Z","gate_id":"verify","task":"verify.sh","verdict":"pass","override":false,"source":"cli","event_id":"verify-1797513323-23430","kind":"scan","counts":{"test_groups_ok":16,"clippy_warnings":4},"env":{"rustc":"1.98.1 (48a229cea 2026-09-01)","cargo":"1.98.1","features":"all"},"note":"all green"}
+## toolchain (PATH prefixed with /opt/homebrew/Cellar/rustup/1.29.4/bin):
+rustc 1.98.1 (48a229cea 2026-09-01)
+cargo 1.98.1 (797e8a9bc 2026-08-05)
+Python 3.14.7
+Darwin Jasons-MBPM1X.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:43:55 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_T6000 arm64
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+Apple M1 Max

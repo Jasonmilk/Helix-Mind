@@ -1,0 +1,2 @@
+expected-red list is empty: every criterion has been fixed and de-listed
+KNOWN-LIVE: 0  (since 2026-10-30, stale after 2026-11-14)
