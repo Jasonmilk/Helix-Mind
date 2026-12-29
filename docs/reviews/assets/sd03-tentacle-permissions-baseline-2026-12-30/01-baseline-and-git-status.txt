@@ -40,4 +40,3 @@ $ git -C /Users/jason/Developer/Jasonmilk/helix-mind worktree list --porcelain |
 worktree /Users/jason/Developer/Jasonmilk/.sd03-step0
 HEAD e8b46e05ab14463c6fad3903076b054a1923ec00
 branch refs/heads/db-agent/sd03-step0
-

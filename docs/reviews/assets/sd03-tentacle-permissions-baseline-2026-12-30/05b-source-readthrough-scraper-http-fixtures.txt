@@ -6,58 +6,58 @@ $ nl -ba crates/tentacle-http/src/lib.rs | sed -n "1,70p"
      2	//!
      3	//! 出网请求强制添加 X-Identity-Label 头，不注入明文凭证。
      4	//! 真实凭证由 Tuck（127.0.0.1:9000）在物理边缘识别标签并注入。
-     5	
+     5
      6	use reqwest::{Client, RequestBuilder};
      7	use std::collections::HashMap;
-     8	
+     8
      9	/// X-Identity-Label 头名
     10	pub const IDENTITY_LABEL_HEADER: &str = "X-Identity-Label";
-    11	
+    11
     12	/// 带凭证标签的 HTTP 客户端
     13	#[derive(Clone)]
     14	pub struct IdentityHttpClient {
     15	    client: Client,
     16	    identity_labels: HashMap<String, String>,
     17	}
-    18	
+    18
     19	impl IdentityHttpClient {
     20	    pub fn new() -> Self {
     21	        Self { client: Client::new(), identity_labels: HashMap::new() }
     22	    }
-    23	
+    23
     24	    pub fn with_identity_labels(labels: HashMap<String, String>) -> Self {
     25	        Self { client: Client::new(), identity_labels: labels }
     26	    }
-    27	
+    27
     28	    pub fn add_label(mut self, key: impl Into<String>, value: impl Into<String>) -> Self {
     29	        self.identity_labels.insert(key.into(), value.into());
     30	        self
     31	    }
-    32	
+    32
     33	    pub fn identity_labels(&self) -> &HashMap<String, String> {
     34	        &self.identity_labels
     35	    }
-    36	
+    36
     37	    pub fn get(&self, url: &str) -> RequestBuilder {
     38	        self.apply_labels(self.client.get(url))
     39	    }
-    40	
+    40
     41	    pub fn post(&self, url: &str) -> RequestBuilder {
     42	        self.apply_labels(self.client.post(url))
     43	    }
-    44	
+    44
     45	    pub fn put(&self, url: &str) -> RequestBuilder {
     46	        self.apply_labels(self.client.put(url))
     47	    }
-    48	
+    48
     49	    pub fn delete(&self, url: &str) -> RequestBuilder {
     50	        self.apply_labels(self.client.delete(url))
     51	    }
-    52	
+    52
     53	    pub fn patch(&self, url: &str) -> RequestBuilder {
     54	        self.apply_labels(self.client.patch(url))
     55	    }
-    56	
+    56
     57	    fn apply_labels(&self, builder: RequestBuilder) -> RequestBuilder {
     58	        if self.identity_labels.is_empty() { return builder; }
     59	        let header_value = self.identity_labels.iter()
@@ -65,10 +65,10 @@ $ nl -ba crates/tentacle-http/src/lib.rs | sed -n "1,70p"
     61	            .collect::<Vec<_>>().join(", ");
     62	        builder.header(IDENTITY_LABEL_HEADER, header_value)
     63	    }
-    64	
+    64
     65	    pub fn inner(&self) -> &Client { &self.client }
     66	}
-    67	
+    67
     68	impl Default for IdentityHttpClient {
     69	    fn default() -> Self { Self::new() }
     70	}
@@ -82,7 +82,7 @@ $ nl -ba crates/tentacle-tools/src/targeted_scraper.rs | sed -n "30,191p"
     35	            http_client: IdentityHttpClient::new(),
     36	        }
     37	    }
-    38	
+    38
     39	    /// 带凭证标签创建
     40	    pub fn with_identity_labels(
     41	        manifest: Manifest,
@@ -93,7 +93,7 @@ $ nl -ba crates/tentacle-tools/src/targeted_scraper.rs | sed -n "30,191p"
     46	            http_client: IdentityHttpClient::with_identity_labels(labels),
     47	        }
     48	    }
-    49	
+    49
     50	    /// 执行定向爬取（同步阻塞，内部创建 tokio runtime）
     51	    fn scrape(&self, req: &ExecutionRequest) -> Result<ToolOutput, ToolError> {
     52	        // 解析参数
@@ -107,31 +107,31 @@ $ nl -ba crates/tentacle-tools/src/targeted_scraper.rs | sed -n "30,191p"
     60	                    .collect()
     61	            })
     62	            .unwrap_or_default();
-    63	
+    63
     64	        let query = params
     65	            .get("query")
     66	            .and_then(|v| v.as_str())
     67	            .unwrap_or("")
     68	            .to_string();
-    69	
+    69
     70	        let threshold_delta = params
     71	            .get("threshold_delta")
     72	            .and_then(|v| v.as_f64())
     73	            .unwrap_or(0.15);
-    74	
+    74
     75	        let max_pages = params
     76	            .get("max_pages_per_session")
     77	            .and_then(|v| v.as_u64())
     78	            .map(|v| v as u32)
     79	            .unwrap_or(50);
-    80	
+    80
     81	        if urls.is_empty() {
     82	            return Err(ToolError::InvalidParams("urls 参数不能为空".to_string()));
     83	        }
-    84	
+    84
     85	        // 创建觅食评估器
     86	        let mut evaluator = ForagingEvaluator::new(&query, threshold_delta, max_pages);
-    87	
+    87
     88	        // 布隆过滤器对接（四修正2，可选 bloom feature）
     89	        // 注意：布隆过滤器的序列化格式需与本地 bloom 实现对齐，P3-T4 先保留接口，
     90	        // 完整的序列化/反序列化在 bloom feature 明确后实现。
@@ -141,14 +141,14 @@ $ nl -ba crates/tentacle-tools/src/targeted_scraper.rs | sed -n "30,191p"
     94	                eprintln!("[targeted_scraper] 收到已见熵布隆过滤器，待 bloom 序列化格式对齐后启用");
     95	            }
     96	        }
-    97	
+    97
     98	        // 创建 tokio runtime（同步阻塞执行异步 HTTP 请求）
     99	        let rt = tokio::runtime::Runtime::new()
    100	            .map_err(|e| ToolError::ExecutionFailed(format!("创建 tokio runtime 失败: {}", e)))?;
-   101	
+   101
    102	        let mut results: Vec<serde_json::Value> = Vec::new();
    103	        let mut stop_reason: Option<StopReason> = None;
-   104	
+   104
    105	        for url in &urls {
    106	            // 发送 HTTP 请求
    107	            let response = rt.block_on(async {
@@ -158,7 +158,7 @@ $ nl -ba crates/tentacle-tools/src/targeted_scraper.rs | sed -n "30,191p"
    111	                    .await
    112	                    .map_err(|e| ToolError::ExecutionFailed(format!("HTTP 请求失败: {}", e)))
    113	            })?;
-   114	
+   114
    115	            let status = response.status();
    116	            if !status.is_success() {
    117	                results.push(serde_json::json!({
@@ -168,27 +168,27 @@ $ nl -ba crates/tentacle-tools/src/targeted_scraper.rs | sed -n "30,191p"
    121	                }));
    122	                continue;
    123	            }
-   124	
+   124
    125	            let html = rt.block_on(async {
    126	                response
    127	                    .text()
    128	                    .await
    129	                    .map_err(|e| ToolError::ExecutionFailed(format!("读取响应体失败: {}", e)))
    130	            })?;
-   131	
+   131
    132	            // HTML 解析：去除标签，提取纯文本
    133	            let text = extract_text(&html);
-   134	
+   134
    135	            // 渐进式觅食：评估信息增益
    136	            let decision = evaluator.evaluate_gain(&text);
-   137	
+   137
    138	            results.push(serde_json::json!({
    139	                "url": url,
    140	                "status": status.as_u16(),
    141	                "content_length": text.len(),
    142	                "content_preview": &text[..text.len().min(200)],
    143	            }));
-   144	
+   144
    145	            match decision {
    146	                ForageDecision::Continue => {}
    147	                ForageDecision::Stop { reason } => {
@@ -207,14 +207,14 @@ $ nl -ba crates/tentacle-tools/src/targeted_scraper.rs | sed -n "30,191p"
    160	                }
    161	            }
    162	        }
-   163	
+   163
    164	        // 构建输出
    165	        let data = serde_json::json!({
    166	            "query": query,
    167	            "pages_fetched": results.len(),
    168	            "results": results,
    169	        });
-   170	
+   170
    171	        if let Some(reason) = stop_reason {
    172	            Ok(ToolOutput::foraging_stopped(data, reason))
    173	        } else {
@@ -222,16 +222,16 @@ $ nl -ba crates/tentacle-tools/src/targeted_scraper.rs | sed -n "30,191p"
    175	        }
    176	    }
    177	}
-   178	
+   178
    179	impl Tool for TargetedScraper {
    180	    fn name(&self) -> &str {
    181	        &self.manifest.name
    182	    }
-   183	
+   183
    184	    fn manifest(&self) -> &Manifest {
    185	        &self.manifest
    186	    }
-   187	
+   187
    188	    fn execute(&self, req: ExecutionRequest) -> Result<ToolOutput, ToolError> {
    189	        self.scrape(&req)
    190	    }
@@ -242,7 +242,7 @@ $ nl -ba crates/tentacle-tools/src/targeted_scraper.rs | sed -n "219,295p"
    220	mod tests {
    221	    use super::*;
    222	    use std::collections::HashMap;
-   223	
+   223
    224	    fn test_manifest() -> Manifest {
    225	        Manifest {
    226	            name: "targeted_scraper".into(),
@@ -253,7 +253,7 @@ $ nl -ba crates/tentacle-tools/src/targeted_scraper.rs | sed -n "219,295p"
    231	            ..Default::default()
    232	        }
    233	    }
-   234	
+   234
    235	    #[test]
    236	    fn test_extract_text_basic() {
    237	        let html = "<html><body><h1>Hello</h1><p>World</p></body></html>";
@@ -263,7 +263,7 @@ $ nl -ba crates/tentacle-tools/src/targeted_scraper.rs | sed -n "219,295p"
    241	        assert!(!text.contains("<h1>"));
    242	        assert!(!text.contains("<p>"));
    243	    }
-   244	
+   244
    245	    #[test]
    246	    fn test_extract_text_removes_script() {
    247	        let html = "<html><body><script>var x = 1;</script><p>Content</p></body></html>";
@@ -271,28 +271,28 @@ $ nl -ba crates/tentacle-tools/src/targeted_scraper.rs | sed -n "219,295p"
    249	        assert!(text.contains("Content"));
    250	        assert!(!text.contains("var x"));
    251	    }
-   252	
+   252
    253	    #[test]
    254	    fn test_extract_text_decodes_entities() {
    255	        let html = "<p>Tom &amp; Jerry</p>";
    256	        let text = extract_text(html);
    257	        assert!(text.contains("Tom & Jerry"));
    258	    }
-   259	
+   259
    260	    #[test]
    261	    fn test_scraper_name_and_manifest() {
    262	        let scraper = TargetedScraper::new(test_manifest());
    263	        assert_eq!(scraper.name(), "targeted_scraper");
    264	        assert_eq!(scraper.manifest().version, "1.0.0");
    265	    }
-   266	
+   266
    267	    #[test]
    268	    fn test_scraper_trait_object() {
    269	        let scraper = TargetedScraper::new(test_manifest());
    270	        let tool: Box<dyn Tool> = Box::new(scraper);
    271	        assert_eq!(tool.name(), "targeted_scraper");
    272	    }
-   273	
+   273
    274	    #[test]
    275	    fn test_scraper_empty_urls_returns_error() {
    276	        let scraper = TargetedScraper::new(test_manifest());
@@ -306,7 +306,7 @@ $ nl -ba crates/tentacle-tools/src/targeted_scraper.rs | sed -n "219,295p"
    284	        let result = scraper.execute(req);
    285	        assert!(result.is_err());
    286	    }
-   287	
+   287
    288	    #[test]
    289	    fn test_scraper_with_identity_labels() {
    290	        let mut labels = HashMap::new();

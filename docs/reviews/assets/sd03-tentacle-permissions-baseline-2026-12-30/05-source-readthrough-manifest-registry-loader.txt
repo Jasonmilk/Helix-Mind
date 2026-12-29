@@ -61,26 +61,26 @@ $ nl -ba crates/tentacle-core/src/manifest.rs | sed -n "91,104p;150,196p;224,271
    192	    #[serde(default)]
    193	    pub platform_support: PlatformSupport,
    194	}
-   195	
+   195
    196	fn default_timeout() -> u32 { 30000 }
    224	/// 从 JSON 字符串解析 Manifest
    225	pub fn parse_manifest(json: &str) -> Result<Manifest, serde_json::Error> {
    226	    serde_json::from_str(json)
    227	}
-   228	
+   228
    229	/// 计算数据的 SHA-256 哈希，返回十六进制字符串
    230	pub fn compute_sha256(data: &[u8]) -> String {
    231	    let mut hasher = Sha256::new();
    232	    hasher.update(data);
    233	    hex::encode(hasher.finalize())
    234	}
-   235	
+   235
    236	/// 计算文件的 SHA-256 哈希
    237	pub fn compute_file_sha256(path: &Path) -> Result<String, crate::error::RegistryError> {
    238	    let data = std::fs::read(path)?;
    239	    Ok(compute_sha256(&data))
    240	}
-   241	
+   241
    242	/// 校验 Manifest 声明的哈希与实际哈希是否一致
    243	pub fn verify_integrity(
    244	    manifest: &Manifest,
@@ -95,7 +95,7 @@ $ nl -ba crates/tentacle-core/src/manifest.rs | sed -n "91,104p;150,196p;224,271
    253	    }
    254	    Ok(())
    255	}
-   256	
+   256
    257	/// 校验执行体文件的完整性（读取文件 → 计算 SHA-256 → 与 Manifest 比对）
    258	pub fn verify_file_integrity(
    259	    manifest: &Manifest,
@@ -121,7 +121,7 @@ $ nl -ba crates/tentacle-core/src/registry.rs | sed -n "63,84p;214,297p"
     68	        self.manifests.insert(manifest.name.clone(), manifest);
     69	        Ok(())
     70	    }
-    71	
+    71
     72	    /// 注册已实例化的工具（用于内置工具或测试）
     73	    pub fn register_tool(&mut self, tool: Arc<dyn Tool>) -> Result<(), RegistryError> {
     74	        let name = tool.name().to_string();
@@ -163,7 +163,7 @@ $ nl -ba crates/tentacle-core/src/registry.rs | sed -n "63,84p;214,297p"
    239	            let fname = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
    240	            if !fname.ends_with(".manifest.json") { continue; }
    241	            report.scanned += 1;
-   242	
+   242
    243	            let content = match std::fs::read_to_string(path) {
    244	                Ok(c) => c,
    245	                Err(e) => {
@@ -184,7 +184,7 @@ $ nl -ba crates/tentacle-core/src/registry.rs | sed -n "63,84p;214,297p"
    260	                    continue;
    261	                }
    262	            };
-   263	
+   263
    264	            if let Err(e) = verify_file_integrity(&manifest, &dir) {
    265	                report.skipped.push(SkippedEntry {
    266	                    manifest_path: path.to_path_buf(),
@@ -192,7 +192,7 @@ $ nl -ba crates/tentacle-core/src/registry.rs | sed -n "63,84p;214,297p"
    268	                });
    269	                continue;
    270	            }
-   271	
+   271
    272	            if self.manifests.contains_key(&manifest.name) {
    273	                report.skipped.push(SkippedEntry {
    274	                    manifest_path: path.to_path_buf(),
@@ -205,14 +205,14 @@ $ nl -ba crates/tentacle-core/src/registry.rs | sed -n "63,84p;214,297p"
    281	        }
    282	        Ok(report)
    283	    }
-   284	
+   284
    285	    /// 重新扫描（清空已注册 Manifest 后重新扫描）
    286	    pub fn rescan_plugins(&mut self) -> Result<ScanReport, RegistryError> {
    287	        self.manifests.clear();
    288	        self.tools.clear();
    289	        self.scan_plugins()
    290	    }
-   291	
+   291
    292	    /// 懒加载工具（P2 实现：根据 Manifest 加载 WASM/JS 运行时）
    293	    ///
    294	    /// T3 阶段为占位，返回 None（工具需预先 register_tool）。
@@ -226,7 +226,7 @@ $ nl -ba crates/tentacle-core/src/plugin_watcher.rs | sed -n "90,106p;136,141p"
     92	        if !is_manifest_file(path) {
     93	            continue;
     94	        }
-    95	
+    95
     96	        match event.kind {
     97	            EventKind::Create(_) | EventKind::Modify(_) => {
     98	                // 新增或修改：加载并注册/更新 Manifest
@@ -251,7 +251,7 @@ $ nl -ba crates/tentacle-tools/src/loader.rs | sed -n "78,133p;135,201p"
     80	        let report = registry
     81	            .scan_plugins()
     82	            .map_err(|e| ToolError::ExecutionFailed(format!("scan failed: {}", e)))?;
-    83	
+    83
     84	        // 2. 对每个已注册的 Manifest，加载执行体并创建 Tool
     85	        let names: Vec<String> = registry.index().iter().map(|m| m.name.clone()).collect();
     86	        for name in &names {
@@ -271,28 +271,28 @@ $ nl -ba crates/tentacle-tools/src/loader.rs | sed -n "78,133p;135,201p"
    100	                }
    101	            }
    102	        }
-   103	
+   103
    104	        Ok(report)
    105	    }
-   106	
+   106
    107	    /// 加载单个工具（根据 Manifest.executable 扩展名选择沙箱）
    108	    fn load_tool(&self, manifest: &Manifest) -> Result<Arc<dyn Tool>, ToolError> {
    109	        let exe_path = self.plugin_dir.join(&manifest.executable);
-   110	
+   110
    111	        if !exe_path.exists() {
    112	            return Err(ToolError::ExecutionFailed(format!(
    113	                "执行体不存在: {:?}",
    114	                exe_path
    115	            )));
    116	        }
-   117	
+   117
    118	        // 根据扩展名判断工具类型
    119	        let ext = exe_path
    120	            .extension()
    121	            .and_then(|e| e.to_str())
    122	            .unwrap_or("")
    123	            .to_lowercase();
-   124	
+   124
    125	        match ext.as_str() {
    126	            "wasm" => self.load_wasm_tool(manifest, &exe_path),
    127	            "js" => self.load_js_tool(manifest, &exe_path),
@@ -312,18 +312,18 @@ $ nl -ba crates/tentacle-tools/src/loader.rs | sed -n "78,133p;135,201p"
    142	        let sandbox = self.wasm_sandbox.as_ref().ok_or_else(|| {
    143	            ToolError::ExecutionFailed("WASM 沙箱未初始化".to_string())
    144	        })?;
-   145	
+   145
    146	        let wasm_bytes = std::fs::read(exe_path)
    147	            .map_err(|e| ToolError::ExecutionFailed(format!("读取 WASM 失败: {}", e)))?;
-   148	
+   148
    149	        // 完整性校验（双重校验：scan_plugins 已校验，这里再校验一次）
    150	        verify_file_integrity(manifest, &self.plugin_dir)
    151	            .map_err(|e| ToolError::ExecutionFailed(format!("完整性校验失败: {}", e)))?;
-   152	
+   152
    153	        let tool = WasmTool::new(manifest.clone(), wasm_bytes, sandbox.clone());
    154	        Ok(Arc::new(tool))
    155	    }
-   156	
+   156
    157	    /// WASM feature 未启用时的占位
    158	    #[cfg(not(feature = "wasm"))]
    159	    fn load_wasm_tool(
@@ -335,7 +335,7 @@ $ nl -ba crates/tentacle-tools/src/loader.rs | sed -n "78,133p;135,201p"
    165	            "WASM 支持未启用（请启用 --features wasm）".to_string(),
    166	        ))
    167	    }
-   168	
+   168
    169	    /// 加载 JS 工具
    170	    #[cfg(feature = "js")]
    171	    fn load_js_tool(
@@ -346,18 +346,18 @@ $ nl -ba crates/tentacle-tools/src/loader.rs | sed -n "78,133p;135,201p"
    176	        let sandbox = self.js_sandbox.as_ref().ok_or_else(|| {
    177	            ToolError::ExecutionFailed("JS 沙箱未初始化".to_string())
    178	        })?;
-   179	
+   179
    180	        let js_code = std::fs::read_to_string(exe_path)
    181	            .map_err(|e| ToolError::ExecutionFailed(format!("读取 JS 失败: {}", e)))?;
-   182	
+   182
    183	        // 完整性校验
    184	        verify_file_integrity(manifest, &self.plugin_dir)
    185	            .map_err(|e| ToolError::ExecutionFailed(format!("完整性校验失败: {}", e)))?;
-   186	
+   186
    187	        let tool = JsTool::new(manifest.clone(), js_code, sandbox.clone());
    188	        Ok(Arc::new(tool))
    189	    }
-   190	
+   190
    191	    /// JS feature 未启用时的占位
    192	    #[cfg(not(feature = "js"))]
    193	    fn load_js_tool(

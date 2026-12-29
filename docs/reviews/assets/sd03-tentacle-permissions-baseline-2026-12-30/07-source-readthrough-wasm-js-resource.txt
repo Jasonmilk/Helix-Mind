@@ -29,7 +29,7 @@ $ nl -ba crates/tentacle-wasm/src/lib.rs | sed -n "69,98p;181,315p"
     93	        // 默认只读
     94	        (entry.to_string(), DirPerms::READ, FilePerms::READ)
     95	    };
-    96	
+    96
     97	    (path, dir_perms, file_perms)
     98	}
    181	    /// 执行 WASM 模块
@@ -66,7 +66,7 @@ $ nl -ba crates/tentacle-wasm/src/lib.rs | sed -n "69,98p;181,315p"
    212	        }
    213	        self.execute_with_quota(wasm_bytes, manifest, &quota)
    214	    }
-   215	
+   215
    216	    /// 执行 WASM 模块（带自定义资源配额，P5-T2）
    217	    pub fn execute_with_quota(
    218	        &self,
@@ -77,15 +77,15 @@ $ nl -ba crates/tentacle-wasm/src/lib.rs | sed -n "69,98p;181,315p"
    223	        #[cfg(feature = "runtime")]
    224	        {
    225	            use tentacle_core::{AtomicResourceLimiter, ResourceLimiter};
-   226	
+   226
    227	            // 启动资源限制器
    228	            let limiter = AtomicResourceLimiter::new(quota.clone());
    229	            limiter.start();
-   230	
+   230
    231	            // 1. 编译模块（支持 WAT 文本自动检测）
    232	            let module = Module::new(&self.engine, wasm_bytes)
    233	                .map_err(|e| WasmError::Compile(e.to_string()))?;
-   234	
+   234
    235	            // 2. 构建 WASI 上下文
    236	            // stdout：MemoryOutputPipe（可 clone，执行后通过 contents() 获取）
    237	            let stdout_pipe = MemoryOutputPipe::new(4096);
@@ -96,7 +96,7 @@ $ nl -ba crates/tentacle-wasm/src/lib.rs | sed -n "69,98p;181,315p"
    242	            wasi_builder.stdin(MemoryInputPipe::new(bytes::Bytes::new()));
    243	            // stderr：也用 MemoryOutputPipe（暂不单独提取）
    244	            wasi_builder.stderr(MemoryOutputPipe::new(4096));
-   245	
+   245
    246	            // 3. 配置文件系统权限（按 manifest.permissions.filesystem）
    247	            for entry in &manifest.permissions.filesystem {
    248	                let (path, dir_perms, file_perms) = parse_filesystem_perm(entry);
@@ -106,12 +106,12 @@ $ nl -ba crates/tentacle-wasm/src/lib.rs | sed -n "69,98p;181,315p"
    252	                    .preopened_dir(&path, &guest_path, dir_perms, file_perms)
    253	                    .map_err(|e| WasmError::PreopenDir(format!("{}: {}", path, e)))?;
    254	            }
-   255	
+   255
    256	            let wasi = wasi_builder.build_p1();
-   257	
+   257
    258	            // 4. 创建 Store（data = WasiP1Ctx，独立内存空间）
    259	            let mut store = Store::new(&self.engine, wasi);
-   260	
+   260
    261	            // 5. 设置 epoch_deadline（每 10ms 一个 epoch）
    262	            //    超时时间取 quota.timeout_ms 和原参数的较小值
    263	            let effective_timeout = if quota.timeout_ms > 0 {
@@ -121,23 +121,23 @@ $ nl -ba crates/tentacle-wasm/src/lib.rs | sed -n "69,98p;181,315p"
    267	            };
    268	            let epoch_ticks = (effective_timeout / EPOCH_INTERVAL_MS).max(1);
    269	            store.set_epoch_deadline(epoch_ticks);
-   270	
+   270
    271	            // 6. 创建 Linker，添加 WASI preview1 函数
    272	            //    Store data = WasiP1Ctx，闭包 |s| s 返回 &mut WasiP1Ctx
    273	            let mut linker = Linker::new(&self.engine);
    274	            add_to_linker_sync(&mut linker, |s| s)
    275	                .map_err(|e| WasmError::Instantiate(format!("WASI linker: {}", e)))?;
-   276	
+   276
    277	            // 7. 实例化模块
    278	            let instance = linker
    279	                .instantiate(&mut store, &module)
    280	                .map_err(|e| WasmError::Instantiate(e.to_string()))?;
-   281	
+   281
    282	            // 8. 获取 `call` 导出函数并执行
    283	            let func: TypedFunc<(), i32> = instance
    284	                .get_typed_func(&mut store, "call")
    285	                .map_err(|_| WasmError::MissingEntry)?;
-   286	
+   286
    287	            let result = func.call(&mut store, ()).map_err(|e| {
    288	                // epoch_deadline 触发时，wasmtime 返回 Trap
    289	                if e.downcast_ref::<wasmtime::Trap>().is_some() {
@@ -146,22 +146,22 @@ $ nl -ba crates/tentacle-wasm/src/lib.rs | sed -n "69,98p;181,315p"
    292	                    WasmError::Execute(e.to_string())
    293	                }
    294	            })?;
-   295	
+   295
    296	            // 9. 提取 stdout 内容（通过 clone 的 MemoryOutputPipe 引用）
    297	            let stdout_bytes = stdout_handle.contents();
    298	            let stdout_len = stdout_bytes.len();
-   299	
+   299
    300	            // 10. 检查输出大小限制（P5-T2）
    301	            limiter.record_output(stdout_len);
    302	            if let Err(e) = limiter.check_output(stdout_len) {
    303	                return Err(WasmError::ResourceLimit(e.to_string()));
    304	            }
-   305	
+   305
    306	            let stdout = String::from_utf8_lossy(&stdout_bytes).to_string();
-   307	
+   307
    308	            // 11. 停止资源限制器，记录最终使用量
    309	            let _usage = limiter.stop();
-   310	
+   310
    311	            Ok(WasmOutput {
    312	                exit_code: result,
    313	                stdout,
@@ -208,7 +208,7 @@ $ nl -ba crates/tentacle-js/src/lib.rs | sed -n "15,22p;284,385p"
    312	        }
    313	        self.execute_with_quota(js_code, _manifest, &quota)
    314	    }
-   315	
+   315
    316	    /// 执行 JS 代码（带自定义资源配额，P5-T2）
    317	    pub fn execute_with_quota(
    318	        &self,
@@ -219,15 +219,15 @@ $ nl -ba crates/tentacle-js/src/lib.rs | sed -n "15,22p;284,385p"
    323	        #[cfg(feature = "runtime")]
    324	        {
    325	            use tentacle_core::{AtomicResourceLimiter, ResourceLimiter};
-   326	
+   326
    327	            // 启动资源限制器
    328	            let limiter = AtomicResourceLimiter::new(quota.clone());
    329	            limiter.start();
-   330	
+   330
    331	            // round-robin 选择 worker
    332	            let worker_idx = self.next_worker.fetch_add(1, Ordering::Relaxed) % self.workers.len();
    333	            let worker = &self.workers[worker_idx];
-   334	
+   334
    335	            // 创建任务
    336	            let (result_tx, result_rx) = mpsc::channel::<Result<JsOutput, JsError>>();
    337	            let cancel = Arc::new(AtomicBool::new(false));
@@ -242,10 +242,10 @@ $ nl -ba crates/tentacle-js/src/lib.rs | sed -n "15,22p;284,385p"
    346	                result_tx,
    347	                cancel: cancel.clone(),
    348	            };
-   349	
+   349
    350	            // 发送任务给 worker
    351	            worker.task_tx.send(task).map_err(|_| JsError::WorkerStopped)?;
-   352	
+   352
    353	            // 等待结果（兜底超时 = timeout_ms + 1s）
    354	            let result = match result_rx.recv_timeout(Duration::from_millis(effective_timeout + 1000)) {
    355	                Ok(result) => result,
@@ -255,7 +255,7 @@ $ nl -ba crates/tentacle-js/src/lib.rs | sed -n "15,22p;284,385p"
    359	                    Err(JsError::Timeout)
    360	                }
    361	            };
-   362	
+   362
    363	            // 检查输出大小限制（P5-T2）
    364	            if let Ok(ref output) = result {
    365	                let output_len = output.value.len();
@@ -264,13 +264,13 @@ $ nl -ba crates/tentacle-js/src/lib.rs | sed -n "15,22p;284,385p"
    368	                    return Err(JsError::ResourceLimit(e.to_string()));
    369	                }
    370	            }
-   371	
+   371
    372	            // 停止资源限制器
    373	            let _usage = limiter.stop();
-   374	
+   374
    375	            result
    376	        }
-   377	
+   377
    378	        #[cfg(not(feature = "runtime"))]
    379	        {
    380	            let _ = (js_code, _manifest, quota);
@@ -285,11 +285,11 @@ $ nl -ba crates/tentacle-tools/src/wasm_tool.rs | sed -n "56,73p"
     57	    fn name(&self) -> &str {
     58	        &self.manifest.name
     59	    }
-    60	
+    60
     61	    fn manifest(&self) -> &Manifest {
     62	        &self.manifest
     63	    }
-    64	
+    64
     65	    fn execute(&self, _req: ExecutionRequest) -> Result<ToolOutput, ToolError> {
     66	        let timeout_ms = self.manifest.timeout_ms as u64;
     67	        let output = self
@@ -305,11 +305,11 @@ $ nl -ba crates/tentacle-tools/src/js_tool.rs | sed -n "54,71p"
     55	    fn name(&self) -> &str {
     56	        &self.manifest.name
     57	    }
-    58	
+    58
     59	    fn manifest(&self) -> &Manifest {
     60	        &self.manifest
     61	    }
-    62	
+    62
     63	    fn execute(&self, _req: ExecutionRequest) -> Result<ToolOutput, ToolError> {
     64	        let timeout_ms = self.manifest.timeout_ms as u64;
     65	        let output = self
@@ -342,7 +342,7 @@ $ nl -ba crates/tentacle-core/src/resource.rs | sed -n "21,53p;295,365p"
     39	    #[serde(default)]
     40	    pub output_limit_bytes: usize,
     41	}
-    42	
+    42
     43	impl Default for ResourceQuota {
     44	    fn default() -> Self {
     45	        Self {
@@ -358,7 +358,7 @@ $ nl -ba crates/tentacle-core/src/resource.rs | sed -n "21,53p;295,365p"
    296	    fn quota(&self) -> &ResourceQuota {
    297	        &self.quota
    298	    }
-   299	
+   299
    300	    fn usage(&self) -> ResourceUsage {
    301	        ResourceUsage {
    302	            memory_used_bytes: self.memory_used.load(Ordering::Relaxed),
@@ -369,16 +369,16 @@ $ nl -ba crates/tentacle-core/src/resource.rs | sed -n "21,53p;295,365p"
    307	            elapsed_ms: self.elapsed_ms(),
    308	        }
    309	    }
-   310	
+   310
    311	    fn start(&self) {
    312	        if let Ok(mut guard) = self.start_time.lock() {
    313	            *guard = Some(Instant::now());
    314	        }
    315	    }
-   316	
+   316
    317	    fn check_all(&self) -> Result<(), ResourceLimitError> {
    318	        let elapsed = self.elapsed_ms();
-   319	
+   319
    320	        // 检查超时
    321	        if !self.quota.check_timeout(elapsed) {
    322	            return Err(ResourceLimitError::Timeout {
@@ -386,7 +386,7 @@ $ nl -ba crates/tentacle-core/src/resource.rs | sed -n "21,53p;295,365p"
    324	                limit_ms: self.quota.timeout_ms,
    325	            });
    326	        }
-   327	
+   327
    328	        // 检查 CPU 时间
    329	        let cpu_used = self.cpu_time_ms.load(Ordering::Relaxed);
    330	        if !self.quota.check_cpu_time(cpu_used) {
@@ -395,7 +395,7 @@ $ nl -ba crates/tentacle-core/src/resource.rs | sed -n "21,53p;295,365p"
    333	                limit_ms: self.quota.cpu_time_limit_ms,
    334	            });
    335	        }
-   336	
+   336
    337	        // 检查内存
    338	        let mem_used = self.memory_used.load(Ordering::Relaxed);
    339	        if !self.quota.check_memory(mem_used) {
@@ -404,7 +404,7 @@ $ nl -ba crates/tentacle-core/src/resource.rs | sed -n "21,53p;295,365p"
    342	                limit: self.quota.memory_limit_bytes,
    343	            });
    344	        }
-   345	
+   345
    346	        // 检查文件描述符
    347	        let fd_used = self.fd_used.load(Ordering::Relaxed);
    348	        if !self.quota.check_fd(fd_used) {
@@ -413,7 +413,7 @@ $ nl -ba crates/tentacle-core/src/resource.rs | sed -n "21,53p;295,365p"
    351	                limit: self.quota.fd_limit,
    352	            });
    353	        }
-   354	
+   354
    355	        // 检查输出大小
    356	        let output_used = self.output_bytes.load(Ordering::Relaxed);
    357	        if !self.quota.check_output(output_used) {
@@ -422,6 +422,6 @@ $ nl -ba crates/tentacle-core/src/resource.rs | sed -n "21,53p;295,365p"
    360	                limit: self.quota.output_limit_bytes,
    361	            });
    362	        }
-   363	
+   363
    364	        Ok(())
    365	    }
