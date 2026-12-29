@@ -1,5 +1,7 @@
 # SD-01 · 调用方身份：A/B/C 决策对照与两仓最小契约（第 1 单）
 
+> **实施附注（2026-12-30，lead 验收记录）**：Accountable 已批准 C 案与 B 变体迁移顺序；实现与验收见 [SD-01 实现验收报告](sd01-implementation-acceptance-2026-12-30.md)。三条 note 的最终口径：`decision` 只承载 200 行策略结果，401/403 行为空——这取代 §4.1 表中“401/403 行写 `unauthenticated`/`insufficient_scope`”的旧格；`sub`/`key_id` 在 401/403 行仍按表为 `null`。SD-01 状态见[安全债登记](../helixECO/SECURITY-DEBTS-callerverify-2026-12-29.md)。
+
 - **日期**：2026-12-30
 - **执行 owner**：db-agent
 - **状态**：`DECISION_BRIEF_AND_CONTRACT` —— 只出对照与契约；**未改任何产品代码、测试、配置；未实现身份门；SD-01 状态未动（仍 OPEN）**

@@ -1,5 +1,7 @@
 # Anaphase 最终基线 · 全量 all-targets 0-failure（2026-12-29 深夜）
 
+> **后续状态（2026-12-30）**：**SD-01 已按 C 案实现并合入**（`anaphase-helix rs@325246f`、`Tuck rs@427e0a1`）关闭为 `FIXED（代码与回归已合入；未部署验证）`；**SD-02** 已按 Tuck README 纯文档校正关闭为 `FIXED（仅文档；规划中 crate 仍未建）`；**SD-03 仍 OPEN**。验收见 [SD-01 实现验收报告](sd01-implementation-acceptance-2026-12-30.md)，状态以[独立安全债务登记](../helixECO/SECURITY-DEBTS-callerverify-2026-12-29.md)为准。以下保留 2026-12-29 基线与当时状态原文；本次测试全量本身没有修 SD-01 / SD-03。
+
 - **状态**：`FINAL_BASELINE_GREEN_0_FAILURE`；这是**构建/测试基线收据**，不是重构授权，不是生产验收，不是新架构批准。**本测试基线未改安全债务；后续纯文档小单（2026-12-30）把 SD-02 关闭为 FIXED（仅文档；规划中 crate 仍未建），SD-01 / SD-03 仍 OPEN**，以 [独立安全债务登记](../helixECO/SECURITY-DEBTS-callerverify-2026-12-29.md) 为准。
 - **事实底座**：`/Users/jason/Developer/Jasonmilk/anaphase-helix`，分支 `rs`，测试时 HEAD **`a0a8953`**，工作区干净；
   `helix-mind` 的 `tools/install-hooks.sh`（`14cef22`）也在本次测试前的状态。**没有拆 `main`、没有解 `ci144 ↔ run_cycle`、没有进 P3、Gate 2 状态不变。**

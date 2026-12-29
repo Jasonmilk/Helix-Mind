@@ -1,6 +1,6 @@
 # Anaphase 相邻三仓只读盘点 · Tuck / helix-tentacle / FlowModus（2026-12-29）
 
-> **后续状态（2026-12-30）**：SD-02 已按 Tuck README 纯文档校正关闭为 `FIXED（仅文档；规划中 crate 仍未建）`，见 [独立安全债务登记](../helixECO/SECURITY-DEBTS-callerverify-2026-12-29.md)；SD-01、SD-03 仍 **OPEN**。以下保留 2026-12-29 的只读盘点原文。
+> **后续状态（2026-12-30）**：SD-02 已按 Tuck README 纯文档校正关闭为 `FIXED（仅文档；规划中 crate 仍未建）`；**SD-01** 已按 C 案实现并合入（`anaphase-helix rs@325246f`、`Tuck rs@427e0a1`）关闭为 `FIXED（代码与回归已合入；未部署验证）`，见 [SD-01 实现验收报告](sd01-implementation-acceptance-2026-12-30.md)；**SD-03 仍 OPEN**。状态以[独立安全债务登记](../helixECO/SECURITY-DEBTS-callerverify-2026-12-29.md)为准。以下保留 2026-12-29 的只读盘点原文。
 
 - **状态**：`READ_ONLY_INVENTORY`；不是 CallerVerify 设计、不是施工令、不是验收。
 - **授权**：Accountable 2026-12-29「同意! 执行!」——三块只读拼图之一（另两块：`cargo test` 基线、变化共现）。
