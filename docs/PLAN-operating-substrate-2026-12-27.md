@@ -2,6 +2,9 @@
 
 - **状态**：`IN_PROGRESS`。Gate 0 清点完成；**Gate 1 已签（Accountable 2026-12-27「同意! 并继续!」）**；
   P2 实现 + 30/30 证据已出，**Gate 2 待审签**；不是生产验收，也未进入 Gate 3/P3。
+- **Gate 2 范围约定（Accountable 2026-12-29 同意）**：**先等独立轻复核通过**，再签带范围声明的 Gate 2；
+  Gate 2 **仅确认 P2 内存语义证据**（`helix-mind/prototypes/rightbrain_gate`），**不授权 P3、不授权修改
+  Anaphase、不授权新 crate、不授权 O3-B**。P3 另走架构审查（JW-Zen v4）后单独签，当前不启动。
 - **返修**：吸收审查的 3 个硬问题 + 2 处隐患：P3 与 O3-B 边界改为路径 A（pilot_only 隔离）、
   Task 补失败/取消/证据/权限与 per-object revision、补 Gate 2/3 与 process/fact 事件词典、
   priority 确定性 tie-break + `depends_on_refs` 演进位、all-off 基线捕获与真实 watch_due 判据。
