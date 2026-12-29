@@ -57,4 +57,4 @@
 - [db-agent workspace 测试](assets/foundation-3-tentacle-runtime-2026-12-30/tentacle_cargo_test_workspace.txt)、[范围/依赖状态](assets/foundation-3-tentacle-runtime-2026-12-30/tentacle_scope_deps_status.txt)、[lead 独立测试](assets/foundation-3-tentacle-runtime-2026-12-30/lead-independent-cargo-test-workspace.txt)、[lead calc 边缘探针](assets/foundation-3-tentacle-runtime-2026-12-30/lead-calc-edge-probe.txt)
 - [lead ADR-0057 consumer refs](assets/foundation-3-tentacle-runtime-2026-12-30/lead-adr-0057-consumer-refs.txt)（消费面更新后的引用检查）
 
-- **验收记录提交**：`helix-mind rs@<to-backfill>`（本报告 + 归档证据）。
+- **验收记录提交**：`helix-mind rs@ab6b55e`（本报告 + 归档证据）。

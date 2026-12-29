@@ -52,4 +52,4 @@
 - [小单计划](assets/cellrix-live-agent-period-anchor-2026-12-30/PLAN-cellrix-live-agent-period-anchor-2026-12-30.md)、[小单报告](assets/cellrix-live-agent-period-anchor-2026-12-30/REPORT-cellrix-live-agent-period-anchor-2026-12-30.md)
 - [最终测试](assets/cellrix-live-agent-period-anchor-2026-12-30/cellrix_live_agent_test_final.txt)、[范围/状态](assets/cellrix-live-agent-period-anchor-2026-12-30/cellrix_scope_status.txt)、[lead 独立测试](assets/cellrix-live-agent-period-anchor-2026-12-30/lead-independent-cargo-test-p-live-agent.txt)
 
-- **验收记录提交**：`helix-mind rs@<to-backfill>`（本报告 + 归档证据）。
+- **验收记录提交**：`helix-mind rs@ab6b55e`（本报告 + 归档证据）。
