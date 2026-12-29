@@ -2,6 +2,7 @@
 
 - **状态**：`REPORT_ACCEPTED`（只读取证/选项报告验收通过）；**SD-03 仍 OPEN，未实现、未选型**
 - **交付**：db-agent 报告 + 11 份证据 `fa05956`；lead 仅清理证据文件行尾空白/EOF 后 `2f66f75`；**fast-forward 合入 `helix-mind rs@2f66f75`**。worktree `.sd03-step0` 已移除，分支 `db-agent/sd03-step0` 保留。
+- **本记录提交**：`helix-mind rs@cfad501`（含 SD-05 登记与 lead 复跑日志）；其后仅一个回填本行的元数据提交。
 - **报告**：[sd03-tentacle-permissions-baseline-and-options-2026-12-30.md](sd03-tentacle-permissions-baseline-and-options-2026-12-30.md)
 - **基线**：`helix-tentacle rs@afc3ebd`（只读）、`helix-mind rs@e8b46e0`、`Tuck rs@b2389ce`、`anaphase-helix rs@325246f`；收尾四仓干净。未 push。
 
