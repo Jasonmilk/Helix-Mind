@@ -12,10 +12,11 @@
 > **裁决与实施记录（2026-12-29 晚）**
 >
 > - Accountable「**批准实施!**」：**D1 = A**（仅让过期 waiver 在 PASS 时显著警告 + 补测试；不恢复阈值、不改 waiver 表、不改退出码语义）；**D2 = A**（两路径统一 fail-closed，同步更新固定旧分歧的测试断言）。要求 D1/D2 独立提交，先查清测试真相，再实施；本阶段不拆 main、不解环、不进 P3。
-> - **测试真相**：先补齐剩余 11 个集成目标。全部 56 个测试目标分段覆盖合计 **591 passed / 9 failed / 11 ignored**；完整 9 个失败与只读诊断见 [Anaphase 既有测试失败 · 只读诊断](anaphase-run-cycle-pipeline-failures-diagnosis-2026-12-29.md)。**这 9 个既有失败没有修，待 Accountable 另行拍板**；原 5 个 `run_cycle_pipeline` 失败与 D2 无关（其 safety stub 走 `Ok(true)`，不经过 audit-Err 分支）。
+> - **测试真相**：先补齐剩余 11 个集成目标。全部 56 个测试目标分段覆盖合计 **591 passed / 9 failed / 11 ignored**；完整 9 个失败与只读诊断见 [Anaphase 既有测试失败 · 只读诊断](anaphase-run-cycle-pipeline-failures-diagnosis-2026-12-29.md)。**当时这 9 个既有失败未修，待 Accountable 拍板；后续已于 2026-12-29 深夜全部修复**；原 5 个 `run_cycle_pipeline` 失败与 D2 无关（其 safety stub 走 `Ok(true)`，不经过 audit-Err 分支）。
 > - **D1 已实施并独立提交**：`anaphase-helix` `76677d8`（`fix(ci): show expired CI-6 waivers on PASS (D1=A)`）。验证：`python3 ci/check_line_budget.py --root .` → 输出 `WARN  8 waiver(s) are past due...` 后再 `PASS`，exit **0**；NOCL 708 未增；`cargo test --test ci_line_budget` → **19 passed / 0 failed**（含新增 expired-on-PASS 与 active-quiet 两条）。未恢复阈值，未改 `ci/baseline.toml`。
 > - **D2 已实施并独立提交**：`anaphase-helix` `16266ef`（`fix(safety): fail closed on audit errors in both paths (D2=A)`）。删除 `OnAuditError` 参数与 `ReportSuccess` 分支；两条 Execution 路径在 audit Err 时都返回 `Refused(Failure)`。验证：`cargo test --lib` → **356 passed / 0 failed**；`ci/check_line_budget.py --root .` exit **0**；guard/tag 静态对账 11 guards / 11 tags、无悬空；`ci/pits.toml` 的 K-033 → `status = "fixed"`，原 `gate-directions-differ` guard 退役（`hitl-error-blocks` 保留）。测试通过后只做了一处同文件注释收尾，未改代码语义。
 > - **独立安全债务**：SD-01..SD-03 另立 [独立安全债务 · CallerVerify / 外部边界硬前置](../helixECO/SECURITY-DEBTS-callerverify-2026-12-29.md)，不并入 D1/D2/K-033 清理。
+> - **后续（2026-12-29 深夜）**：9 个既有失败按 Accountable/GM 裁决全部处置：内层 A→B→A 守卫 `5ef901f`；6 个 ReAct stub `84d0786`；snapshot golden `a0a8953`；lumtract-v14 hooks 声明 `14cef22`（helix-mind）；只读不变量复核 `6697d75`。最终全量 `CARGO_INCREMENTAL=0 cargo test --all-targets --no-fail-fast -j 4` → **exit 0，56 targets，599 passed / 0 failed / 11 ignored**（22:53:48–23:44:24，构建 4m24s）。见 [最终 0-failure 基线](anaphase-final-0failure-baseline-2026-12-29.md)。
 > - 未拆 main、未解 `ci144 ↔ run_cycle`、未进 P3、未动右脑/Anaphase 其它范围。
 
 ## 0. 需要 Accountable 拍板的两件事

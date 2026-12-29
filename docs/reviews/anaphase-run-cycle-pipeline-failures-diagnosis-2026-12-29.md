@@ -1,5 +1,12 @@
 # 既有测试失败 · 只读诊断（2026-12-29 晚）
 
+> **后续状态（2026-12-29 深夜）**：本文列出的 9 个既有失败已全部处置：
+> 内层 A→B→A 守卫 `5ef901f`、6 个 ReAct stub 更新 `84d0786`、snapshot golden `a0a8953`、
+> lumtract-v14 hooks 声明 `14cef22`（helix-mind）。最终全量 `--all-targets --no-fail-fast` 为
+> **599 passed / 0 failed / 11 ignored，exit 0**，见
+> [最终 0-failure 基线](anaphase-final-0failure-baseline-2026-12-29.md)。本文保留为诊断历史；
+> §5 的待拍板项已按 Accountable/GM 裁决落实。
+
 - **状态**：`READ_ONLY_DIAGNOSIS`；**不是修复、不是测试放行、不是新行为定案**。本轮**未改** Anaphase 代码或测试。
 - **基线**：`anaphase-helix`，`rs`，HEAD `d25f713`。
 - **输入**：

@@ -5,13 +5,13 @@
 - **事实底座**：[Anaphase-Helix 现状解剖](/Users/jason/Developer/Jasonmilk/helix-mind/docs/reviews/anaphase-helix-rs-anatomy-2026-12-28.md)
   （branch `rs`，HEAD `d25f713`，本地只读）。**没有改 Anaphase 文件；本稿成稿时没有跑 `cargo test`**
   （后续只读尝试见下方补记与基线报告）。
-- **后续补记（2026-12-29，只读）**：Accountable「同意! 执行!」后已完成三块拼图并另立报告：
+- **后续补记（2026-12-29；先只读拼图，后按裁决实施）**：Accountable「同意! 执行!」后已完成三块拼图并另立报告：
   [只读基线：cargo test 尝试 + 变化共现](anaphase-baseline-readonly-2026-12-29.md)、
   [跨仓盘点](anaphase-crossrepo-inventory-2026-12-29.md)、
   [waiver / K-033 选项](anaphase-waiver-k033-options-2026-12-29.md)。
-  **cargo test 未绿：exit 101；补跑剩余 11 个目标后，全部 56 个测试目标合计
-  591 passed / 9 failed / 11 ignored（分段覆盖，不是单次运行）；完整清单与诊断见
-  [只读诊断](anaphase-run-cycle-pipeline-failures-diagnosis-2026-12-29.md)。**
+  **后续已闭环：9 个既有失败按独立提交修复；最终全量 exit 0，56 个测试目标
+  599 passed / 0 failed / 11 ignored（单次运行）。见 [最终 0-failure 基线](anaphase-final-0failure-baseline-2026-12-29.md)；
+  修复前清单与诊断见 [只读诊断](anaphase-run-cycle-pipeline-failures-diagnosis-2026-12-29.md)。**
   §3 第 5 条“未开始”由盘点取代；本稿其余判断不改。
 
 ## 0. JW-Zen 版本：owner 已确认 v4 为最新，HANDOFF 已改为历史存档

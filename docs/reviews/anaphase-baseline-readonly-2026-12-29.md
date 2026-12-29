@@ -1,5 +1,11 @@
 # Anaphase 只读基线 · cargo test 与变化共现（2026-12-29）
 
+> **后续状态（2026-12-29 深夜）**：本文件以下保留的是**修复前**的只读基线（包含 9 个失败与两次编译停滞历史）。
+> 9 个失败已全部按独立提交修复；最终全量 `CARGO_INCREMENTAL=0 cargo test --all-targets --no-fail-fast -j 4`
+> 于 22:53:48–23:44:24 运行，**EXIT 0，56 个测试目标，599 passed / 0 failed / 11 ignored**。
+> 见 [最终 0-failure 基线](anaphase-final-0failure-baseline-2026-12-29.md) 与
+> [最终原始日志](assets/anaphase-baseline-readonly-2026-12-29/cargo-test-all-targets-final-0failure.txt)。
+
 - **状态**：`READ_ONLY_BASELINE`；不是施工令、不是重构方案、不是测试验收签字。
 - **授权**：Accountable 2026-12-29「同意! 执行!」——三块只读拼图之二（另两块：跨仓盘点、
   waiver/K-033 选项纸）。

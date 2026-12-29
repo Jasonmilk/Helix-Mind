@@ -61,3 +61,14 @@
   计划本身仍在已组装的 `job.calls` 与证据中。更新时应保留/等价迁移这些“计划被解析并进入 job”的
   结构断言（改为断言 `job.calls`，并明确断言最终 `context.calls` 为空），不删弱安全不变量。
 - A→B→A 早停守卫是另立的第 1 项行为修复，不在本复核的 stub 更新范围内。本轮没有改代码或测试。
+
+## 4. 后续动态确认（2026-12-29 深夜）
+
+- 更新后的测试已通过，证明上列三项保证在当前代码仍被实际执行：
+  - `tests/run_cycle_pipeline.rs`：**24 passed / 0 failed**（包括 `finalize_never_leaks...`、
+    `finalize_reasks_once...`、`run_cycle_full_chain_met`、`run_cycle_full_chain_unmet`）；
+  - `tests/stage_events.rs`：**4 passed / 0 failed**（含 verdict 与 ledger 一致）；
+  - 最终全量 `--all-targets --no-fail-fast`：**56 targets，599 passed / 0 failed / 11 ignored，exit 0**。
+- 结论：**未发现代码丢失该三项保证**；6 个测试是 stub/流程期望失配；A→B→A 由内层守卫修复并保留原
+  `n == 3` 断言。唯一的断言等价迁移是 `full_chain_met` 的 `context.calls → job.calls + final calls empty`。
+- 记录：[最终 0-failure 基线](anaphase-final-0failure-baseline-2026-12-29.md)。
