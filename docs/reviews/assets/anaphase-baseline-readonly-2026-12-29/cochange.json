@@ -1,0 +1,1745 @@
+{
+  "generated_at": "2026-12-29T18:55:08+08:00",
+  "repo": "/Users/jason/Developer/Jasonmilk/anaphase-helix",
+  "branch": "rs",
+  "head": "d25f713",
+  "head_commit_date": "2026-12-22",
+  "method": "git log --no-merges --since=<N> days ago --name-only; commits with >=30 changed files excluded only in production_source; production_source = src/**/*.rs excluding paths containing tests and src/lib.rs; co = commits containing both; ratio = co / min(count_a,count_b). Renames not normalized; co-change is correlation, not causality.",
+  "windows": {
+    "90": {
+      "commits": 363,
+      "size_buckets": {
+        "1": 148,
+        "2-4": 166,
+        "5-9": 40,
+        "10-29": 5,
+        "30+": 2
+      },
+      "all_files": {
+        "files": 144,
+        "top_files": [
+          [
+            "src/main.rs",
+            71
+          ],
+          [
+            "src/run_cycle/mod.rs",
+            70
+          ],
+          [
+            "ci/baseline.toml",
+            47
+          ],
+          [
+            "ci/pits.toml",
+            32
+          ],
+          [
+            "src/ci144/mod.rs",
+            29
+          ],
+          [
+            "src/run_cycle/reasoning.rs",
+            28
+          ],
+          [
+            "src/adapters/mind.rs",
+            26
+          ],
+          [
+            "tests/run_cycle_pipeline.rs",
+            26
+          ],
+          [
+            "ci/ratchet.gen.toml",
+            25
+          ],
+          [
+            "src/adapters/mod.rs",
+            23
+          ],
+          [
+            "src/run_cycle/tests.rs",
+            20
+          ],
+          [
+            "tests/mind_integration.rs",
+            20
+          ],
+          [
+            "src/session_events/types_and_stream.rs",
+            18
+          ],
+          [
+            "src/session_events/mod.rs",
+            18
+          ],
+          [
+            "src/config.rs",
+            17
+          ]
+        ],
+        "top_pairs": [
+          {
+            "a": "src/main.rs",
+            "b": "src/run_cycle/mod.rs",
+            "co": 24,
+            "ratio": 0.343,
+            "count_a": 71,
+            "count_b": 70
+          },
+          {
+            "a": "src/run_cycle/mod.rs",
+            "b": "src/run_cycle/reasoning.rs",
+            "co": 19,
+            "ratio": 0.679,
+            "count_a": 70,
+            "count_b": 28
+          },
+          {
+            "a": "src/adapters/mind.rs",
+            "b": "src/adapters/mod.rs",
+            "co": 17,
+            "ratio": 0.739,
+            "count_a": 26,
+            "count_b": 23
+          },
+          {
+            "a": "src/run_cycle/mod.rs",
+            "b": "tests/run_cycle_pipeline.rs",
+            "co": 16,
+            "ratio": 0.615,
+            "count_a": 70,
+            "count_b": 26
+          },
+          {
+            "a": "src/adapters/mind.rs",
+            "b": "tests/mind_integration.rs",
+            "co": 15,
+            "ratio": 0.75,
+            "count_a": 26,
+            "count_b": 20
+          },
+          {
+            "a": "src/run_cycle/mod.rs",
+            "b": "src/run_cycle/tests.rs",
+            "co": 15,
+            "ratio": 0.75,
+            "count_a": 70,
+            "count_b": 20
+          },
+          {
+            "a": "src/adapters/mod.rs",
+            "b": "src/run_cycle/mod.rs",
+            "co": 14,
+            "ratio": 0.609,
+            "count_a": 23,
+            "count_b": 70
+          },
+          {
+            "a": "ci/baseline.toml",
+            "b": "ci/pits.toml",
+            "co": 14,
+            "ratio": 0.438,
+            "count_a": 47,
+            "count_b": 32
+          },
+          {
+            "a": "ci/baseline.toml",
+            "b": "src/main.rs",
+            "co": 14,
+            "ratio": 0.298,
+            "count_a": 47,
+            "count_b": 71
+          },
+          {
+            "a": "ci/baseline.toml",
+            "b": "src/run_cycle/mod.rs",
+            "co": 14,
+            "ratio": 0.298,
+            "count_a": 47,
+            "count_b": 70
+          },
+          {
+            "a": "proto/helix_mind.proto",
+            "b": "src/adapters/mind.rs",
+            "co": 13,
+            "ratio": 0.765,
+            "count_a": 17,
+            "count_b": 26
+          },
+          {
+            "a": "proto/helix_mind.proto",
+            "b": "tests/mind_integration.rs",
+            "co": 13,
+            "ratio": 0.765,
+            "count_a": 17,
+            "count_b": 20
+          },
+          {
+            "a": "src/adapters/mind.rs",
+            "b": "src/main.rs",
+            "co": 13,
+            "ratio": 0.5,
+            "count_a": 26,
+            "count_b": 71
+          },
+          {
+            "a": "src/adapters/mind.rs",
+            "b": "src/run_cycle/mod.rs",
+            "co": 12,
+            "ratio": 0.462,
+            "count_a": 26,
+            "count_b": 70
+          },
+          {
+            "a": "src/adapters/mind.rs",
+            "b": "src/run_cycle/tests.rs",
+            "co": 11,
+            "ratio": 0.55,
+            "count_a": 26,
+            "count_b": 20
+          },
+          {
+            "a": "src/adapters/mod.rs",
+            "b": "src/run_cycle/tests.rs",
+            "co": 11,
+            "ratio": 0.55,
+            "count_a": 23,
+            "count_b": 20
+          },
+          {
+            "a": "src/main.rs",
+            "b": "tests/mind_integration.rs",
+            "co": 11,
+            "ratio": 0.55,
+            "count_a": 71,
+            "count_b": 20
+          },
+          {
+            "a": "ci/baseline.toml",
+            "b": "src/ci144/mod.rs",
+            "co": 11,
+            "ratio": 0.379,
+            "count_a": 47,
+            "count_b": 29
+          },
+          {
+            "a": "src/main.rs",
+            "b": "src/session_events/mod.rs",
+            "co": 10,
+            "ratio": 0.556,
+            "count_a": 71,
+            "count_b": 18
+          },
+          {
+            "a": "src/main.rs",
+            "b": "src/run_cycle/reasoning.rs",
+            "co": 10,
+            "ratio": 0.357,
+            "count_a": 71,
+            "count_b": 28
+          }
+        ],
+        "pairs_min_co_4_count": 110,
+        "pairs_min_co_4_all": [
+          {
+            "a": "src/main.rs",
+            "b": "src/run_cycle/mod.rs",
+            "co": 24,
+            "ratio": 0.343,
+            "count_a": 71,
+            "count_b": 70
+          },
+          {
+            "a": "src/run_cycle/mod.rs",
+            "b": "src/run_cycle/reasoning.rs",
+            "co": 19,
+            "ratio": 0.679,
+            "count_a": 70,
+            "count_b": 28
+          },
+          {
+            "a": "src/adapters/mind.rs",
+            "b": "src/adapters/mod.rs",
+            "co": 17,
+            "ratio": 0.739,
+            "count_a": 26,
+            "count_b": 23
+          },
+          {
+            "a": "src/run_cycle/mod.rs",
+            "b": "tests/run_cycle_pipeline.rs",
+            "co": 16,
+            "ratio": 0.615,
+            "count_a": 70,
+            "count_b": 26
+          },
+          {
+            "a": "src/adapters/mind.rs",
+            "b": "tests/mind_integration.rs",
+            "co": 15,
+            "ratio": 0.75,
+            "count_a": 26,
+            "count_b": 20
+          },
+          {
+            "a": "src/run_cycle/mod.rs",
+            "b": "src/run_cycle/tests.rs",
+            "co": 15,
+            "ratio": 0.75,
+            "count_a": 70,
+            "count_b": 20
+          },
+          {
+            "a": "src/adapters/mod.rs",
+            "b": "src/run_cycle/mod.rs",
+            "co": 14,
+            "ratio": 0.609,
+            "count_a": 23,
+            "count_b": 70
+          },
+          {
+            "a": "ci/baseline.toml",
+            "b": "ci/pits.toml",
+            "co": 14,
+            "ratio": 0.438,
+            "count_a": 47,
+            "count_b": 32
+          },
+          {
+            "a": "ci/baseline.toml",
+            "b": "src/main.rs",
+            "co": 14,
+            "ratio": 0.298,
+            "count_a": 47,
+            "count_b": 71
+          },
+          {
+            "a": "ci/baseline.toml",
+            "b": "src/run_cycle/mod.rs",
+            "co": 14,
+            "ratio": 0.298,
+            "count_a": 47,
+            "count_b": 70
+          },
+          {
+            "a": "proto/helix_mind.proto",
+            "b": "src/adapters/mind.rs",
+            "co": 13,
+            "ratio": 0.765,
+            "count_a": 17,
+            "count_b": 26
+          },
+          {
+            "a": "proto/helix_mind.proto",
+            "b": "tests/mind_integration.rs",
+            "co": 13,
+            "ratio": 0.765,
+            "count_a": 17,
+            "count_b": 20
+          },
+          {
+            "a": "src/adapters/mind.rs",
+            "b": "src/main.rs",
+            "co": 13,
+            "ratio": 0.5,
+            "count_a": 26,
+            "count_b": 71
+          },
+          {
+            "a": "src/adapters/mind.rs",
+            "b": "src/run_cycle/mod.rs",
+            "co": 12,
+            "ratio": 0.462,
+            "count_a": 26,
+            "count_b": 70
+          },
+          {
+            "a": "src/adapters/mind.rs",
+            "b": "src/run_cycle/tests.rs",
+            "co": 11,
+            "ratio": 0.55,
+            "count_a": 26,
+            "count_b": 20
+          },
+          {
+            "a": "src/adapters/mod.rs",
+            "b": "src/run_cycle/tests.rs",
+            "co": 11,
+            "ratio": 0.55,
+            "count_a": 23,
+            "count_b": 20
+          },
+          {
+            "a": "src/main.rs",
+            "b": "tests/mind_integration.rs",
+            "co": 11,
+            "ratio": 0.55,
+            "count_a": 71,
+            "count_b": 20
+          },
+          {
+            "a": "ci/baseline.toml",
+            "b": "src/ci144/mod.rs",
+            "co": 11,
+            "ratio": 0.379,
+            "count_a": 47,
+            "count_b": 29
+          },
+          {
+            "a": "src/main.rs",
+            "b": "src/session_events/mod.rs",
+            "co": 10,
+            "ratio": 0.556,
+            "count_a": 71,
+            "count_b": 18
+          },
+          {
+            "a": "src/main.rs",
+            "b": "src/run_cycle/reasoning.rs",
+            "co": 10,
+            "ratio": 0.357,
+            "count_a": 71,
+            "count_b": 28
+          },
+          {
+            "a": "docs/observations/lodestone-tool-wiring-2026-12-17.md",
+            "b": "src/main.rs",
+            "co": 9,
+            "ratio": 0.818,
+            "count_a": 11,
+            "count_b": 71
+          },
+          {
+            "a": "src/run_cycle/mod.rs",
+            "b": "src/run_cycle/usage.rs",
+            "co": 9,
+            "ratio": 0.75,
+            "count_a": 70,
+            "count_b": 12
+          },
+          {
+            "a": "src/config.rs",
+            "b": "src/main.rs",
+            "co": 9,
+            "ratio": 0.529,
+            "count_a": 17,
+            "count_b": 71
+          },
+          {
+            "a": "src/config.rs",
+            "b": "src/run_cycle/reasoning.rs",
+            "co": 9,
+            "ratio": 0.529,
+            "count_a": 17,
+            "count_b": 28
+          },
+          {
+            "a": "src/adapters/mod.rs",
+            "b": "src/main.rs",
+            "co": 9,
+            "ratio": 0.391,
+            "count_a": 23,
+            "count_b": 71
+          },
+          {
+            "a": "ci/ratchet.gen.toml",
+            "b": "src/session_events/convergence.rs",
+            "co": 8,
+            "ratio": 0.8,
+            "count_a": 25,
+            "count_b": 10
+          },
+          {
+            "a": "src/adapters/mind.rs",
+            "b": "src/run_cycle/memory_retrieval.rs",
+            "co": 8,
+            "ratio": 0.667,
+            "count_a": 26,
+            "count_b": 12
+          },
+          {
+            "a": "src/adapters/mod.rs",
+            "b": "src/run_cycle/memory_retrieval.rs",
+            "co": 8,
+            "ratio": 0.667,
+            "count_a": 23,
+            "count_b": 12
+          },
+          {
+            "a": "src/run_cycle/memory_retrieval.rs",
+            "b": "src/run_cycle/mod.rs",
+            "co": 8,
+            "ratio": 0.667,
+            "count_a": 12,
+            "count_b": 70
+          },
+          {
+            "a": "ci/baseline.toml",
+            "b": "src/config.rs",
+            "co": 8,
+            "ratio": 0.471,
+            "count_a": 47,
+            "count_b": 17
+          },
+          {
+            "a": "proto/helix_mind.proto",
+            "b": "src/adapters/mod.rs",
+            "co": 8,
+            "ratio": 0.471,
+            "count_a": 17,
+            "count_b": 23
+          },
+          {
+            "a": "src/adapters/mod.rs",
+            "b": "tests/mind_integration.rs",
+            "co": 8,
+            "ratio": 0.4,
+            "count_a": 23,
+            "count_b": 20
+          },
+          {
+            "a": "src/run_cycle/mod.rs",
+            "b": "tests/mind_integration.rs",
+            "co": 8,
+            "ratio": 0.4,
+            "count_a": 70,
+            "count_b": 20
+          },
+          {
+            "a": "ci/baseline.toml",
+            "b": "src/run_cycle/reasoning.rs",
+            "co": 8,
+            "ratio": 0.286,
+            "count_a": 47,
+            "count_b": 28
+          },
+          {
+            "a": "src/ci144/mod.rs",
+            "b": "src/main.rs",
+            "co": 8,
+            "ratio": 0.276,
+            "count_a": 29,
+            "count_b": 71
+          },
+          {
+            "a": "src/ci144/mod.rs",
+            "b": "src/run_cycle/mod.rs",
+            "co": 8,
+            "ratio": 0.276,
+            "count_a": 29,
+            "count_b": 70
+          },
+          {
+            "a": "src/session_events/convergence.rs",
+            "b": "tests/session_convergence.rs",
+            "co": 7,
+            "ratio": 0.778,
+            "count_a": 10,
+            "count_b": 9
+          },
+          {
+            "a": "src/session_events/query.rs",
+            "b": "src/session_events/query_tests.rs",
+            "co": 7,
+            "ratio": 0.778,
+            "count_a": 9,
+            "count_b": 9
+          },
+          {
+            "a": "src/session_events/gc.rs",
+            "b": "src/session_events/gc_tests.rs",
+            "co": 7,
+            "ratio": 0.636,
+            "count_a": 11,
+            "count_b": 13
+          },
+          {
+            "a": "src/session_events/gc.rs",
+            "b": "src/session_events/mod.rs",
+            "co": 7,
+            "ratio": 0.636,
+            "count_a": 11,
+            "count_b": 18
+          },
+          {
+            "a": "src/session_events/gc_tests.rs",
+            "b": "src/session_events/mod.rs",
+            "co": 7,
+            "ratio": 0.538,
+            "count_a": 13,
+            "count_b": 18
+          },
+          {
+            "a": "proto/helix_mind.proto",
+            "b": "src/main.rs",
+            "co": 7,
+            "ratio": 0.412,
+            "count_a": 17,
+            "count_b": 71
+          },
+          {
+            "a": "src/config.rs",
+            "b": "src/run_cycle/mod.rs",
+            "co": 7,
+            "ratio": 0.412,
+            "count_a": 17,
+            "count_b": 70
+          },
+          {
+            "a": "src/main.rs",
+            "b": "src/pipeline/mod.rs",
+            "co": 7,
+            "ratio": 0.412,
+            "count_a": 71,
+            "count_b": 17
+          },
+          {
+            "a": "src/run_cycle/reasoning.rs",
+            "b": "src/run_cycle/tests.rs",
+            "co": 7,
+            "ratio": 0.35,
+            "count_a": 28,
+            "count_b": 20
+          },
+          {
+            "a": "ci/ratchet.gen.toml",
+            "b": "src/run_cycle/mod.rs",
+            "co": 7,
+            "ratio": 0.28,
+            "count_a": 25,
+            "count_b": 70
+          },
+          {
+            "a": "ci/pits.toml",
+            "b": "src/run_cycle/mod.rs",
+            "co": 7,
+            "ratio": 0.219,
+            "count_a": 32,
+            "count_b": 70
+          },
+          {
+            "a": "ci/ratchet.gen.toml",
+            "b": "tests/session_convergence.rs",
+            "co": 6,
+            "ratio": 0.667,
+            "count_a": 25,
+            "count_b": 9
+          },
+          {
+            "a": "src/session_events/refs.rs",
+            "b": "src/session_events/refs_tests.rs",
+            "co": 6,
+            "ratio": 0.667,
+            "count_a": 9,
+            "count_b": 10
+          },
+          {
+            "a": "docs/observations/lodestone-tool-wiring-2026-12-17.md",
+            "b": "src/adapters/mind.rs",
+            "co": 6,
+            "ratio": 0.545,
+            "count_a": 11,
+            "count_b": 26
+          },
+          {
+            "a": "docs/observations/lodestone-tool-wiring-2026-12-17.md",
+            "b": "tests/mind_integration.rs",
+            "co": 6,
+            "ratio": 0.545,
+            "count_a": 11,
+            "count_b": 20
+          },
+          {
+            "a": "src/main.rs",
+            "b": "src/session_events/gc.rs",
+            "co": 6,
+            "ratio": 0.545,
+            "count_a": 71,
+            "count_b": 11
+          },
+          {
+            "a": "src/ci144/mod.rs",
+            "b": "src/ci144/server.rs",
+            "co": 6,
+            "ratio": 0.5,
+            "count_a": 29,
+            "count_b": 12
+          },
+          {
+            "a": "src/main.rs",
+            "b": "src/run_cycle/usage.rs",
+            "co": 6,
+            "ratio": 0.5,
+            "count_a": 71,
+            "count_b": 12
+          },
+          {
+            "a": "src/run_cycle/memory_retrieval.rs",
+            "b": "src/run_cycle/tests.rs",
+            "co": 6,
+            "ratio": 0.5,
+            "count_a": 12,
+            "count_b": 20
+          },
+          {
+            "a": "src/run_cycle/usage.rs",
+            "b": "tests/run_cycle_pipeline.rs",
+            "co": 6,
+            "ratio": 0.5,
+            "count_a": 12,
+            "count_b": 26
+          },
+          {
+            "a": "src/main.rs",
+            "b": "src/session_events/gc_tests.rs",
+            "co": 6,
+            "ratio": 0.462,
+            "count_a": 71,
+            "count_b": 13
+          },
+          {
+            "a": "src/pipeline/mod.rs",
+            "b": "src/run_cycle/mod.rs",
+            "co": 6,
+            "ratio": 0.353,
+            "count_a": 17,
+            "count_b": 70
+          },
+          {
+            "a": "ci/baseline.toml",
+            "b": "src/adapters/mod.rs",
+            "co": 6,
+            "ratio": 0.261,
+            "count_a": 47,
+            "count_b": 23
+          },
+          {
+            "a": "ci/baseline.toml",
+            "b": "src/ci144/band.rs",
+            "co": 5,
+            "ratio": 0.833,
+            "count_a": 47,
+            "count_b": 6
+          },
+          {
+            "a": "src/ci144/band.rs",
+            "b": "src/ci144/mod.rs",
+            "co": 5,
+            "ratio": 0.833,
+            "count_a": 6,
+            "count_b": 29
+          },
+          {
+            "a": "src/ci144/mod.rs",
+            "b": "tests/ci144_transport.rs",
+            "co": 5,
+            "ratio": 0.714,
+            "count_a": 29,
+            "count_b": 7
+          },
+          {
+            "a": "src/session_events/mod.rs",
+            "b": "src/session_events/refs_tests.rs",
+            "co": 5,
+            "ratio": 0.5,
+            "count_a": 18,
+            "count_b": 10
+          },
+          {
+            "a": "src/session_events/refs_tests.rs",
+            "b": "src/session_events/types_and_stream.rs",
+            "co": 5,
+            "ratio": 0.5,
+            "count_a": 10,
+            "count_b": 18
+          },
+          {
+            "a": "docs/observations/lodestone-tool-wiring-2026-12-17.md",
+            "b": "proto/helix_mind.proto",
+            "co": 5,
+            "ratio": 0.455,
+            "count_a": 11,
+            "count_b": 17
+          },
+          {
+            "a": "src/ci144/mod.rs",
+            "b": "src/run_cycle/usage.rs",
+            "co": 5,
+            "ratio": 0.417,
+            "count_a": 29,
+            "count_b": 12
+          },
+          {
+            "a": "src/ci144/server.rs",
+            "b": "src/main.rs",
+            "co": 5,
+            "ratio": 0.417,
+            "count_a": 12,
+            "count_b": 71
+          },
+          {
+            "a": "src/run_cycle/mod.rs",
+            "b": "src/run_cycle/reflection.rs",
+            "co": 5,
+            "ratio": 0.417,
+            "count_a": 70,
+            "count_b": 12
+          },
+          {
+            "a": "src/session_events/gc_tests.rs",
+            "b": "src/session_events/types_and_stream.rs",
+            "co": 5,
+            "ratio": 0.385,
+            "count_a": 13,
+            "count_b": 18
+          },
+          {
+            "a": "ci/pits.toml",
+            "b": "src/config.rs",
+            "co": 5,
+            "ratio": 0.294,
+            "count_a": 32,
+            "count_b": 17
+          },
+          {
+            "a": "ci/ratchet.gen.toml",
+            "b": "src/config.rs",
+            "co": 5,
+            "ratio": 0.294,
+            "count_a": 25,
+            "count_b": 17
+          },
+          {
+            "a": "proto/helix_mind.proto",
+            "b": "src/run_cycle/mod.rs",
+            "co": 5,
+            "ratio": 0.294,
+            "count_a": 17,
+            "count_b": 70
+          },
+          {
+            "a": "src/adapters/mod.rs",
+            "b": "src/pipeline/mod.rs",
+            "co": 5,
+            "ratio": 0.294,
+            "count_a": 23,
+            "count_b": 17
+          },
+          {
+            "a": "src/run_cycle/mod.rs",
+            "b": "src/session_events/types_and_stream.rs",
+            "co": 5,
+            "ratio": 0.278,
+            "count_a": 70,
+            "count_b": 18
+          },
+          {
+            "a": "src/session_events/mod.rs",
+            "b": "src/session_events/types_and_stream.rs",
+            "co": 5,
+            "ratio": 0.278,
+            "count_a": 18,
+            "count_b": 18
+          },
+          {
+            "a": "ci/baseline.toml",
+            "b": "tests/mind_integration.rs",
+            "co": 5,
+            "ratio": 0.25,
+            "count_a": 47,
+            "count_b": 20
+          },
+          {
+            "a": "src/adapters/mod.rs",
+            "b": "src/run_cycle/reasoning.rs",
+            "co": 5,
+            "ratio": 0.217,
+            "count_a": 23,
+            "count_b": 28
+          },
+          {
+            "a": "ci/pits.toml",
+            "b": "ci/ratchet.gen.toml",
+            "co": 5,
+            "ratio": 0.2,
+            "count_a": 32,
+            "count_b": 25
+          },
+          {
+            "a": "ci/baseline.toml",
+            "b": "src/adapters/mind.rs",
+            "co": 5,
+            "ratio": 0.192,
+            "count_a": 47,
+            "count_b": 26
+          },
+          {
+            "a": "src/main.rs",
+            "b": "tests/run_cycle_pipeline.rs",
+            "co": 5,
+            "ratio": 0.192,
+            "count_a": 71,
+            "count_b": 26
+          },
+          {
+            "a": "ci/pits.toml",
+            "b": "src/run_cycle/reasoning.rs",
+            "co": 5,
+            "ratio": 0.179,
+            "count_a": 32,
+            "count_b": 28
+          },
+          {
+            "a": "ci/pits.toml",
+            "b": "src/ci144/mod.rs",
+            "co": 5,
+            "ratio": 0.172,
+            "count_a": 32,
+            "count_b": 29
+          },
+          {
+            "a": "ci/check_adr_refs.py",
+            "b": "ci/ratchet.gen.toml",
+            "co": 4,
+            "ratio": 1.0,
+            "count_a": 4,
+            "count_b": 25
+          },
+          {
+            "a": "src/config.rs",
+            "b": "src/governance_tests.rs",
+            "co": 4,
+            "ratio": 1.0,
+            "count_a": 17,
+            "count_b": 4
+          },
+          {
+            "a": "src/governance_tests.rs",
+            "b": "src/main.rs",
+            "co": 4,
+            "ratio": 1.0,
+            "count_a": 4,
+            "count_b": 71
+          },
+          {
+            "a": "ci/baseline.toml",
+            "b": "src/run_cycle/plan_extract.rs",
+            "co": 4,
+            "ratio": 0.8,
+            "count_a": 47,
+            "count_b": 5
+          },
+          {
+            "a": "src/run_cycle/mod.rs",
+            "b": "src/run_cycle/plan_extract.rs",
+            "co": 4,
+            "ratio": 0.8,
+            "count_a": 70,
+            "count_b": 5
+          },
+          {
+            "a": "tests/common/mod.rs",
+            "b": "tests/run_cycle_pipeline.rs",
+            "co": 4,
+            "ratio": 0.667,
+            "count_a": 6,
+            "count_b": 26
+          },
+          {
+            "a": "src/main.rs",
+            "b": "tests/ci144_transport.rs",
+            "co": 4,
+            "ratio": 0.571,
+            "count_a": 71,
+            "count_b": 7
+          },
+          {
+            "a": "src/run_cycle/mod.rs",
+            "b": "tests/session_convergence.rs",
+            "co": 4,
+            "ratio": 0.444,
+            "count_a": 70,
+            "count_b": 9
+          },
+          {
+            "a": "src/session_events/mod.rs",
+            "b": "src/session_events/refs.rs",
+            "co": 4,
+            "ratio": 0.444,
+            "count_a": 18,
+            "count_b": 9
+          },
+          {
+            "a": "src/session_events/refs.rs",
+            "b": "src/session_events/types_and_stream.rs",
+            "co": 4,
+            "ratio": 0.444,
+            "count_a": 9,
+            "count_b": 18
+          },
+          {
+            "a": "src/run_cycle/mod.rs",
+            "b": "src/session_events/convergence.rs",
+            "co": 4,
+            "ratio": 0.4,
+            "count_a": 70,
+            "count_b": 10
+          },
+          {
+            "a": "src/run_cycle/mod.rs",
+            "b": "src/session_events/gc.rs",
+            "co": 4,
+            "ratio": 0.364,
+            "count_a": 70,
+            "count_b": 11
+          },
+          {
+            "a": "proto/helix_mind.proto",
+            "b": "src/run_cycle/memory_retrieval.rs",
+            "co": 4,
+            "ratio": 0.333,
+            "count_a": 17,
+            "count_b": 12
+          },
+          {
+            "a": "src/ci144/server.rs",
+            "b": "src/run_cycle/mod.rs",
+            "co": 4,
+            "ratio": 0.333,
+            "count_a": 12,
+            "count_b": 70
+          },
+          {
+            "a": "src/run_cycle/memory_retrieval.rs",
+            "b": "src/run_cycle/reasoning.rs",
+            "co": 4,
+            "ratio": 0.333,
+            "count_a": 12,
+            "count_b": 28
+          },
+          {
+            "a": "src/run_cycle/memory_retrieval.rs",
+            "b": "tests/mind_integration.rs",
+            "co": 4,
+            "ratio": 0.333,
+            "count_a": 12,
+            "count_b": 20
+          },
+          {
+            "a": "src/config.rs",
+            "b": "src/session_events/gc_tests.rs",
+            "co": 4,
+            "ratio": 0.308,
+            "count_a": 17,
+            "count_b": 13
+          },
+          {
+            "a": "src/run_cycle/reasoning.rs",
+            "b": "src/session_events/gc_tests.rs",
+            "co": 4,
+            "ratio": 0.308,
+            "count_a": 28,
+            "count_b": 13
+          },
+          {
+            "a": "ci/baseline.toml",
+            "b": "src/pipeline/mod.rs",
+            "co": 4,
+            "ratio": 0.235,
+            "count_a": 47,
+            "count_b": 17
+          },
+          {
+            "a": "ci/ratchet.gen.toml",
+            "b": "src/pipeline/mod.rs",
+            "co": 4,
+            "ratio": 0.235,
+            "count_a": 25,
+            "count_b": 17
+          },
+          {
+            "a": "proto/helix_mind.proto",
+            "b": "src/run_cycle/tests.rs",
+            "co": 4,
+            "ratio": 0.235,
+            "count_a": 17,
+            "count_b": 20
+          },
+          {
+            "a": "src/ci144/mod.rs",
+            "b": "src/config.rs",
+            "co": 4,
+            "ratio": 0.235,
+            "count_a": 29,
+            "count_b": 17
+          },
+          {
+            "a": "src/main.rs",
+            "b": "src/session_events/types_and_stream.rs",
+            "co": 4,
+            "ratio": 0.222,
+            "count_a": 71,
+            "count_b": 18
+          },
+          {
+            "a": "src/run_cycle/reasoning.rs",
+            "b": "src/session_events/types_and_stream.rs",
+            "co": 4,
+            "ratio": 0.222,
+            "count_a": 28,
+            "count_b": 18
+          },
+          {
+            "a": "ci/baseline.toml",
+            "b": "src/run_cycle/tests.rs",
+            "co": 4,
+            "ratio": 0.2,
+            "count_a": 47,
+            "count_b": 20
+          },
+          {
+            "a": "ci/baseline.toml",
+            "b": "ci/ratchet.gen.toml",
+            "co": 4,
+            "ratio": 0.16,
+            "count_a": 47,
+            "count_b": 25
+          },
+          {
+            "a": "ci/ratchet.gen.toml",
+            "b": "src/main.rs",
+            "co": 4,
+            "ratio": 0.16,
+            "count_a": 25,
+            "count_b": 71
+          },
+          {
+            "a": "src/adapters/mind.rs",
+            "b": "src/run_cycle/reasoning.rs",
+            "co": 4,
+            "ratio": 0.154,
+            "count_a": 26,
+            "count_b": 28
+          }
+        ]
+      },
+      "production_source": {
+        "commits": 361,
+        "files": 40,
+        "top_files": [
+          [
+            "src/main.rs",
+            69
+          ],
+          [
+            "src/run_cycle/mod.rs",
+            68
+          ],
+          [
+            "src/ci144/mod.rs",
+            27
+          ],
+          [
+            "src/run_cycle/reasoning.rs",
+            26
+          ],
+          [
+            "src/adapters/mind.rs",
+            25
+          ],
+          [
+            "src/adapters/mod.rs",
+            22
+          ],
+          [
+            "src/session_events/mod.rs",
+            18
+          ],
+          [
+            "src/pipeline/mod.rs",
+            16
+          ],
+          [
+            "src/session_events/types_and_stream.rs",
+            16
+          ],
+          [
+            "src/config.rs",
+            15
+          ],
+          [
+            "src/run_cycle/reflection.rs",
+            12
+          ],
+          [
+            "src/run_cycle/memory_retrieval.rs",
+            11
+          ],
+          [
+            "src/run_cycle/usage.rs",
+            11
+          ],
+          [
+            "src/ci144/server.rs",
+            11
+          ],
+          [
+            "src/session_events/convergence.rs",
+            10
+          ]
+        ],
+        "top_pairs": [
+          {
+            "a": "src/main.rs",
+            "b": "src/run_cycle/mod.rs",
+            "co": 22,
+            "ratio": 0.324,
+            "count_a": 69,
+            "count_b": 68
+          },
+          {
+            "a": "src/run_cycle/mod.rs",
+            "b": "src/run_cycle/reasoning.rs",
+            "co": 17,
+            "ratio": 0.654,
+            "count_a": 68,
+            "count_b": 26
+          },
+          {
+            "a": "src/adapters/mind.rs",
+            "b": "src/adapters/mod.rs",
+            "co": 16,
+            "ratio": 0.727,
+            "count_a": 25,
+            "count_b": 22
+          },
+          {
+            "a": "src/adapters/mod.rs",
+            "b": "src/run_cycle/mod.rs",
+            "co": 13,
+            "ratio": 0.591,
+            "count_a": 22,
+            "count_b": 68
+          },
+          {
+            "a": "src/adapters/mind.rs",
+            "b": "src/main.rs",
+            "co": 12,
+            "ratio": 0.48,
+            "count_a": 25,
+            "count_b": 69
+          },
+          {
+            "a": "src/adapters/mind.rs",
+            "b": "src/run_cycle/mod.rs",
+            "co": 11,
+            "ratio": 0.44,
+            "count_a": 25,
+            "count_b": 68
+          },
+          {
+            "a": "src/main.rs",
+            "b": "src/session_events/mod.rs",
+            "co": 10,
+            "ratio": 0.556,
+            "count_a": 69,
+            "count_b": 18
+          },
+          {
+            "a": "src/run_cycle/mod.rs",
+            "b": "src/run_cycle/usage.rs",
+            "co": 8,
+            "ratio": 0.727,
+            "count_a": 68,
+            "count_b": 11
+          },
+          {
+            "a": "src/adapters/mod.rs",
+            "b": "src/main.rs",
+            "co": 8,
+            "ratio": 0.364,
+            "count_a": 22,
+            "count_b": 69
+          },
+          {
+            "a": "src/main.rs",
+            "b": "src/run_cycle/reasoning.rs",
+            "co": 8,
+            "ratio": 0.308,
+            "count_a": 69,
+            "count_b": 26
+          },
+          {
+            "a": "src/session_events/gc.rs",
+            "b": "src/session_events/mod.rs",
+            "co": 7,
+            "ratio": 0.7,
+            "count_a": 10,
+            "count_b": 18
+          },
+          {
+            "a": "src/adapters/mind.rs",
+            "b": "src/run_cycle/memory_retrieval.rs",
+            "co": 7,
+            "ratio": 0.636,
+            "count_a": 25,
+            "count_b": 11
+          },
+          {
+            "a": "src/adapters/mod.rs",
+            "b": "src/run_cycle/memory_retrieval.rs",
+            "co": 7,
+            "ratio": 0.636,
+            "count_a": 22,
+            "count_b": 11
+          },
+          {
+            "a": "src/run_cycle/memory_retrieval.rs",
+            "b": "src/run_cycle/mod.rs",
+            "co": 7,
+            "ratio": 0.636,
+            "count_a": 11,
+            "count_b": 68
+          },
+          {
+            "a": "src/config.rs",
+            "b": "src/main.rs",
+            "co": 7,
+            "ratio": 0.467,
+            "count_a": 15,
+            "count_b": 69
+          },
+          {
+            "a": "src/config.rs",
+            "b": "src/run_cycle/reasoning.rs",
+            "co": 7,
+            "ratio": 0.467,
+            "count_a": 15,
+            "count_b": 26
+          },
+          {
+            "a": "src/main.rs",
+            "b": "src/pipeline/mod.rs",
+            "co": 6,
+            "ratio": 0.375,
+            "count_a": 69,
+            "count_b": 16
+          },
+          {
+            "a": "src/ci144/mod.rs",
+            "b": "src/main.rs",
+            "co": 6,
+            "ratio": 0.222,
+            "count_a": 27,
+            "count_b": 69
+          },
+          {
+            "a": "src/ci144/mod.rs",
+            "b": "src/run_cycle/mod.rs",
+            "co": 6,
+            "ratio": 0.222,
+            "count_a": 27,
+            "count_b": 68
+          },
+          {
+            "a": "src/ci144/band.rs",
+            "b": "src/ci144/mod.rs",
+            "co": 5,
+            "ratio": 0.833,
+            "count_a": 6,
+            "count_b": 27
+          },
+          {
+            "a": "src/main.rs",
+            "b": "src/session_events/gc.rs",
+            "co": 5,
+            "ratio": 0.5,
+            "count_a": 69,
+            "count_b": 10
+          },
+          {
+            "a": "src/ci144/mod.rs",
+            "b": "src/ci144/server.rs",
+            "co": 5,
+            "ratio": 0.455,
+            "count_a": 27,
+            "count_b": 11
+          },
+          {
+            "a": "src/main.rs",
+            "b": "src/run_cycle/usage.rs",
+            "co": 5,
+            "ratio": 0.455,
+            "count_a": 69,
+            "count_b": 11
+          },
+          {
+            "a": "src/run_cycle/mod.rs",
+            "b": "src/run_cycle/reflection.rs",
+            "co": 5,
+            "ratio": 0.417,
+            "count_a": 68,
+            "count_b": 12
+          },
+          {
+            "a": "src/config.rs",
+            "b": "src/run_cycle/mod.rs",
+            "co": 5,
+            "ratio": 0.333,
+            "count_a": 15,
+            "count_b": 68
+          }
+        ],
+        "pairs_min_co_4_count": 34,
+        "pairs_min_co_4_all": [
+          {
+            "a": "src/main.rs",
+            "b": "src/run_cycle/mod.rs",
+            "co": 22,
+            "ratio": 0.324,
+            "count_a": 69,
+            "count_b": 68
+          },
+          {
+            "a": "src/run_cycle/mod.rs",
+            "b": "src/run_cycle/reasoning.rs",
+            "co": 17,
+            "ratio": 0.654,
+            "count_a": 68,
+            "count_b": 26
+          },
+          {
+            "a": "src/adapters/mind.rs",
+            "b": "src/adapters/mod.rs",
+            "co": 16,
+            "ratio": 0.727,
+            "count_a": 25,
+            "count_b": 22
+          },
+          {
+            "a": "src/adapters/mod.rs",
+            "b": "src/run_cycle/mod.rs",
+            "co": 13,
+            "ratio": 0.591,
+            "count_a": 22,
+            "count_b": 68
+          },
+          {
+            "a": "src/adapters/mind.rs",
+            "b": "src/main.rs",
+            "co": 12,
+            "ratio": 0.48,
+            "count_a": 25,
+            "count_b": 69
+          },
+          {
+            "a": "src/adapters/mind.rs",
+            "b": "src/run_cycle/mod.rs",
+            "co": 11,
+            "ratio": 0.44,
+            "count_a": 25,
+            "count_b": 68
+          },
+          {
+            "a": "src/main.rs",
+            "b": "src/session_events/mod.rs",
+            "co": 10,
+            "ratio": 0.556,
+            "count_a": 69,
+            "count_b": 18
+          },
+          {
+            "a": "src/run_cycle/mod.rs",
+            "b": "src/run_cycle/usage.rs",
+            "co": 8,
+            "ratio": 0.727,
+            "count_a": 68,
+            "count_b": 11
+          },
+          {
+            "a": "src/adapters/mod.rs",
+            "b": "src/main.rs",
+            "co": 8,
+            "ratio": 0.364,
+            "count_a": 22,
+            "count_b": 69
+          },
+          {
+            "a": "src/main.rs",
+            "b": "src/run_cycle/reasoning.rs",
+            "co": 8,
+            "ratio": 0.308,
+            "count_a": 69,
+            "count_b": 26
+          },
+          {
+            "a": "src/session_events/gc.rs",
+            "b": "src/session_events/mod.rs",
+            "co": 7,
+            "ratio": 0.7,
+            "count_a": 10,
+            "count_b": 18
+          },
+          {
+            "a": "src/adapters/mind.rs",
+            "b": "src/run_cycle/memory_retrieval.rs",
+            "co": 7,
+            "ratio": 0.636,
+            "count_a": 25,
+            "count_b": 11
+          },
+          {
+            "a": "src/adapters/mod.rs",
+            "b": "src/run_cycle/memory_retrieval.rs",
+            "co": 7,
+            "ratio": 0.636,
+            "count_a": 22,
+            "count_b": 11
+          },
+          {
+            "a": "src/run_cycle/memory_retrieval.rs",
+            "b": "src/run_cycle/mod.rs",
+            "co": 7,
+            "ratio": 0.636,
+            "count_a": 11,
+            "count_b": 68
+          },
+          {
+            "a": "src/config.rs",
+            "b": "src/main.rs",
+            "co": 7,
+            "ratio": 0.467,
+            "count_a": 15,
+            "count_b": 69
+          },
+          {
+            "a": "src/config.rs",
+            "b": "src/run_cycle/reasoning.rs",
+            "co": 7,
+            "ratio": 0.467,
+            "count_a": 15,
+            "count_b": 26
+          },
+          {
+            "a": "src/main.rs",
+            "b": "src/pipeline/mod.rs",
+            "co": 6,
+            "ratio": 0.375,
+            "count_a": 69,
+            "count_b": 16
+          },
+          {
+            "a": "src/ci144/mod.rs",
+            "b": "src/main.rs",
+            "co": 6,
+            "ratio": 0.222,
+            "count_a": 27,
+            "count_b": 69
+          },
+          {
+            "a": "src/ci144/mod.rs",
+            "b": "src/run_cycle/mod.rs",
+            "co": 6,
+            "ratio": 0.222,
+            "count_a": 27,
+            "count_b": 68
+          },
+          {
+            "a": "src/ci144/band.rs",
+            "b": "src/ci144/mod.rs",
+            "co": 5,
+            "ratio": 0.833,
+            "count_a": 6,
+            "count_b": 27
+          },
+          {
+            "a": "src/main.rs",
+            "b": "src/session_events/gc.rs",
+            "co": 5,
+            "ratio": 0.5,
+            "count_a": 69,
+            "count_b": 10
+          },
+          {
+            "a": "src/ci144/mod.rs",
+            "b": "src/ci144/server.rs",
+            "co": 5,
+            "ratio": 0.455,
+            "count_a": 27,
+            "count_b": 11
+          },
+          {
+            "a": "src/main.rs",
+            "b": "src/run_cycle/usage.rs",
+            "co": 5,
+            "ratio": 0.455,
+            "count_a": 69,
+            "count_b": 11
+          },
+          {
+            "a": "src/run_cycle/mod.rs",
+            "b": "src/run_cycle/reflection.rs",
+            "co": 5,
+            "ratio": 0.417,
+            "count_a": 68,
+            "count_b": 12
+          },
+          {
+            "a": "src/config.rs",
+            "b": "src/run_cycle/mod.rs",
+            "co": 5,
+            "ratio": 0.333,
+            "count_a": 15,
+            "count_b": 68
+          },
+          {
+            "a": "src/pipeline/mod.rs",
+            "b": "src/run_cycle/mod.rs",
+            "co": 5,
+            "ratio": 0.312,
+            "count_a": 16,
+            "count_b": 68
+          },
+          {
+            "a": "src/session_events/mod.rs",
+            "b": "src/session_events/types_and_stream.rs",
+            "co": 5,
+            "ratio": 0.312,
+            "count_a": 18,
+            "count_b": 16
+          },
+          {
+            "a": "src/run_cycle/mod.rs",
+            "b": "src/run_cycle/plan_extract.rs",
+            "co": 4,
+            "ratio": 0.8,
+            "count_a": 68,
+            "count_b": 5
+          },
+          {
+            "a": "src/session_events/mod.rs",
+            "b": "src/session_events/refs.rs",
+            "co": 4,
+            "ratio": 0.5,
+            "count_a": 18,
+            "count_b": 8
+          },
+          {
+            "a": "src/run_cycle/mod.rs",
+            "b": "src/session_events/convergence.rs",
+            "co": 4,
+            "ratio": 0.4,
+            "count_a": 68,
+            "count_b": 10
+          },
+          {
+            "a": "src/ci144/mod.rs",
+            "b": "src/run_cycle/usage.rs",
+            "co": 4,
+            "ratio": 0.364,
+            "count_a": 27,
+            "count_b": 11
+          },
+          {
+            "a": "src/ci144/server.rs",
+            "b": "src/main.rs",
+            "co": 4,
+            "ratio": 0.364,
+            "count_a": 11,
+            "count_b": 69
+          },
+          {
+            "a": "src/adapters/mod.rs",
+            "b": "src/pipeline/mod.rs",
+            "co": 4,
+            "ratio": 0.25,
+            "count_a": 22,
+            "count_b": 16
+          },
+          {
+            "a": "src/adapters/mod.rs",
+            "b": "src/run_cycle/reasoning.rs",
+            "co": 4,
+            "ratio": 0.182,
+            "count_a": 22,
+            "count_b": 26
+          }
+        ],
+        "specified_pairs": [
+          {
+            "a": "src/ci144/mod.rs",
+            "b": "src/run_cycle/mod.rs",
+            "co": 6,
+            "count_a": 27,
+            "count_b": 68,
+            "ratio": 0.222
+          },
+          {
+            "a": "src/run_cycle/mod.rs",
+            "b": "src/run_cycle/reasoning.rs",
+            "co": 17,
+            "count_a": 68,
+            "count_b": 26,
+            "ratio": 0.654
+          },
+          {
+            "a": "src/run_cycle/mod.rs",
+            "b": "src/main.rs",
+            "co": 22,
+            "count_a": 68,
+            "count_b": 69,
+            "ratio": 0.324
+          },
+          {
+            "a": "src/main.rs",
+            "b": "src/ci144/mod.rs",
+            "co": 6,
+            "count_a": 69,
+            "count_b": 27,
+            "ratio": 0.222
+          },
+          {
+            "a": "src/run_cycle/mod.rs",
+            "b": "src/pipeline/mod.rs",
+            "co": 5,
+            "count_a": 68,
+            "count_b": 16,
+            "ratio": 0.312
+          },
+          {
+            "a": "src/run_cycle/mod.rs",
+            "b": "src/session_events/mod.rs",
+            "co": 2,
+            "count_a": 68,
+            "count_b": 18,
+            "ratio": 0.111
+          },
+          {
+            "a": "src/adapters/mind.rs",
+            "b": "src/adapters/mod.rs",
+            "co": 16,
+            "count_a": 25,
+            "count_b": 22,
+            "ratio": 0.727
+          }
+        ]
+      }
+    },
+    "180": {
+      "commits": 624
+    },
+    "365": {
+      "commits": 665
+    },
+    "30": {
+      "commits": 171
+    }
+  },
+  "limits": [
+    "90-day window is primary; 180/365/30-day counts are context only.",
+    "co-change is a risk hint, not proof of coupling, ownership, or responsibility.",
+    "static dependency cycle ci144 <-> run_cycle is a separate axis measured elsewhere."
+  ]
+}
