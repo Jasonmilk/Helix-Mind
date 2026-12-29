@@ -916,11 +916,23 @@ def case_task_status_evidence_and_permissions() -> Dict[str, Any]:
     _assert(r.code == "CLOSE_REASON_REQUIRED" and w.tasks[tf].status == "open",
             "failed allowed without close reason")
     r = w.change_task_status(OWNER, tf, "failed", close_reason="build broke")
+    _assert(r.code == "EVIDENCE_REQUIRED" and w.tasks[tf].status == "open",
+            "failed allowed without evidence")
+    r = w.change_task_status(OWNER, tf, "failed", close_reason="build broke",
+                             evidence_refs=["ev:missing"])
+    _assert(r.code == "UNRESOLVED_REFERENCE" and w.tasks[tf].status == "open",
+            "failed allowed unresolved evidence")
+    r = w.change_task_status(OWNER, tf, "failed", close_reason="build broke",
+                             evidence_refs=["ev:out-1"])
     _assert(r.ok and w.tasks[tf].status == "failed", "failed task not recorded")
+    _assert(w.tasks[tf].failure_evidence_refs == ["ev:out-1"],
+            "failed evidence not recorded")
     _assert(not any(e["kind"] == "task_done_evidence" and e["runtime_task_id"] == tf
                     for e in w.ledger), "failed task got done evidence")
-    _assert(any(e["kind"] == "task_close_evidence" and e["outcome"] == "failed"
-                and e["runtime_task_id"] == tf for e in w.ledger), "failed fact missing")
+    failed_fact = next((e for e in w.ledger if e["kind"] == "task_close_evidence"
+                        and e["outcome"] == "failed" and e["runtime_task_id"] == tf), None)
+    _assert(failed_fact is not None and failed_fact.get("references") == ["ev:out-1"],
+            "failed fact missing evidence refs")
 
     tc = w.create_task("cancelled task", runtime_priority="P2")
     r = w.change_task_status(OWNER, tc, "cancelled", close_reason="owner tried")
@@ -930,8 +942,22 @@ def case_task_status_evidence_and_permissions() -> Dict[str, Any]:
     _assert(r.ok and w.tasks[tc].status == "cancelled", "human cancel refused")
     _assert(any(e["kind"] == "task_close_evidence" and e["outcome"] == "cancelled"
                 and e["runtime_task_id"] == tc for e in w.ledger), "cancel fact missing")
+
+    th = w.create_task("human cannot directly finish", runtime_priority="P2")
+    r = w.change_task_status(HUMAN, th, "done", evidence_refs=["ev:out-1"])
+    _assert(r.code == "UNAUTHORIZED_ISSUER" and w.tasks[th].status == "open",
+            "human directly completed task")
+    r = w.change_task_status(HUMAN, th, "failed", evidence_refs=["ev:out-1"],
+                             close_reason="human says failed")
+    _assert(r.code == "UNAUTHORIZED_ISSUER" and w.tasks[th].status == "open",
+            "human directly failed task")
+    r = w.change_task_status(w.control_plane_id, th, "blocked")
+    _assert(r.ok and w.tasks[th].status == "blocked", "control plane could not block")
+
     return {"done": w.tasks[tid].status, "failed": w.tasks[tf].status,
-            "cancelled": w.tasks[tc].status, "done_evidence": task.completion_evidence_refs}
+            "cancelled": w.tasks[tc].status, "done_evidence": task.completion_evidence_refs,
+            "failed_evidence": w.tasks[tf].failure_evidence_refs,
+            "human_direct_done": False}
 
 
 def case_task_two_jobs_per_object_revision() -> Dict[str, Any]:
@@ -1027,6 +1053,10 @@ def case_event_dictionary_and_exit_order() -> Dict[str, Any]:
     _assert("switch_changed" in runtime.PROCESS_EVENT_KINDS, "switch_changed missing from process dictionary")
     _assert("escalate_held" in runtime.PROCESS_EVENT_KINDS, "escalate_held missing from process dictionary")
     _assert("job_exit" in runtime.FACT_EVENT_KINDS, "job_exit missing from fact dictionary")
+    _assert(not (runtime.PROCESS_EVENT_KINDS & runtime.FACT_EVENT_KINDS),
+            "process/fact dictionaries overlap: %r" % sorted(runtime.PROCESS_EVENT_KINDS & runtime.FACT_EVENT_KINDS))
+    _assert("hitl_decision" in runtime.FACT_EVENT_KINDS and "approval_decision" not in runtime.FACT_EVENT_KINDS,
+            "hitl_decision fact name not aligned")
     w = _fresh(stall_threshold=9999)
     jid = w.open_job()
     w.finish_job(jid, 0, "ev:out-1")
@@ -1042,6 +1072,28 @@ def case_event_dictionary_and_exit_order() -> Dict[str, Any]:
     f_proc = next(e for e in w2.stage_events if e["kind"] == "job_failed")
     _assert(f_exit["layer"] == "fact" and f_proc["layer"] == "process" and f_exit["seq"] < f_proc["seq"],
             "failed job exit order/layer wrong")
+
+    w3 = _fresh(stall_threshold=9999)
+    j3 = w3.open_job()
+    aid3 = w3.request_approval(SUP, "hitl-dict-cmd", "fp-hitl", j3, w3.now + 50)
+    w3.decide_approval(aid3, "AllowedOnce", HUMAN)
+    _assert(any(e["kind"] == "hitl_decision" and e["runtime_job_id"] == j3 for e in w3.ledger),
+            "hitl_decision fact missing")
+    _assert(not any(e["kind"] == "approval_decision" for e in w3.stage_events + w3.ledger),
+            "old approval_decision fact name remains")
+
+    w4 = _fresh(stall_threshold=9999)
+    j4 = w4.open_job()
+    stop4, _aid4 = _stop_with_approval(w4, j4, "stop-confirm-completed", "fp-confirm-completed")
+    _assert(stop4.ok, "stop for confirm_stopped test failed")
+    w4.confirm_stopped(j4, "completed")
+    c_exit = next(e for e in w4.ledger if e["kind"] == "job_exit" and e["runtime_job_id"] == j4)
+    c_proc = next(e for e in w4.stage_events if e["kind"] == "job_completed"
+                  and e["runtime_job_id"] == j4)
+    _assert(c_exit["layer"] == "fact" and c_proc["layer"] == "process"
+            and c_exit["seq"] < c_proc["seq"],
+            "confirm_stopped(completed) missing/follows job_completed process")
+
     tid = w.create_task("dictionary task", runtime_priority="P2")
     w.record_switch_change("gate.mode", "off", "shadow", runtime_task_id=tid)
     w.record_escalate_held(jid, "RB-STALL-001", "meter:no_output_elapsed", "fp-hold")
@@ -1054,6 +1106,15 @@ def case_event_dictionary_and_exit_order() -> Dict[str, Any]:
     _assert(all("job_id" not in e and "task_ref" not in e and "schema" in e
                 for e in w.stage_events + w.ledger),
             "event wire still contains bare job_id/task_ref or lacks schema")
+    for ww in (w, w2, w3, w4):
+        evs = ww.stage_events + ww.ledger
+        _assert(all(all(k in e for k in ("actor_id", "policy_rev", "rev_scope", "refs"))
+                    for e in evs),
+                "event envelope missing common fields")
+        _assert(all(e["policy_rev"] == ww.policy_rev for e in evs),
+                "event policy_rev does not match current world")
+    _assert(done_ev["rev_scope"].get("job_revision") == w.jobs[jid].job_revision,
+            "job_completed rev_scope not the current job revision")
     return {"dictionary": "process/fact", "exit_before_complete": True}
 
 
@@ -1168,6 +1229,26 @@ def case_mutants() -> Dict[str, Any]:
          "for j in sorted((j for j in due_jobs if j.watch_due_at == self.now),\n"
          "                            key=lambda j: j.submission_seq):",
          ["task_priority_tie_break"]),
+        ("task_failed_evidence_guard_removed",
+         'if new_status == "done" or new_status == "failed":',
+         'if new_status == "done":',
+         ["task_status_evidence_and_permissions"]),
+        ("human_task_done_permission_removed",
+         "allowed = cp or owner",
+         "allowed = cp or human or owner",
+         ["task_status_evidence_and_permissions"]),
+        ("event_rev_scope_removed",
+         'if "rev_scope" not in fields:',
+         "if False:",
+         ["event_dictionary_and_exit_order"]),
+        ("confirm_completed_process_removed",
+         'self._stage("job_completed", job_id=job_id, stop_lost_race=True)',
+         "pass",
+         ["event_dictionary_and_exit_order"]),
+        ("process_fact_overlap_reintroduced",
+         "boot_epoch_changed checkpoint_written command_rejected command_settled",
+         "approval_consumed boot_epoch_changed checkpoint_written command_rejected command_settled",
+         ["event_dictionary_and_exit_order"]),
     ]
 
     killed = []

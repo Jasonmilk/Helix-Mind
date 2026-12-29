@@ -25,6 +25,7 @@ goal_ref, constraints_ref, acceptance_ref
 runtime_priority: P0 | P1 | P2     # 与旧 TaskNode.priority(1..10)、WorkItem prio 隔离；不抢占
 current_step_ref, latest_checkpoint_ref
 completion_evidence_refs[]          # done 必填，必须可展开/验证
+failure_evidence_refs[]              # failed 必填，必须可展开/验证
 close_reason?                       # failed / cancelled 必填
 depends_on_refs[]                   # 可选，P1 只冻结字段，不实现依赖调度/关键路径
 context_ref, task_revision, created_at, updated_at
@@ -38,7 +39,7 @@ context_ref, task_revision, created_at, updated_at
 | `waiting` / `blocked` / `open` | `blocked` | 明确需要外部输入或条件；ControlPlane 写，记 reason |
 | `blocked` / `waiting` | `open` | 阻塞解除且无活动 Job；ControlPlane 写 |
 | `waiting` / `blocked` / `open` | `done` | owner 提证据；ControlPlane 验证 `completion_evidence_refs` 可展开且非空 |
-| `open` / `waiting` / `blocked` | `failed` | owner/ControlPlane，要求 `close_reason` + 证据/失败读数 |
+| `open` / `waiting` / `blocked` | `failed` | owner/ControlPlane，要求 `close_reason` + `failure_evidence_refs` 非空且可展开 |
 | 任何非终态 | `cancelled` | 已认证人类/Accountable 或授权命令；要求 `close_reason` |
 | `done`/`failed`/`cancelled` | — | 终态不可回写；要重做须新 Task 并引用前一个 |
 

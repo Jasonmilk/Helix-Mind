@@ -26,8 +26,9 @@ GM 已接受硬错与修改方向。**无实施授权；当前 P2 仍停 Gate 2�
 - **提案 2** 保留为边界候选底稿；`helix-runtime` **仅未来概念名**，未批为包/新仓/workspace；`Tuck/Tentacle` 待扫描。其“先对账并修真病灶，再拆边界”的顺序与 12-28 解剖一致。
 - **提案 3** 废除平行正文，改为引用已签 [rollout 计划](../PLAN-rightbrain-prefrontal-rollout-2026-12-27.md) 的指针；不再另起一份 R0–R5。
 - **提案 4** 移出原 AITL 名称、独立挂起。**`CallerVerify` 在 helix-mind/anaphase 全仓搜无撞名（2026-12-29）**，仍是临时占位；正式定名要查重 + 新 ADR。
-- **当前状态**：P2 自测 30/30、真实 mutant 16/16；排序修复 `b4bd270`；result sha `5dad3c0a8f6d04391088bbd206872de0385d3ac511a74a1ef8888b19d7166d12`；
-  **Gate 2 未签；独立轻复核（1b3d0d0 + 9f046d2 + b4bd270）未做；未进 P3。**
+- **当前状态**：P2 独立轻复核首轮 `REQUEST_CHANGES` → 5 个阻断 + 1 个计划旧排序已修复；当前 30/30、mutants 21/21；
+  result sha `c1457f2cfa7ddc198bb290f87dd0a2a50cc28835752ae28244291ec50b080120`；
+  **Gate 2 未签；待原复核者复审；未进 P3**（详见 [P2 修复回应](rightbrain-task-p2-review-response-2026-12-29.md)）。
 
 ## 4. 外部研究数字：本轮核到什么程度
 

@@ -1,7 +1,8 @@
 # 铺路计划 · 最小 Task / Job / 事件时间线基座（2026-12-27）
 
 - **状态**：`IN_PROGRESS`。Gate 0 清点完成；**Gate 1 已签（Accountable 2026-12-27「同意! 并继续!」）**；
-  P2 实现 + 30/30 证据已出，**Gate 2 待审签**；不是生产验收，也未进入 Gate 3/P3。
+  P2 独立轻复核首轮 `REQUEST_CHANGES` → 修复后 30/30、21/21，**待原复核者复审；Gate 2 未签**；
+  不是生产验收，也未进入 Gate 3/P3。
 - **Gate 2 范围约定（Accountable 2026-12-29 同意）**：**先等独立轻复核通过**，再签带范围声明的 Gate 2；
   Gate 2 **仅确认 P2 内存语义证据**（`helix-mind/prototypes/rightbrain_gate`），**不授权 P3、不授权修改
   Anaphase、不授权新 crate、不授权 O3-B**。P3 另走架构审查（JW-Zen v4）后单独签，当前不启动。
@@ -11,7 +12,7 @@
 - **定位**：在“左右脑+前额叶”进入半自动试点之前，先把它们能站住的**机械地面**铺好。
   配套的试点/自动续跑计划见 `docs/PLAN-rightbrain-prefrontal-rollout-2026-12-27.md`。
 - **已批准前置**：O3-A 内存原型通过二轮独立复核；其后两条可修残留已补（当时 25/25、12/12 real mutants；
-  P2 现为 30/30、16/16，见 2026-12-27 P2 证据）。
+  P2 复核修复后现为 30/30、21/21，见 2026-12-27 P2 证据 + 2026-12-29 复核回应）。
   这证明的是**协议/状态机**，不是真实 Task 层已建。
 - **边界**：不改生产 WAL/storage/core，不进行 O3-B（权威源扩展），不新增 LLM，不开始自动续跑，不改 v2/VISION。
   **P3 在 O3-B 之前只走路径 A**：独立、标注 `non_ssot / pilot_only` 的隔离存储；它不获得生产权威、
@@ -68,7 +69,7 @@ context_ref, task_revision, created_at, updated_at
   **Gate / Supervisor 不得直接改 Task 状态，不得口头宣布 done。**
 - **依赖演进位**：`depends_on_refs` 可为空/省略，P1 只冻结字段与只读表示，
   **本轮不实现依赖调度、关键路径或自动排序依赖**；这是给“硅基原生依赖图”留口，不先造轮子。
-- **同刻排序（确定性）**：`(priority_rank: P0<P1<P2, due_at, submission_seq, task_id, job_id)`；
+- **排序（确定性）**：`(due_at, priority_rank: P0<P1<P2, submission_seq, task_id, job_id)`，`due_at=null` 排最后；
   多任务同刻按此键稳定排序，**不依赖 dict 插入顺序/随机**。`priority` 只决定同刻谁先看，
   不抢占、不自动调权；`submission_seq` 由 ControlPlane 单调发号。`depends_on_refs` 不参与本轮排序。
 
@@ -161,7 +162,7 @@ task_id? job_id?, rev_scope{task_revision?, job_revision?}, policy_rev, refs{...
   process/fact kind 分层、`switch_changed`/`escalate_held` 入词典、all-off 基线 diff；
   无 O3-B、无生产写入。
 - **P2 证据（2026-12-27）**：`docs/reviews/rightbrain-task-p2-2026-12-27.md`；
-  `--all` 30/30；mutants 16/16；result sha `5dad3c0a8f6d04391088bbd206872de0385d3ac511a74a1ef8888b19d7166d12`；
+  `--all` 30/30；mutants 21/21；result sha `c1457f2cfa7ddc198bb290f87dd0a2a50cc28835752ae28244291ec50b080120`；
   all-off before/after sha `8b98200b…` 相同。Gate 2 仍待 Accountable/复核签。
 
 ### P3 · 真实机体接一层（仍无自动决策）

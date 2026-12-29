@@ -29,7 +29,7 @@ RUNTIME_PRIORITY_RANK = {"P0": 0, "P1": 1, "P2": 2}
 RUNTIME_EVENT_SCHEMA = "rightbrain.runtime-event/0"
 RUNTIME_FACT_SCHEMA = "rightbrain.runtime-fact/0"
 PROCESS_EVENT_KINDS = frozenset("""
-approval_consumed boot_epoch_changed checkpoint_written command_rejected command_settled
+boot_epoch_changed checkpoint_written command_rejected command_settled
 gate_decision hitl_requested hitl_resolved human_steer_queued job_cancelled job_completed
 job_failed job_progress job_reconciled job_started job_submitted job_unknown log_read
 log_read_denied meter_reading notice_delivered notice_expired_unseen notice_resolved notice_seen
@@ -37,7 +37,7 @@ phase_signal posthint_queued stop_requested supervisor_wake timer_due task_opene
 task_status_changed switch_changed escalate_held worker_at_safe_point worker_woken worker_yielded
 """.split())
 FACT_EVENT_KINDS = frozenset("""
-approval_consumed approval_decision job_exit stop_receipt reconcile_result supervisor_log_read
+approval_consumed hitl_decision job_exit stop_receipt reconcile_result supervisor_log_read
 task_done_evidence task_close_evidence
 """.split())
 
@@ -113,6 +113,7 @@ class RuntimeTask:
     current_step_ref: Optional[str] = None
     latest_checkpoint_ref: Optional[str] = None
     completion_evidence_refs: List[str] = field(default_factory=list)
+    failure_evidence_refs: List[str] = field(default_factory=list)
     close_reason: Optional[str] = None
     depends_on_refs: List[str] = field(default_factory=list)
     context_ref: Optional[str] = None
@@ -290,6 +291,7 @@ class World:
         if event_kind not in PROCESS_EVENT_KINDS:
             raise ProbeError("UNKNOWN_PROCESS_EVENT_KIND", event_kind)
         self._wire_event_fields(fields)
+        self._event_envelope_fields(fields)
         rec = {"schema": RUNTIME_EVENT_SCHEMA, "seq": self._next_seq(),
                "kind": event_kind, "now": self.now, "layer": "process"}
         rec.update(fields)
@@ -302,6 +304,7 @@ class World:
         if kind not in FACT_EVENT_KINDS:
             raise ProbeError("UNKNOWN_FACT_EVENT_KIND", kind)
         self._wire_event_fields(fields)
+        self._event_envelope_fields(fields)
         rec = {"schema": RUNTIME_FACT_SCHEMA, "seq": self._next_seq(),
                "kind": kind, "now": self.now, "layer": "fact"}
         rec.update(fields)
@@ -317,6 +320,28 @@ class World:
         if "task_ref" in fields:
             value = fields.pop("task_ref")
             fields.setdefault("runtime_task_id", value)
+
+    def _event_envelope_fields(self, fields: Dict[str, Any]) -> None:
+        """Common event envelope: actor, policy, current per-object revisions, refs."""
+        jid = fields.get("runtime_job_id")
+        job = self.jobs.get(jid) if jid else None
+        tid = fields.get("runtime_task_id")
+        if tid is None and job is not None and job.runtime_task_id:
+            tid = job.runtime_task_id
+            fields["runtime_task_id"] = tid
+        task = self.tasks.get(tid) if tid else None
+        if "rev_scope" not in fields:
+            scope: Dict[str, int] = {}
+            if task is not None:
+                scope["task_revision"] = task.task_revision
+            if job is not None:
+                scope["job_revision"] = job.job_revision
+            fields["rev_scope"] = scope
+        fields.setdefault("policy_rev", self.policy_rev)
+        fields.setdefault("actor_id",
+                          fields.get("principal") or fields.get("decided_by")
+                          or self.control_plane_id)
+        fields.setdefault("refs", {})
 
     def _reject(self, code: str, command: Optional[Dict[str, Any]] = None, detail: str = "") -> CommandResult:
         command = command or {}
@@ -379,7 +404,8 @@ class World:
         """Only an authorized ControlPlane-side caller may move a Task status.
 
         Worker owner may *propose* done/failed (with evidence/reason); authenticated
-        human/Accountable may cancel; Gate/Supervisor are always rejected. This
+        human/Accountable may cancel (not directly mark done/failed); Gate/Supervisor
+        are always rejected. This
         function is the ControlPlane-side validation point, not a direct DB write.
         """
         task = self.tasks.get(runtime_task_id)
@@ -401,7 +427,7 @@ class World:
         human = self.is_human(principal)
         owner = principal == task.owner_id
         if new_status in ("done", "failed"):
-            allowed = cp or human or owner
+            allowed = cp or owner
         elif new_status == "cancelled":
             allowed = cp or human
         else:
@@ -409,19 +435,21 @@ class World:
         if not allowed:
             return CommandResult(False, "UNAUTHORIZED_ISSUER", "", False)
         refs = list(evidence_refs or [])
-        if new_status == "done":
+        if new_status in ("failed", "cancelled") and not (close_reason and str(close_reason).strip()):
+            return CommandResult(False, "CLOSE_REASON_REQUIRED", "", False)
+        if new_status == "done" or new_status == "failed":
             if not refs:
                 return CommandResult(False, "EVIDENCE_REQUIRED", "", False)
             missing = [r for r in refs if not self.has_ref(r)]
             if missing:
                 return CommandResult(False, "UNRESOLVED_REFERENCE", "", False,
                                      detail="missing=" + ",".join(missing))
-        if new_status in ("failed", "cancelled") and not (close_reason and str(close_reason).strip()):
-            return CommandResult(False, "CLOSE_REASON_REQUIRED", "", False)
         old = task.status
         task.status = new_status
         if new_status == "done":
             task.completion_evidence_refs = refs
+        elif new_status == "failed":
+            task.failure_evidence_refs = refs
         if new_status in ("failed", "cancelled"):
             task.close_reason = str(close_reason)
         self._bump_task(task)
@@ -432,7 +460,8 @@ class World:
                          references=refs, decided_by=principal)
         elif new_status in ("failed", "cancelled"):
             self._ledger("task_close_evidence", runtime_task_id=runtime_task_id,
-                         outcome=new_status, reason=str(close_reason), decided_by=principal)
+                         outcome=new_status, reason=str(close_reason),
+                         references=refs, decided_by=principal)
         return CommandResult(True, "TASK_STATUS_CHANGED", "", True,
                              detail="from=%s to=%s" % (old, new_status))
 
@@ -649,20 +678,23 @@ class World:
             j.state = "completed"
             j.stop_lost_race = True
             self.stats["stop_lost_race_count"] += 1
+            self._bump_job(j)
             self._ledger("job_exit", job_id=job_id, exit_code=j.exit_code,
                          output_ref=j.output_ref, stop_lost_race=True)
+            self._stage("job_completed", job_id=job_id, stop_lost_race=True)
         elif result == "cancelled":
             j.state = "cancelled"
+            self._bump_job(j)
             self._ledger("stop_receipt", job_id=job_id, result="cancelled",
                          confirmed_no_side_effect=True)
             self._stage("job_cancelled", job_id=job_id)
         else:
             j.state = "unknown"
             j.reconcile_status = "pending"
+            self._bump_job(j)
             self._ledger("stop_receipt", job_id=job_id, result="unknown",
                          confirmed_no_side_effect=None)
             self._stage("job_unknown", job_id=job_id)
-        self._bump_job(j)
 
     def reconcile_unknown(self, job_id: str, conclusion: str = "cancelled_no_side_effect") -> None:
         j = self.jobs[job_id]
@@ -782,7 +814,7 @@ class World:
         self._last_hitl_ref = aid
         self.stats["hitl_requests"] += 1
         self._stage("hitl_requested", approval_id=aid, command_id=command_id,
-                    target=target, deadline_at=deadline_at)
+                    target=target, runtime_job_id=target, deadline_at=deadline_at)
         return aid
 
     def expire_approvals(self, now: int) -> None:
@@ -795,9 +827,10 @@ class World:
                 ap.outcome = "Cancelled"
                 self.stats["hitl_resolved"] += 1
                 self.stats["approvals_rejected"] += 1
-                self._ledger("approval_decision", approval_id=ap.approval_id,
-                             outcome="Cancelled", reason="deadline")
-                self._stage("hitl_resolved", approval_id=ap.approval_id, outcome="Cancelled")
+                self._ledger("hitl_decision", approval_id=ap.approval_id,
+                             runtime_job_id=ap.target, outcome="Cancelled", reason="deadline")
+                self._stage("hitl_resolved", approval_id=ap.approval_id,
+                            runtime_job_id=ap.target, outcome="Cancelled")
 
     def decide_approval(self, approval_id: str, outcome: str, human_principal: str) -> None:
         if not self.is_human(human_principal):
@@ -815,9 +848,10 @@ class World:
         self.stats["hitl_resolved"] += 1
         if outcome != "AllowedOnce":
             self.stats["approvals_rejected"] += 1
-        self._ledger("approval_decision", approval_id=approval_id, outcome=outcome,
-                     decided_by=human_principal)
-        self._stage("hitl_resolved", approval_id=approval_id, outcome=outcome)
+        self._ledger("hitl_decision", approval_id=approval_id, runtime_job_id=ap.target,
+                     outcome=outcome, decided_by=human_principal)
+        self._stage("hitl_resolved", approval_id=approval_id, runtime_job_id=ap.target,
+                    outcome=outcome)
 
     def mark_approval_unavailable(self, approval_id: str) -> None:
         ap = self.approvals.get(approval_id)
@@ -830,9 +864,10 @@ class World:
         ap.state = "resolved"
         self.stats["hitl_resolved"] += 1
         self.stats["approvals_rejected"] += 1
-        self._ledger("approval_decision", approval_id=approval_id, outcome="Unavailable",
-                     reason="no_responder")
-        self._stage("hitl_resolved", approval_id=approval_id, outcome="Unavailable")
+        self._ledger("hitl_decision", approval_id=approval_id, runtime_job_id=ap.target,
+                     outcome="Unavailable", reason="no_responder")
+        self._stage("hitl_resolved", approval_id=approval_id, runtime_job_id=ap.target,
+                    outcome="Unavailable")
 
     def _consume_approval(self, approval_id: str, command_id: str, args_fingerprint: str,
                           attempt_id: str, target: str) -> CommandResult:
@@ -860,8 +895,7 @@ class World:
         self.stats["approvals_consumed"] += 1
         self._ledger("approval_consumed", approval_id=approval_id, command_id=command_id,
                      args_fingerprint=args_fingerprint, target=target, attempt_id=attempt_id,
-                     boot_epoch=self.boot_epoch)
-        self._stage("approval_consumed", approval_id=approval_id, command_id=command_id)
+                     runtime_job_id=target, boot_epoch=self.boot_epoch)
         return CommandResult(True, "APPROVED", command_id, True)
 
     # ---------- command dispatch ----------

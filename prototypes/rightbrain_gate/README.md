@@ -28,21 +28,25 @@ Python 3.9+ standard library only. Exit 0 means every selected case passed;
 any failed or unknown case makes the command exit 1. A failure prints the
 assertion and traceback; there is no skip-green path.
 
-**Current reading (2026-12-27, P2 substrate; Gate 1 signed)**: `--all` → `SUMMARY passed=30 failed=0 total=30`;
+**Current reading (2026-12-29, P2 after independent review fixes; Gate 1 signed, Gate 2 unsigned)**: `--all` → `SUMMARY passed=30 failed=0 total=30`;
 the JSON output is byte-identical across two runs. This is a P2 twin reading,
 not production acceptance and not Gate 2 approval. See
 `docs/reviews/rightbrain-task-p2-2026-12-27.md` and
-`docs/reviews/assets/rightbrain-task-p2-2026-12-27/result.json` (sha256 begins `5dad3c0a8f6d0439`).
+`docs/reviews/assets/rightbrain-task-p2-2026-12-27/result.json` (sha256 begins `c1457f2cfa7ddc19`).
+The independent light review first returned `REQUEST_CHANGES`; see
+`docs/reviews/rightbrain-task-p2-review-response-2026-12-29.md`.
 The earlier 25/25 O3-A evidence remains at `docs/reviews/rightbrain-gate-probe-2026-12-26.md`.
 
 `--case mutants` is now a **real source mutation** check: it copies the three
 code files to a temporary directory, replaces a real branch in the copied
 `runtime.py` (AllowedOnce, epoch, undeclared, irreversible, issued_by, single-use,
 approval target, human allowlist, idempotency scope/caching/payload fingerprint,
-phase cap, task-done evidence guard, task-status permission guard, per-object
-job-revision guard, priority tie-break), and runs the target case in a subprocess. It accepts only a non-zero
+phase cap, task-done evidence guard, task-failed evidence guard, task-status permission guard,
+human-task-done permission guard, per-object job-revision guard, priority tie-break,
+event rev_scope, confirm-completed process, process/fact dictionary overlap),
+and runs the target case in a subprocess. It accepts only a non-zero
 exit **with** `FAIL <target>` (a syntax/import error does not count). Current
-result: 16 mutants, 16 killed. This is still a bounded mutant set, not exhaustive
+result: 21 mutants, 21 killed. This is still a bounded mutant set, not exhaustive
 mutation testing.
 
 ## What is simulated
@@ -79,16 +83,19 @@ mutation testing.
   sustained `phase_change`/`heartbeat` cannot suppress stall forever. A real
   `output` progress starts a new episode.
 - **P2 `RuntimeTask`** — `open | waiting | blocked | done | failed | cancelled`;
-  `done` needs expandable `completion_evidence_refs`; failed/cancelled need
-  `close_reason`; Gate/Supervisor cannot change status. A Task can link two
+  `done` needs expandable `completion_evidence_refs`; `failed` needs
+  `failure_evidence_refs`; failed/cancelled need `close_reason`;
+  human can cancel but cannot directly mark done/failed; Gate/Supervisor cannot
+  change status. A Task can link two
   concurrent in-memory Jobs via `runtime_task_id`; `task_revision` and per-Job
   `job_revision` are independent. Canonical order is
   `(due_at, runtime_priority_rank, submission_seq, runtime_task_id, runtime_job_id)`
   with null `due_at` last; priority only breaks a same-due tie and never preempts an earlier due.
 - **P2 event dictionary** — process and fact are separate, all events carry a
-  schema and `runtime_*` IDs (no bare `job_id`/`task_ref`); `job_exit` fact is
-  ordered before `job_completed`; `switch_changed`/`escalate_held` are dictionary
-  entries only (no live Gate switch is implemented in P2).
+  schema, `runtime_*` IDs, `actor_id`, `policy_rev`, `rev_scope`, `refs{}`;
+  the dictionaries are disjoint and use `hitl_decision`; `job_exit` fact is
+  ordered before `job_completed` (including `confirm_stopped("completed")`);
+  `switch_changed`/`escalate_held` are dictionary entries only (no live Gate switch is implemented in P2).
 
 ## Case map
 
@@ -122,7 +129,7 @@ mutation testing.
 | `task_priority_tie_break` | same-time P0→P1→submission order, byte-identical replay, nulls last, no preemption across due times |
 | `event_dictionary_and_exit_order` | switch_changed/escalate_held in process dictionary; job_exit fact before job_completed process |
 | `p2_all_off_baseline_diff` | pre/post P2 all-off observable JSON is byte-equal |
-| `mutants` | 16 real source mutants: every target case must fail with its own assertion |
+| `mutants` | 21 real source mutants: every target case must fail with its own assertion |
 
 ## Explicit non-claims
 
