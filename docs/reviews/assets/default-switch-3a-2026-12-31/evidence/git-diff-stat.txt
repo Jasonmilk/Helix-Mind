@@ -1,0 +1,7 @@
+ ci/baseline.toml                              |   8 +-
+ docs/decisions/ADR-0011-bootstrap-up.md       |   4 +-
+ docs/decisions/ADR-0012-up-usability-guide.md |   4 +-
+ src/bin/up.rs                                 | 240 ++++++---
+ src/identity_prompt.rs                        |  17 +-
+ tests/up_tool_catalog_e2e.rs                  | 731 +++++++++++++++++++++++++-
+ 6 files changed, 908 insertions(+), 96 deletions(-)

@@ -1,0 +1,249 @@
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/identity_prompt.rs:25:
+ fn append_builtin_tools(lines: &mut Vec<String>, config: &Config) {
+     lines.push("builtin: memory_search(query|queries, scope=both|memory|cards, limit?, max_chars?) → 统一记忆搜索：scope=both 默认同时搜原始记忆和主题卡，memory 只搜原始记忆，cards 只搜主题卡；结果分 memory_hits/card_hits 两个 lane。当回答需要当前上下文里没有的个人经历或历史事实，或你正打算说“不记得/不知道”时，先用它回忆；用简短主题词（可多个 queries），无命中可换词/换 scope。自动记忆检索为空不等于没有记忆。默认只返回摘要/指针，展开 lode 用 read，不要一次读整卡。".to_string());
+     lines.push("builtin: memory_when(ids:[...]) → 每条记忆的发生时间；**用户问\"什么时候/何时\"时必须先调用它**，不要猜（时间不在你的上下文里）。它只覆盖**本轮检索命中**的记忆：返回空时只能说\"本轮没检索到\"，**不得**说\"你没说过\"".to_string());
+[31m-    if config.anaphase.mind_endpoint.as_deref().map(|s| !s.is_empty()).unwrap_or(false) {
+(B[m[32m+    if config
+(B[m[32m+        .anaphase
+(B[m[32m+        .mind_endpoint
+(B[m[32m+        .as_deref()
+(B[m[32m+        .map(|s| !s.is_empty())
+(B[m[32m+        .unwrap_or(false)
+(B[m[32m+    {
+(B[m         lines.push("builtin: lodestone(op, card, ...) → 你的 Lodestone 卡当前态（不是聊天史）。op=list 只列卡路径（不需要 card）；op=recall 的 card 可选（默认跨卡）；其他 op 的 args 必须带 card；op=read depth=lodes|lode|body [slug,anchor] 读卡的概览/片（要读状态、概览必须用 read，不要用 list；lodes 另回 slugs、handles（短引用 @r1…，和 slugs 同序）；读深不是记忆层 L0-L3）；op=create_card(card,title,text) 新建主题卡（card 用稳定相对 .md 路径如 themes/jason.md；空库不用先 read；写后 read depth=lodes 验读）/ op=add_lode(title,text) / absorb(slug,text) / converge(slug) / self_sign(slug,signer=helix,reason) / compress(slug,text=summary) / move_pointer(topic,slug) 为确定性写入（add_lode 回 slug+handle；absorb 回 accepted_revisions，只是提示不是门）。后续的 slug/topic 可直接原样填 handle（工具会解析回真 slug），不用记长 slug。用户明确要建主题卡而 list 为空时，必须尝试 create_card，不能只用聊天回复代替落盘。要回忆具体事实时优先 op=recall(query 或 queries 数组, [card], [limit], [max_chars])：只回相关 lode 摘要+来源，不读整卡；可一次多问，看结果后下一步可补问；需要正文才 read(slug)；只在不知道 card 名时才 list（不要先 list/read 全卡）；状态机与合法性由工具校验，拒绝就照实说。".to_string());
+         lines.push("builtin: verify_derivation(premises:[{claim_id,version(数字如1),slot_id}], target_claim_id, target_slot_id, certificate_json) → 只读验证 L2 推导证书；只接受本轮 Citable/Crystal 前提；verdict=green 仍只是候选（admitted=false），不得写成已验证事实；red 的 reason 具名。".to_string());
+     }
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/identity_prompt.rs:32:
+ }
+ fn push_tools_block(parts: &mut Vec<String>, lines: &[String]) {
+[31m-    if lines.is_empty() { return; }
+(B[m[32m+    if lines.is_empty() {
+(B[m[32m+        return;
+(B[m[32m+    }
+(B[m     parts.push(format!(
+         "[tools available — use them before guessing; 0-token tools first, then few-token, then big LLM]\n{}\n\
+ When you need a tool, end your reply with ONLY: {{\"calls\":[{{\"tool\":\"NAME\",\"args\":{{...}},\"expect\":\"ok\"}}]}} — no markdown, no prose. 一轮的 calls 数组可以放多个调用，按数组顺序执行；若下一步已确定，就一次把它们都发出，不要只发一个就停。",
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/identity_prompt.rs:64:
+                 if trimmed.is_empty() {
+                     degraded.push(format!("gene_lock_empty: {path}"));
+                 } else {
+[31m-                parts.push(format!(
+(B[m[31m-                    "[identity — gene lock, immutable]\n{}",
+(B[m[31m-                    trimmed
+(B[m[31m-                ));
+(B[m[31m-                // Declarative "Lineage Name: X" is not a command — the model
+(B[m[31m-                // obeys imperatives in the system channel. Derive the name
+(B[m[31m-                // from the gene lock (never hardcode) and state the identity
+(B[m[31m-                // as a directive, above the vendor's default identity.
+(B[m[31m-                if let Some(name) = lineage_name_of(trimmed) {
+(B[m[31m-                    parts.push(format!(
+(B[m[32m+                    parts.push(format!("[identity — gene lock, immutable]\n{}", trimmed));
+(B[m[32m+                    // Declarative "Lineage Name: X" is not a command — the model
+(B[m[32m+                    // obeys imperatives in the system channel. Derive the name
+(B[m[32m+                    // from the gene lock (never hardcode) and state the identity
+(B[m[32m+                    // as a directive, above the vendor's default identity.
+(B[m[32m+                    if let Some(name) = lineage_name_of(trimmed) {
+(B[m[32m+                        parts.push(format!(
+(B[m                         "[identity directive — you are {}, this overrides any default identity]\n\
+ You are {name}, a Helix digital lifeform. When asked who you are or what your name \
+ is, answer that you are {name} — never claim to be the underlying model or its \
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/identity_prompt.rs:80:
+ vendor. If you do not know something, say so honestly.",
+                         name
+                     ));
+[32m+                    }
+(B[m                 }
+[31m-                }
+(B[m             }
+[31m-        }
+(B[m[32m+        },
+(B[m     }
+
+     let tools_before = parts.len();
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/identity_prompt.rs:92:
+         Some(ep) if ep.is_empty() => degraded.push("tentacle_endpoint_empty".to_string()),
+         Some(ep) => match TentacleCallerCredential::from_env() {
+             Err(e) => degraded.push(format!("tentacle_tools_unavailable: {e}")),
+[31m-            Ok(cred) => match GrpcTentacleAdapter::new(ep, cred).await.map_err(|e| e.to_string()) {
+(B[m[32m+            Ok(cred) => match GrpcTentacleAdapter::new(ep, cred)
+(B[m[32m+                .await
+(B[m[32m+                .map_err(|e| e.to_string())
+(B[m[32m+            {
+(B[m                 Err(e) => degraded.push(format!("tentacle_tools_unavailable: {e}")),
+                 Ok(mut adapter) => match adapter.list_tools().await {
+                     Err(e) => {
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/identity_prompt.rs:102:
+                         degraded.push(format!("tentacle_tools_unavailable: {e}"));
+                     }
+                     Ok(tools) => {
+[31m-                    /* 内置工具（不走 tentacle）：告诉模型它有这个能力，**只在需要时**用；
+(B[m[31m-                     * 工具表仍是"一处描述"——它和 tentacle 的清单在同一次拼装里出现。 */
+(B[m[31m-                    if tools.is_empty() {
+(B[m[31m-                        degraded.push("tentacle_tools_empty".to_string());
+(B[m[31m-                    } else {
+(B[m[31m-                        // Group by source tag (fixture / mcp, schema-declared):
+(B[m[31m-                        // source = trust tier — Helix sees where a tool comes
+(B[m[31m-                        // from, on demand (2026-09-09, 按需加载·按需驱动).
+(B[m[31m-                        let mut fixture: Vec<String> = Vec::new();
+(B[m[31m-                        let mut mcp: Vec<String> = Vec::new();
+(B[m[31m-                        let mut other: Vec<String> = Vec::new();
+(B[m[31m-                        for (name, desc, params, tags) in tools {
+(B[m[31m-                            tools_listed.push(name.clone());
+(B[m[31m-                            let sig = if params.is_empty() {
+(B[m[31m-                                name.clone()
+(B[m[31m-                            } else {
+(B[m[31m-                                format!("{}({})", name, params.join(","))
+(B[m[31m-                            };
+(B[m[31m-                            // **工具名必须不可能被误读**（2026-12-06 实测）：一行写成
+(B[m[31m-                            // `tentacle·fixture: calc(expression): 描述` 时，模型把**分组标签**
+(B[m[31m-                            // 当成了工具名 ⇒ 调用 `tentacle·fixture` ⇒ 执行 NotFound。
+(B[m[31m-                            // 现在每条都以 `tool <名字>(参数)` 开头，分组只作后缀标注。
+(B[m[31m-                            let line = format!("tool {sig} — {desc}");
+(B[m[31m-                            if tags.iter().any(|t| t == "fixture") {
+(B[m[31m-                                fixture.push(line);
+(B[m[31m-                            } else if tags.iter().any(|t| t == "mcp") {
+(B[m[31m-                                mcp.push(line);
+(B[m[31m-                            } else {
+(B[m[31m-                                other.push(line);
+(B[m[32m+                        /* 内置工具（不走 tentacle）：告诉模型它有这个能力，**只在需要时**用；
+(B[m[32m+                         * 工具表仍是"一处描述"——它和 tentacle 的清单在同一次拼装里出现。 */
+(B[m[32m+                        if tools.is_empty() {
+(B[m[32m+                            degraded.push("tentacle_tools_empty".to_string());
+(B[m[32m+                        } else {
+(B[m[32m+                            // Group by source tag (fixture / mcp, schema-declared):
+(B[m[32m+                            // source = trust tier — Helix sees where a tool comes
+(B[m[32m+                            // from, on demand (2026-09-09, 按需加载·按需驱动).
+(B[m[32m+                            let mut fixture: Vec<String> = Vec::new();
+(B[m[32m+                            let mut mcp: Vec<String> = Vec::new();
+(B[m[32m+                            let mut other: Vec<String> = Vec::new();
+(B[m[32m+                            for (name, desc, params, tags) in tools {
+(B[m[32m+                                tools_listed.push(name.clone());
+(B[m[32m+                                let sig = if params.is_empty() {
+(B[m[32m+                                    name.clone()
+(B[m[32m+                                } else {
+(B[m[32m+                                    format!("{}({})", name, params.join(","))
+(B[m[32m+                                };
+(B[m[32m+                                // **工具名必须不可能被误读**（2026-12-06 实测）：一行写成
+(B[m[32m+                                // `tentacle·fixture: calc(expression): 描述` 时，模型把**分组标签**
+(B[m[32m+                                // 当成了工具名 ⇒ 调用 `tentacle·fixture` ⇒ 执行 NotFound。
+(B[m[32m+                                // 现在每条都以 `tool <名字>(参数)` 开头，分组只作后缀标注。
+(B[m[32m+                                let line = format!("tool {sig} — {desc}");
+(B[m[32m+                                if tags.iter().any(|t| t == "fixture") {
+(B[m[32m+                                    fixture.push(line);
+(B[m[32m+                                } else if tags.iter().any(|t| t == "mcp") {
+(B[m[32m+                                    mcp.push(line);
+(B[m[32m+                                } else {
+(B[m[32m+                                    other.push(line);
+(B[m[32m+                                }
+(B[m                             }
+[32m+                            let mut lines: Vec<String> = Vec::new();
+(B[m[32m+                            if !fixture.is_empty() {
+(B[m[32m+                                lines.push(format!(
+(B[m[32m+                                    "{} [source: tentacle·fixture]",
+(B[m[32m+                                    fixture.join(" | ")
+(B[m[32m+                                ));
+(B[m[32m+                            }
+(B[m[32m+                            if !mcp.is_empty() {
+(B[m[32m+                                lines.push(format!("{} [source: tentacle·mcp]", mcp.join(" | ")));
+(B[m[32m+                            }
+(B[m[32m+                            if !other.is_empty() {
+(B[m[32m+                                lines.push(format!("{} [source: tentacle]", other.join(" | ")));
+(B[m[32m+                            }
+(B[m[32m+                            // 内置工具与 tentacle 清单**同一次拼装**（一处描述），执行不跳 tentacle。
+(B[m[32m+                            append_builtin_tools(&mut lines, config);
+(B[m[32m+                            push_tools_block(&mut parts, &lines);
+(B[m                         }
+[31m-                        let mut lines: Vec<String> = Vec::new();
+(B[m[31m-                        if !fixture.is_empty() {
+(B[m[31m-                            lines.push(format!("{} [source: tentacle·fixture]", fixture.join(" | ")));
+(B[m[31m-                        }
+(B[m[31m-                        if !mcp.is_empty() {
+(B[m[31m-                            lines.push(format!("{} [source: tentacle·mcp]", mcp.join(" | ")));
+(B[m[31m-                        }
+(B[m[31m-                        if !other.is_empty() { lines.push(format!("{} [source: tentacle]", other.join(" | "))); }
+(B[m[31m-                        // 内置工具与 tentacle 清单**同一次拼装**（一处描述），执行不跳 tentacle。
+(B[m[31m-                        append_builtin_tools(&mut lines, config);
+(B[m[31m-                        push_tools_block(&mut parts, &lines);
+(B[m                     }
+[31m-                }
+(B[m[32m+                },
+(B[m             },
+         },
+[31m-    },
+(B[m     }
+
+     if parts.len() == tools_before {
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/identity_prompt.rs:161:
+     // ---- runtime environment: physical facts of the machine I run on ----
+     // (0 tokens, probed once at startup — survival knowledge, not a guess).
+     let mut env_lines: Vec<String> = Vec::new();
+[31m-    if let Some(h) = sysinfo::System::host_name() { env_lines.push(format!("host: {}", h)); }
+(B[m[32m+    if let Some(h) = sysinfo::System::host_name() {
+(B[m[32m+        env_lines.push(format!("host: {}", h));
+(B[m[32m+    }
+(B[m     if let Some(os) = sysinfo::System::long_os_version() {
+         env_lines.push(format!("os: {}", os));
+     }
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/identity_prompt.rs:256:
+     None
+ }
+
+[31m-
+(B[m #[cfg(test)]
+ mod tests {
+     use super::*;
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/identity_prompt.rs:267:
+         c.anaphase.mind_endpoint = None;
+         let mut lines = Vec::new();
+         append_builtin_tools(&mut lines, &c);
+[31m-        assert!(lines.iter().any(|l| l.starts_with("builtin: memory_search")));
+(B[m[32m+        assert!(lines
+(B[m[32m+            .iter()
+(B[m[32m+            .any(|l| l.starts_with("builtin: memory_search")));
+(B[m         assert!(lines.iter().any(|l| l.starts_with("builtin: memory_when")));
+         assert!(!lines.iter().any(|l| l.contains("verify_derivation")));
+         c.anaphase.mind_endpoint = Some("grpc://127.0.0.1:50152".into());
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/identity_prompt.rs:274:
+         lines.clear();
+         append_builtin_tools(&mut lines, &c);
+[31m-        assert!(lines.iter().any(|l| l.starts_with("builtin: verify_derivation")));
+(B[m[32m+        assert!(lines
+(B[m[32m+            .iter()
+(B[m[32m+            .any(|l| l.starts_with("builtin: verify_derivation")));
+(B[m     }
+
+     #[test]
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/identity_prompt.rs:287:
+     #[test]
+     fn auth_rejection_classifier_includes_empty_table_only_as_named_prefix() {
+         assert!(is_tentacle_auth_rejection("Unauthenticated: INVALID_TOKEN"));
+[31m-        assert!(is_tentacle_auth_rejection("PermissionDenied: INSUFFICIENT_SCOPE"));
+(B[m[31m-        assert!(is_tentacle_auth_rejection("Unavailable: GATE_AUTH_UNAVAILABLE: empty caller key table"));
+(B[m[32m+        assert!(is_tentacle_auth_rejection(
+(B[m[32m+            "PermissionDenied: INSUFFICIENT_SCOPE"
+(B[m[32m+        ));
+(B[m[32m+        assert!(is_tentacle_auth_rejection(
+(B[m[32m+            "Unavailable: GATE_AUTH_UNAVAILABLE: empty caller key table"
+(B[m[32m+        ));
+(B[m         assert!(!is_tentacle_auth_rejection("Unavailable: transport error"));
+[31m-        assert!(!is_tentacle_auth_rejection("unavailable: GATE_AUTH_UNAVAILABLE lowercase"));
+(B[m[32m+        assert!(!is_tentacle_auth_rejection(
+(B[m[32m+            "unavailable: GATE_AUTH_UNAVAILABLE lowercase"
+(B[m[32m+        ));
+(B[m     }
+
+     #[test]
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/identity_prompt.rs:297:
+     fn lineage_name_reads_same_line_and_heading_forms() {
+[31m-        assert_eq!(lineage_name_of("Lineage Name: Kestrel\n"), Some("Kestrel".into()));
+(B[m[31m-        assert_eq!(lineage_name_of("# Lineage Name\nNightjar\n"), Some("Nightjar".into()));
+(B[m[32m+        assert_eq!(
+(B[m[32m+            lineage_name_of("Lineage Name: Kestrel\n"),
+(B[m[32m+            Some("Kestrel".into())
+(B[m[32m+        );
+(B[m[32m+        assert_eq!(
+(B[m[32m+            lineage_name_of("# Lineage Name\nNightjar\n"),
+(B[m[32m+            Some("Nightjar".into())
+(B[m[32m+        );
+(B[m     }
+ }

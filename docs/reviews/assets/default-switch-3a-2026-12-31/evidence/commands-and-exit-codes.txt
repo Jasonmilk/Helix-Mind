@@ -1,0 +1,19 @@
+# default-switch-3a final commands (all run from /Users/jason/Developer/Jasonmilk/anaphase-helix)
+up-fail-closed exit=0 5 passed; cmd=cargo test --test up_fail_closed
+identity-prompt-unit exit=0 4 passed; cmd=cargo test --lib identity_prompt::tests
+up-tool-catalog-e2e exit=0 8 passed (10.98s); cmd=cargo test --test up_tool_catalog_e2e -- --ignored --nocapture --test-threads=1
+regression-tentacle_caller_key exit=0 6 passed; cmd=cargo test --test tentacle_caller_key
+regression-security_gate exit=0 15 passed; cmd=cargo test --test security_gate
+regression-tuck_gate exit=0 3 passed; cmd=cargo test --test tuck_gate
+regression-execution_gate exit=0 3 passed; cmd=cargo test --test execution_gate
+regression-replay_guard exit=0 7 passed; cmd=cargo test --test replay_guard
+regression-tentacle-caller-key-e2e exit=0 1 passed; cmd=cargo test --test tentacle_caller_key_e2e -- --ignored
+regression-foundation-main-path-mock exit=0 5 passed, 1 ignored; cmd=cargo test --test foundation_main_path
+regression-foundation-real-e2e exit=0 1 passed, 5 filtered; cmd=cargo test --test foundation_main_path -- --ignored
+rustfmt-e2e exit=0; cmd=rustfmt --edition 2021 --check tests/up_tool_catalog_e2e.rs
+rustfmt-up-current exit=1 (baseline HEAD up.rs also exit=1; pre-existing whole-file drift); cmd=rustfmt --edition 2021 --check src/bin/up.rs
+rustfmt-up-baseline exit=1; cmd=rustfmt --edition 2021 --check <git show HEAD:src/bin/up.rs>
+rustfmt-identity-current exit=1 (baseline HEAD identity_prompt.rs also exit=1; pre-existing whole-file drift); cmd=rustfmt --edition 2021 --check src/identity_prompt.rs
+rustfmt-identity-baseline exit=1; cmd=rustfmt --edition 2021 --check <git show HEAD:src/identity_prompt.rs>
+line-budget exit=0 PASS ratchet held; cmd=python3 ci/check_line_budget.py --root .
+git-diff-check exit=0; cmd=git diff --check

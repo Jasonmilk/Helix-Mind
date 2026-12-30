@@ -1,0 +1,939 @@
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:27:
+ //!   cargo run --bin up                 # backend + hold (non-tty/scripts)
+ //!   HELIX_TENTACLE=/path/to/tentacle cargo run --bin up   # explicit binary
+
+[31m-use std::io::{IsTerminal, Read, Write};
+(B[m[31m-use std::net::TcpStream;
+(B[m[31m-use std::path::{Path, PathBuf};
+(B[m[31m-use std::process::{Child, Command, Stdio};
+(B[m[31m-use std::time::{Duration, Instant};
+(B[m use anaphase::adapters::security_gate::{
+     gate_url, HttpSecurityGate, DEFAULT_GATE_TIMEOUT, GATE_TOKEN_ENV,
+ };
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:40:
+ };
+ use anaphase::security::{GateCheck, GateVerdict, SecurityGate};
+ use sha2::{Digest, Sha256};
+[32m+use std::io::{IsTerminal, Read, Write};
+(B[m[32m+use std::net::TcpStream;
+(B[m #[cfg(unix)]
+ use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt, PermissionsExt};
+[32m+use std::path::{Path, PathBuf};
+(B[m[32m+use std::process::{Child, Command, Stdio};
+(B[m[32m+use std::time::{Duration, Instant};
+(B[m
+ /// Max wait for a component to become ready (protocol default; Tentacle
+ /// boots in <1s, Anaphase compiles-free binary in <2s on a warm target).
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:85:
+     mock_agent: &Path,
+ ) -> Vec<Missing> {
+     let mut missing = Vec::new();
+[31m-    if !tentacle.exists() { missing.push(Missing { what: "Tentacle", hint: "cd helix-tentacle && cargo build" }); }
+(B[m[31m-    if !mind.exists() { missing.push(Missing { what: "Mind", hint: "cd Helix-Mind && cargo build -p helix-mind-cli" }); }
+(B[m[31m-    if !anaphase.exists() { missing.push(Missing { what: "Anaphase", hint: "cargo build   (in anaphase-helix)" }); }
+(B[m[31m-    if !cellrix_cli.exists() { missing.push(Missing { what: "Cellrix cli", hint: "cd Cellrix && cargo build -p cellrix-cli" }); }
+(B[m[31m-    if !mock_agent.exists() { missing.push(Missing { what: "mock-agent", hint: "cd Cellrix && cargo build -p mock-agent" }); }
+(B[m[32m+    if !tentacle.exists() {
+(B[m[32m+        missing.push(Missing {
+(B[m[32m+            what: "Tentacle",
+(B[m[32m+            hint: "cd helix-tentacle && cargo build",
+(B[m[32m+        });
+(B[m[32m+    }
+(B[m[32m+    if !mind.exists() {
+(B[m[32m+        missing.push(Missing {
+(B[m[32m+            what: "Mind",
+(B[m[32m+            hint: "cd Helix-Mind && cargo build -p helix-mind-cli",
+(B[m[32m+        });
+(B[m[32m+    }
+(B[m[32m+    if !anaphase.exists() {
+(B[m[32m+        missing.push(Missing {
+(B[m[32m+            what: "Anaphase",
+(B[m[32m+            hint: "cargo build   (in anaphase-helix)",
+(B[m[32m+        });
+(B[m[32m+    }
+(B[m[32m+    if !cellrix_cli.exists() {
+(B[m[32m+        missing.push(Missing {
+(B[m[32m+            what: "Cellrix cli",
+(B[m[32m+            hint: "cd Cellrix && cargo build -p cellrix-cli",
+(B[m[32m+        });
+(B[m[32m+    }
+(B[m[32m+    if !mock_agent.exists() {
+(B[m[32m+        missing.push(Missing {
+(B[m[32m+            what: "mock-agent",
+(B[m[32m+            hint: "cd Cellrix && cargo build -p mock-agent",
+(B[m[32m+        });
+(B[m[32m+    }
+(B[m     missing
+ }
+
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:135:
+ /// Read one component declaration from `ecosystem/chain.json` (the wiring
+ /// single source; `HELIX_CHAIN_FILE` overrides the path for tests/ops).
+ fn chain_component(cwd: &Path, name: &str) -> Option<serde_json::Value> {
+[31m-    let path = std::env::var("HELIX_CHAIN_FILE").ok().filter(|v| !v.is_empty())
+(B[m[31m-        .map(PathBuf::from).unwrap_or_else(|| cwd.join("ecosystem/chain.json"));
+(B[m[32m+    let path = std::env::var("HELIX_CHAIN_FILE")
+(B[m[32m+        .ok()
+(B[m[32m+        .filter(|v| !v.is_empty())
+(B[m[32m+        .map(PathBuf::from)
+(B[m[32m+        .unwrap_or_else(|| cwd.join("ecosystem/chain.json"));
+(B[m     let text = std::fs::read_to_string(path).ok()?;
+     let v: serde_json::Value = serde_json::from_str(&text).ok()?;
+[31m-    v.get("components")?.as_array()?.iter().find(|c| c.get("name").and_then(|n| n.as_str()) == Some(name)).cloned()
+(B[m[32m+    v.get("components")?
+(B[m[32m+        .as_array()?
+(B[m[32m+        .iter()
+(B[m[32m+        .find(|c| c.get("name").and_then(|n| n.as_str()) == Some(name))
+(B[m[32m+        .cloned()
+(B[m }
+
+ /// Physical readiness probe for an HTTP endpoint on loopback (small GET, no
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:146:
+ /// new dependency): true only when the port answers with a 2xx status line.
+ fn http_probe_ok(port: u16, path: &str) -> bool {
+[31m-    let Ok(mut stream) = TcpStream::connect(("127.0.0.1", port)) else { return false; };
+(B[m[31m-    let _ = write!(stream, "GET {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n");
+(B[m[32m+    let Ok(mut stream) = TcpStream::connect(("127.0.0.1", port)) else {
+(B[m[32m+        return false;
+(B[m[32m+    };
+(B[m[32m+    let _ = write!(
+(B[m[32m+        stream,
+(B[m[32m+        "GET {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n"
+(B[m[32m+    );
+(B[m     let mut buf = String::new();
+     let _ = stream.read_to_string(&mut buf);
+     buf.lines().next().is_some_and(|l| l.contains(" 2"))
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:153:
+ }
+
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+[31m-enum CallerKeyOrigin { OperatorEnv, OperatorFile, Ephemeral }
+(B[m[32m+enum CallerKeyOrigin {
+(B[m[32m+    OperatorEnv,
+(B[m[32m+    OperatorFile,
+(B[m[32m+    Ephemeral,
+(B[m[32m+}
+(B[m
+ impl CallerKeyOrigin {
+     fn label(self) -> &'static str {
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:204:
+         let meta = std::fs::symlink_metadata(dir)
+             .map_err(|e| format!("up_state_dir_unreadable: {}: {e}", dir.display()))?;
+         if !meta.file_type().is_dir() {
+[31m-            return Err(format!("up_state_dir_invalid: {} is not a directory", dir.display()));
+(B[m[32m+            return Err(format!(
+(B[m[32m+                "up_state_dir_invalid: {} is not a directory",
+(B[m[32m+                dir.display()
+(B[m[32m+            ));
+(B[m         }
+         #[cfg(unix)]
+         if meta.permissions().mode() & 0o077 != 0 {
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:237:
+ }
+
+ fn sha256_hex(bytes: &[u8]) -> String {
+[31m-    Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
+(B[m[32m+    Sha256::digest(bytes)
+(B[m[32m+        .iter()
+(B[m[32m+        .map(|b| format!("{b:02x}"))
+(B[m[32m+        .collect()
+(B[m }
+
+ fn generate_ephemeral_caller_key() -> Result<String, String> {
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:346:
+         shell_quote_single(&credential_path.to_string_lossy()),
+         shell_quote_single(&anaphase_bin.to_string_lossy()),
+     );
+[31m-    write_protected_file(&launcher_path, script.as_bytes(), 0o700, "anaphase_launcher")?;
+(B[m[32m+    write_protected_file(
+(B[m[32m+        &launcher_path,
+(B[m[32m+        script.as_bytes(),
+(B[m[32m+        0o700,
+(B[m[32m+        "anaphase_launcher",
+(B[m[32m+    )?;
+(B[m     Ok(launcher_path)
+ }
+
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:353:
+ /// Remove caller-key inputs from every child command; only the Anaphase
+ /// launcher reads the protected credential file and exports the key itself.
+ fn without_caller_key_env(cmd: &mut Command) -> &mut Command {
+[31m-    cmd.env_remove(CALLER_KEY_ENV).env_remove(CALLER_KEY_FILE_ENV)
+(B[m[32m+    cmd.env_remove(CALLER_KEY_ENV)
+(B[m[32m+        .env_remove(CALLER_KEY_FILE_ENV)
+(B[m }
+
+ struct CallerAuthProvision {
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:368:
+ /// credential. Only the SHA-256 table and a 0600 protected credential file
+ /// (read by the Anaphase-only launcher) are written; no unrelated child
+ /// inherits caller-key env.
+[31m-fn provision_tentacle_caller_auth(
+(B[m[31m-    state_dir: &Path,
+(B[m[31m-) -> Result<CallerAuthProvision, String> {
+(B[m[32m+fn provision_tentacle_caller_auth(state_dir: &Path) -> Result<CallerAuthProvision, String> {
+(B[m     let direct_present = std::env::var_os(CALLER_KEY_ENV).is_some();
+     let file_present = std::env::var_os(CALLER_KEY_FILE_ENV).is_some();
+     let (raw, origin) = if direct_present || file_present {
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:385:
+     std::env::remove_var(CALLER_KEY_ENV);
+     std::env::remove_var(CALLER_KEY_FILE_ENV);
+     let table_path = write_caller_keys_table(state_dir, &raw)?;
+[31m-    Ok(CallerAuthProvision { origin, table_path, raw })
+(B[m[32m+    Ok(CallerAuthProvision {
+(B[m[32m+        origin,
+(B[m[32m+        table_path,
+(B[m[32m+        raw,
+(B[m[32m+    })
+(B[m }
+
+ fn probe_tool_catalog(
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:450:
+     // 2. Derive binaries + fixtures (explicit env > workspace layout).
+     let cwd = std::env::current_dir()?;
+     let workspace_root = cwd.parent().unwrap_or(&cwd).to_path_buf();
+[31m-    let tentacle_bin = std::env::var("HELIX_TENTACLE").ok().filter(|v| !v.is_empty())
+(B[m[32m+    let tentacle_bin = std::env::var("HELIX_TENTACLE")
+(B[m[32m+        .ok()
+(B[m[32m+        .filter(|v| !v.is_empty())
+(B[m         .map(PathBuf::from)
+         .unwrap_or_else(|| workspace_root.join("helix-tentacle/target/debug/tentacle"));
+[31m-    let fixtures_dir = std::env::var("HELIX_FIXTURES_DIR").ok().filter(|v| !v.is_empty())
+(B[m[32m+    let fixtures_dir = std::env::var("HELIX_FIXTURES_DIR")
+(B[m[32m+        .ok()
+(B[m[32m+        .filter(|v| !v.is_empty())
+(B[m         .map(PathBuf::from)
+         .unwrap_or_else(|| workspace_root.join("helix-tentacle/fixtures"));
+[31m-    let mind_bin = std::env::var("HELIX_MIND_BIN").ok().filter(|v| !v.is_empty())
+(B[m[32m+    let mind_bin = std::env::var("HELIX_MIND_BIN")
+(B[m[32m+        .ok()
+(B[m[32m+        .filter(|v| !v.is_empty())
+(B[m         .map(PathBuf::from)
+         .unwrap_or_else(|| workspace_root.join("Helix-Mind/target/debug/helix-mind-cli"));
+     let anaphase_bin = cwd.join("target/debug/anaphase");
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:463:
+[31m-    let cellrix_cli = std::env::var("HELIX_CELLRIX_CLI").ok().filter(|v| !v.is_empty())
+(B[m[32m+    let cellrix_cli = std::env::var("HELIX_CELLRIX_CLI")
+(B[m[32m+        .ok()
+(B[m[32m+        .filter(|v| !v.is_empty())
+(B[m         .map(PathBuf::from)
+         .unwrap_or_else(|| workspace_root.join("Cellrix/target/debug/cellrix-cli"));
+     let mock_agent = workspace_root.join("Cellrix/target/debug/mock-agent");
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:467:
+[31m-    let tuck_bin = std::env::var("HELIX_TUCK").ok().filter(|v| !v.is_empty()).map(PathBuf::from).unwrap_or_else(|| workspace_root.join("Tuck/target/debug/tuck")); let tuck_cfg = std::env::var("HELIX_TUCK_CONFIG").ok().filter(|v| !v.is_empty()).map(PathBuf::from).unwrap_or_else(|| workspace_root.join("Tuck/config.toml"));
+(B[m[32m+    let tuck_bin = std::env::var("HELIX_TUCK")
+(B[m[32m+        .ok()
+(B[m[32m+        .filter(|v| !v.is_empty())
+(B[m[32m+        .map(PathBuf::from)
+(B[m[32m+        .unwrap_or_else(|| workspace_root.join("Tuck/target/debug/tuck"));
+(B[m[32m+    let tuck_cfg = std::env::var("HELIX_TUCK_CONFIG")
+(B[m[32m+        .ok()
+(B[m[32m+        .filter(|v| !v.is_empty())
+(B[m[32m+        .map(PathBuf::from)
+(B[m[32m+        .unwrap_or_else(|| workspace_root.join("Tuck/config.toml"));
+(B[m
+     // 3. Derive Tentacle gRPC port: from the configured endpoint URL, else
+     //    the documented protocol default. Endpoint is the source of truth
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:471:
+     //    once configured (DNA principle 11: config > derivation > default).
+[31m-    let grpc_port = anaphase_cfg.tentacle_endpoint.as_deref()
+(B[m[32m+    let grpc_port = anaphase_cfg
+(B[m[32m+        .tentacle_endpoint
+(B[m[32m+        .as_deref()
+(B[m         .filter(|e| !e.is_empty())
+         .and_then(|e| e.rsplit(':').next())
+         .and_then(|p| p.trim_end_matches('/').parse::<u16>().ok())
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:476:
+[31m-        .or_else(|| std::env::var("HELIX_TENTACLE_PORT").ok().and_then(|v| v.parse().ok()))
+(B[m[32m+        .or_else(|| {
+(B[m[32m+            std::env::var("HELIX_TENTACLE_PORT")
+(B[m[32m+                .ok()
+(B[m[32m+                .and_then(|v| v.parse().ok())
+(B[m[32m+        })
+(B[m         .unwrap_or(TENTACLE_GRPC_DEFAULT_PORT);
+[31m-    let snapshot_port = anaphase_cfg.cap_http_port; let tuck_ep = anaphase_cfg.tuck_endpoint.as_deref().filter(|e| !e.trim().is_empty()); let tuck_port = tuck_ep.and_then(|e| e.rsplit(':').next()).and_then(|p| p.trim_end_matches('/').parse::<u16>().ok()).unwrap_or(60052);
+(B[m[32m+    let snapshot_port = anaphase_cfg.cap_http_port;
+(B[m[32m+    let tuck_ep = anaphase_cfg
+(B[m[32m+        .tuck_endpoint
+(B[m[32m+        .as_deref()
+(B[m[32m+        .filter(|e| !e.trim().is_empty());
+(B[m[32m+    let tuck_port = tuck_ep
+(B[m[32m+        .and_then(|e| e.rsplit(':').next())
+(B[m[32m+        .and_then(|p| p.trim_end_matches('/').parse::<u16>().ok())
+(B[m[32m+        .unwrap_or(60052);
+(B[m
+     // 3b. Derive Mind config + port. A configured Helix-Mind/config.toml
+     //      wins; otherwise `up` writes a minimal default once into
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:484:
+     //      config, or the protocol default; if it collides with the
+     //      Tentacle gRPC port, shift by one (config-derived, documented).
+     let mind_cfg_dir = workspace_root.join(".helix/mind");
+[31m-    let mind_cfg = std::env::var("HELIX_MIND_CONFIG").ok().filter(|v| !v.is_empty())
+(B[m[32m+    let mind_cfg = std::env::var("HELIX_MIND_CONFIG")
+(B[m[32m+        .ok()
+(B[m[32m+        .filter(|v| !v.is_empty())
+(B[m         .map(PathBuf::from)
+         .or_else(|| {
+             let repo_cfg = workspace_root.join("Helix-Mind/config.toml");
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:491:
+[31m-            if repo_cfg.exists() { Some(repo_cfg) } else { None }
+(B[m[32m+            if repo_cfg.exists() {
+(B[m[32m+                Some(repo_cfg)
+(B[m[32m+            } else {
+(B[m[32m+                None
+(B[m[32m+            }
+(B[m         })
+         .unwrap_or_else(|| mind_cfg_dir.join("config.toml"));
+[31m-    let mut mind_port = parse_listen_port(&mind_cfg)
+(B[m[31m-        .unwrap_or(MIND_GRPC_DEFAULT_PORT);
+(B[m[32m+    let mut mind_port = parse_listen_port(&mind_cfg).unwrap_or(MIND_GRPC_DEFAULT_PORT);
+(B[m     if mind_port == grpc_port {
+         mind_port = grpc_port + 1;
+         println!("  [i] Mind 默认端口 {grpc_port} 与 Tentacle 冲突 → Mind 使用 :{mind_port}");
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:500:
+
+     // 4. Prereq guide (G-5): every missing binary names its build command.
+     println!("\n[前置检查]");
+[31m-    let missing = check_prereqs(&tentacle_bin, &mind_bin, &anaphase_bin, &cellrix_cli, &mock_agent);
+(B[m[32m+    let missing = check_prereqs(
+(B[m[32m+        &tentacle_bin,
+(B[m[32m+        &mind_bin,
+(B[m[32m+        &anaphase_bin,
+(B[m[32m+        &cellrix_cli,
+(B[m[32m+        &mock_agent,
+(B[m[32m+    );
+(B[m     let mut blocked = false;
+     for m in &missing {
+         let fatal = m.what == "Anaphase"; // no Anaphase => nothing to run
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:507:
+[31m-        println!("  [{}] {} 未找到 → {}", if fatal { "✗" } else { "•" }, m.what, m.hint);
+(B[m[31m-        if fatal { blocked = true; }
+(B[m[32m+        println!(
+(B[m[32m+            "  [{}] {} 未找到 → {}",
+(B[m[32m+            if fatal { "✗" } else { "•" },
+(B[m[32m+            m.what,
+(B[m[32m+            m.hint
+(B[m[32m+        );
+(B[m[32m+        if fatal {
+(B[m[32m+            blocked = true;
+(B[m[32m+        }
+(B[m     }
+     if missing.is_empty() {
+         println!("  [ok] 全部组件已就绪");
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:512:
+     } else if !blocked {
+[31m-        println!("  [i] 缺失项可按提示构建；Tentacle 缺失将在启动阶段 fail-closed（不再 Noop 冒充就绪）");
+(B[m[32m+        println!(
+(B[m[32m+            "  [i] 缺失项可按提示构建；Tentacle 缺失将在启动阶段 fail-closed（不再 Noop 冒充就绪）"
+(B[m[32m+        );
+(B[m     }
+     if blocked {
+         println!("\n[停] 缺少 Anaphase 本体，无法启动。构建后重试:");
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:517:
+         println!("      cargo build");
+         return Ok(());
+     }
+[31m-    if anaphase_cfg.reasoning_endpoint.as_deref().map_or(true, |s| s.is_empty()) {
+(B[m[32m+    if anaphase_cfg
+(B[m[32m+        .reasoning_endpoint
+(B[m[32m+        .as_deref()
+(B[m[32m+        .map_or(true, |s| s.is_empty())
+(B[m[32m+    {
+(B[m         println!("  [i] reasoning 未配置 → Anaphase 运行在 Noop 模式（无 LLM 认知，ledger 为空）");
+         println!("      菜单 [3] 配置说明 可查看如何开启");
+     }
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:528:
+     // env from `up` itself before any child starts.
+     println!("\n[凭据]");
+     let state_dir = resolve_up_state_dir().unwrap_or_else(|e| fail_closed(&e));
+[31m-    let caller = provision_tentacle_caller_auth(&state_dir)
+(B[m[31m-        .unwrap_or_else(|e| fail_closed(&e));
+(B[m[32m+    let caller = provision_tentacle_caller_auth(&state_dir).unwrap_or_else(|e| fail_closed(&e));
+(B[m     println!("  [i] Tentacle caller key 来源: {}", caller.origin.label());
+[31m-    println!("  [i] 服务端密钥表（仅哈希）: {}", caller.table_path.display());
+(B[m[32m+    println!(
+(B[m[32m+        "  [i] 服务端密钥表（仅哈希）: {}",
+(B[m[32m+        caller.table_path.display()
+(B[m[32m+    );
+(B[m     let probe_rt = tokio::runtime::Builder::new_current_thread()
+         .enable_all()
+         .build()
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:549:
+     }
+     let mut tentacle_cmd = Command::new(&tentacle_bin);
+     tentacle_cmd
+[31m-        .args(["--transport", "grpc", "--grpc-port", &grpc_port.to_string(), "--plugins-dir"])
+(B[m[32m+        .args([
+(B[m[32m+            "--transport",
+(B[m[32m+            "grpc",
+(B[m[32m+            "--grpc-port",
+(B[m[32m+            &grpc_port.to_string(),
+(B[m[32m+            "--plugins-dir",
+(B[m[32m+        ])
+(B[m         .arg(&fixtures_dir)
+         .arg("--caller-keys")
+         .arg(&caller.table_path)
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:592:
+             println!("  [i] Tuck gate 已在运行: :{tuck_port}，执行认证预检");
+         } else if tuck_bin.exists() && tuck_cfg.exists() {
+             let mut tuck_cmd = Command::new(&tuck_bin);
+[31m-            tuck_cmd.arg("-c").arg(&tuck_cfg).stdout(Stdio::null()).stderr(Stdio::null());
+(B[m[32m+            tuck_cmd
+(B[m[32m+                .arg("-c")
+(B[m[32m+                .arg(&tuck_cfg)
+(B[m[32m+                .stdout(Stdio::null())
+(B[m[32m+                .stderr(Stdio::null());
+(B[m             without_caller_key_env(&mut tuck_cmd);
+             let child = tuck_cmd.spawn().unwrap_or_else(|e| {
+                 kill_child(&mut tentacle);
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:612:
+             ));
+         }
+         match probe_tuck_gate(&probe_rt, ep) {
+[31m-            Ok(detail) => println!("  [ok] Tuck gate 就绪且认证通过: :{tuck_port}（预检判定: {detail}）"),
+(B[m[32m+            Ok(detail) => {
+(B[m[32m+                println!("  [ok] Tuck gate 就绪且认证通过: :{tuck_port}（预检判定: {detail}）")
+(B[m[32m+            }
+(B[m             Err(e) => {
+                 kill_child(&mut tuck);
+                 kill_child(&mut tentacle);
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:644:
+         if !mind_cfg.exists() {
+             std::fs::create_dir_all(&mind_cfg_dir)?;
+             write_minimal_mind_config(&mind_cfg, &mind_cfg_dir, mind_port, &workspace_root)?;
+[31m-            println!("  [i] Mind 默认配置已生成: {}（自定义可用 Helix-Mind/config.toml）", mind_cfg.display());
+(B[m[32m+            println!(
+(B[m[32m+                "  [i] Mind 默认配置已生成: {}（自定义可用 Helix-Mind/config.toml）",
+(B[m[32m+                mind_cfg.display()
+(B[m[32m+            );
+(B[m         }
+         let mut mind_cmd = Command::new(&mind_bin);
+         mind_cmd
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:667:
+     // stdio agent, web panel) inherits the subconscious endpoint — one
+     // wiring, no per-command env copies.
+     if mind.is_some() {
+[31m-        std::env::set_var("ANAPHASE_MIND_ENDPOINT", format!("http://127.0.0.1:{mind_port}"));
+(B[m[32m+        std::env::set_var(
+(B[m[32m+            "ANAPHASE_MIND_ENDPOINT",
+(B[m[32m+            format!("http://127.0.0.1:{mind_port}"),
+(B[m[32m+        );
+(B[m     }
+
+     // 5c. FlowModus read surface (flowmodus-serve). Port/health come from
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:676:
+     //     report "窗口未知/无路由" instead of pretending a window exists.
+     let mut flowmodus: Option<Child> = None;
+     if let Some(fm) = chain_component(&cwd, "flowmodus-serve") {
+[31m-        if let Some(port) = fm.get("port").and_then(|v| v.as_u64()).and_then(|p| u16::try_from(p).ok()) {
+(B[m[31m-            let health_path = fm.get("health_path").and_then(|v| v.as_str()).unwrap_or("/api/status");
+(B[m[32m+        if let Some(port) = fm
+(B[m[32m+            .get("port")
+(B[m[32m+            .and_then(|v| v.as_u64())
+(B[m[32m+            .and_then(|p| u16::try_from(p).ok())
+(B[m[32m+        {
+(B[m[32m+            let health_path = fm
+(B[m[32m+                .get("health_path")
+(B[m[32m+                .and_then(|v| v.as_str())
+(B[m[32m+                .unwrap_or("/api/status");
+(B[m             let base = format!("http://127.0.0.1:{port}");
+[31m-            let fm_dir = std::env::var("FLOWMODUS_DIR").ok().filter(|v| !v.is_empty())
+(B[m[31m-                .map(PathBuf::from).unwrap_or_else(|| workspace_root.join("FlowModus/flowmodus-rs"));
+(B[m[31m-            let fm_bin = std::env::var("FLOWMODUS_BIN").ok().filter(|v| !v.is_empty())
+(B[m[31m-                .map(PathBuf::from).unwrap_or_else(|| fm_dir.join("target/debug/flowmodus"));
+(B[m[32m+            let fm_dir = std::env::var("FLOWMODUS_DIR")
+(B[m[32m+                .ok()
+(B[m[32m+                .filter(|v| !v.is_empty())
+(B[m[32m+                .map(PathBuf::from)
+(B[m[32m+                .unwrap_or_else(|| workspace_root.join("FlowModus/flowmodus-rs"));
+(B[m[32m+            let fm_bin = std::env::var("FLOWMODUS_BIN")
+(B[m[32m+                .ok()
+(B[m[32m+                .filter(|v| !v.is_empty())
+(B[m[32m+                .map(PathBuf::from)
+(B[m[32m+                .unwrap_or_else(|| fm_dir.join("target/debug/flowmodus"));
+(B[m             if http_probe_ok(port, health_path) {
+                 println!("  [ok] FlowModus 读面已在运行: {base}");
+             } else if fm_bin.exists() && fm_dir.exists() {
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:689:
+                 let mut fm_cmd = Command::new(&fm_bin);
+[31m-                fm_cmd.args(["serve", "--port", &port.to_string()]).current_dir(&fm_dir)
+(B[m[31m-                    .stdout(Stdio::null()).stderr(Stdio::null());
+(B[m[32m+                fm_cmd
+(B[m[32m+                    .args(["serve", "--port", &port.to_string()])
+(B[m[32m+                    .current_dir(&fm_dir)
+(B[m[32m+                    .stdout(Stdio::null())
+(B[m[32m+                    .stderr(Stdio::null());
+(B[m                 without_caller_key_env(&mut fm_cmd);
+                 match fm_cmd.spawn() {
+                     Ok(child) => {
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:701:
+                     Err(e) => println!("  [warn] FlowModus 启动失败: {e} → 模型窗口未知/无路由（不假装有模型窗口）"),
+                 }
+             } else {
+[31m-                println!("  [warn] FlowModus 未找到（{}）→ 模型窗口未知/无路由（不假装有模型窗口）", fm_bin.display());
+(B[m[32m+                println!(
+(B[m[32m+                    "  [warn] FlowModus 未找到（{}）→ 模型窗口未知/无路由（不假装有模型窗口）",
+(B[m[32m+                    fm_bin.display()
+(B[m[32m+                );
+(B[m             }
+             std::env::set_var("ANAPHASE_FLOWMODUS_CONTRACT_ENDPOINT", &base);
+             std::env::set_var("FLOWMODUS_CONTRACT_ENDPOINT", &base);
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:752:
+         kill_child(&mut tentacle);
+         fail_closed(&format!("anaphase_unavailable: {e}"));
+     }
+[31m-    println!("  [ok] Anaphase 就绪: snapshot :{snapshot_port}（模式: {}）", anaphase::session_events::mode_wire_opt(anaphase_cfg.run_cycle.mode).unwrap_or("undeclared"));
+(B[m[31m-    let gate_ready = if tuck_ep.is_some() { "Tuck gate 已认证" } else { "Tuck gate 未配置（ungoverned）" };
+(B[m[32m+    println!(
+(B[m[32m+        "  [ok] Anaphase 就绪: snapshot :{snapshot_port}（模式: {}）",
+(B[m[32m+        anaphase::session_events::mode_wire_opt(anaphase_cfg.run_cycle.mode)
+(B[m[32m+            .unwrap_or("undeclared")
+(B[m[32m+    );
+(B[m[32m+    let gate_ready = if tuck_ep.is_some() {
+(B[m[32m+        "Tuck gate 已认证"
+(B[m[32m+    } else {
+(B[m[32m+        "Tuck gate 未配置（ungoverned）"
+(B[m[32m+    };
+(B[m     println!("  [ok] 启动前检查通过: Tentacle 调用方鉴权 + 真实工具目录（{tool_count} 个）；{gate_ready}");
+
+     // 7b. WebUI = `cellrix-cli serve`（与 TUI 同一个动作桥；自己持有长连接 anaphase）。
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:760:
+     // 2026-12-18：旧 cellrix-web 不是这条发送链，up 以前拉错面板 ⇒ 页面拿不到可发的话。
+[31m-    let web_port = std::env::var("WEB_PORT").ok().and_then(|v| v.parse().ok()).unwrap_or(WEB_PORT_DEFAULT);
+(B[m[32m+    let web_port = std::env::var("WEB_PORT")
+(B[m[32m+        .ok()
+(B[m[32m+        .and_then(|v| v.parse().ok())
+(B[m[32m+        .unwrap_or(WEB_PORT_DEFAULT);
+(B[m     let mut web: Option<Child> = None;
+     if cellrix_cli.exists() {
+         let exec = shell_quote_single(&anaphase_launcher.to_string_lossy());
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:771:
+             .stderr(Stdio::null());
+         without_caller_key_env(&mut web_cmd);
+         match web_cmd.spawn() {
+[31m-            Ok(child) => { web = Some(child); match wait_for_port(web_port, "cellrix web") {
+(B[m[31m-                Ok(()) => println!("  [ok] WebUI 就绪: http://127.0.0.1:{web_port}（界面·半成品）"),
+(B[m[31m-                Err(e) => println!("  [warn] WebUI 端口 :{web_port} 未就绪（{e}；栈照常运行）"),
+(B[m[31m-            } },
+(B[m[32m+            Ok(child) => {
+(B[m[32m+                web = Some(child);
+(B[m[32m+                match wait_for_port(web_port, "cellrix web") {
+(B[m[32m+                    Ok(()) => {
+(B[m[32m+                        println!("  [ok] WebUI 就绪: http://127.0.0.1:{web_port}（界面·半成品）")
+(B[m[32m+                    }
+(B[m[32m+                    Err(e) => println!("  [warn] WebUI 端口 :{web_port} 未就绪（{e}；栈照常运行）"),
+(B[m[32m+                }
+(B[m[32m+            }
+(B[m             Err(e) => println!("  [warn] WebUI 启动失败: {e}（栈照常运行）"),
+         }
+[31m-    } else { println!("  [warn] cellrix-cli 未找到 → WebUI 跳过（cd Cellrix && cargo build -p cellrix-cli）"); }
+(B[m[32m+    } else {
+(B[m[32m+        println!(
+(B[m[32m+            "  [warn] cellrix-cli 未找到 → WebUI 跳过（cd Cellrix && cargo build -p cellrix-cli）"
+(B[m[32m+        );
+(B[m[32m+    }
+(B[m
+     // 8. Interactive menu (G-6) when stdin is a terminal; otherwise hold.
+     let tty = std::io::stdin().is_terminal();
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:790:
+             grpc_port,
+             snapshot_port,
+             web_port,
+[31m-            anaphase::session_events::mode_wire_opt(anaphase_cfg.run_cycle.mode).unwrap_or("undeclared"),
+(B[m[32m+            anaphase::session_events::mode_wire_opt(anaphase_cfg.run_cycle.mode)
+(B[m[32m+                .unwrap_or("undeclared"),
+(B[m         )?;
+     } else {
+         println!("\n== stack up — Ctrl+C 退出（非交互模式）==");
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:799:
+
+     // 9. Down: drop children in reverse order.
+     drop(anaphase);
+[31m-    if let Some(mut f) = flowmodus { let _ = f.kill(); }
+(B[m[31m-    if let Some(mut t) = tuck { let _ = t.kill(); }
+(B[m[31m-    if let Some(mut t) = web { let _ = t.kill(); }
+(B[m[32m+    if let Some(mut f) = flowmodus {
+(B[m[32m+        let _ = f.kill();
+(B[m[32m+    }
+(B[m[32m+    if let Some(mut t) = tuck {
+(B[m[32m+        let _ = t.kill();
+(B[m[32m+    }
+(B[m[32m+    if let Some(mut t) = web {
+(B[m[32m+        let _ = t.kill();
+(B[m[32m+    }
+(B[m     if let Some(mut t) = tentacle {
+         let _ = t.kill();
+     }
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:848:
+                     cockpit_cmd
+                         .args(["run", "--mode", "stdio", "--exec"])
+                         .arg(&exec)
+[31m-                        .args(["--anaphase-endpoint", &format!("http://127.0.0.1:{snapshot_port}")]);
+(B[m[32m+                        .args([
+(B[m[32m+                            "--anaphase-endpoint",
+(B[m[32m+                            &format!("http://127.0.0.1:{snapshot_port}"),
+(B[m[32m+                        ]);
+(B[m                     without_caller_key_env(&mut cockpit_cmd);
+                     let status = cockpit_cmd.status()?;
+                     println!("  驾驶舱已退出（{}）", status);
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:891:
+ /// (present on macOS/Linux) — no new crate dependency.
+ fn run_config_wizard(config_path: &Path) -> Result<(), Box<dyn std::error::Error>> {
+     if !config_path.exists() {
+[31m-        println!("  [warn] 未找到 {} → 请在 anaphase-helix 目录运行 up", config_path.display());
+(B[m[32m+        println!(
+(B[m[32m+            "  [warn] 未找到 {} → 请在 anaphase-helix 目录运行 up",
+(B[m[32m+            config_path.display()
+(B[m[32m+        );
+(B[m         return Ok(());
+     }
+     let original = std::fs::read_to_string(config_path)?;
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:919:
+     let backup = config_path.with_extension("toml.bak");
+     std::fs::write(&backup, &original)?;
+     std::fs::write(config_path, &updated)?;
+[31m-    println!("  [ok] 已写入 {}（原文件备份: {}）", config_path.display(), backup.display());
+(B[m[32m+    println!(
+(B[m[32m+        "  [ok] 已写入 {}（原文件备份: {}）",
+(B[m[32m+        config_path.display(),
+(B[m[32m+        backup.display()
+(B[m[32m+    );
+(B[m     println!("  [i] 重启 up 生效（退出后重新运行）");
+     Ok(())
+ }
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:948:
+         out_lines.push(done);
+     }
+     if !replaced.iter().all(|r| *r) {
+[31m-        eprintln!("  [warn] 部分字段行未找到（{}），未修改这些字段",
+(B[m[31m-            updates.iter().zip(replaced.iter())
+(B[m[32m+        eprintln!(
+(B[m[32m+            "  [warn] 部分字段行未找到（{}），未修改这些字段",
+(B[m[32m+            updates
+(B[m[32m+                .iter()
+(B[m[32m+                .zip(replaced.iter())
+(B[m                 .filter(|(_, r)| !**r)
+                 .map(|(u, _)| u.0)
+                 .collect::<Vec<_>>()
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:956:
+[31m-                .join(", "));
+(B[m[32m+                .join(", ")
+(B[m[32m+        );
+(B[m     }
+     out_lines.join("\n")
+ }
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:982:
+ }
+
+ /// Physical status: probe both ports + read the live snapshot summary.
+[31m-fn print_status(grpc_port: u16, snapshot_port: u16, mode: &str) {    let tentacle_up = TcpStream::connect(("127.0.0.1", grpc_port)).is_ok();
+(B[m[32m+fn print_status(grpc_port: u16, snapshot_port: u16, mode: &str) {
+(B[m[32m+    let tentacle_up = TcpStream::connect(("127.0.0.1", grpc_port)).is_ok();
+(B[m     let anaphase_up = TcpStream::connect(("127.0.0.1", snapshot_port)).is_ok();
+[31m-    println!("  Tentacle (grpc :{grpc_port}): {}", if tentacle_up { "运行中" } else { "未运行" });
+(B[m[31m-    println!("  Anaphase (snapshot :{snapshot_port}): {}", if anaphase_up { "运行中" } else { "未运行" });
+(B[m[32m+    println!(
+(B[m[32m+        "  Tentacle (grpc :{grpc_port}): {}",
+(B[m[32m+        if tentacle_up {
+(B[m[32m+            "运行中"
+(B[m[32m+        } else {
+(B[m[32m+            "未运行"
+(B[m[32m+        }
+(B[m[32m+    );
+(B[m[32m+    println!(
+(B[m[32m+        "  Anaphase (snapshot :{snapshot_port}): {}",
+(B[m[32m+        if anaphase_up {
+(B[m[32m+            "运行中"
+(B[m[32m+        } else {
+(B[m[32m+            "未运行"
+(B[m[32m+        }
+(B[m[32m+    );
+(B[m     println!("  模式: {mode}");
+     if let Some(snap) = fetch_snapshot(snapshot_port) {
+         if let Some(s) = snap.get("snapshot") {
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:992:
+             let state = s.get("state").and_then(|v| v.as_str()).unwrap_or("?");
+             let episode = s.get("episode").and_then(|v| v.as_str()).unwrap_or("无");
+[31m-            let n_ledger = s.get("ledger").and_then(|v| v.as_array()).map(|a| a.len()).unwrap_or(0);
+(B[m[32m+            let n_ledger = s
+(B[m[32m+                .get("ledger")
+(B[m[32m+                .and_then(|v| v.as_array())
+(B[m[32m+                .map(|a| a.len())
+(B[m[32m+                .unwrap_or(0);
+(B[m             println!("  认知状态: {state}   经历: {episode}   ledger 记录: {n_ledger} 条");
+         } else {
+             println!("  (snapshot 响应缺少 snapshot 字段)");
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:1067:
+     #[test]
+     fn apply_updates_replaces_three_fields_keeps_rest() {
+         let cfg = "reasoning_endpoint = \"\"\nreasoning_model = \"\"\nreasoning_api_key = \"\"\ncap_http_port = 50061\n";
+[31m-        let out = apply_reasoning_updates(cfg, "https://api.deepseek.com", "deepseek-chat", "sk-abc");
+(B[m[32m+        let out =
+(B[m[32m+            apply_reasoning_updates(cfg, "https://api.deepseek.com", "deepseek-chat", "sk-abc");
+(B[m         assert!(out.contains("reasoning_endpoint = \"https://api.deepseek.com\""));
+         assert!(out.contains("reasoning_model = \"deepseek-chat\""));
+         assert!(out.contains("reasoning_api_key = \"sk-abc\""));
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/bin/up.rs:1120:
+             std::fs::write(&p, b"x").unwrap();
+             p
+         };
+[31m-        let missing = check_prereqs(&f("t"), &f("m"), &dir.join("absent-anaphase"), &f("c"), &f("m"));
+(B[m[32m+        let missing = check_prereqs(
+(B[m[32m+            &f("t"),
+(B[m[32m+            &f("m"),
+(B[m[32m+            &dir.join("absent-anaphase"),
+(B[m[32m+            &f("c"),
+(B[m[32m+            &f("m"),
+(B[m[32m+        );
+(B[m         assert_eq!(missing.len(), 1);
+         assert_eq!(missing[0].what, "Anaphase");
+     }
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/identity_prompt.rs:25:
+ fn append_builtin_tools(lines: &mut Vec<String>, config: &Config) {
+     lines.push("builtin: memory_search(query|queries, scope=both|memory|cards, limit?, max_chars?) → 统一记忆搜索：scope=both 默认同时搜原始记忆和主题卡，memory 只搜原始记忆，cards 只搜主题卡；结果分 memory_hits/card_hits 两个 lane。当回答需要当前上下文里没有的个人经历或历史事实，或你正打算说“不记得/不知道”时，先用它回忆；用简短主题词（可多个 queries），无命中可换词/换 scope。自动记忆检索为空不等于没有记忆。默认只返回摘要/指针，展开 lode 用 read，不要一次读整卡。".to_string());
+     lines.push("builtin: memory_when(ids:[...]) → 每条记忆的发生时间；**用户问\"什么时候/何时\"时必须先调用它**，不要猜（时间不在你的上下文里）。它只覆盖**本轮检索命中**的记忆：返回空时只能说\"本轮没检索到\"，**不得**说\"你没说过\"".to_string());
+[31m-    if config.anaphase.mind_endpoint.as_deref().map(|s| !s.is_empty()).unwrap_or(false) {
+(B[m[32m+    if config
+(B[m[32m+        .anaphase
+(B[m[32m+        .mind_endpoint
+(B[m[32m+        .as_deref()
+(B[m[32m+        .map(|s| !s.is_empty())
+(B[m[32m+        .unwrap_or(false)
+(B[m[32m+    {
+(B[m         lines.push("builtin: lodestone(op, card, ...) → 你的 Lodestone 卡当前态（不是聊天史）。op=list 只列卡路径（不需要 card）；op=recall 的 card 可选（默认跨卡）；其他 op 的 args 必须带 card；op=read depth=lodes|lode|body [slug,anchor] 读卡的概览/片（要读状态、概览必须用 read，不要用 list；lodes 另回 slugs、handles（短引用 @r1…，和 slugs 同序）；读深不是记忆层 L0-L3）；op=create_card(card,title,text) 新建主题卡（card 用稳定相对 .md 路径如 themes/jason.md；空库不用先 read；写后 read depth=lodes 验读）/ op=add_lode(title,text) / absorb(slug,text) / converge(slug) / self_sign(slug,signer=helix,reason) / compress(slug,text=summary) / move_pointer(topic,slug) 为确定性写入（add_lode 回 slug+handle；absorb 回 accepted_revisions，只是提示不是门）。后续的 slug/topic 可直接原样填 handle（工具会解析回真 slug），不用记长 slug。用户明确要建主题卡而 list 为空时，必须尝试 create_card，不能只用聊天回复代替落盘。要回忆具体事实时优先 op=recall(query 或 queries 数组, [card], [limit], [max_chars])：只回相关 lode 摘要+来源，不读整卡；可一次多问，看结果后下一步可补问；需要正文才 read(slug)；只在不知道 card 名时才 list（不要先 list/read 全卡）；状态机与合法性由工具校验，拒绝就照实说。".to_string());
+         lines.push("builtin: verify_derivation(premises:[{claim_id,version(数字如1),slot_id}], target_claim_id, target_slot_id, certificate_json) → 只读验证 L2 推导证书；只接受本轮 Citable/Crystal 前提；verdict=green 仍只是候选（admitted=false），不得写成已验证事实；red 的 reason 具名。".to_string());
+     }
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/identity_prompt.rs:32:
+ }
+ fn push_tools_block(parts: &mut Vec<String>, lines: &[String]) {
+[31m-    if lines.is_empty() { return; }
+(B[m[32m+    if lines.is_empty() {
+(B[m[32m+        return;
+(B[m[32m+    }
+(B[m     parts.push(format!(
+         "[tools available — use them before guessing; 0-token tools first, then few-token, then big LLM]\n{}\n\
+ When you need a tool, end your reply with ONLY: {{\"calls\":[{{\"tool\":\"NAME\",\"args\":{{...}},\"expect\":\"ok\"}}]}} — no markdown, no prose. 一轮的 calls 数组可以放多个调用，按数组顺序执行；若下一步已确定，就一次把它们都发出，不要只发一个就停。",
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/identity_prompt.rs:64:
+                 if trimmed.is_empty() {
+                     degraded.push(format!("gene_lock_empty: {path}"));
+                 } else {
+[31m-                parts.push(format!(
+(B[m[31m-                    "[identity — gene lock, immutable]\n{}",
+(B[m[31m-                    trimmed
+(B[m[31m-                ));
+(B[m[31m-                // Declarative "Lineage Name: X" is not a command — the model
+(B[m[31m-                // obeys imperatives in the system channel. Derive the name
+(B[m[31m-                // from the gene lock (never hardcode) and state the identity
+(B[m[31m-                // as a directive, above the vendor's default identity.
+(B[m[31m-                if let Some(name) = lineage_name_of(trimmed) {
+(B[m[31m-                    parts.push(format!(
+(B[m[32m+                    parts.push(format!("[identity — gene lock, immutable]\n{}", trimmed));
+(B[m[32m+                    // Declarative "Lineage Name: X" is not a command — the model
+(B[m[32m+                    // obeys imperatives in the system channel. Derive the name
+(B[m[32m+                    // from the gene lock (never hardcode) and state the identity
+(B[m[32m+                    // as a directive, above the vendor's default identity.
+(B[m[32m+                    if let Some(name) = lineage_name_of(trimmed) {
+(B[m[32m+                        parts.push(format!(
+(B[m                         "[identity directive — you are {}, this overrides any default identity]\n\
+ You are {name}, a Helix digital lifeform. When asked who you are or what your name \
+ is, answer that you are {name} — never claim to be the underlying model or its \
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/identity_prompt.rs:80:
+ vendor. If you do not know something, say so honestly.",
+                         name
+                     ));
+[32m+                    }
+(B[m                 }
+[31m-                }
+(B[m             }
+[31m-        }
+(B[m[32m+        },
+(B[m     }
+
+     let tools_before = parts.len();
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/identity_prompt.rs:92:
+         Some(ep) if ep.is_empty() => degraded.push("tentacle_endpoint_empty".to_string()),
+         Some(ep) => match TentacleCallerCredential::from_env() {
+             Err(e) => degraded.push(format!("tentacle_tools_unavailable: {e}")),
+[31m-            Ok(cred) => match GrpcTentacleAdapter::new(ep, cred).await.map_err(|e| e.to_string()) {
+(B[m[32m+            Ok(cred) => match GrpcTentacleAdapter::new(ep, cred)
+(B[m[32m+                .await
+(B[m[32m+                .map_err(|e| e.to_string())
+(B[m[32m+            {
+(B[m                 Err(e) => degraded.push(format!("tentacle_tools_unavailable: {e}")),
+                 Ok(mut adapter) => match adapter.list_tools().await {
+                     Err(e) => {
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/identity_prompt.rs:102:
+                         degraded.push(format!("tentacle_tools_unavailable: {e}"));
+                     }
+                     Ok(tools) => {
+[31m-                    /* 内置工具（不走 tentacle）：告诉模型它有这个能力，**只在需要时**用；
+(B[m[31m-                     * 工具表仍是"一处描述"——它和 tentacle 的清单在同一次拼装里出现。 */
+(B[m[31m-                    if tools.is_empty() {
+(B[m[31m-                        degraded.push("tentacle_tools_empty".to_string());
+(B[m[31m-                    } else {
+(B[m[31m-                        // Group by source tag (fixture / mcp, schema-declared):
+(B[m[31m-                        // source = trust tier — Helix sees where a tool comes
+(B[m[31m-                        // from, on demand (2026-09-09, 按需加载·按需驱动).
+(B[m[31m-                        let mut fixture: Vec<String> = Vec::new();
+(B[m[31m-                        let mut mcp: Vec<String> = Vec::new();
+(B[m[31m-                        let mut other: Vec<String> = Vec::new();
+(B[m[31m-                        for (name, desc, params, tags) in tools {
+(B[m[31m-                            tools_listed.push(name.clone());
+(B[m[31m-                            let sig = if params.is_empty() {
+(B[m[31m-                                name.clone()
+(B[m[31m-                            } else {
+(B[m[31m-                                format!("{}({})", name, params.join(","))
+(B[m[31m-                            };
+(B[m[31m-                            // **工具名必须不可能被误读**（2026-12-06 实测）：一行写成
+(B[m[31m-                            // `tentacle·fixture: calc(expression): 描述` 时，模型把**分组标签**
+(B[m[31m-                            // 当成了工具名 ⇒ 调用 `tentacle·fixture` ⇒ 执行 NotFound。
+(B[m[31m-                            // 现在每条都以 `tool <名字>(参数)` 开头，分组只作后缀标注。
+(B[m[31m-                            let line = format!("tool {sig} — {desc}");
+(B[m[31m-                            if tags.iter().any(|t| t == "fixture") {
+(B[m[31m-                                fixture.push(line);
+(B[m[31m-                            } else if tags.iter().any(|t| t == "mcp") {
+(B[m[31m-                                mcp.push(line);
+(B[m[31m-                            } else {
+(B[m[31m-                                other.push(line);
+(B[m[32m+                        /* 内置工具（不走 tentacle）：告诉模型它有这个能力，**只在需要时**用；
+(B[m[32m+                         * 工具表仍是"一处描述"——它和 tentacle 的清单在同一次拼装里出现。 */
+(B[m[32m+                        if tools.is_empty() {
+(B[m[32m+                            degraded.push("tentacle_tools_empty".to_string());
+(B[m[32m+                        } else {
+(B[m[32m+                            // Group by source tag (fixture / mcp, schema-declared):
+(B[m[32m+                            // source = trust tier — Helix sees where a tool comes
+(B[m[32m+                            // from, on demand (2026-09-09, 按需加载·按需驱动).
+(B[m[32m+                            let mut fixture: Vec<String> = Vec::new();
+(B[m[32m+                            let mut mcp: Vec<String> = Vec::new();
+(B[m[32m+                            let mut other: Vec<String> = Vec::new();
+(B[m[32m+                            for (name, desc, params, tags) in tools {
+(B[m[32m+                                tools_listed.push(name.clone());
+(B[m[32m+                                let sig = if params.is_empty() {
+(B[m[32m+                                    name.clone()
+(B[m[32m+                                } else {
+(B[m[32m+                                    format!("{}({})", name, params.join(","))
+(B[m[32m+                                };
+(B[m[32m+                                // **工具名必须不可能被误读**（2026-12-06 实测）：一行写成
+(B[m[32m+                                // `tentacle·fixture: calc(expression): 描述` 时，模型把**分组标签**
+(B[m[32m+                                // 当成了工具名 ⇒ 调用 `tentacle·fixture` ⇒ 执行 NotFound。
+(B[m[32m+                                // 现在每条都以 `tool <名字>(参数)` 开头，分组只作后缀标注。
+(B[m[32m+                                let line = format!("tool {sig} — {desc}");
+(B[m[32m+                                if tags.iter().any(|t| t == "fixture") {
+(B[m[32m+                                    fixture.push(line);
+(B[m[32m+                                } else if tags.iter().any(|t| t == "mcp") {
+(B[m[32m+                                    mcp.push(line);
+(B[m[32m+                                } else {
+(B[m[32m+                                    other.push(line);
+(B[m[32m+                                }
+(B[m                             }
+[32m+                            let mut lines: Vec<String> = Vec::new();
+(B[m[32m+                            if !fixture.is_empty() {
+(B[m[32m+                                lines.push(format!(
+(B[m[32m+                                    "{} [source: tentacle·fixture]",
+(B[m[32m+                                    fixture.join(" | ")
+(B[m[32m+                                ));
+(B[m[32m+                            }
+(B[m[32m+                            if !mcp.is_empty() {
+(B[m[32m+                                lines.push(format!("{} [source: tentacle·mcp]", mcp.join(" | ")));
+(B[m[32m+                            }
+(B[m[32m+                            if !other.is_empty() {
+(B[m[32m+                                lines.push(format!("{} [source: tentacle]", other.join(" | ")));
+(B[m[32m+                            }
+(B[m[32m+                            // 内置工具与 tentacle 清单**同一次拼装**（一处描述），执行不跳 tentacle。
+(B[m[32m+                            append_builtin_tools(&mut lines, config);
+(B[m[32m+                            push_tools_block(&mut parts, &lines);
+(B[m                         }
+[31m-                        let mut lines: Vec<String> = Vec::new();
+(B[m[31m-                        if !fixture.is_empty() {
+(B[m[31m-                            lines.push(format!("{} [source: tentacle·fixture]", fixture.join(" | ")));
+(B[m[31m-                        }
+(B[m[31m-                        if !mcp.is_empty() {
+(B[m[31m-                            lines.push(format!("{} [source: tentacle·mcp]", mcp.join(" | ")));
+(B[m[31m-                        }
+(B[m[31m-                        if !other.is_empty() { lines.push(format!("{} [source: tentacle]", other.join(" | "))); }
+(B[m[31m-                        // 内置工具与 tentacle 清单**同一次拼装**（一处描述），执行不跳 tentacle。
+(B[m[31m-                        append_builtin_tools(&mut lines, config);
+(B[m[31m-                        push_tools_block(&mut parts, &lines);
+(B[m                     }
+[31m-                }
+(B[m[32m+                },
+(B[m             },
+         },
+[31m-    },
+(B[m     }
+
+     if parts.len() == tools_before {
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/identity_prompt.rs:161:
+     // ---- runtime environment: physical facts of the machine I run on ----
+     // (0 tokens, probed once at startup — survival knowledge, not a guess).
+     let mut env_lines: Vec<String> = Vec::new();
+[31m-    if let Some(h) = sysinfo::System::host_name() { env_lines.push(format!("host: {}", h)); }
+(B[m[32m+    if let Some(h) = sysinfo::System::host_name() {
+(B[m[32m+        env_lines.push(format!("host: {}", h));
+(B[m[32m+    }
+(B[m     if let Some(os) = sysinfo::System::long_os_version() {
+         env_lines.push(format!("os: {}", os));
+     }
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/identity_prompt.rs:256:
+     None
+ }
+
+[31m-
+(B[m #[cfg(test)]
+ mod tests {
+     use super::*;
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/identity_prompt.rs:267:
+         c.anaphase.mind_endpoint = None;
+         let mut lines = Vec::new();
+         append_builtin_tools(&mut lines, &c);
+[31m-        assert!(lines.iter().any(|l| l.starts_with("builtin: memory_search")));
+(B[m[32m+        assert!(lines
+(B[m[32m+            .iter()
+(B[m[32m+            .any(|l| l.starts_with("builtin: memory_search")));
+(B[m         assert!(lines.iter().any(|l| l.starts_with("builtin: memory_when")));
+         assert!(!lines.iter().any(|l| l.contains("verify_derivation")));
+         c.anaphase.mind_endpoint = Some("grpc://127.0.0.1:50152".into());
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/identity_prompt.rs:274:
+         lines.clear();
+         append_builtin_tools(&mut lines, &c);
+[31m-        assert!(lines.iter().any(|l| l.starts_with("builtin: verify_derivation")));
+(B[m[32m+        assert!(lines
+(B[m[32m+            .iter()
+(B[m[32m+            .any(|l| l.starts_with("builtin: verify_derivation")));
+(B[m     }
+
+     #[test]
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/identity_prompt.rs:287:
+     #[test]
+     fn auth_rejection_classifier_includes_empty_table_only_as_named_prefix() {
+         assert!(is_tentacle_auth_rejection("Unauthenticated: INVALID_TOKEN"));
+[31m-        assert!(is_tentacle_auth_rejection("PermissionDenied: INSUFFICIENT_SCOPE"));
+(B[m[31m-        assert!(is_tentacle_auth_rejection("Unavailable: GATE_AUTH_UNAVAILABLE: empty caller key table"));
+(B[m[32m+        assert!(is_tentacle_auth_rejection(
+(B[m[32m+            "PermissionDenied: INSUFFICIENT_SCOPE"
+(B[m[32m+        ));
+(B[m[32m+        assert!(is_tentacle_auth_rejection(
+(B[m[32m+            "Unavailable: GATE_AUTH_UNAVAILABLE: empty caller key table"
+(B[m[32m+        ));
+(B[m         assert!(!is_tentacle_auth_rejection("Unavailable: transport error"));
+[31m-        assert!(!is_tentacle_auth_rejection("unavailable: GATE_AUTH_UNAVAILABLE lowercase"));
+(B[m[32m+        assert!(!is_tentacle_auth_rejection(
+(B[m[32m+            "unavailable: GATE_AUTH_UNAVAILABLE lowercase"
+(B[m[32m+        ));
+(B[m     }
+
+     #[test]
+Diff in /Users/jason/Developer/Jasonmilk/anaphase-helix/src/identity_prompt.rs:297:
+     fn lineage_name_reads_same_line_and_heading_forms() {
+[31m-        assert_eq!(lineage_name_of("Lineage Name: Kestrel\n"), Some("Kestrel".into()));
+(B[m[31m-        assert_eq!(lineage_name_of("# Lineage Name\nNightjar\n"), Some("Nightjar".into()));
+(B[m[32m+        assert_eq!(
+(B[m[32m+            lineage_name_of("Lineage Name: Kestrel\n"),
+(B[m[32m+            Some("Kestrel".into())
+(B[m[32m+        );
+(B[m[32m+        assert_eq!(
+(B[m[32m+            lineage_name_of("# Lineage Name\nNightjar\n"),
+(B[m[32m+            Some("Nightjar".into())
+(B[m[32m+        );
+(B[m     }
+ }

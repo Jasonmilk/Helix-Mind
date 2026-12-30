@@ -1,0 +1,11 @@
+tentacle_caller_key exit=0
+security_gate exit=0
+tuck_gate exit=0
+execution_gate exit=0
+replay_guard exit=0
+tentacle_caller_key_e2e exit=0
+foundation_main_path_mock exit=0
+foundation_main_path_real_e2e exit=0
+up_fail_closed exit=0
+identity_prompt_unit exit=0
+up_tool_catalog_e2e exit=0
