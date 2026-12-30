@@ -1,6 +1,7 @@
 # 默认切换封口 2 验收：Anaphase `up` 一键拉起与真实工具目录（2026-12-30）
 
 - **状态**：`ACCEPTED_AND_MERGED`（2026-12-30；仅 **Anaphase 侧 `up` / 工具目录**；默认 runtime 仍为 legacy，旧内核未归档；未部署、未 push）
+- **Accountable 确认（2026-12-30）**：Accountable 明确回复“同意验收!”；本验收获得确认，工程验收依据仍为 lead 独立复测与证据。
 - **执行 owner**：db-agent；**独立验收 / 合入**：lead
 - **合入**：`anaphase-helix rs@90677c0`（6 files，+2026 / −33；4 个已跟踪文件 + 2 个新测试），基线 `48e3e0b`。只读五仓未改且 clean：`helix-tentacle 7c94999`、`Tuck b2389ce`、`helix-mind a47402b`（本验收记录提交前）、`Cellrix 567e416`、`FlowModus 94d5f22`。
 - **范围核对**：仅 `anaphase-helix`；只改 `src/bin/up.rs`、`src/identity_prompt.rs`、`src/foundation_entry.rs`、`ci/baseline.toml` 与两个新测试；未改 Tuck/Tentacle/Cellrix；未做默认 runtime 切换、Critical 审批/续接、真实 LLM/审计、非空 Mind 记忆、governance/SIGTERM；未碰 live/真实凭据。目标卡见 [default-switch-2 目标卡](/Users/jason/Developer/Jasonmilk/临时资料存放/db-agent-handoff-default-switch-2-up-tool-catalog-2026-12-30.md)。

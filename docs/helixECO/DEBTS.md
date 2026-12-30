@@ -128,3 +128,11 @@
 | `d-unknown-tool-name-silently-dropped`（**机制落点补记**） | anaphase-helix | 静默的机制在**执行层失败分支不 emit**，不是名字解析 | 2026-11-20 | ⛔ 属门（同一条，不新增实体） | revisit-on: 2026-12-03 | 代码落点：`src/run_cycle/mod.rs:1221-1232`（legacy 路径失败只 emit cycle 事件，进 ring 不进 tape）· `:1366-1370`（**pipeline 路径 `Err(e) => Ok(Failure)` 不 emit**）⇒ 执行层失败在 tape 上无落点，无法区分"没执行"与"执行失败"。未改实现 |
 | `d-answer-delivered-names-tool-return` | anaphase-helix（检查面/措辞） | **`answer.delivered` 实测只判"工具返回非空"，却写作"交付已确认"** | 2026-11-20 | ⛔ **属门（判据面/行为面）** | revisit-on: 2026-12-03 | 读数（真跑）：`run-a8513d611ea218de-p006affff0b000013` · 问"意大利首都" · 规划 `web_search` · 工具返回 Bing 结果「Telegram Messenger」（无关）· `answer.delivered.actual="result produced, delivery confirmed at tool edge"` · verdict Met · reply「Rome」与工具结果无关。与 `d-exec-ok-names-expect-match-not-success` 是不同 check、不同判据，不互相代表。本轮**未改**检查 |
 | `d-unknown-tool-name-silently-dropped`（**口径扩展**） | anaphase-helix（闸/执行段） | 覆盖面扩为「**模型规划了工具清单里不存在的工具**」：闸不校验存在性 ⇒ 放行 ⇒ 无 tool/call、静默消失 | 2026-11-20 | ⛔ 属门（同一条，不新增实体、不销账） | revisit-on: 2026-12-03 | 新例（真跑）：`run-0dc31f18bbb2b09a-p006b001b56000001` · 插件面为 2 插件子集（numbers/rate，**calc 缺席**）· 模型 coder-3b · attempt=`planned calls: calc` · **HITL allowed_once=1** · **tool/call=0** · reply=计划 JSON。对照旧例 `run-c155e3ee0879449f`（名字臆造 tentacle·fixture）。⇒ 两类同机制；`attempt` 是判别式 |
+
+---
+
+## 工程债追加 · 2026-12-30（非安全债，非 K）
+
+| 项 | K 号 / 非 K 理由 | 挂账起(本地) | 状态 | 解锁条件（判据） | 归属 |
+|---|---|---|---|---|---|
+| **Anaphase 全量测试启动耗时**（`cargo test --all-targets` 约 50 分钟） | 非 K（验收/测试运行效率工程债；非产品缺陷、非安全债） | 2026-12-30 | ⬜ 待做（**先记账；不现在重构测试**，Accountable/GM 2026-12-30 指示） | 下次默认切换验收耗时再次影响交付时，或测试启动策略/机器环境变化时重估：复测 65 个测试二进制逐个首次启动（本机约 20–40s/个）的等待来源 → 再评估合并集成测试二进制、减少进程数或并发 runner。**本阶段不做测试重构。** 读数：2026-12-30 lead 独立 `cargo test --all-targets` → 65 套件、646 passed / 0 failed / 18 ignored，约 50 分钟，无断言失败。 | lead / db-agent |
