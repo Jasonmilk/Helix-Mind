@@ -1,0 +1,392 @@
+warning: unused import: `Duration`
+  --> crates/tentacle-core/src/metrics.rs:14:17
+   |
+14 | use std::time::{Duration, Instant};
+   |                 ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `ResourceLimiter`
+   --> crates/tentacle-core/src/metrics.rs:531:23
+    |
+531 | use crate::resource::{ResourceLimiter, ResourceUsage};
+    |                       ^^^^^^^^^^^^^^^
+
+warning: field `tool_name` is never read
+   --> crates/tentacle-core/src/metrics.rs:550:5
+    |
+548 | pub struct ToolExecutionMetrics<'a> {
+    |            -------------------- field in this struct
+549 |     collector: &'a dyn MetricsCollector,
+550 |     tool_name: String,
+    |     ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tentacle-core` (lib) generated 3 warnings (run `cargo fix --lib -p tentacle-core` to apply 1 suggestion)
+warning: use of deprecated method `tonic_build::Builder::compile`: renamed to `compile_protos()`
+ --> crates/tentacle-transport-grpc/build.rs:5:10
+  |
+5 |         .compile(&["proto/tentacle.proto"], &["proto/"])?;
+  |          ^^^^^^^
+  |
+  = note: `#[warn(deprecated)]` on by default
+
+warning: `tentacle-transport-grpc` (build script) generated 1 warning
+warning: type `JsonRpcError` is more private than the item `JsonRpcResponse::error`
+   --> crates/tentacle-transport-mcp/src/lib.rs:245:5
+    |
+245 |     pub error: Option<JsonRpcError>,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `JsonRpcResponse::error` is reachable at visibility `pub`
+    |
+note: but type `JsonRpcError` is only usable at visibility `pub(crate)`
+   --> crates/tentacle-transport-mcp/src/lib.rs:269:1
+    |
+269 | struct JsonRpcError {
+    | ^^^^^^^^^^^^^^^^^^^
+    = note: `#[warn(private_interfaces)]` on by default
+
+warning: `tentacle-transport-mcp` (lib) generated 1 warning
+warning: function `manifest_index_to_proto` is never used
+   --> crates/tentacle-transport-grpc/src/lib.rs:208:4
+    |
+208 | fn manifest_index_to_proto(index: ManifestIndex) -> proto::ManifestIndex {
+    |    ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tentacle-transport-grpc` (lib) generated 1 warning
+   Compiling tentacle-transport-http v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http)
+warning: `tentacle-transport-grpc` (lib test) generated 1 warning (1 duplicate)
+   Compiling tentacle v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle)
+warning: unused import: `std::collections::HashMap`
+ --> crates/tentacle-benchmarks/src/lib.rs:5:5
+  |
+5 | use std::collections::HashMap;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `description` and `security_level` are never read
+  --> crates/tentacle-benchmarks/src/lib.rs:17:5
+   |
+15 | pub struct MockTool {
+   |            -------- fields in this struct
+16 |     name: String,
+17 |     description: String,
+   |     ^^^^^^^^^^^
+18 |     security_level: SecurityLevel,
+   |     ^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling tentacle-tools v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools)
+warning: `tentacle-benchmarks` (lib) generated 2 warnings (run `cargo fix --lib -p tentacle-benchmarks` to apply 1 suggestion)
+warning: `tentacle-benchmarks` (lib test) generated 2 warnings (2 duplicates)
+   Compiling tentacle-js v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-js)
+warning: comparison is useless due to type limits
+   --> crates/tentacle-core/src/resource.rs:549:17
+    |
+549 |         assert!(final_usage.elapsed_ms >= 0);
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_comparisons)]` on by default
+
+warning: `tentacle-transport-mcp` (lib test) generated 1 warning (1 duplicate)
+warning: `tentacle-core` (lib test) generated 4 warnings (3 duplicates)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.86s
+     Running unittests src/main.rs (target/debug/deps/tentacle-3387bfd8e6159fc2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/runtime_e2e.rs (target/debug/deps/runtime_e2e-2be262cda36e53c4)
+
+running 5 tests
+test unified_js_execution_failure_is_named_and_does_not_fall_back_to_process_tool ... ok
+test stdio_calc_uses_unified_js_runtime_and_legacy_fixtures_are_named_reject ... ok
+test http_calc_uses_unified_js_runtime_and_index_keeps_all_manifests ... ok
+test grpc_calc_uses_unified_js_runtime_and_manifest_index_is_preserved ... ok
+test explicit_trust_layer_is_opt_in_only_and_never_a_failure_fallback ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.04s
+
+     Running unittests src/lib.rs (target/debug/deps/tentacle_benchmarks-a484b3879335c0f6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/tentacle_core-67e62a1e85408c58)
+
+running 52 tests
+test consensus::tests::default_mode_standalone ... ok
+test consensus::tests::approval_approve_and_deny ... ok
+test consensus::tests::noop_always_approves ... ok
+test manifest::tests::integrity_verify_pass ... ok
+test manifest::tests::manifest_index_progressive_disclosure ... ok
+test manifest::tests::manifest_roundtrip ... ok
+test metrics::tests::test_export_prometheus ... ok
+test manifest::tests::compute_sha256_known_value ... ok
+test metrics::tests::test_export_json ... ok
+test metrics::tests::test_in_memory_metrics_counter ... ok
+test metrics::tests::test_in_memory_metrics_gauge ... ok
+test metrics::tests::test_in_memory_metrics_histogram ... ok
+test manifest::tests::compute_file_sha256_matches ... ok
+test metrics::tests::test_metric_key_deterministic ... ok
+test metrics::tests::test_metric_value_as_f64 ... ok
+test metrics::tests::test_metrics_with_labels ... ok
+test metrics::tests::test_record_resource_usage ... ok
+test metrics::tests::test_register_standard_metrics ... ok
+test metrics::tests::test_tool_execution_metrics_failure ... ok
+test metrics::tests::test_tool_execution_metrics_success ... ok
+test redact::tests::case_insensitive_key_matching ... ok
+test redact::tests::redact_clone_does_not_modify_original ... ok
+test redact::tests::redacts_default_sensitive_keys ... ok
+test redact::tests::redacts_extra_fields_from_manifest ... ok
+test registry::tests::duplicate_registration_rejected ... ok
+test registry::tests::empty_registry ... ok
+test registry::tests::register_and_index ... ok
+test registry::tests::register_tool_syncs_manifest ... ok
+test registry::tests::t2_placeholders_return_safely ... ok
+test registry::tests::with_plugin_dir ... ok
+test resource::tests::test_atomic_resource_limiter_basic ... ok
+test resource::tests::test_atomic_resource_limiter_check_memory ... ok
+test resource::tests::test_atomic_resource_limiter_check_output ... ok
+test resource::tests::test_atomic_resource_limiter_fd_exceeded ... ok
+test resource::tests::test_atomic_resource_limiter_memory_exceeded ... ok
+test resource::tests::test_atomic_resource_limiter_memory_peak ... ok
+test resource::tests::test_resource_limit_error_display ... ok
+test resource::tests::test_resource_quota_check_memory ... ok
+test resource::tests::test_resource_quota_default ... ok
+test resource::tests::test_resource_quota_heavyweight ... ok
+test resource::tests::test_resource_quota_lightweight ... ok
+test resource::tests::test_resource_quota_unlimited ... ok
+test resource::tests::test_resource_usage_ratio ... ok
+test resource::tests::test_resource_usage_update_memory ... ok
+test tool::tests::execution_request_no_plaintext_credentials ... ok
+test tool::tests::foraging_stop_is_success ... ok
+test tool::tests::mock_tool_trait_object ... ok
+test tool::tests::tool_output_success_and_failure ... ok
+test registry::tests::scan_plugins_skips_integrity_mismatch ... ok
+test registry::tests::scan_plugins_registers_valid_manifest ... ok
+test registry::tests::rescan_clears_and_reregisters ... ok
+test registry::tests::scan_plugins_ignores_non_manifest_files ... ok
+
+test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/tentacle_http-65a2b616d121fe00)
+
+running 6 tests
+test tests::test_new_client_no_labels ... ok
+test tests::test_add_label ... ok
+test tests::test_with_identity_labels ... ok
+test tests::test_no_labels_no_header ... ok
+test tests::test_multiple_labels_joined ... ok
+test tests::test_get_request_includes_identity_label_header ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/transport_integration.rs (target/debug/deps/transport_integration-e0d2118fd374090e)
+
+running 11 tests
+test test_mcp_tools_call_not_found ... ok
+test test_mcp_tools_list ... ok
+test test_mcp_tools_call ... ok
+test test_grpc_execute_tool_not_found ... ok
+test test_grpc_list_manifests ... ok
+test test_grpc_execute_tool ... ok
+test test_http_manifest_index ... ok
+test test_http_execute_tool ... ok
+test test_http_execute_tool_not_found ... ok
+test test_cross_transport_manifest_consistency ... ok
+test test_cross_transport_consistency ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running unittests src/lib.rs (target/debug/deps/tentacle_js-b6fa4b874905d847)
+
+running 15 tests
+test tests::test_js_custom_worker_count ... ok
+test tests::test_js_null_result ... ok
+test tests::test_js_boolean_result ... ok
+test tests::test_js_no_file_api ... ok
+test tests::test_js_execute_with_params ... ok
+test tests::test_js_no_require_api ... ok
+test tests::test_js_simple_execution ... ok
+test tests::test_js_object_result ... ok
+test tests::test_js_memory_limit ... ok
+test tests::test_js_worker_pool_size ... ok
+test tests::test_js_string_result ... ok
+test tests::test_js_syntax_error ... ok
+test tests::test_js_sandbox_reusable ... ok
+test tests::test_js_concurrent_execution ... ok
+test tests::test_js_timeout_infinite_loop ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running unittests src/lib.rs (target/debug/deps/tentacle_tools-eebb5e0a11af5f1f)
+
+running 26 tests
+test forager::tests::test_extract_tokens_english ... ok
+test forager::tests::test_extract_tokens_mixed ... ok
+test forager::tests::test_forager_empty_query ... ok
+test forager::tests::test_extract_tokens_chinese_ngram ... ok
+test forager::tests::test_forager_seen_entropy_accumulates ... ok
+test forager::tests::test_forager_stop_max_pages ... ok
+test forager::tests::test_forager_continue_high_gain ... ok
+test forager::tests::test_forager_chinese_query ... ok
+test forager::tests::test_forager_stop_low_gain ... ok
+test forager::tests::test_forager_zero_gain_streak ... ok
+test forager::tests::test_no_bloom_backward_compatible ... ok
+test loader::tests::test_plugin_loader_new ... ok
+test js_tool::tests::test_js_tool_trait_object ... ok
+test js_tool::tests::test_js_tool_name_and_manifest ... ok
+test loader::tests::test_load_all_empty_dir ... ok
+test runtime_loader::tests::legacy_classifier_separates_node_host_api_from_sandbox_js ... ok
+test runtime_loader::tests::unavailable_js_sandbox_is_named_reject_not_process_fallback ... ok
+test js_tool::tests::test_js_tool_execute ... ok
+test js_tool::tests::test_js_tool_string_result ... ok
+test runtime_loader::tests::legacy_node_plugin_is_named_reject_by_default_and_trust_layer_is_explicit ... ok
+test loader::tests::test_load_js_plugin ... ok
+test runtime_loader::tests::unavailable_wasm_sandbox_is_named_reject ... ok
+test runtime_loader::tests::sandbox_js_plugin_runs_via_unified_runtime_with_params ... ok
+test wasm_tool::tests::test_wasm_tool_name_and_manifest ... ok
+test wasm_tool::tests::test_wasm_tool_trait_object ... ok
+test wasm_tool::tests::test_wasm_tool_execute ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running unittests src/lib.rs (target/debug/deps/tentacle_transport_grpc-eca734a77422f92d)
+
+running 8 tests
+test tests::test_execute_tool_empty_name ... ok
+test tests::test_execute_tool_not_found ... ok
+test tests::test_get_manifest_not_found ... ok
+test tests::test_list_manifests ... ok
+test tests::test_get_manifest ... ok
+test tests::test_identity_labels_passthrough ... ok
+test tests::test_execute_tool ... ok
+test tests::test_execute_tool_stream ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/tentacle_transport_http-417b533af091017f)
+
+running 6 tests
+test tests::test_get_manifest_not_found ... ok
+test tests::test_list_manifests ... ok
+test tests::test_execute_tool_not_found ... ok
+test tests::test_execute_tool_name_mismatch ... ok
+test tests::test_get_manifest ... ok
+test tests::test_execute_tool ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (target/debug/deps/integration-49ada1656b3db262)
+
+running 7 tests
+test test_http_tool_not_registered ... ok
+test test_http_manifest_index ... ok
+test test_http_execute_stream ... ok
+test test_http_js_tool_execute ... ok
+test test_http_identity_labels_not_leaked ... ok
+test test_http_plugin_loader_end_to_end ... ok
+test test_http_wasm_tool_execute ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src/lib.rs (target/debug/deps/tentacle_transport_mcp-f59a4ac3e54e9695)
+
+running 17 tests
+test tests::test_extract_identity_labels_empty ... ok
+test tests::test_manifest_to_mcp_tool ... ok
+test tests::test_extract_identity_labels ... ok
+test tests::test_invalid_json ... ok
+test tests::test_tools_call_missing_required_param ... ok
+test tests::test_initialize ... ok
+test tests::test_notifications_initialized ... ok
+test tests::test_tools_call_not_found ... ok
+test tests::test_tools_call_wrong_param_type ... ok
+test tests::test_method_not_found ... ok
+test tests::test_tools_list ... ok
+test tests::test_type_matches ... ok
+test tests::test_validate_arguments_required ... ok
+test tests::test_tools_call_with_identity_labels ... ok
+test tests::test_validate_arguments_success ... ok
+test tests::test_tools_call ... ok
+test tests::test_validate_arguments_type ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/tentacle_wasm-33c8cd5b6fd3dd85)
+
+running 9 tests
+test tests::test_wasm_parse_filesystem_perm ... ok
+test tests::test_wasm_wasi_preopen_nonexistent_dir ... ok
+test tests::test_wasm_simple_execution ... ok
+test tests::test_wasm_missing_entry ... ok
+test tests::test_wasm_wasi_stdout_capture ... ok
+test tests::test_wasm_wasi_file_read_without_permission ... ok
+test tests::test_wasm_wasi_file_read_with_permission ... ok
+test tests::test_wasm_sandbox_reusable ... ok
+test tests::test_wasm_timeout_epoch_deadline ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+   Doc-tests tentacle_benchmarks
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests tentacle_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests tentacle_http
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests tentacle_js
+
+running 1 test
+test crates/tentacle-js/src/lib.rs - JsSandbox (line 89) - compile ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+   Doc-tests tentacle_tools
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests tentacle_transport_grpc
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests tentacle_transport_http
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests tentacle_transport_mcp
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests tentacle_wasm
+
+running 1 test
+test crates/tentacle-wasm/src/lib.rs - WasmSandbox (line 113) - compile ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s

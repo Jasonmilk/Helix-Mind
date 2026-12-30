@@ -1,0 +1,150 @@
+warning: unused import: `Duration`
+  --> crates/tentacle-core/src/metrics.rs:14:17
+   |
+14 | use std::time::{Duration, Instant};
+   |                 ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `ResourceLimiter`
+   --> crates/tentacle-core/src/metrics.rs:531:23
+    |
+531 | use crate::resource::{ResourceLimiter, ResourceUsage};
+    |                       ^^^^^^^^^^^^^^^
+
+warning: field `tool_name` is never read
+   --> crates/tentacle-core/src/metrics.rs:550:5
+    |
+548 | pub struct ToolExecutionMetrics<'a> {
+    |            -------------------- field in this struct
+549 |     collector: &'a dyn MetricsCollector,
+550 |     tool_name: String,
+    |     ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tentacle-core` (lib) generated 3 warnings (run `cargo fix --lib -p tentacle-core` to apply 1 suggestion)
+   Compiling tentacle-wasm v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-wasm)
+warning: use of deprecated method `tonic_build::Builder::compile`: renamed to `compile_protos()`
+ --> crates/tentacle-transport-grpc/build.rs:5:10
+  |
+5 |         .compile(&["proto/tentacle.proto"], &["proto/"])?;
+  |          ^^^^^^^
+  |
+  = note: `#[warn(deprecated)]` on by default
+
+   Compiling tentacle-transport-http v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http)
+warning: type `JsonRpcError` is more private than the item `JsonRpcResponse::error`
+   --> crates/tentacle-transport-mcp/src/lib.rs:252:5
+    |
+252 |     pub error: Option<JsonRpcError>,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `JsonRpcResponse::error` is reachable at visibility `pub`
+    |
+note: but type `JsonRpcError` is only usable at visibility `pub(crate)`
+   --> crates/tentacle-transport-mcp/src/lib.rs:276:1
+    |
+276 | struct JsonRpcError {
+    | ^^^^^^^^^^^^^^^^^^^
+    = note: `#[warn(private_interfaces)]` on by default
+
+warning: `tentacle-transport-grpc` (build script) generated 1 warning
+warning: `tentacle-transport-mcp` (lib) generated 1 warning
+warning: `tentacle-transport-mcp` (lib test) generated 1 warning (1 duplicate)
+   Compiling tentacle-transport-grpc v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-grpc)
+warning: function `manifest_index_to_proto` is never used
+   --> crates/tentacle-transport-grpc/src/lib.rs:222:4
+    |
+222 | fn manifest_index_to_proto(index: ManifestIndex) -> proto::ManifestIndex {
+    |    ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling tentacle-tools v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools)
+warning: `tentacle-transport-grpc` (lib) generated 1 warning
+warning: `tentacle-transport-grpc` (lib test) generated 1 warning (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.63s
+     Running unittests src/lib.rs (target/debug/deps/tentacle_transport_grpc-2434096fd1531d38)
+
+running 10 tests
+test tests::test_execute_tool_not_found ... ok
+test tests::test_list_manifests ... ok
+test tests::test_get_manifest_not_found ... ok
+test tests::test_get_manifest ... ok
+test tests::test_execute_tool_empty_name ... ok
+test tests::test_execute_tool_stream ... ok
+test tests::test_execute_tool_stream_permission_denied_maps_to_status ... ok
+test tests::test_execute_tool_permission_denied_maps_to_status ... ok
+test tests::test_identity_labels_passthrough ... ok
+test tests::test_execute_tool ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/tentacle_transport_http-cff0cbdae7e6e049)
+
+running 9 tests
+test tests::test_get_manifest_not_found ... ok
+test tests::test_list_manifests ... ok
+test tests::test_execute_tool_name_mismatch ... ok
+test tests::test_execute_tool_not_found ... ok
+test tests::test_get_manifest ... ok
+test tests::test_execute_stream_permission_denied_is_403_with_code ... ok
+test tests::test_execute_stream_allows_permitted_tool ... ok
+test tests::test_execute_tool ... ok
+test tests::test_execute_tool_permission_denied_is_403_with_code ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (target/debug/deps/integration-398622f59fe5a73d)
+
+running 7 tests
+test test_http_tool_not_registered ... ok
+test test_http_manifest_index ... ok
+test test_http_identity_labels_not_leaked ... ok
+test test_http_js_tool_execute ... ok
+test test_http_execute_stream ... ok
+test test_http_plugin_loader_end_to_end ... ok
+test test_http_wasm_tool_execute ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (target/debug/deps/tentacle_transport_mcp-f59a4ac3e54e9695)
+
+running 18 tests
+test tests::test_extract_identity_labels_empty ... ok
+test tests::test_manifest_to_mcp_tool ... ok
+test tests::test_extract_identity_labels ... ok
+test tests::test_notifications_initialized ... ok
+test tests::test_invalid_json ... ok
+test tests::test_tools_call_missing_required_param ... ok
+test tests::test_tools_call_not_found ... ok
+test tests::test_initialize ... ok
+test tests::test_method_not_found ... ok
+test tests::test_tools_call_wrong_param_type ... ok
+test tests::test_type_matches ... ok
+test tests::test_tools_call_permission_denied_returns_jsonrpc_error_with_code ... ok
+test tests::test_tools_list ... ok
+test tests::test_validate_arguments_required ... ok
+test tests::test_tools_call ... ok
+test tests::test_tools_call_with_identity_labels ... ok
+test tests::test_validate_arguments_success ... ok
+test tests::test_validate_arguments_type ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests tentacle_transport_grpc
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests tentacle_transport_http
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests tentacle_transport_mcp
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

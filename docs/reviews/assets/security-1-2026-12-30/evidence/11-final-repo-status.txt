@@ -1,0 +1,70 @@
+== date (UTC+8) ==
+2026-12-30 14:03:06 +0800
+== repo ==
+/Users/jason/Developer/Jasonmilk/helix-tentacle
+== HEAD ==
+rs
+1546828040fa0f2f6d2fb4468f50d69ff829b82b
+== status --short ==
+ M README.md
+ M README.zh-CN.md
+ M crates/tentacle-core/src/lib.rs
+ M crates/tentacle-core/src/manifest.rs
+ M crates/tentacle-core/src/registry.rs
+ M crates/tentacle-core/src/tool.rs
+ M crates/tentacle-js/src/lib.rs
+ M crates/tentacle-tools/src/js_tool.rs
+ M crates/tentacle-tools/src/loader.rs
+ M crates/tentacle-tools/src/runtime_loader.rs
+ M crates/tentacle-tools/src/targeted_scraper.rs
+ M crates/tentacle-tools/src/wasm_tool.rs
+ M crates/tentacle-transport-grpc/src/lib.rs
+ M crates/tentacle-transport-http/src/lib.rs
+ M crates/tentacle-transport-mcp/src/lib.rs
+ M crates/tentacle-wasm/src/lib.rs
+ M crates/tentacle/src/main.rs
+ M docs/spec/architecture.md
+ M docs/spec/contract.md
+ M docs/spec/safety.md
+?? crates/tentacle-core/src/permission.rs
+?? crates/tentacle/tests/security_permission_e2e.rs
+?? docs/decisions/ADR-0003-permission-gate-default-deny-and-trust-layer-boundary.md
+== diff stat ==
+ README.md                                     |  12 +-
+ README.zh-CN.md                               |  12 +-
+ crates/tentacle-core/src/lib.rs               |   6 +
+ crates/tentacle-core/src/manifest.rs          |  11 +-
+ crates/tentacle-core/src/registry.rs          |  44 ++++
+ crates/tentacle-core/src/tool.rs              |   6 +
+ crates/tentacle-js/src/lib.rs                 |  11 +-
+ crates/tentacle-tools/src/js_tool.rs          |  13 +-
+ crates/tentacle-tools/src/loader.rs           |  65 +++++-
+ crates/tentacle-tools/src/runtime_loader.rs   | 284 +++++++++++++++++++++++++-
+ crates/tentacle-tools/src/targeted_scraper.rs |  34 +++
+ crates/tentacle-tools/src/wasm_tool.rs        |  13 +-
+ crates/tentacle-transport-grpc/src/lib.rs     |  70 ++++++-
+ crates/tentacle-transport-http/src/lib.rs     | 124 ++++++++++-
+ crates/tentacle-transport-mcp/src/lib.rs      |  69 +++++--
+ crates/tentacle-wasm/src/lib.rs               |   9 +
+ crates/tentacle/src/main.rs                   |  11 +-
+ docs/spec/architecture.md                     |   9 +-
+ docs/spec/contract.md                         |  12 +-
+ docs/spec/safety.md                           |  31 ++-
+ 20 files changed, 779 insertions(+), 67 deletions(-)
+== diff --check ==
+exit=0
+== untracked new files ==
+crates/tentacle-core/src/permission.rs
+crates/tentacle/tests/security_permission_e2e.rs
+docs/decisions/ADR-0003-permission-gate-default-deny-and-trust-layer-boundary.md
+== readonly repos clean check ==
+/Users/jason/Developer/Jasonmilk/anaphase-helix 56dad94
+clean
+/Users/jason/Developer/Jasonmilk/Tuck b2389ce
+clean
+/Users/jason/Developer/Jasonmilk/helix-mind 100c605
+clean
+/Users/jason/Developer/Jasonmilk/Cellrix 567e416
+clean
+/Users/jason/Developer/Jasonmilk/FlowModus 94d5f22
+clean

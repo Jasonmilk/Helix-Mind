@@ -1,0 +1,10 @@
+# Fault-injection red/green proof (Security-1)
+Mutation: in crates/tentacle-core/src/permission.rs PermissionGate::authorize_unified, added temporary early-return Ok(PermissionReceipt{permissions_enforced:false}) when !manifest.permissions.network.is_empty().
+Purpose: prove network-denial core test and security E2E are actually gated (not vacuous).
+Commands:
+  cargo test -p tentacle-core permission::tests::network_declaration_is_denied_on_supported_paths
+  cargo test -p tentacle --test security_permission_e2e
+Red: exit 101; core 0 passed/1 failed; e2e 1 passed/3 failed (stdio/http/grpc deny assertions failed; trust-layer canary remained green).
+Restore: copied byte-identical backup back; sha256 restored matched pre-mutation value.
+Green after restore: exit 0; core 1 passed/0 failed; e2e 4 passed/0 failed.
+Raw logs: 06,07 (red), 08,09 (green after restore).
