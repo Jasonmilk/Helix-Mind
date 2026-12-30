@@ -1,0 +1,11 @@
+{"event": "start", "port": 60198, "pid": 44755}
+{"event": "start", "port": 60198, "pid": 44822}
+{"ts": 1798608181.5570922, "path": "/audit", "body": {"action": "execute", "content": "calc"}, "mode": "allow"}
+{"ts": 1798608186.840214, "path": "/audit", "body": {"action": "execute", "content": "calc"}, "mode": "allow"}
+{"ts": 1798608202.2997398, "path": "/audit", "body": {"action": "execute", "content": "numbers"}, "mode": "allow"}
+{"ts": 1798608202.388211, "path": "/audit", "body": {"action": "execute", "content": "rate"}, "mode": "allow"}
+{"ts": 1798608221.404591, "path": "/audit", "body": {"action": "execute", "content": "calc"}, "mode": "deny"}
+{"ts": 1798608228.785805, "path": "/audit", "body": {"action": "execute", "content": "calc"}, "mode": "error"}
+{"ts": 1798608233.2881339, "path": "/audit", "body": {"action": "execute", "content": "calc"}, "mode": "allow"}
+{"ts": 1798608316.934657, "path": "/audit", "body": {"action": "execute", "content": "calc"}, "mode": "allow"}
+{"ts": 1798608316.981878, "path": "/audit", "body": {"action": "execute", "content": "calc"}, "mode": "allow"}

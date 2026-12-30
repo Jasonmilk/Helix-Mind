@@ -1,0 +1,53 @@
+{
+  "handshake": "CIB/1.0 MSGPACK",
+  "manifest_actions": [
+    "status",
+    "send_message",
+    "resume_session",
+    "steer_message",
+    "set_model_preference"
+  ],
+  "turns": [
+    {
+      "turn": 1,
+      "response": {
+        "kind": "response",
+        "response": "success",
+        "payload": {
+          "message": "工具执行完成，证据为 ok:true,result:400。"
+        }
+      },
+      "stream_text": "工具执行完成，证据为 ok:true,result:400。",
+      "event_counts": {
+        "snapshot": 2,
+        "heartbeat": 1,
+        "text_message_content": 1,
+        "tool_call_start": 1,
+        "tool_call_end": 1,
+        "manifest": 1,
+        "text_message_end": 1,
+        "response": 1
+      }
+    },
+    {
+      "turn": 2,
+      "response": {
+        "kind": "response",
+        "response": "success",
+        "payload": {
+          "message": "工具执行完成，证据为 ok:true,result:1048。"
+        }
+      },
+      "stream_text": "工具执行完成，证据为 ok:true,result:1048。",
+      "event_counts": {
+        "text_message_content": 1,
+        "tool_call_start": 1,
+        "tool_call_end": 1,
+        "manifest": 1,
+        "snapshot": 1,
+        "text_message_end": 1,
+        "response": 1
+      }
+    }
+  ]
+}

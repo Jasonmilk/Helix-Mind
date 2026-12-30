@@ -1,0 +1,25 @@
+=== stopping PIDs: 45997 44822 44304 44339 44428 44457 44489 45772 ===
+--- listeners after SIGTERM ---
+python3.1 45997 jason    3u  IPv4 0x8d5a0eeec3776b8f      0t0  TCP 127.0.0.1:59099 (LISTEN)
+python3.1 44822 jason    3u  IPv4 0x1376851c5a28e426      0t0  TCP 127.0.0.1:60198 (LISTEN)
+flowmodus 44304 jason    3u  IPv4 0x4a0a43d7d7ec9d27      0t0  TCP 127.0.0.1:60153 (LISTEN)
+tuck    44339 jason   13u  IPv4 0xf549314b35fce32e      0t0  TCP 127.0.0.1:60152 (LISTEN)
+helix-min 44428 jason   19u  IPv4 0x65e92a2b6a3b196a      0t0  TCP 127.0.0.1:60151 (LISTEN)
+tentacle 44457 jason   11u  IPv4 0xf6669f7121b61483      0t0  TCP *:60154 (LISTEN)
+tentacle 44489 jason   11u  IPv4 0xe2b6a9a255fdf88b      0t0  TCP *:60155 (LISTEN)
+anaphase 45772 jason   13u  IPv4 0x29d7d1505a9763a4      0t0  TCP *:60161 (LISTEN)
+--- force kill remaining ---
+kill -9 45997
+kill -9 44822
+kill -9 44304
+kill -9 44339
+kill -9 44428
+kill -9 44457
+kill -9 44489
+kill -9 45772
+--- listeners after cleanup ---
+--- remaining target processes ---
+72097 /Users/jason/Developer/Jasonmilk/Cellrix/target/debug/cellrix-cli run --mode stdio --exec /Users/jason/Developer/Jasonmilk/Cellrix/target/debug/live-agent
+72098 /Users/jason/Developer/Jasonmilk/Cellrix/target/debug/cellrix-cli run --mode stdio --exec /Users/jason/Developer/Jasonmilk/Cellrix/target/debug/live-agent
+72099 /Users/jason/Developer/Jasonmilk/Cellrix/target/debug/live-agent --mode stdio
+72100 /Users/jason/Developer/Jasonmilk/Cellrix/target/debug/live-agent --mode stdio

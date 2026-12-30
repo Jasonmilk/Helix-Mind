@@ -1,0 +1,1 @@
+{"decision":"reject","effect":"Deny","observe_only":false,"reason":"gate=installed; effect=Deny rule=(default_action) observe_only=false; tool=weather job=direct-gate-test index=0 args_len=20 labels=1; audit=ok seq=4"}

@@ -1,0 +1,1 @@
+{"decision":"pass","effect":"Allow","observe_only":false,"reason":"gate=installed; effect=Allow rule=allow-calc observe_only=false; tool=calc job=direct-gate-test index=0 args_len=20 labels=1; audit=ok seq=3"}

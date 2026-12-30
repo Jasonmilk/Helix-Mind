@@ -1,0 +1,10 @@
+=== missing http=401 ===
+{"error":{"message":"missing bearer credential","type":"auth_missing"}}
+=== invalid http=401 ===
+{"error":{"message":"invalid bearer credential","type":"invalid_token"}}
+=== insufficient_scope http=403 ===
+{"error":{"message":"bearer credential lacks the requested scope","type":"insufficient_scope"}}
+=== allow_calc http=200 ===
+{"decision":"pass","effect":"Allow","observe_only":false,"reason":"gate=installed; effect=Allow rule=allow-calc observe_only=false; tool=calc job=direct-gate-test index=0 args_len=20 labels=1; audit=ok seq=3"}
+=== deny_weather http=200 ===
+{"decision":"reject","effect":"Deny","observe_only":false,"reason":"gate=installed; effect=Deny rule=(default_action) observe_only=false; tool=weather job=direct-gate-test index=0 args_len=20 labels=1; audit=ok seq=4"}

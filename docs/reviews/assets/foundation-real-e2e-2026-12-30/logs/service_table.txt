@@ -1,0 +1,18 @@
+=== listening ports ===
+python3.1 45997 jason    3u  IPv4 0x8d5a0eeec3776b8f      0t0  TCP 127.0.0.1:59099 (LISTEN)
+python3.1 44822 jason    3u  IPv4 0x1376851c5a28e426      0t0  TCP 127.0.0.1:60198 (LISTEN)
+flowmodus 44304 jason    3u  IPv4 0x4a0a43d7d7ec9d27      0t0  TCP 127.0.0.1:60153 (LISTEN)
+tuck    44339 jason   13u  IPv4 0xf549314b35fce32e      0t0  TCP 127.0.0.1:60152 (LISTEN)
+helix-min 44428 jason   19u  IPv4 0x65e92a2b6a3b196a      0t0  TCP 127.0.0.1:60151 (LISTEN)
+tentacle 44457 jason   11u  IPv4 0xf6669f7121b61483      0t0  TCP *:60154 (LISTEN)
+tentacle 44489 jason   11u  IPv4 0xe2b6a9a255fdf88b      0t0  TCP *:60155 (LISTEN)
+anaphase 45772 jason   13u  IPv4 0x29d7d1505a9763a4      0t0  TCP *:60161 (LISTEN)
+=== processes ===
+local_model pid=45997 Wed Dec 30 13:26:52 2026     python3 scripts/local_model.py
+audit_server pid=44822 Wed Dec 30 13:22:48 2026     python3 scripts/audit_server.py
+flowmodus pid=44304 Wed Dec 30 13:21:11 2026     ./target/debug/flowmodus serve --port 60153
+tuck pid=44339 Wed Dec 30 13:21:17 2026     /Users/jason/Developer/Jasonmilk/Tuck/target/debug/tuck -c /Users/jason/Doubao/chats/2026-12-30/new-chat/evidence/e2e-real/configs/tuck.toml
+mind pid=44428 Wed Dec 30 13:21:31 2026     /Users/jason/Developer/Jasonmilk/helix-mind/target/debug/helix-mind-cli -c /Users/jason/Doubao/chats/2026-12-30/new-chat/evidence/e2e-real/configs/mind.toml run
+tentacle pid=44457 Wed Dec 30 13:21:38 2026     /Users/jason/Developer/Jasonmilk/helix-tentacle/target/debug/tentacle --transport grpc --grpc-port 60154 --plugins-dir /Users/jason/Developer/Jasonmilk/helix-tentacle/fixtures
+tentacle_http pid=44489 Wed Dec 30 13:21:44 2026     /Users/jason/Developer/Jasonmilk/helix-tentacle/target/debug/tentacle --transport http --port 60155 --plugins-dir /Users/jason/Developer/Jasonmilk/helix-tentacle/fixtures
+anaphase pid=45772 Wed Dec 30 13:26:04 2026     /Users/jason/Developer/Jasonmilk/anaphase-helix/target/debug/anaphase --runtime foundation --config /Users/jason/Doubao/chats/2026-12-30/new-chat/evidence/e2e-real/configs/anaphase.toml

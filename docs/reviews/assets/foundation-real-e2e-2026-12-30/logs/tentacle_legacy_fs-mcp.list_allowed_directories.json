@@ -1,0 +1,1 @@
+{"error":"execution failed: runtime_rejected[tool=fs-mcp.list_allowed_directories]: legacy_node_script: 使用 Node/CommonJS 主机能力，不属于沙箱 JS 方言；不在显式信任层（如确需旧外部进程，由操作者显式 --trust-layer fs-mcp.list_allowed_directories）（未进入统一 runtime/loader，也不在显式信任层；未调用外部进程）"}
