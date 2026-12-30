@@ -1,0 +1,99 @@
+=== F1: 关闭初始 host allowlist 校验（validate_url 跳过 check_url_parts） ===
+file=crates/tentacle-http/src/lib.rs sha256_before=4b880d3853561ba0cb5028f4b997cfdce57e032fe67d32b443211b51a12f73f7
+injected_sha256=f38ae5d1da86580309b52a086c77e7cea5f76e92f31dae75395a6acda62c987e changed=True
+red_command=cargo test -p tentacle-http controlled_validate_url_denies_non_allowlisted_and_credentials_before_connect
+red_exit=101 (expect non-zero)
+red_result=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+red_evidence=---- tests::controlled_validate_url_denies_non_allowlisted_and_credentials_before_connect stdout ---- | thread 'tests::controlled_validate_url_denies_non_allowlisted_and_credentials_before_connect' (45217039) panicked at crates/tentacle-http/src/lib.rs:388:14:
+sha256_after_restore=4b880d3853561ba0cb5028f4b997cfdce57e032fe67d32b443211b51a12f73f7 match=True
+green_exit=0 (expect 0)
+green_result=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+outcome=PASS (red then restored then green)
+=== F2: 关闭 redirect 同源校验（prev_origin != next_origin 短路） ===
+file=crates/tentacle-http/src/lib.rs sha256_before=4b880d3853561ba0cb5028f4b997cfdce57e032fe67d32b443211b51a12f73f7
+injected_sha256=79a522c5fdc5ff0fb042ada2349bfc2fe7bc04da408c1bce2eafeec63900427a changed=True
+red_command=cargo test -p tentacle-http controlled_client_rejects_cross_origin_redirect_per_hop
+red_exit=101 (expect non-zero)
+red_result=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+red_evidence=---- tests::controlled_client_rejects_cross_origin_redirect_per_hop stdout ---- | thread 'tests::controlled_client_rejects_cross_origin_redirect_per_hop' (45217594) panicked at crates/tentacle-http/src/lib.rs:504:14:
+sha256_after_restore=4b880d3853561ba0cb5028f4b997cfdce57e032fe67d32b443211b51a12f73f7 match=True
+green_exit=0 (expect 0)
+green_result=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+outcome=PASS (red then restored then green)
+=== F3: 关闭 DNS 解析结果过滤（filter_resolved_ips 允许所有地址） ===
+file=crates/tentacle-core/src/network.rs sha256_before=f9af6c956b0eadaca22cd467ea45f9b790a60e4efc2b8266f0182d80fdd1fa03
+injected_sha256=75c3e83846e7707939b585290b97d679fa1077726db085a23f7099285416ebe9 changed=True
+red_command=cargo test -p tentacle-core dns_filter_allows_public_for_allowed_host_and_blocks_private_rebinding
+red_exit=101 (expect non-zero)
+red_result=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 68 filtered out; finished in 0.00s
+red_evidence=---- network::tests::dns_filter_allows_public_for_allowed_host_and_blocks_private_rebinding stdout ---- | thread 'network::tests::dns_filter_allows_public_for_allowed_host_and_blocks_private_rebinding' (45218188) panicked at crates/tentacle-core/src/network.rs:521:9: | assertion `left == right` failed
+sha256_after_restore=f9af6c956b0eadaca22cd467ea45f9b790a60e4efc2b8266f0182d80fdd1fa03 match=True
+green_exit=0 (expect 0)
+green_result=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 68 filtered out; finished in 0.00s
+outcome=PASS (red then restored then green)
+=== F4: 去掉 .no_proxy()（允许环境代理绕过） ===
+file=crates/tentacle-http/src/lib.rs sha256_before=4b880d3853561ba0cb5028f4b997cfdce57e032fe67d32b443211b51a12f73f7
+injected_sha256=1dcb4eee9b888f86dec1456a9970d34f10f41aa04887ec07f2fecf7f0823e443 changed=True
+red_command=cargo test -p tentacle-http controlled_client_reaches_explicit_ip_literal_and_ignores_env_proxy
+red_exit=101 (expect non-zero)
+red_result=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.17s
+red_evidence=---- tests::controlled_client_reaches_explicit_ip_literal_and_ignores_env_proxy stdout ---- | thread 'tests::controlled_client_reaches_explicit_ip_literal_and_ignores_env_proxy' (45219270) panicked at crates/tentacle-http/src/lib.rs:456:33:
+sha256_after_restore=4b880d3853561ba0cb5028f4b997cfdce57e032fe67d32b443211b51a12f73f7 match=True
+green_exit=0 (expect 0)
+green_result=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+outcome=PASS (red then restored then green)
+=== F5a: 关闭 WASM StoreLimits limiter（内存上限不生效） ===
+file=crates/tentacle-wasm/src/lib.rs sha256_before=398fb53b7cc46d24efc52c7a3850fcb19b51d5340805757ad71ef2ad422c7300
+injected_sha256=071d49a7adbfa4ae5ba1e18de8e36d5cc904f13ae8c2fc81e94f31178a2b487f changed=True
+red_command=cargo test -p tentacle-wasm --features runtime test_wasm_manifest_memory_limit_enforced_for_grow_and_initial_and_sandbox_reusable
+red_exit=101 (expect non-zero)
+red_result=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.02s
+red_evidence=---- tests::test_wasm_manifest_memory_limit_enforced_for_grow_and_initial_and_sandbox_reusable stdout ---- | thread 'tests::test_wasm_manifest_memory_limit_enforced_for_grow_and_initial_and_sandbox_reusable' (45220301) panicked at crates/tentacle-wasm/src/lib.rs:845:14:
+sha256_after_restore=398fb53b7cc46d24efc52c7a3850fcb19b51d5340805757ad71ef2ad422c7300 match=True
+green_exit=0 (expect 0)
+green_result=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.03s
+outcome=PASS (red then restored then green)
+=== F5b: 关闭 WASM preopen 根 symlink 拒绝（preopen 校验收窄） ===
+file=crates/tentacle-wasm/src/lib.rs sha256_before=398fb53b7cc46d24efc52c7a3850fcb19b51d5340805757ad71ef2ad422c7300
+injected_sha256=a45bbe31a36b409fb8fd26568e92b3ee45cd5f15a6a74ecdf8971676b4aa826f changed=True
+red_command=cargo test -p tentacle-wasm --features runtime test_wasm_preopen_rejects_relative_parent_symlink_root_and_non_dir
+red_exit=101 (expect non-zero)
+red_result=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.03s
+red_evidence=---- tests::test_wasm_preopen_rejects_relative_parent_symlink_root_and_non_dir stdout ---- | thread 'tests::test_wasm_preopen_rejects_relative_parent_symlink_root_and_non_dir' (45220975) panicked at crates/tentacle-wasm/src/lib.rs:951:18:
+sha256_after_restore=398fb53b7cc46d24efc52c7a3850fcb19b51d5340805757ad71ef2ad422c7300 match=True
+green_exit=0 (expect 0)
+green_result=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.02s
+outcome=PASS (red then restored then green)
+=== F6: 关闭 WASM CPU 资源命名映射（CpuTime 退回 Timeout） ===
+file=crates/tentacle-wasm/src/lib.rs sha256_before=398fb53b7cc46d24efc52c7a3850fcb19b51d5340805757ad71ef2ad422c7300
+injected_sha256=801af9b9673422c664a4adaa731c86ff9faec7bca0a7e8c10253eeefcb225679 changed=True
+red_command=cargo test -p tentacle-wasm --features runtime test_wasm_cpu_time_manifest_dominates_timeout_and_is_named
+red_exit=101 (expect non-zero)
+red_result=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.13s
+red_evidence=---- tests::test_wasm_cpu_time_manifest_dominates_timeout_and_is_named stdout ---- | thread 'tests::test_wasm_cpu_time_manifest_dominates_timeout_and_is_named' (45221907) panicked at crates/tentacle-wasm/src/lib.rs:886:22:
+sha256_after_restore=398fb53b7cc46d24efc52c7a3850fcb19b51d5340805757ad71ef2ad422c7300 match=True
+green_exit=0 (expect 0)
+green_result=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.24s
+outcome=PASS (red then restored then green)
+=== F7a: 关闭 JS 每任务内存限制（任务开始前回到无限制） ===
+file=crates/tentacle-js/src/lib.rs sha256_before=40aed338bbdc1a5e1c5c41e82ee1d48f6fcd1bbff88ce322d6429af2cca9871a
+injected_sha256=b34a7a2941855c7170d0ad18254774cf7b395df12c86d0c142471ccf15fbd24b changed=True
+red_command=cargo test -p tentacle-js --features runtime test_js_manifest_memory_limit_enforced_named_and_reusable
+red_exit=101 (expect non-zero)
+red_result=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.60s
+red_evidence=---- tests::test_js_manifest_memory_limit_enforced_named_and_reusable stdout ---- | thread 'tests::test_js_manifest_memory_limit_enforced_named_and_reusable' (45222639) panicked at crates/tentacle-js/src/lib.rs:775:58:
+sha256_after_restore=40aed338bbdc1a5e1c5c41e82ee1d48f6fcd1bbff88ce322d6429af2cca9871a match=True
+green_exit=0 (expect 0)
+green_result=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.04s
+outcome=PASS (red then restored then green)
+=== F7b: 关闭 JS CPU 资源命名映射（CPU 原因退回 Timeout） ===
+file=crates/tentacle-js/src/lib.rs sha256_before=40aed338bbdc1a5e1c5c41e82ee1d48f6fcd1bbff88ce322d6429af2cca9871a
+injected_sha256=3a76783ea04753ac77058619b5fbcfd2f05c95024e3796a8b2a168d3d76cf177 changed=True
+red_command=cargo test -p tentacle-js --features runtime test_js_cpu_time_manifest_dominates_timeout_named_and_reusable
+red_exit=101 (expect non-zero)
+red_result=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.11s
+red_evidence=---- tests::test_js_cpu_time_manifest_dominates_timeout_named_and_reusable stdout ---- | thread 'tests::test_js_cpu_time_manifest_dominates_timeout_named_and_reusable' (45223064) panicked at crates/tentacle-js/src/lib.rs:801:22:
+sha256_after_restore=40aed338bbdc1a5e1c5c41e82ee1d48f6fcd1bbff88ce322d6429af2cca9871a match=True
+green_exit=0 (expect 0)
+green_result=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.24s
+outcome=PASS (red then restored then green)

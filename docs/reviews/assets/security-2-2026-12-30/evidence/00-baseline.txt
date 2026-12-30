@@ -1,0 +1,10 @@
+Security-2 baseline check 2026-12-30
+=== helix-tentacle ===
+c37bbc8
+c37bbc854d9605c5933b8efce154a16592137b62
+=== read-only repos ===
+anaphase-helix head=56dad94 status=clean
+Tuck head=b2389ce status=clean
+helix-mind head=5bb67a6 status=clean
+Cellrix head=567e416 status=clean
+FlowModus head=94d5f22 status=clean

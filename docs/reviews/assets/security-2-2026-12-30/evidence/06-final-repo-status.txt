@@ -1,0 +1,39 @@
+workspace_rc=0 scraper_rc=0 diff_check_rc=0
+=== git status --short ===
+ M README.md
+ M README.zh-CN.md
+ M crates/tentacle-core/src/lib.rs
+ M crates/tentacle-core/src/permission.rs
+ M crates/tentacle-http/Cargo.toml
+ M crates/tentacle-http/src/lib.rs
+ M crates/tentacle-js/src/lib.rs
+ M crates/tentacle-tools/src/runtime_loader.rs
+ M crates/tentacle-tools/src/targeted_scraper.rs
+ M crates/tentacle-transport-http/src/lib.rs
+ M crates/tentacle-wasm/src/lib.rs
+ M docs/spec/architecture.md
+ M docs/spec/contract.md
+ M docs/spec/safety.md
+?? crates/tentacle-core/src/network.rs
+?? crates/tentacle/tests/security2_capability_e2e.rs
+?? docs/decisions/ADR-0005-capability-enforcement-network-filesystem-resources.md
+=== git diff --stat ===
+ README.md                                     |  17 +-
+ README.zh-CN.md                               |  17 +-
+ crates/tentacle-core/src/lib.rs               |   2 +
+ crates/tentacle-core/src/permission.rs        | 384 ++++++++++++++++---
+ crates/tentacle-http/Cargo.toml               |   1 +
+ crates/tentacle-http/src/lib.rs               | 446 ++++++++++++++++++++-
+ crates/tentacle-js/src/lib.rs                 | 327 +++++++++++++---
+ crates/tentacle-tools/src/runtime_loader.rs   | 160 +++++++-
+ crates/tentacle-tools/src/targeted_scraper.rs | 257 ++++++++++++-
+ crates/tentacle-transport-http/src/lib.rs     |  13 +-
+ crates/tentacle-wasm/src/lib.rs               | 531 ++++++++++++++++++++++++--
+ docs/spec/architecture.md                     |  11 +-
+ docs/spec/contract.md                         |   8 +-
+ docs/spec/safety.md                           |  27 +-
+ 14 files changed, 2001 insertions(+), 200 deletions(-)
+=== untracked ===
+crates/tentacle-core/src/network.rs
+crates/tentacle/tests/security2_capability_e2e.rs
+docs/decisions/ADR-0005-capability-enforcement-network-filesystem-resources.md

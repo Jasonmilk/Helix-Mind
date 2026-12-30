@@ -1,0 +1,122 @@
+warning: unused import: `Duration`
+  --> crates/tentacle-core/src/metrics.rs:14:17
+   |
+14 | use std::time::{Duration, Instant};
+   |                 ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `ResourceLimiter`
+   --> crates/tentacle-core/src/metrics.rs:531:23
+    |
+531 | use crate::resource::{ResourceLimiter, ResourceUsage};
+    |                       ^^^^^^^^^^^^^^^
+
+warning: field `tool_name` is never read
+   --> crates/tentacle-core/src/metrics.rs:550:5
+    |
+548 | pub struct ToolExecutionMetrics<'a> {
+    |            -------------------- field in this struct
+549 |     collector: &'a dyn MetricsCollector,
+550 |     tool_name: String,
+    |     ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tentacle-core` (lib) generated 3 warnings (run `cargo fix --lib -p tentacle-core` to apply 1 suggestion)
+warning: use of deprecated method `tonic_build::Builder::compile`: renamed to `compile_protos()`
+ --> crates/tentacle-transport-grpc/build.rs:5:10
+  |
+5 |         .compile(&["proto/tentacle.proto"], &["proto/"])?;
+  |          ^^^^^^^
+  |
+  = note: `#[warn(deprecated)]` on by default
+
+warning: `tentacle-transport-grpc` (build script) generated 1 warning
+warning: function `manifest_index_to_proto` is never used
+   --> crates/tentacle-transport-grpc/src/lib.rs:222:4
+    |
+222 | fn manifest_index_to_proto(index: ManifestIndex) -> proto::ManifestIndex {
+    |    ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: type `JsonRpcError` is more private than the item `JsonRpcResponse::error`
+   --> crates/tentacle-transport-mcp/src/lib.rs:252:5
+    |
+252 |     pub error: Option<JsonRpcError>,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `JsonRpcResponse::error` is reachable at visibility `pub`
+    |
+note: but type `JsonRpcError` is only usable at visibility `pub(crate)`
+   --> crates/tentacle-transport-mcp/src/lib.rs:276:1
+    |
+276 | struct JsonRpcError {
+    | ^^^^^^^^^^^^^^^^^^^
+    = note: `#[warn(private_interfaces)]` on by default
+
+warning: `tentacle-transport-grpc` (lib) generated 1 warning
+warning: `tentacle-transport-mcp` (lib) generated 1 warning
+warning: `tentacle-transport-grpc` (lib test) generated 1 warning (1 duplicate)
+warning: unused import: `std::collections::HashMap`
+ --> crates/tentacle-benchmarks/src/lib.rs:5:5
+  |
+5 | use std::collections::HashMap;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `description` and `security_level` are never read
+  --> crates/tentacle-benchmarks/src/lib.rs:17:5
+   |
+15 | pub struct MockTool {
+   |            -------- fields in this struct
+16 |     name: String,
+17 |     description: String,
+   |     ^^^^^^^^^^^
+18 |     security_level: SecurityLevel,
+   |     ^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: comparison is useless due to type limits
+   --> crates/tentacle-core/src/resource.rs:549:17
+    |
+549 |         assert!(final_usage.elapsed_ms >= 0);
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_comparisons)]` on by default
+
+warning: `tentacle-benchmarks` (lib) generated 2 warnings (run `cargo fix --lib -p tentacle-benchmarks` to apply 1 suggestion)
+warning: `tentacle-benchmarks` (lib test) generated 2 warnings (2 duplicates)
+warning: `tentacle-core` (lib test) generated 4 warnings (3 duplicates)
+warning: `tentacle-transport-mcp` (lib test) generated 1 warning (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
+     Running unittests src/main.rs (target/debug/deps/tentacle-3387bfd8e6159fc2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/controlled_cli_e2e.rs (target/debug/deps/controlled_cli_e2e-afbf4cec1aaa70d6)
+
+running 4 tests
+test shell_program_config_fails_closed_before_serving ... ok
+test http_enabled_cli_is_discoverable_executes_allowlist_and_maps_deny_to_403 ... ok
+test cli_is_disabled_by_default_in_stdio_and_http_without_env_or_loader_fallback ... ok
+test stdio_enabled_cli_enforces_allowlist_limits_env_paths_and_audit ... FAILED
+
+failures:
+
+---- stdio_enabled_cli_enforces_allowlist_limits_env_paths_and_audit stdout ----
+
+thread 'stdio_enabled_cli_enforces_allowlist_limits_env_paths_and_audit' (45133100) panicked at crates/tentacle/tests/controlled_cli_e2e.rs:347:5:
+超时 800ms 的 sleep 5 不应拖到 5s；总耗时 4.070510375s
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    stdio_enabled_cli_enforces_allowlist_limits_env_paths_and_audit
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.07s
+
+error: test failed, to rerun pass `-p tentacle --test controlled_cli_e2e`
