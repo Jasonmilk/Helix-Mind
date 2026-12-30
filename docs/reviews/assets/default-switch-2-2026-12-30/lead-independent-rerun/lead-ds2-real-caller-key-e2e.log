@@ -1,0 +1,239 @@
+warning: unused imports: `contains_tool_request`, `contradicts_evidence`, and `parse_reasoning_output`
+  --> src/run_cycle/mod.rs:16:5
+   |
+16 |     contains_tool_request, contradicts_evidence, derive_episode_id, parse_reasoning_output, Call,
+   |     ^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^                     ^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `trace`
+  --> src/run_cycle/mod.rs:30:28
+   |
+30 | use tracing::{debug, info, trace, warn};
+   |                            ^^^^^
+
+warning: unused import: `fold_memory_nodes_with_report`
+  --> src/run_cycle/reasoning.rs:20:13
+   |
+20 | use super::{fold_memory_nodes_with_report, usage, AgentLoop, TransitionCondition};
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `debug` and `trace`
+  --> src/run_cycle/reasoning.rs:23:15
+   |
+23 | use tracing::{debug, info, trace, warn};
+   |               ^^^^^        ^^^^^
+
+warning: unused imports: `debug` and `trace`
+  --> src/run_cycle/reflection.rs:20:15
+   |
+20 | use tracing::{debug, info, trace, warn};
+   |               ^^^^^        ^^^^^
+
+warning: unused import: `debug`
+  --> src/run_cycle/memory_retrieval.rs:18:15
+   |
+18 | use tracing::{debug, info, trace, warn};
+   |               ^^^^^
+
+warning: duplicated attribute
+   --> src/session_events/query_tests.rs:541:1
+    |
+541 | #[test]
+    | ^^^^^^^
+    |
+    = note: `#[warn(duplicate_macro_attributes)]` on by default
+
+warning: unused import: `super::*`
+  --> src/session_events/query_tests.rs:3:9
+   |
+ 3 |     use super::*;
+   |         ^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:64:1
+   |
+64 | mod query_tests;
+   | ^^^^^^^^^^^^^^^^
+
+warning: unused import: `super::naming::period_name`
+  --> src/session_events/query_tests.rs:4:9
+   |
+ 4 |     use super::naming::period_name;
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:64:1
+   |
+64 | mod query_tests;
+   | ^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::trace::Redaction`
+  --> src/session_events/query_tests.rs:5:9
+   |
+ 5 |     use crate::trace::Redaction;
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:64:1
+   |
+64 | mod query_tests;
+   | ^^^^^^^^^^^^^^^^
+
+warning: unused import: `super::*`
+  --> src/session_events/gc_tests.rs:5:5
+   |
+ 5 | use super::*;   /* `test_support` and the re-exports, exactly like the sibling test modules */
+   |     ^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:65:1
+   |
+65 | mod gc_tests;
+   | ^^^^^^^^^^^^^
+
+warning: unused imports: `GcInput`, `Vacancy`, and `plan`
+  --> src/session_events/gc_tests.rs:6:17
+   |
+ 6 | use super::gc::{plan, GcInput, Object, Vacancy};
+   |                 ^^^^  ^^^^^^^          ^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:65:1
+   |
+65 | mod gc_tests;
+   | ^^^^^^^^^^^^^
+
+warning: unused import: `super::refs::check_ref_name`
+  --> src/session_events/refs_tests.rs:9:5
+   |
+ 9 | use super::refs::check_ref_name;   /* the traversal guard needs its own name in scope */
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:66:1
+   |
+66 | mod refs_tests;
+   | ^^^^^^^^^^^^^^^
+
+warning: unused import: `std::fs`
+  --> src/session_events/refs_tests.rs:12:5
+   |
+12 | use std::fs;
+   |     ^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:66:1
+   |
+66 | mod refs_tests;
+   | ^^^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+  --> src/run_cycle/usage.rs:33:395
+   |
+33 | ...::new(&dir), usize::MAX).unwrap_or_default(); let mut out: Vec<(String, String)> = crate::session_events::group_into_conversation...
+   |                                                      ----^^^
+   |                                                      |
+   |                                                      help: remove this `mut`
+   |
+   = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `ecosystem_nodes`
+   --> src/ci144/mod.rs:271:9
+    |
+271 |     let ecosystem_nodes: Vec<SemanticNode> = snap
+    |         ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_ecosystem_nodes`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src/config.rs:487:9
+    |
+487 |     let mut take = |field: &mut Option<String>, var: &str| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/session_events/gc.rs:148:9
+    |
+148 |     let mut sort = |v: &mut Vec<String>| v.sort();
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: function `append_tombstone` is never used
+   --> src/session_events/query_tests.rs:422:4
+    |
+422 | fn append_tombstone(dir: &std::path::Path, pid: &str, seq: u64) {
+    |    ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `obj` is never used
+ --> src/session_events/gc_tests.rs:8:4
+  |
+8 | fn obj(id: &str, parent: Option<&str>, stamped: bool) -> Object {
+  |    ^^^
+
+warning: function `period` is never used
+  --> src/session_events/refs_tests.rs:14:4
+   |
+14 | fn period(dir: &std::path::Path, pid: &str, job: &str) {
+   |    ^^^^^^
+
+warning: `anaphase` (lib) generated 21 warnings (run `cargo fix --lib -p anaphase` to apply 17 suggestions)
+warning: function `mode_label` is never used
+   --> src/bin/up.rs:919:4
+    |
+919 | fn mode_label(mode: anaphase::config::Mode) -> &'static str {
+    |    ^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `anaphase` (bin "up") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.62s
+     Running tests/tentacle_caller_key_e2e.rs (target/debug/deps/tentacle_caller_key_e2e-d3e02f881fcfb737)
+
+running 1 test
+Warning: Tentacle caller key unavailable for http://127.0.0.1:53416: tentacle_caller_key_missing: set ANAPHASE_TENTACLE_CALLER_KEY or ANAPHASE_TENTACLE_CALLER_KEY_FILE. Tool execution will be refused.
+Warning: Tentacle caller key unavailable for http://127.0.0.1:53416: tentacle_caller_key_missing: set ANAPHASE_TENTACLE_CALLER_KEY or ANAPHASE_TENTACLE_CALLER_KEY_FILE. Tool execution will be refused.
+--- REAL E2E LOGS (secret-scan clean) ---
+
+2026-12-30T15:12:50.858043Z  INFO tentacle: Helix-Tentacle v0.1.0 启动
+2026-12-30T15:12:50.859687Z  INFO tentacle: 传输模式: grpc
+2026-12-30T15:12:50.859950Z  INFO tentacle: 插件目录: /Users/jason/Developer/Jasonmilk/anaphase-helix/../helix-tentacle/fixtures
+2026-12-30T15:12:50.886335Z  INFO tentacle: 插件扫描完成: 扫描 8 个, 成功注册 8 个, 跳过 0 个
+2026-12-30T15:12:50.886820Z  INFO tentacle: runtime-loader tool=calc route=unified-runtime runtime=js-sandbox detail=统一 runtime/loader：QuickJS sandbox（参数注入 __tentacle_params__，结果按 JSON 解析）
+2026-12-30T15:12:50.886836Z  INFO tentacle: runtime-loader tool=fs-mcp.list_allowed_directories route=named-reject detail=legacy_node_script: 使用 Node/CommonJS 主机能力，不属于沙箱 JS 方言；不在显式信任层（如确需旧外部进程，由操作者显式 --trust-layer fs-mcp.list_allowed_directories）
+2026-12-30T15:12:50.886849Z  INFO tentacle: runtime-loader tool=fs-mcp.list_directory route=named-reject detail=legacy_node_script: 使用 Node/CommonJS 主机能力，不属于沙箱 JS 方言；不在显式信任层（如确需旧外部进程，由操作者显式 --trust-layer fs-mcp.list_directory）
+2026-12-30T15:12:50.886861Z  INFO tentacle: runtime-loader tool=fs-mcp.read_text_file route=named-reject detail=legacy_node_script: 使用 Node/CommonJS 主机能力，不属于沙箱 JS 方言；不在显式信任层（如确需旧外部进程，由操作者显式 --trust-layer fs-mcp.read_text_file）
+2026-12-30T15:12:50.886871Z  INFO tentacle: runtime-loader tool=numbers route=unified-runtime runtime=js-sandbox detail=统一 runtime/loader：QuickJS sandbox（参数注入 __tentacle_params__，结果按 JSON 解析）
+2026-12-30T15:12:50.886879Z  INFO tentacle: runtime-loader tool=rate route=unified-runtime runtime=js-sandbox detail=统一 runtime/loader：QuickJS sandbox（参数注入 __tentacle_params__，结果按 JSON 解析）
+2026-12-30T15:12:50.886887Z  INFO tentacle: runtime-loader tool=weather route=named-reject detail=legacy_node_script: 使用 Node/CommonJS 主机能力，不属于沙箱 JS 方言；不在显式信任层（如确需旧外部进程，由操作者显式 --trust-layer weather）
+2026-12-30T15:12:50.886896Z  INFO tentacle: runtime-loader tool=web_search route=named-reject detail=legacy_node_script: 使用 Node/CommonJS 主机能力，不属于沙箱 JS 方言；不在显式信任层（如确需旧外部进程，由操作者显式 --trust-layer web_search）
+2026-12-30T15:12:50.886906Z  INFO tentacle: 已实例化工具数: 8
+2026-12-30T15:12:50.888376Z  INFO tentacle: 已注册工具数: 8
+2026-12-30T15:12:50.888717Z  INFO tentacle: caller-keys 已加载: key_count=4 path=/var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/anaphase-caller-key-e2e-71628-1798643570830676000/tentacle-caller-keys.json
+2026-12-30T15:12:50.889161Z  INFO tentacle: 未配置 --security-state-dir：Critical 工具 fail-closed（approval unavailable）；无 freeze/审批状态
+2026-12-30T15:12:50.890177Z  INFO tentacle: gRPC 服务器监听: 0.0.0.0:53416
+2026-12-30T15:12:50.890211Z  INFO tentacle: 端点:
+2026-12-30T15:12:50.890216Z  INFO tentacle:   ListManifests   — 工具索引
+2026-12-30T15:12:50.890222Z  INFO tentacle:   GetManifest     — 工具说明书
+2026-12-30T15:12:50.890228Z  INFO tentacle:   ExecuteTool     — 执行工具
+2026-12-30T15:12:50.890233Z  INFO tentacle:   ExecuteToolStream — 流式执行
+[runtime] execute tool=numbers route=unified-runtime runtime=js-sandbox
+
+[2m2026-12-30T15:12:50.972324Z[0m [32m INFO[0m [2mtuck::startup[0m[2m:[0m Tuck starting up [3mversion[0m[2m=[0m"0.1.0" [3mhost[0m[2m=[0m127.0.0.1 [3mport[0m[2m=[0m53420 [3mfail_closed[0m[2m=[0mtrue
+[2m2026-12-30T15:12:50.985089Z[0m [32m INFO[0m [2mtuck::gateway[0m[2m:[0m content-governance gateway serving [3maddr[0m[2m=[0m127.0.0.1:53420 [3mupstream[0m[2m=[0mhttp://127.0.0.1:9/v1 [3maudit[0m[2m=[0m/var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/anaphase-caller-key-e2e-71628-1798643570830676000/tuck-gateway-audit.chain
+
+
+{"service":"tentacle","keys":[{"key_id":"e2e-good","principal":"e2e-caller","key_sha256":"b76d1691c832bda86e2f0a71e494ca6338c6d299da25e8595afa7d36bb114e09","allowed_scopes":["manifest:read","execute"]},{"key_id":"e2e-manifest","principal":"e2e-caller","key_sha256":"e6def02ac1899c5acfe8a50bae10376d8a3a8de0a85719a4fa21ab580449d163","allowed_scopes":["manifest:read"]},{"key_id":"e2e-revoked","principal":"e2e-caller","key_sha256":"99cd57668879fa8920c82a4cff0762fb997ac38273a7012a78e260c75eb26335","allowed_scopes":["manifest:read","execute"],"revoked":true},{"key_id":"e2e-expired","principal":"e2e-caller","key_sha256":"0d62f21407340e797012dacdabd73fe18073cef098bf6c677c14c7f7a88586f7","allowed_scopes":["manifest:read","execute"],"not_after":"2020-01-01T00:00:00Z"}]}
+{"seq":0,"ts":"2026-12-30T15:12:51Z","payload":{"args_len":2,"auth_reason":null,"auth_result":"ok","decision":"pass","effect":"Allow","effective_scope":"anaphase","http_status":200,"index":0,"job_id":"e2e-caller-key-job","key_id":"anaphase-e2e","labels":0,"observe_only":false,"reason":"gate=installed; effect=Allow rule=allow-numbers-anaphase observe_only=false","request_id":"e2e-caller-key-job#0","requested_scope":"anaphase","requested_scope_truncated":false,"source":"security_gate","sub":"anaphase","tool":"numbers","trace_id":"e2e-caller-key-job#0"},"prev_hash":"","hash":"c57842df885ddaa32ef6202f3c36b11711bab9c9447cc01604031c2cd56a36d9"}
+{"seq":1,"ts":"2026-12-30T15:12:51Z","payload":{"args_len":2,"auth_reason":null,"auth_result":"insufficient_scope","decision":null,"effect":null,"effective_scope":null,"http_status":403,"index":0,"job_id":"e2e-caller-key-job","key_id":null,"labels":0,"observe_only":null,"reason":null,"request_id":"e2e-caller-key-job#0","requested_scope":"other-scope","requested_scope_truncated":false,"source":"security_gate","sub":null,"tool":"numbers","trace_id":"e2e-caller-key-job#0"},"prev_hash":"c57842df885ddaa32ef6202f3c36b11711bab9c9447cc01604031c2cd56a36d9","hash":"3847899e1b35b08708707d50a4a77d1b653ca4d56182a32f91cd0686d45605a6"}
+{"seq":2,"ts":"2026-12-30T15:12:51Z","payload":{"args_len":2,"auth_reason":"bad_secret","auth_result":"invalid_token","decision":null,"effect":null,"effective_scope":null,"http_status":401,"index":0,"job_id":"e2e-caller-key-job","key_id":null,"labels":0,"observe_only":null,"reason":null,"request_id":"e2e-caller-key-job#0","requested_scope":"anaphase","requested_scope_truncated":false,"source":"security_gate","sub":null,"tool":"numbers","trace_id":"e2e-caller-key-job#0"},"prev_hash":"3847899e1b35b08708707d50a4a77d1b653ca4d56182a32f91cd0686d45605a6","hash":"d0c77f1aa8acc61b503078d7b5fdd01021a985c818c510ef93143171af4edae9"}
+{"seq":3,"ts":"2026-12-30T15:12:51Z","payload":{"args_len":2,"auth_reason":null,"auth_result":"missing","decision":null,"effect":null,"effective_scope":null,"http_status":401,"index":0,"job_id":"e2e-caller-key-job","key_id":null,"labels":0,"observe_only":null,"reason":null,"request_id":"e2e-caller-key-job#0","requested_scope":"anaphase","requested_scope_truncated":false,"source":"security_gate","sub":null,"tool":"numbers","trace_id":"e2e-caller-key-job#0"},"prev_hash":"d0c77f1aa8acc61b503078d7b5fdd01021a985c818c510ef93143171af4edae9","hash":"2d979a2e3cfb2095ec8f90670f1a569fde967ccdce09f037491acbe141039c58"}
+
+test caller_key_auth_real_tentacle_and_real_tuck_gate ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s

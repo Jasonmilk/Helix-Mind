@@ -1,0 +1,8 @@
+ ci/baseline.toml        |  28 ++--
+ src/bin/up.rs           | 376 +++++++++++++++++++++++++++++++++++++++++++++---
+ src/foundation_entry.rs |  14 +-
+ src/identity_prompt.rs  |  14 +-
+ 4 files changed, 399 insertions(+), 33 deletions(-)
+     256 tests/up_fail_closed.rs
+    1371 tests/up_tool_catalog_e2e.rs
+    1627 total

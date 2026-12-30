@@ -1,0 +1,6 @@
+ M ci/baseline.toml
+ M src/bin/up.rs
+ M src/foundation_entry.rs
+ M src/identity_prompt.rs
+?? tests/up_fail_closed.rs
+?? tests/up_tool_catalog_e2e.rs
