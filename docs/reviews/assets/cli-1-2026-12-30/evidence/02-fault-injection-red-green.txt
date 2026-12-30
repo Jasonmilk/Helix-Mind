@@ -1,0 +1,200 @@
+CLI-1 fault-injection red/green proof (2026-12-30)
+original sha256=9db580b29d5f0716c2db85e250afc324940cca17eda76f3b0e8f1033d461e6c2
+backup_path=/Users/jason/Doubao/chats/2026-12-30/new-chat/evidence/cli-1/controlled_cli.rs.orig.bak
+
+=== F1-command-allowlist-bypass ===
+INJECTION: crates/tentacle-tools/src/controlled_cli.rs: command allowlist guard removed -> unknown command falls back to first registered command
+COMMAND: cargo test -p tentacle-tools --lib controlled_cli::tests::unregistered_invalid_args_cwd_env_and_path_escape_are_denied_before_spawn -- --exact
+EXIT_CODE: 101 (expected nonzero => test turned RED)
+RESTORED_SHA256: 9db580b29d5f0716c2db85e250afc324940cca17eda76f3b0e8f1033d461e6c2 (match_original=True)
+RESULT: RED_CAUGHT
+--- test output (tail) ---
+   |                 ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `ResourceLimiter`
+   --> crates/tentacle-core/src/metrics.rs:531:23
+    |
+531 | use crate::resource::{ResourceLimiter, ResourceUsage};
+    |                       ^^^^^^^^^^^^^^^
+
+warning: field `tool_name` is never read
+   --> crates/tentacle-core/src/metrics.rs:550:5
+    |
+548 | pub struct ToolExecutionMetrics<'a> {
+    |            -------------------- field in this struct
+549 |     collector: &'a dyn MetricsCollector,
+550 |     tool_name: String,
+    |     ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tentacle-core` (lib) generated 3 warnings (run `cargo fix --lib -p tentacle-core` to apply 1 suggestion)
+   Compiling tentacle-tools v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools)
+warning: unused imports: `ExecutionSurface`, `PermissionGate`, and `UnifiedRuntimeKind`
+  --> crates/tentacle-tools/src/loader.rs:17:33
+   |
+17 | use tentacle_core::permission::{ExecutionSurface, PermissionDeniedTool, PermissionGate, UnifiedRuntimeKind};
+   |                                 ^^^^^^^^^^^^^^^^                        ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tentacle-tools` (lib test) generated 1 warning (run `cargo fix --lib -p tentacle-tools --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.54s
+     Running unittests src/lib.rs (target/debug/deps/tentacle_tools-4ec14785c542ec8f)
+error: test failed, to rerun pass `-p tentacle-tools --lib`
+
+=== F2-workspace-containment-bypass ===
+INJECTION: crates/tentacle-tools/src/controlled_cli.rs: canonical + resolved workspace containment guards disabled -> symlink escape resolves outside workspace
+COMMAND: cargo test -p tentacle-tools --lib controlled_cli::tests::unregistered_invalid_args_cwd_env_and_path_escape_are_denied_before_spawn -- --exact
+EXIT_CODE: 101 (expected nonzero => test turned RED)
+RESTORED_SHA256: 9db580b29d5f0716c2db85e250afc324940cca17eda76f3b0e8f1033d461e6c2 (match_original=True)
+RESULT: RED_CAUGHT
+--- test output (tail) ---
+   |                 ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `ResourceLimiter`
+   --> crates/tentacle-core/src/metrics.rs:531:23
+    |
+531 | use crate::resource::{ResourceLimiter, ResourceUsage};
+    |                       ^^^^^^^^^^^^^^^
+
+warning: field `tool_name` is never read
+   --> crates/tentacle-core/src/metrics.rs:550:5
+    |
+548 | pub struct ToolExecutionMetrics<'a> {
+    |            -------------------- field in this struct
+549 |     collector: &'a dyn MetricsCollector,
+550 |     tool_name: String,
+    |     ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tentacle-core` (lib) generated 3 warnings (run `cargo fix --lib -p tentacle-core` to apply 1 suggestion)
+   Compiling tentacle-tools v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools)
+warning: unused imports: `ExecutionSurface`, `PermissionGate`, and `UnifiedRuntimeKind`
+  --> crates/tentacle-tools/src/loader.rs:17:33
+   |
+17 | use tentacle_core::permission::{ExecutionSurface, PermissionDeniedTool, PermissionGate, UnifiedRuntimeKind};
+   |                                 ^^^^^^^^^^^^^^^^                        ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tentacle-tools` (lib test) generated 1 warning (run `cargo fix --lib -p tentacle-tools --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.53s
+     Running unittests src/lib.rs (target/debug/deps/tentacle_tools-4ec14785c542ec8f)
+error: test failed, to rerun pass `-p tentacle-tools --lib`
+
+=== F3-shell-program-forbidden-bypass ===
+INJECTION: crates/tentacle-tools/src/controlled_cli.rs: shell/proxy basename blacklist disabled -> /bin/sh accepted in config
+COMMAND: cargo test -p tentacle-tools --lib controlled_cli::tests::config_rejects_shell_unknown_fields_bad_templates_and_wildcards -- --exact
+EXIT_CODE: 101 (expected nonzero => test turned RED)
+RESTORED_SHA256: 9db580b29d5f0716c2db85e250afc324940cca17eda76f3b0e8f1033d461e6c2 (match_original=True)
+RESULT: RED_CAUGHT
+--- test output (tail) ---
+   |                 ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `ResourceLimiter`
+   --> crates/tentacle-core/src/metrics.rs:531:23
+    |
+531 | use crate::resource::{ResourceLimiter, ResourceUsage};
+    |                       ^^^^^^^^^^^^^^^
+
+warning: field `tool_name` is never read
+   --> crates/tentacle-core/src/metrics.rs:550:5
+    |
+548 | pub struct ToolExecutionMetrics<'a> {
+    |            -------------------- field in this struct
+549 |     collector: &'a dyn MetricsCollector,
+550 |     tool_name: String,
+    |     ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tentacle-core` (lib) generated 3 warnings (run `cargo fix --lib -p tentacle-core` to apply 1 suggestion)
+   Compiling tentacle-tools v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools)
+warning: unused imports: `ExecutionSurface`, `PermissionGate`, and `UnifiedRuntimeKind`
+  --> crates/tentacle-tools/src/loader.rs:17:33
+   |
+17 | use tentacle_core::permission::{ExecutionSurface, PermissionDeniedTool, PermissionGate, UnifiedRuntimeKind};
+   |                                 ^^^^^^^^^^^^^^^^                        ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tentacle-tools` (lib test) generated 1 warning (run `cargo fix --lib -p tentacle-tools --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.46s
+     Running unittests src/lib.rs (target/debug/deps/tentacle_tools-4ec14785c542ec8f)
+error: test failed, to rerun pass `-p tentacle-tools --lib`
+
+=== F4-audit-secret-redaction-bypass ===
+INJECTION: crates/tentacle-tools/src/controlled_cli.rs: audit argv secret-param redaction disabled -> sensitive param value logged in stderr
+COMMAND: cargo test -p tentacle --test controlled_cli_e2e stdio_enabled_cli_enforces_allowlist_limits_env_paths_and_audit -- --exact
+EXIT_CODE: 101 (expected nonzero => test turned RED)
+RESTORED_SHA256: 9db580b29d5f0716c2db85e250afc324940cca17eda76f3b0e8f1033d461e6c2 (match_original=True)
+RESULT: RED_CAUGHT
+--- test output (tail) ---
+warning: field `tool_name` is never read
+   --> crates/tentacle-core/src/metrics.rs:550:5
+    |
+548 | pub struct ToolExecutionMetrics<'a> {
+    |            -------------------- field in this struct
+549 |     collector: &'a dyn MetricsCollector,
+550 |     tool_name: String,
+    |     ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tentacle-core` (lib) generated 3 warnings (run `cargo fix --lib -p tentacle-core` to apply 1 suggestion)
+warning: use of deprecated method `tonic_build::Builder::compile`: renamed to `compile_protos()`
+ --> crates/tentacle-transport-grpc/build.rs:5:10
+  |
+5 |         .compile(&["proto/tentacle.proto"], &["proto/"])?;
+  |          ^^^^^^^
+  |
+  = note: `#[warn(deprecated)]` on by default
+
+warning: `tentacle-transport-grpc` (build script) generated 1 warning
+   Compiling tentacle-tools v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools)
+warning: function `manifest_index_to_proto` is never used
+   --> crates/tentacle-transport-grpc/src/lib.rs:222:4
+    |
+222 | fn manifest_index_to_proto(index: ManifestIndex) -> proto::ManifestIndex {
+    |    ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tentacle-transport-grpc` (lib) generated 1 warning
+   Compiling tentacle v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.49s
+     Running tests/controlled_cli_e2e.rs (target/debug/deps/controlled_cli_e2e-ac921ab12af185f1)
+error: test failed, to rerun pass `-p tentacle --test controlled_cli_e2e`
+
+=== RESTORED_GREEN_CHECK ===
+COMMAND: cargo test -p tentacle-tools controlled_cli
+EXIT_CODE: 0 (expected 0 => GREEN after restore)
+--- output (tail) ---
+    |            -------------------- field in this struct
+549 |     collector: &'a dyn MetricsCollector,
+550 |     tool_name: String,
+    |     ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tentacle-core` (lib) generated 3 warnings (run `cargo fix --lib -p tentacle-core` to apply 1 suggestion)
+   Compiling tentacle-tools v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools)
+warning: unused imports: `ExecutionSurface`, `PermissionGate`, and `UnifiedRuntimeKind`
+  --> crates/tentacle-tools/src/loader.rs:17:33
+   |
+17 | use tentacle_core::permission::{ExecutionSurface, PermissionDeniedTool, PermissionGate, UnifiedRuntimeKind};
+   |                                 ^^^^^^^^^^^^^^^^                        ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tentacle-tools` (lib test) generated 1 warning (run `cargo fix --lib -p tentacle-tools --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.45s
+     Running unittests src/lib.rs (target/debug/deps/tentacle_tools-4ec14785c542ec8f)

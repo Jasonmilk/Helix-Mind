@@ -1,0 +1,86 @@
+CLI-1 final checks (2026-12-30)
+repo=/Users/jason/Developer/Jasonmilk/helix-tentacle
+head=a47217a
+test_exit=0
+test_suites_ok=24 total_passed=199 total_failed=0
+
+=== git diff --check ===
+git_diff_check_exit=0
+
+=== rustfmt --check new files ===
+rustfmt_new_files_exit=0
+=== rustfmt check modified main.rs (our CLI block is clean; baseline file has pre-existing drift) ===
+rustfmt_main_exit=1 (remaining_baseline_diff_lines=      82)
+=== cargo fmt --all --check (baseline repo has pre-existing fmt drift; informational) ===
+cargo_fmt_all_exit=1 (diff_lines=    3233)
+
+=== git diff --stat (tracked) ===
+ README.md                        | 10 +++++++---
+ README.zh-CN.md                  | 10 +++++++---
+ crates/tentacle-tools/src/lib.rs |  2 ++
+ crates/tentacle/src/main.rs      | 35 ++++++++++++++++++++++++++++++++++-
+ docs/spec/architecture.md        |  5 ++++-
+ docs/spec/contract.md            | 19 ++++++++++++++++++-
+ docs/spec/safety.md              | 16 +++++++++++++---
+ 7 files changed, 85 insertions(+), 12 deletions(-)
+
+=== untracked/new files ===
+    1426 crates/tentacle-tools/src/controlled_cli.rs
+     659 crates/tentacle/tests/controlled_cli_e2e.rs
+      45 docs/decisions/ADR-0004-controlled-cli-trust-layer-boundary.md
+    2130 total
+
+=== git status --short ===
+ M README.md
+ M README.zh-CN.md
+ M crates/tentacle-tools/src/lib.rs
+ M crates/tentacle/src/main.rs
+ M docs/spec/architecture.md
+ M docs/spec/contract.md
+ M docs/spec/safety.md
+?? crates/tentacle-tools/src/controlled_cli.rs
+?? crates/tentacle/tests/controlled_cli_e2e.rs
+?? docs/decisions/ADR-0004-controlled-cli-trust-layer-boundary.md
+
+=== key security-point line numbers ===
+9://! - cwd 固定为配置的 workspace_root；子进程环境为 `.env_clear()` + 仅传递 `env_allowlist`
+488:fn is_sensitive_param(name: &str) -> bool {
+588:    fn audit(
+675:                format!("cli_command_not_allowed[command={safe_command}]: 命令不在操作者静态 allowlist 中"),
+783:                    logged_argv.push(if is_sensitive_param(name) {
+797:    fn resolve_workspace_path(&self, raw: &str) -> Result<String, String> {
+879:            .env_clear()
+1033:                    "cli_timeout[command={command_name} timeout_ms={}]: 执行超时，已终止且不回落",
+1057:                    "cli_output_limit_exceeded[command={command_name} stream={stream} limit_bytes={limit}]: 输出超过上限，已终止/拒绝"
+1105:    fn execute(&self, req: ExecutionRequest) -> Result<ToolOutput, ToolError> {
+1108:        let receipt = PermissionGate::authorize(&self.manifest, self.execution_surface())?;
+1113:fn spawn_limited_reader<R: Read + Send + 'static>(
+1300:                "cli_command_not_allowed",
+1395:        assert!(err.to_string().contains("cli_timeout"), "{err}");
+1406:        assert!(msg.contains("cli_output_limit_exceeded"), "{msg}");
+1413:            err.to_string().contains("cli_output_limit_exceeded"),
+1420:        assert!(is_sensitive_param("api_token"));
+1421:        assert!(is_sensitive_param("Password"));
+1422:        assert!(is_sensitive_param("private_key"));
+1423:        assert!(!is_sensitive_param("text"));
+1424:        assert!(!is_sensitive_param("file"));
+65:    #[arg(long = "cli-config", value_name = "PATH")]
+155:    // 受控 CLI（CLI-1）：仅操作者显式 --cli-config 才注册；解析/注册失败即退出，不启动服务、不回落。
+157:        match ControlledCliTool::from_config_file(std::path::Path::new(cli_config_path)) {
+162:                    "controlled-cli 启用 tool={} route=trust-layer permissions_enforced=false non_sandbox=true commands={} config={}",
+165:                if let Err(e) = registry.register_tool(Arc::new(tool)) {
+170:                    std::process::exit(1);
+175:                std::process::exit(1);
+189:            std::process::exit(1);
+206:            std::process::exit(1);
+222:        std::process::exit(1);
+342:            std::process::exit(1);
+348:        std::process::exit(1);
+196:fn cli_is_disabled_by_default_in_stdio_and_http_without_env_or_loader_fallback() {
+275:fn stdio_enabled_cli_enforces_allowlist_limits_env_paths_and_audit() {
+481:fn http_enabled_cli_is_discoverable_executes_allowlist_and_maps_deny_to_403() {
+626:fn shell_program_config_fails_closed_before_serving() {
+
+=== source sha256 ===
+9db580b29d5f0716c2db85e250afc324940cca17eda76f3b0e8f1033d461e6c2  crates/tentacle-tools/src/controlled_cli.rs
+9db580b29d5f0716c2db85e250afc324940cca17eda76f3b0e8f1033d461e6c2  /Users/jason/Doubao/chats/2026-12-30/new-chat/evidence/cli-1/controlled_cli.rs.orig.bak
