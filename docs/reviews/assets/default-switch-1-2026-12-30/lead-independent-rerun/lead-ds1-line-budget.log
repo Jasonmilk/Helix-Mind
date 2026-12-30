@@ -1,0 +1,19 @@
+REPORT  NOCL by file (no policy threshold; top 15 of 81) — 阈值归人，机器只报数:
+        src/main.rs · 1026 NOCL
+        src/run_cycle/mod.rs · 943 NOCL
+        ci/check_line_budget.py · 708 NOCL  (class 900)
+        src/model_routing.rs · 677 NOCL
+        src/session_events/convergence.rs · 636 NOCL
+        src/bin/up.rs · 585 NOCL
+        src/kernel/state.rs · 584 NOCL
+        src/hitl.rs · 562 NOCL
+        src/contract/mod.rs · 532 NOCL
+        src/adapters/mind.rs · 465 NOCL
+        src/adapters/http_reasoning.rs · 462 NOCL
+        src/config.rs · 433 NOCL
+        src/pipeline/mod.rs · 424 NOCL
+        ci/check_guards.py · 393 NOCL  (class 900)
+        src/session_events/gc.rs · 375 NOCL
+WARN  8 waiver(s) are past due and exempt nothing: src/adapters/http_reasoning.rs, src/adapters/mind.rs, src/bin/up.rs, src/bind.rs, src/contract/mod.rs, src/main.rs, src/rails.rs, src/run_cycle/mod.rs
+PASS  ratchet held (no policy threshold)  DATA-ONLY branches <= 10  lines <= 120  (343 long line(s), advisory)
+NOTE  the ratchet was rewritten during this check and has been RESTORED: measurement is read-only. Pass --emit-ratchet to tighten it deliberately.

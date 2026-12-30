@@ -1,0 +1,54 @@
+=== 1. all GrpcTentacleAdapter::new call sites carry a credential ===
+  src/pipeline/mod.rs:635:    match GrpcTentacleAdapter::new(&endpoint, credential).await {
+  src/identity_prompt.rs:83:            Ok(cred) => match GrpcTentacleAdapter::new(ep, cred).await.map_err(|e| e.to_string()) {
+  src/bin/foundation_run.rs:92:    let tentacle = GrpcTentacleAdapter::new(&args.tentacle_endpoint, tentacle_credential)
+  src/foundation_entry.rs:275:    let tentacle = GrpcTentacleAdapter::new(tentacle_ep, tentacle_credential).await
+  tests/execution_gate.rs:122:    let tentacle = anaphase::adapters::tentacle::GrpcTentacleAdapter::new(
+  tests/plugin_live.rs:75:        if let Ok(a) = anaphase::adapters::tentacle::GrpcTentacleAdapter::new(
+  tests/foundation_main_path.rs:1341:        let tentacle = GrpcTentacleAdapter::new(&tentacle_url, common::tentacle_credential()).await.unwrap();
+  tests/tentacle_caller_key_e2e.rs:314:    let mut good_adapter = GrpcTentacleAdapter::new(
+  tests/tentacle_caller_key_e2e.rs:336:    let mut manifest_adapter = GrpcTentacleAdapter::new(
+  tests/tentacle_caller_key_e2e.rs:360:        let mut adapter = GrpcTentacleAdapter::new(
+  tests/foundation_vertical_slice.rs:204:    let tentacle = GrpcTentacleAdapter::new(tentacle_endpoint, common::tentacle_credential()).await.unwrap();
+  tests/tentacle_caller_key.rs:148:    let mut adapter = GrpcTentacleAdapter::new(&endpoint, common::tentacle_credential())
+  tests/mock_tentacle.rs:17:    let adapter = GrpcTentacleAdapter::new(&endpoint, common::tentacle_credential()).await.unwrap();
+  tests/mock_tentacle.rs:34:    let adapter = GrpcTentacleAdapter::new(&endpoint, common::tentacle_credential()).await.unwrap();
+  tests/mock_tentacle.rs:49:    let adapter = GrpcTentacleAdapter::new(&endpoint, common::tentacle_credential()).await.unwrap();
+  tests/mock_tentacle.rs:65:    let adapter = GrpcTentacleAdapter::new(&endpoint, common::tentacle_credential()).await.unwrap();
+  tests/mock_tentacle.rs:97:    let tentacle = GrpcTentacleAdapter::new(&endpoint, common::tentacle_credential()).await.unwrap();
+  tests/mock_tentacle.rs:156:    let tentacle = GrpcTentacleAdapter::new(&endpoint, common::tentacle_credential()).await.unwrap();
+  tests/pipeline_e2e.rs:81:    let tentacle = anaphase::adapters::tentacle::GrpcTentacleAdapter::new(&tent_endpoint, common::tentacle_credential())
+  tests/pipeline_e2e.rs:317:    let tentacle = anaphase::adapters::tentacle::GrpcTentacleAdapter::new(&tent_endpoint, common::tentacle_credential())
+  tests/pipeline_e2e.rs:393:    let tentacle = anaphase::adapters::tentacle::GrpcTentacleAdapter::new(&tent_endpoint, common::tentacle_credential())
+  tests/common/mod.rs:393:        if let Ok(a) = anaphase::adapters::tentacle::GrpcTentacleAdapter::new(
+  tests/security_gate.rs:83:        GrpcTentacleAdapter::new(&endpoint, common::tentacle_credential()).await.unwrap(),
+  tests/tuck_gate.rs:126:        GrpcTentacleAdapter::new(&endpoint, common::tentacle_credential()).await.unwrap(),
+  tests/stage_events.rs:26:    let tentacle = anaphase::adapters::tentacle::GrpcTentacleAdapter::new(&endpoint, common::tentacle_credential())
+  tests/irreversible_matrix.rs:157:    let adapter = anaphase::adapters::tentacle::GrpcTentacleAdapter::new(
+  tests/replay_guard.rs:44:            anaphase::adapters::tentacle::GrpcTentacleAdapter::new(
+  tests/run_cycle_pipeline.rs:36:    let tentacle = anaphase::adapters::tentacle::GrpcTentacleAdapter::new(&endpoint, common::tentacle_credential())
+=== 2. no anonymous/disable-auth production switches ===
+  none in src/
+=== 3. no Display/Deref/secret accessor on TentacleCallerCredential ===
+  none
+=== 4. Tentacle credential source is independent from Tuck gate token ===
+  tentacle env names:
+    14:pub const CALLER_KEY_ENV: &str = "ANAPHASE_TENTACLE_CALLER_KEY";
+    16:pub const CALLER_KEY_FILE_ENV: &str = "ANAPHASE_TENTACLE_CALLER_KEY_FILE";
+    45:        let direct = env_source(CALLER_KEY_ENV)?;
+    46:        let file = env_source(CALLER_KEY_FILE_ENV)?;
+    49:                "tentacle_caller_key_ambiguous: set only one of {CALLER_KEY_ENV} or {CALLER_KEY_FILE_ENV}"
+    118:            "tentacle_caller_key_missing: set {CALLER_KEY_ENV} or {CALLER_KEY_FILE_ENV}"
+  gate token references in tentacle adapter:
+    none
+=== 5. evidence/raw E2E logs secret & header scan ===
+  real-e2e-raw.log: Bearer= 0  e2e-good-secret-literal= 0
+  caller-key-real-e2e.log: Bearer= 0  e2e-good-secret-literal= 0
+=== 6. production debug formatting redacts credential ===
+  34:        f.write_str("TentacleCallerCredential(<redacted>)")
+=== 7. read-only repos unchanged ===
+  helix-tentacle HEAD=7c94999f8b38 dirty=0
+  Tuck HEAD=b2389ce4ce64 dirty=0
+  helix-mind HEAD=d0e5fc62ffe0 dirty=0
+  Cellrix HEAD=567e416448fe dirty=0
+  FlowModus HEAD=94d5f22fb3d4 dirty=0
