@@ -1,6 +1,7 @@
 # SD-05 验收：Critical 人类带外批准、调用方认证与停止态（2026-12-30）
 
 - **状态**：`ACCEPTED_AND_MERGED`（**SD-05 Tentacle 侧首版**；未做 Anaphase/Tuck 调用方适配与默认切换；SD-03 仍待 Accountable 对 C 边界/残余签收）
+- **后续（2026-12-30）**：Accountable 已按选项 C 签收 SD-03，见 [SD-03 签收记录](sd03-closure-2026-12-30.md)；本记录中关于 SD-03 待签收的表述保留为当时状态。
 - **执行 owner**：db-agent；**独立验收 / 合入**：lead
 - **合入**：`helix-tentacle` **E0 `a944c55`**（2 files，+149 / −10）+ **SD-05 `a344269`**（32 files，+6502 / −310），基线 `6ea0028`；未 push。五只读仓干净。
 - **ADR**：`ADR-0006`、`ADR-0007` 为 **Active**，lead 已补“lead 验收通过”并接受其内容。
