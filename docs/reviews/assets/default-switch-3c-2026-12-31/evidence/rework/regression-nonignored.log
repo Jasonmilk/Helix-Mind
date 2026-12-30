@@ -1,0 +1,295 @@
+warning: unused imports: `contains_tool_request`, `contradicts_evidence`, and `parse_reasoning_output`
+  --> src/run_cycle/mod.rs:16:5
+   |
+16 |     contains_tool_request, contradicts_evidence, derive_episode_id, parse_reasoning_output, Call,
+   |     ^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^                     ^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `trace`
+  --> src/run_cycle/mod.rs:30:28
+   |
+30 | use tracing::{debug, info, trace, warn};
+   |                            ^^^^^
+
+warning: unused import: `fold_memory_nodes_with_report`
+  --> src/run_cycle/reasoning.rs:20:13
+   |
+20 | use super::{fold_memory_nodes_with_report, usage, AgentLoop, TransitionCondition};
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `debug` and `trace`
+  --> src/run_cycle/reasoning.rs:23:15
+   |
+23 | use tracing::{debug, info, trace, warn};
+   |               ^^^^^        ^^^^^
+
+warning: unused imports: `debug` and `trace`
+  --> src/run_cycle/reflection.rs:20:15
+   |
+20 | use tracing::{debug, info, trace, warn};
+   |               ^^^^^        ^^^^^
+
+warning: unused import: `debug`
+  --> src/run_cycle/memory_retrieval.rs:18:15
+   |
+18 | use tracing::{debug, info, trace, warn};
+   |               ^^^^^
+
+warning: duplicated attribute
+   --> src/session_events/query_tests.rs:541:1
+    |
+541 | #[test]
+    | ^^^^^^^
+    |
+    = note: `#[warn(duplicate_macro_attributes)]` on by default
+
+warning: unused import: `super::*`
+  --> src/session_events/query_tests.rs:3:9
+   |
+ 3 |     use super::*;
+   |         ^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:64:1
+   |
+64 | mod query_tests;
+   | ^^^^^^^^^^^^^^^^
+
+warning: unused import: `super::naming::period_name`
+  --> src/session_events/query_tests.rs:4:9
+   |
+ 4 |     use super::naming::period_name;
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:64:1
+   |
+64 | mod query_tests;
+   | ^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::trace::Redaction`
+  --> src/session_events/query_tests.rs:5:9
+   |
+ 5 |     use crate::trace::Redaction;
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:64:1
+   |
+64 | mod query_tests;
+   | ^^^^^^^^^^^^^^^^
+
+warning: unused import: `super::*`
+  --> src/session_events/gc_tests.rs:5:5
+   |
+ 5 | use super::*;   /* `test_support` and the re-exports, exactly like the sibling test modules */
+   |     ^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:65:1
+   |
+65 | mod gc_tests;
+   | ^^^^^^^^^^^^^
+
+warning: unused imports: `GcInput`, `Vacancy`, and `plan`
+  --> src/session_events/gc_tests.rs:6:17
+   |
+ 6 | use super::gc::{plan, GcInput, Object, Vacancy};
+   |                 ^^^^  ^^^^^^^          ^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:65:1
+   |
+65 | mod gc_tests;
+   | ^^^^^^^^^^^^^
+
+warning: unused import: `super::refs::check_ref_name`
+  --> src/session_events/refs_tests.rs:9:5
+   |
+ 9 | use super::refs::check_ref_name;   /* the traversal guard needs its own name in scope */
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:66:1
+   |
+66 | mod refs_tests;
+   | ^^^^^^^^^^^^^^^
+
+warning: unused import: `std::fs`
+  --> src/session_events/refs_tests.rs:12:5
+   |
+12 | use std::fs;
+   |     ^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:66:1
+   |
+66 | mod refs_tests;
+   | ^^^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+  --> src/run_cycle/usage.rs:33:395
+   |
+33 | ...::new(&dir), usize::MAX).unwrap_or_default(); let mut out: Vec<(String, String)> = crate::session_events::group_into_conversation...
+   |                                                      ----^^^
+   |                                                      |
+   |                                                      help: remove this `mut`
+   |
+   = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `ecosystem_nodes`
+   --> src/ci144/mod.rs:271:9
+    |
+271 |     let ecosystem_nodes: Vec<SemanticNode> = snap
+    |         ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_ecosystem_nodes`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src/config.rs:491:9
+    |
+491 |     let mut take = |field: &mut Option<String>, var: &str| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/session_events/gc.rs:148:9
+    |
+148 |     let mut sort = |v: &mut Vec<String>| v.sort();
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: function `append_tombstone` is never used
+   --> src/session_events/query_tests.rs:422:4
+    |
+422 | fn append_tombstone(dir: &std::path::Path, pid: &str, seq: u64) {
+    |    ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `obj` is never used
+ --> src/session_events/gc_tests.rs:8:4
+  |
+8 | fn obj(id: &str, parent: Option<&str>, stamped: bool) -> Object {
+  |    ^^^
+
+warning: function `period` is never used
+  --> src/session_events/refs_tests.rs:14:4
+   |
+14 | fn period(dir: &std::path::Path, pid: &str, job: &str) {
+   |    ^^^^^^
+
+warning: `anaphase` (lib) generated 21 warnings (run `cargo fix --lib -p anaphase` to apply 17 suggestions)
+warning: function `mode_label` is never used
+    --> src/bin/up.rs:1353:4
+     |
+1353 | fn mode_label(mode: anaphase::config::Mode) -> &'static str {
+     |    ^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `anaphase` (bin "up") generated 1 warning
+   Compiling anaphase v0.1.0 (/Users/jason/Developer/Jasonmilk/anaphase-helix)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 27.29s
+     Running tests/ci_line_budget.rs (target/debug/deps/ci_line_budget-9d2faf1d7b1e7f12)
+
+running 19 tests
+test an_unknown_target_still_has_to_cite_a_recorded_pit ... ok
+test a_fix_window_with_a_due_date_is_refused_as_a_mislabeled_debt ... ok
+test a_fix_window_without_a_pit_id_is_refused_as_a_disguised_waiver ... ok
+test a_fix_window_citing_an_unrecorded_pit_is_refused ... ok
+test the_counter_reports_a_known_value_for_the_canary ... ok
+test the_counter_reports_a_known_value_for_the_python_canary ... ok
+test the_data_only_marker_requires_a_declaration_not_a_mention ... ok
+test a_fix_window_does_not_spread_to_a_neighbouring_file ... ok
+test a_fix_window_does_not_excuse_growth_past_its_cap ... ok
+test a_waiver_above_a_fix_window_is_not_read_as_one ... ok
+test a_fix_window_cap_may_not_exceed_a_tenth_of_the_baseline ... ok
+test the_fix_cap_floor_is_the_measured_quartile_not_a_guess ... ok
+test a_wrong_baseline_is_caught_rather_than_trusted ... ok
+test expired_waivers_are_visible_on_a_successful_check ... ok
+test the_line_budget_check_runs_and_passes ... ok
+test emit_ratchet_writes_the_measurement_and_the_tree_passes_afterwards ... ok
+test the_override_does_not_affect_the_real_run ... ok
+test the_marker_cannot_be_used_to_sign_its_own_pass ... ok
+test a_fix_window_clears_a_file_red_that_a_split_window_cannot ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
+
+     Running tests/execution_gate.rs (target/debug/deps/execution_gate-d3ead6bde1c8899e)
+
+running 3 tests
+test unbound_execution_point_does_not_execute ... ok
+test unbound_still_parses_the_calls_so_silence_is_not_absence ... ok
+test dark_tentacle_at_runtime_is_not_a_silent_proceed ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/replay_guard.rs (target/debug/deps/replay_guard-5272b1d6828437ea)
+
+running 7 tests
+test resolve_pipeline_fails_open_on_empty_or_bad_endpoint ... ok
+test resolve_binding_separates_unbound_from_unreachable ... ok
+test resolve_pipeline_wires_mock_endpoint ... ok
+test resolve_binding_bound_names_no_refusal ... ok
+test execute_calls_carries_real_bloom_fingerprint ... ok
+test bloom_fingerprint_is_replay_stable ... ok
+test missing_credential_refuses_before_opening_tentacle_connection ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/security_gate.rs (target/debug/deps/security_gate-637080ad1d353ce5)
+
+running 15 tests
+test hitl_required_blocks_and_records_blocked ... ok
+test gate_unavailable_blocks_with_named_reason ... ok
+test auth_failures_block_with_named_reasons_not_hitl_required ... ok
+test no_gate_blocks_a_high_risk_call ... ok
+test gate_check_carries_full_facts ... ok
+test no_gate_still_allows_a_low_risk_call ... ok
+test hard_override_proceeds ... ok
+test no_gate_installed_is_recorded_as_absent_not_as_a_pass ... ok
+test reject_gate_blocks_and_records_blocked ... ok
+test no_gate_is_legacy_compatible ... ok
+test pass_gate_proceeds_and_verdicts ... ok
+test permissive_gate_is_the_explicit_opt_out ... ok
+test gate_presence_distinguishes_none_from_an_installed_passing_gate ... ok
+test the_declared_hook_repo_list_covers_every_repo_in_the_workspace ... ok
+test the_i5_reader_actually_reads_the_declaration_and_the_workspace ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/tentacle_caller_key.rs (target/debug/deps/tentacle_caller_key-60d06b84175ce836)
+
+running 6 tests
+test debug_is_redacted_and_never_exposes_secret_or_header ... ok
+test invalid_formats_fail_closed_without_echoing_input ... ok
+test env_ambiguous_and_protected_file_sources ... ok
+test env_missing_and_empty_fail_closed ... ok
+test mock_rejects_anonymous_rpc_and_adapter_rpc_carries_credential ... ok
+test production_resolve_binding_reads_env_and_fails_closed_without_key ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/tuck_gate.rs (target/debug/deps/tuck_gate-91520227ac26b549)
+
+running 3 tests
+test tuck_critical_risk_escalates_to_hitl ... ok
+test tuck_catastrophic_risk_blocks_and_records_blocked ... ok
+test tuck_low_risk_passes_and_executes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/up_fail_closed.rs (target/debug/deps/up_fail_closed-484e7b6635bff3ae)
+
+running 5 tests
+test up_ambiguous_key_sources_fail_closed ... ok
+test up_loose_state_dir_fails_closed ... ok
+test up_empty_caller_key_fails_before_any_stack_start ... ok
+test up_malformed_caller_key_fails_before_any_stack_start ... ok
+test up_operator_key_file_with_loose_permissions_fails_closed ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s

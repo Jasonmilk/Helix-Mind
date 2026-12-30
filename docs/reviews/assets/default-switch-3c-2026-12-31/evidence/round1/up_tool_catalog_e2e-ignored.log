@@ -1,0 +1,303 @@
+warning: unused imports: `contains_tool_request`, `contradicts_evidence`, and `parse_reasoning_output`
+  --> src/run_cycle/mod.rs:16:5
+   |
+16 |     contains_tool_request, contradicts_evidence, derive_episode_id, parse_reasoning_output, Call,
+   |     ^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^                     ^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `trace`
+  --> src/run_cycle/mod.rs:30:28
+   |
+30 | use tracing::{debug, info, trace, warn};
+   |                            ^^^^^
+
+warning: unused import: `fold_memory_nodes_with_report`
+  --> src/run_cycle/reasoning.rs:20:13
+   |
+20 | use super::{fold_memory_nodes_with_report, usage, AgentLoop, TransitionCondition};
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `debug` and `trace`
+  --> src/run_cycle/reasoning.rs:23:15
+   |
+23 | use tracing::{debug, info, trace, warn};
+   |               ^^^^^        ^^^^^
+
+warning: unused imports: `debug` and `trace`
+  --> src/run_cycle/reflection.rs:20:15
+   |
+20 | use tracing::{debug, info, trace, warn};
+   |               ^^^^^        ^^^^^
+
+warning: unused import: `debug`
+  --> src/run_cycle/memory_retrieval.rs:18:15
+   |
+18 | use tracing::{debug, info, trace, warn};
+   |               ^^^^^
+
+warning: duplicated attribute
+   --> src/session_events/query_tests.rs:541:1
+    |
+541 | #[test]
+    | ^^^^^^^
+    |
+    = note: `#[warn(duplicate_macro_attributes)]` on by default
+
+warning: unused import: `super::*`
+  --> src/session_events/query_tests.rs:3:9
+   |
+ 3 |     use super::*;
+   |         ^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:64:1
+   |
+64 | mod query_tests;
+   | ^^^^^^^^^^^^^^^^
+
+warning: unused import: `super::naming::period_name`
+  --> src/session_events/query_tests.rs:4:9
+   |
+ 4 |     use super::naming::period_name;
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:64:1
+   |
+64 | mod query_tests;
+   | ^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::trace::Redaction`
+  --> src/session_events/query_tests.rs:5:9
+   |
+ 5 |     use crate::trace::Redaction;
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:64:1
+   |
+64 | mod query_tests;
+   | ^^^^^^^^^^^^^^^^
+
+warning: unused import: `super::*`
+  --> src/session_events/gc_tests.rs:5:5
+   |
+ 5 | use super::*;   /* `test_support` and the re-exports, exactly like the sibling test modules */
+   |     ^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:65:1
+   |
+65 | mod gc_tests;
+   | ^^^^^^^^^^^^^
+
+warning: unused imports: `GcInput`, `Vacancy`, and `plan`
+  --> src/session_events/gc_tests.rs:6:17
+   |
+ 6 | use super::gc::{plan, GcInput, Object, Vacancy};
+   |                 ^^^^  ^^^^^^^          ^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:65:1
+   |
+65 | mod gc_tests;
+   | ^^^^^^^^^^^^^
+
+warning: unused import: `super::refs::check_ref_name`
+  --> src/session_events/refs_tests.rs:9:5
+   |
+ 9 | use super::refs::check_ref_name;   /* the traversal guard needs its own name in scope */
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:66:1
+   |
+66 | mod refs_tests;
+   | ^^^^^^^^^^^^^^^
+
+warning: unused import: `std::fs`
+  --> src/session_events/refs_tests.rs:12:5
+   |
+12 | use std::fs;
+   |     ^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:66:1
+   |
+66 | mod refs_tests;
+   | ^^^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+  --> src/run_cycle/usage.rs:33:395
+   |
+33 | ...::new(&dir), usize::MAX).unwrap_or_default(); let mut out: Vec<(String, String)> = crate::session_events::group_into_conversation...
+   |                                                      ----^^^
+   |                                                      |
+   |                                                      help: remove this `mut`
+   |
+   = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `ecosystem_nodes`
+   --> src/ci144/mod.rs:271:9
+    |
+271 |     let ecosystem_nodes: Vec<SemanticNode> = snap
+    |         ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_ecosystem_nodes`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src/config.rs:491:9
+    |
+491 |     let mut take = |field: &mut Option<String>, var: &str| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/session_events/gc.rs:148:9
+    |
+148 |     let mut sort = |v: &mut Vec<String>| v.sort();
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: function `append_tombstone` is never used
+   --> src/session_events/query_tests.rs:422:4
+    |
+422 | fn append_tombstone(dir: &std::path::Path, pid: &str, seq: u64) {
+    |    ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `obj` is never used
+ --> src/session_events/gc_tests.rs:8:4
+  |
+8 | fn obj(id: &str, parent: Option<&str>, stamped: bool) -> Object {
+  |    ^^^
+
+warning: function `period` is never used
+  --> src/session_events/refs_tests.rs:14:4
+   |
+14 | fn period(dir: &std::path::Path, pid: &str, job: &str) {
+   |    ^^^^^^
+
+warning: `anaphase` (lib) generated 21 warnings (run `cargo fix --lib -p anaphase` to apply 17 suggestions)
+warning: function `mode_label` is never used
+    --> src/bin/up.rs:1318:4
+     |
+1318 | fn mode_label(mode: anaphase::config::Mode) -> &'static str {
+     |    ^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `anaphase` (bin "up") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running tests/up_tool_catalog_e2e.rs (target/debug/deps/up_tool_catalog_e2e-9e021e44bac1f0cf)
+
+running 12 tests
+test foundation_chat_empty_tentacle_caller_table_returns_503_without_side_effects ... ok
+test foundation_chat_wrong_caller_key_returns_503_without_side_effects ... ok
+test up_3c_sigint_tty_menu_exits_orderly_and_cleans_stack ... 3c health port=50215 json={"checks":[{"configured":false,"detail":"not configured","name":"trace","ok":true},{"configured":false,"detail":"not configured","name":"ledger","ok":true},{"configured":false,"detail":"not configured","name":"session_notes","ok":true},{"configured":true,"detail":"reachable","name":"tentacle","ok":true},{"configured":true,"detail":"reachable","name":"mind","ok":true},{"configured":true,"detail":"reachable","name":"tuck","ok":true},{"configured":false,"detail":"not configured","name":"cellrix","ok":true},{"configured":true,"detail":"reachable","name":"reasoning","ok":true},{"configured":true,"detail":"backend=Rules","name":"judge","ok":true},{"configured":true,"detail":"port=50215","name":"cap_http","ok":true},{"configured":true,"detail":"presence only, value never reported","name":"reasoning_credentials","ok":true}],"governance":{"detail":"tuck_endpoint = http://127.0.0.1:50214; tuck_audit_path = /var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/anaphase-up-e2e-3c-tty-b02a6448-c54c-4601-b223-731dd10a5bf2/tuck-gateway-audit.chain","preconditions_readable":["tuck_endpoint","tuck_audit_path"],"preconditions_total":2,"preconditions_unlocated":[],"state":"governed","unknown":[],"unmet":[]},"ok":true}
+3c tty up_exit=Some(0) pty_log="━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\r\n  Helix 后端引导 (up)\r\n  一条命令拉起确定性执行链: Tentacle → Tuck → Mind → Anaphase → 驾驶舱\r\n  之后只需做选择题，不需要记任何命令\r\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\r\n\r\n[前置检查]\r\n  [•] Mind 未找到 → cd Helix-Mind && cargo build -p helix-mind-cli\r\n  [i] 缺失项可按提示构建；Tentacle 缺失将在启动阶段 fail-closed（不再 Noop 冒充就绪）\r\n\r\n[凭据]\r\n  [i] Tentacle caller key 来源: 每轮临时生成（仅进程内存；服务端表只存 SHA-256）\r\n  [i] 服务端密钥表（仅哈希）: /var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/anaphase-up-e2e-3c-tty-b02a6448-c54c-4601-b223-731dd10a5bf2/state/tentacle-caller-keys.json\r\n\r\n[启动]\r\n  [ok] Tentacle 就绪且调用方鉴权通过: gRPC :50213（真实工具目录 8 个: fs-mcp.list_allowed_directories, calc, numbers, weather, web_search, fs-mcp.list_directory, rate, fs-mcp.read_text_file）\r\n  [ok] Tuck gate 就绪且认证通过: :50214（预检判定: reject）\r\n  [warn] Mind 未找到 → Anaphase 运行在无潜意识模式（fail-open）\r\n  [warn] ecosystem/chain.json 未声明 flowmodus-serve → 模型窗口未知/无路由\r\n  [ok] Anaphase governance source (Tuck config): /private/var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/anaphase-up-e2e-3c-tty-b02a6448-c54c-4601-b223-731dd10a5bf2/real-tuck.toml\r\n  [ok] Anaphase 就绪: snapshot :50215（模式: undeclared）\r\n  [ok] 启动前检查通过: Tentacle 调用方鉴权 + 真实工具目录（8 个）；Tuck gate 已认证\r\n  [ok] WebUI 就绪: http://127.0.0.1:50216（界面·半成品）\r\n\r\n──────────────────────────────────────────────\r\n  状态: Tentacle:50213  Anaphase:50215  模式: undeclared  WebUI: http://127.0.0.1:50216\r\n──────────────────────────────────────────────\r\n  1. 打开驾驶舱   (Enter 同此)\r\n  2. 查看状态\r\n  3. 配置说明\r\n  4. 配置 LLM（引导输入）\r\n  5. 停止并退出   (q)\r\n  选择: [shutdown] begin signal=SIGINT\r\n[shutdown] Anaphase stopped (graceful: exit status: 0)\r\n[shutdown] Cellrix stopped (graceful: signal: 15 (SIGTERM))\r\n[shutdown] Mind: not running\r\n[shutdown] FlowModus: not running\r\n[shutdown] Tuck stopped (graceful: signal: 15 (SIGTERM))\r\n[shutdown] Tentacle stopped (graceful: signal: 15 (SIGTERM))\r\n[shutdown] cleared caller credential and launcher\r\n[shutdown] all descendants stopped\r\n\r\n== stack down ==\r\n"
+3c cleanup fixture=/var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/anaphase-up-e2e-3c-tty-b02a6448-c54c-4601-b223-731dd10a5bf2 ports_closed=true credential_absent=true launcher_absent=true state_dir_kept=true no_leftover_cmdline=true
+ok
+test up_3c_sigterm_drain_timeout_is_named_exit_3_and_still_cleans_stack ... 3c timeout up_exit=Some(3) stdout="━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n  Helix 后端引导 (up)\n  一条命令拉起确定性执行链: Tentacle → Tuck → Mind → Anaphase → 驾驶舱\n  之后只需做选择题，不需要记任何命令\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n[前置检查]\n  [•] Mind 未找到 → cd Helix-Mind && cargo build -p helix-mind-cli\n  [i] 缺失项可按提示构建；Tentacle 缺失将在启动阶段 fail-closed（不再 Noop 冒充就绪）\n\n[凭据]\n  [i] Tentacle caller key 来源: 每轮临时生成（仅进程内存；服务端表只存 SHA-256）\n  [i] 服务端密钥表（仅哈希）: /var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/anaphase-up-e2e-3c-timeout-563c1037-9e29-4638-bfde-2f2fdef0c92b/state/tentacle-caller-keys.json\n\n[启动]\n  [ok] Tentacle 就绪且调用方鉴权通过: gRPC :50273（真实工具目录 8 个: fs-mcp.list_allowed_directories, calc, web_search, fs-mcp.list_directory, fs-mcp.read_text_file, rate, numbers, weather）\n  [ok] Tuck gate 就绪且认证通过: :50274（预检判定: reject）\n  [warn] Mind 未找到 → Anaphase 运行在无潜意识模式（fail-open）\n  [warn] ecosystem/chain.json 未声明 flowmodus-serve → 模型窗口未知/无路由\n  [ok] Anaphase governance source (Tuck config): /private/var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/anaphase-up-e2e-3c-timeout-563c1037-9e29-4638-bfde-2f2fdef0c92b/real-tuck.toml\n  [ok] Anaphase 就绪: snapshot :50275（模式: undeclared）\n  [ok] 启动前检查通过: Tentacle 调用方鉴权 + 真实工具目录（8 个）；Tuck gate 已认证\n  [ok] WebUI 就绪: http://127.0.0.1:50276（界面·半成品）\n\n== stack up — Ctrl+C/SIGTERM 退出（非交互模式）==\n[shutdown] begin signal=SIGTERM\n[shutdown] Cellrix stopped (graceful: signal: 15 (SIGTERM))\n[shutdown] Mind: not running\n[shutdown] FlowModus: not running\n[shutdown] Tuck stopped (graceful: signal: 15 (SIGTERM))\n[shutdown] Tentacle stopped (graceful: signal: 15 (SIGTERM))\n[shutdown] cleared caller credential and launcher\n[shutdown] all descendants stopped\n\n== stack down ==\n" stderr="[shutdown] Anaphase drain timeout (exit code 3) — named timeout; stopping dependencies next\n"
+3c cleanup fixture=/var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/anaphase-up-e2e-3c-timeout-563c1037-9e29-4638-bfde-2f2fdef0c92b ports_closed=true credential_absent=true launcher_absent=true state_dir_kept=true no_leftover_cmdline=true
+ok
+test up_3c_sigterm_inflight_sse_drains_journal_and_cleans_after_drain ... 3c health port=50343 json={"checks":[{"configured":false,"detail":"not configured","name":"trace","ok":true},{"configured":false,"detail":"not configured","name":"ledger","ok":true},{"configured":false,"detail":"not configured","name":"session_notes","ok":true},{"configured":true,"detail":"reachable","name":"tentacle","ok":true},{"configured":true,"detail":"reachable","name":"mind","ok":true},{"configured":true,"detail":"reachable","name":"tuck","ok":true},{"configured":false,"detail":"not configured","name":"cellrix","ok":true},{"configured":true,"detail":"reachable","name":"reasoning","ok":true},{"configured":true,"detail":"backend=Rules","name":"judge","ok":true},{"configured":true,"detail":"port=50343","name":"cap_http","ok":true},{"configured":true,"detail":"presence only, value never reported","name":"reasoning_credentials","ok":true}],"governance":{"detail":"tuck_endpoint = http://127.0.0.1:50342; tuck_audit_path = /var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/anaphase-up-e2e-3c-inflight-9d3a3d6a-bdfd-42c4-bf5f-2df2e829de04/tuck-gateway-audit.chain","preconditions_readable":["tuck_endpoint","tuck_audit_path"],"preconditions_total":2,"preconditions_unlocated":[],"state":"governed","unknown":[],"unmet":[]},"ok":true}
+3c inflight sse_status=200 content_type=text/event-stream sse_body="data: {\"checkpoints\":[\"job_started\",\"route_resolved\",\"memory_observed\",\"verdict\"],\"delta\":\"slow answer completed\",\"done\":true,\"evidence_ids\":[],\"failure_reason\":null,\"identity_degraded\":[\"gene_lock_not_configured\"],\"impasse\":false,\"job_id\":\"run-0e71250e47288233-p006b35461d000000\",\"journal_path\":\"/var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/anaphase-up-e2e-3c-inflight-9d3a3d6a-bdfd-42c4-bf5f-2df2e829de04/events/run-0e71250e47288233-p006b35461d000000.events.jsonl\",\"memory\":\"{\\\"colloid\\\":0,\\\"newest\\\":null,\\\"nodes\\\":1,\\\"tools\\\":[]}\",\"memory_degraded\":null,\"memory_node_ids\":[\"n1\"],\"model\":\"mock-model\",\"parent_period_id\":null,\"period_id\":\"run-0e71250e47288233-p006b35461d000000\",\"reason\":\"completed\",\"replay_job_id\":\"run-0e71250e47288233\",\"reply\":\"slow answer completed\",\"route\":{\"endpoint\":\"http://127.0.0.1:50340\",\"error\":null,\"mode\":\"default\",\"model_id\":\"mock-model\",\"ok\":true,\"policy\":\"config_default\",\"reason\":\"no model preference; configured default model\",\"supplier_id\":\"local\"},\"runtime\":\"foundation\",\"success\":true}\n\n" journal_path=/var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/anaphase-up-e2e-3c-inflight-9d3a3d6a-bdfd-42c4-bf5f-2df2e829de04/events/run-0e71250e47288233-p006b35461d000000.events.jsonl journal_kinds=["job_started", "input_recorded", "identity_assembled", "checkpointed", "model_routed", "checkpointed", "memory_observed", "checkpointed", "reply_recorded", "ledger_recorded", "checkpointed", "job_completed"] journal_whole_lines_parsed=true up_exit=Some(0)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Helix 后端引导 (up)
+  一条命令拉起确定性执行链: Tentacle → Tuck → Mind → Anaphase → 驾驶舱
+  之后只需做选择题，不需要记任何命令
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[前置检查]
+  [•] Mind 未找到 → cd Helix-Mind && cargo build -p helix-mind-cli
+  [i] 缺失项可按提示构建；Tentacle 缺失将在启动阶段 fail-closed（不再 Noop 冒充就绪）
+
+[凭据]
+  [i] Tentacle caller key 来源: 每轮临时生成（仅进程内存；服务端表只存 SHA-256）
+  [i] 服务端密钥表（仅哈希）: /var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/anaphase-up-e2e-3c-inflight-9d3a3d6a-bdfd-42c4-bf5f-2df2e829de04/state/tentacle-caller-keys.json
+
+[启动]
+  [ok] Tentacle 就绪且调用方鉴权通过: gRPC :50341（真实工具目录 8 个: rate, numbers, fs-mcp.read_text_file, fs-mcp.list_directory, calc, fs-mcp.list_allowed_directories, web_search, weather）
+  [ok] Tuck gate 就绪且认证通过: :50342（预检判定: reject）
+  [warn] Mind 未找到 → Anaphase 运行在无潜意识模式（fail-open）
+  [warn] ecosystem/chain.json 未声明 flowmodus-serve → 模型窗口未知/无路由
+  [ok] Anaphase governance source (Tuck config): /private/var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/anaphase-up-e2e-3c-inflight-9d3a3d6a-bdfd-42c4-bf5f-2df2e829de04/real-tuck.toml
+  [ok] Anaphase 就绪: snapshot :50343（模式: undeclared）
+  [ok] 启动前检查通过: Tentacle 调用方鉴权 + 真实工具目录（8 个）；Tuck gate 已认证
+  [ok] WebUI 就绪: http://127.0.0.1:50344（界面·半成品）
+
+== stack up — Ctrl+C/SIGTERM 退出（非交互模式）==
+[shutdown] begin signal=SIGTERM
+[shutdown] Anaphase stopped (graceful: exit status: 0)
+[shutdown] Cellrix stopped (graceful: signal: 15 (SIGTERM))
+[shutdown] Mind: not running
+[shutdown] FlowModus: not running
+[shutdown] Tuck stopped (graceful: signal: 15 (SIGTERM))
+[shutdown] Tentacle stopped (graceful: signal: 15 (SIGTERM))
+[shutdown] cleared caller credential and launcher
+[shutdown] all descendants stopped
+
+== stack down ==
+
+
+3c cleanup fixture=/var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/anaphase-up-e2e-3c-inflight-9d3a3d6a-bdfd-42c4-bf5f-2df2e829de04 ports_closed=true credential_absent=true launcher_absent=true state_dir_kept=true no_leftover_cmdline=true
+ok
+test up_3c_sigterm_noninteractive_hold_governed_clean_shutdown ... 3c health port=50411 json={"checks":[{"configured":false,"detail":"not configured","name":"trace","ok":true},{"configured":false,"detail":"not configured","name":"ledger","ok":true},{"configured":false,"detail":"not configured","name":"session_notes","ok":true},{"configured":true,"detail":"reachable","name":"tentacle","ok":true},{"configured":true,"detail":"reachable","name":"mind","ok":true},{"configured":true,"detail":"reachable","name":"tuck","ok":true},{"configured":false,"detail":"not configured","name":"cellrix","ok":true},{"configured":true,"detail":"reachable","name":"reasoning","ok":true},{"configured":true,"detail":"backend=Rules","name":"judge","ok":true},{"configured":true,"detail":"port=50411","name":"cap_http","ok":true},{"configured":true,"detail":"presence only, value never reported","name":"reasoning_credentials","ok":true}],"governance":{"detail":"tuck_endpoint = http://127.0.0.1:50410; tuck_audit_path = /var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/anaphase-up-e2e-3c-hold-389f9769-4ea5-4094-b685-274b9165d43c/tuck-gateway-audit.chain","preconditions_readable":["tuck_endpoint","tuck_audit_path"],"preconditions_total":2,"preconditions_unlocated":[],"state":"governed","unknown":[],"unmet":[]},"ok":true}
+3c hold up_exit=Some(0) tracked=[13101, 13102, 13103, 13105] listeners=[13101, 13102, 13103, 13105]
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Helix 后端引导 (up)
+  一条命令拉起确定性执行链: Tentacle → Tuck → Mind → Anaphase → 驾驶舱
+  之后只需做选择题，不需要记任何命令
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[前置检查]
+  [•] Mind 未找到 → cd Helix-Mind && cargo build -p helix-mind-cli
+  [i] 缺失项可按提示构建；Tentacle 缺失将在启动阶段 fail-closed（不再 Noop 冒充就绪）
+
+[凭据]
+  [i] Tentacle caller key 来源: 每轮临时生成（仅进程内存；服务端表只存 SHA-256）
+  [i] 服务端密钥表（仅哈希）: /var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/anaphase-up-e2e-3c-hold-389f9769-4ea5-4094-b685-274b9165d43c/state/tentacle-caller-keys.json
+
+[启动]
+  [ok] Tentacle 就绪且调用方鉴权通过: gRPC :50409（真实工具目录 8 个: fs-mcp.list_allowed_directories, calc, fs-mcp.list_directory, weather, numbers, fs-mcp.read_text_file, rate, web_search）
+  [ok] Tuck gate 就绪且认证通过: :50410（预检判定: reject）
+  [warn] Mind 未找到 → Anaphase 运行在无潜意识模式（fail-open）
+  [warn] ecosystem/chain.json 未声明 flowmodus-serve → 模型窗口未知/无路由
+  [ok] Anaphase governance source (Tuck config): /private/var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/anaphase-up-e2e-3c-hold-389f9769-4ea5-4094-b685-274b9165d43c/real-tuck.toml
+  [ok] Anaphase 就绪: snapshot :50411（模式: undeclared）
+  [ok] 启动前检查通过: Tentacle 调用方鉴权 + 真实工具目录（8 个）；Tuck gate 已认证
+  [ok] WebUI 就绪: http://127.0.0.1:50412（界面·半成品）
+
+== stack up — Ctrl+C/SIGTERM 退出（非交互模式）==
+[shutdown] begin signal=SIGTERM
+[shutdown] Anaphase stopped (graceful: exit status: 0)
+[shutdown] Cellrix stopped (graceful: signal: 15 (SIGTERM))
+[shutdown] Mind: not running
+[shutdown] FlowModus: not running
+[shutdown] Tuck stopped (graceful: signal: 15 (SIGTERM))
+[shutdown] Tentacle stopped (graceful: signal: 15 (SIGTERM))
+[shutdown] cleared caller credential and launcher
+[shutdown] all descendants stopped
+
+== stack down ==
+
+
+3c cleanup fixture=/var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/anaphase-up-e2e-3c-hold-389f9769-4ea5-4094-b685-274b9165d43c ports_closed=true credential_absent=true launcher_absent=true state_dir_kept=true no_leftover_cmdline=true
+ok
+test up_real_stack_generated_caller_key_success_only_protected_credential_on_disk ... ok
+test up_real_stack_isolated_caller_key_env_and_real_mind_nonempty_memory ... real-mind-nonempty evidence: key_source=direct node_id=139a7c6d-227a-44d5-87b1-36cef14644c6 memory_node_ids=[String("139a7c6d-227a-44d5-87b1-36cef14644c6")] journal_observed_node_ids=[String("139a7c6d-227a-44d5-87b1-36cef14644c6")] child_env_captures=tuck,mind,flowmodus,cellrix:key_unset,file_unset cellrix_web_state=connected
+kill: 13517: No such process
+ok
+test up_real_stack_isolated_caller_key_file_env_and_real_mind_nonempty_memory ... real-mind-nonempty evidence: key_source=file node_id=c1d9aa88-d4fe-4d04-bd72-8494a29eb65c memory_node_ids=[String("c1d9aa88-d4fe-4d04-bd72-8494a29eb65c")] journal_observed_node_ids=[String("c1d9aa88-d4fe-4d04-bd72-8494a29eb65c")] child_env_captures=tuck,mind,flowmodus,cellrix:key_unset,file_unset cellrix_web_state=connected
+kill: 13736: No such process
+ok
+test up_real_stack_operator_caller_key_tool_catalog_and_numbers_success ... ok
+test up_real_tuck_gate_auth_failure_fails_closed_without_stack_ready ... ok
+test up_real_wrong_caller_key_fails_closed_before_tuck_and_anaphase ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 22.70s

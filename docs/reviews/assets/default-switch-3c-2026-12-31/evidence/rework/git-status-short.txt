@@ -1,0 +1,13 @@
+ M ci/baseline.toml
+ M ci/guards.toml
+ M ci/pits.toml
+ M src/bin/up.rs
+ M src/config.rs
+ M src/governance.rs
+ M src/governance_tests.rs
+ M src/health.rs
+ M src/lib.rs
+ M src/main.rs
+ M tests/foundation_main_path.rs
+ M tests/up_tool_catalog_e2e.rs
+?? src/shutdown.rs

@@ -1,0 +1,13 @@
+ ci/baseline.toml              |  41 +-
+ ci/guards.toml                |  57 ++-
+ ci/pits.toml                  |   2 +-
+ src/bin/up.rs                 | 425 ++++++++++++++++++-
+ src/config.rs                 |   6 +
+ src/governance.rs             | 584 +++++++++++++++++++-------
+ src/governance_tests.rs       | 945 +++++++++++++++++++++++++++---------------
+ src/health.rs                 |  68 ++-
+ src/lib.rs                    |   1 +
+ src/main.rs                   |  93 ++++-
+ tests/foundation_main_path.rs |  41 +-
+ tests/up_tool_catalog_e2e.rs  | 705 +++++++++++++++++++++++++++++--
+ 12 files changed, 2389 insertions(+), 579 deletions(-)

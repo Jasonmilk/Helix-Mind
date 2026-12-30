@@ -1,0 +1,11 @@
+$ git diff --check
+exit=0
+$ rustfmt --edition 2021 --check src/shutdown.rs
+exit=0
+$ python3 ci/check_line_budget.py --root .
+WARN  8 waiver(s) are past due and exempt nothing: src/adapters/http_reasoning.rs, src/adapters/mind.rs, src/bin/up.rs, src/bind.rs, src/contract/mod.rs, src/main.rs, src/rails.rs, src/run_cycle/mod.rs
+PASS  ratchet held (no policy threshold)  DATA-ONLY branches <= 10  lines <= 120  (345 long line(s), advisory)
+exit=0
+$ grep -RInE "anaphase_endpoint|undefined_names|unblock_governed" src tests
+zero ghost references in src/tests
+exit=0
