@@ -1,0 +1,186 @@
+=== core unified gate / permission sequence ===
+454:pub fn execute_authorized(tool: &dyn Tool, req: ExecutionRequest) -> Result<ToolOutput, ToolError> {
+462:            crate::security::guard_direct_execution(tool.manifest(), &req)?;
+470:pub fn execute_stream_authorized(
+479:            crate::security::guard_direct_execution(tool.manifest(), &req)?;
+=== security context / guard ===
+37:pub fn install_global_runtime(runtime: Arc<SecurityRuntime>) -> Result<(), String> {
+144:pub(crate) fn guard_critical(manifest: &Manifest, req: &ExecutionRequest) -> Result<(), ToolError> {
+184:pub fn guard_direct_execution(
+196:pub fn execute_authorized_with_context(
+209:pub fn execute_stream_authorized_with_context(
+=== approval core ===
+422:    pub fn open(
+493:                            entry.status = ApprovalStatus::InvalidatedRestart;
+537:    pub fn check_frozen(&self) -> Result<(), ToolError> {
+553:    pub fn set_frozen(&self, frozen: bool, reason: &str) -> Result<(), String> {
+640:    pub fn create_or_get_pending(
+757:    pub fn resume_and_consume(
+881:    pub fn approve_by_operator(
+=== caller auth core ===
+8://! - 常数时间比较哈希；未知 key_id 也做一次固定 dummy SHA-256 比较；
+137:    pub fn from_json_str(content: &str) -> Result<Self, String> {
+208:    pub fn verify_bearer(
+332:fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
+=== operator bridge / client ===
+1://! 本机操作者终端桥（SD-05）：唯一的 Critical 批准/拒绝与 freeze/unfreeze 命令入口。
+4://! - 只接受本机操作者终端进程（`tentacle-operator`）的 hello/command；
+16:use std::os::unix::net::{UnixListener, UnixStream};
+45:        let listener = UnixListener::bind(&socket_path).map_err(|e| {
+51:        fs::set_permissions(&socket_path, fs::Permissions::from_mode(0o600))
+93:    listener: UnixListener,
+184:        // 1) 强制 hello：必须是本机操作者终端进程（tty=true + pid）。
+196:        let hello: Value = match serde_json::from_str(line.trim()) {
+200:                    json!({"type":"error","message":"invalid operator hello json"}).to_string(),
+209:        let is_operator = hello.get("op").and_then(Value::as_str) == Some("hello")
+210:            && hello.get("tty").and_then(Value::as_bool) == Some(true)
+211:            && hello.get("pid").and_then(Value::as_u64).is_some();
+214:                json!({"type":"error","message":"operator hello requires {op:hello,tty:true,pid}"})
+223:        let operator_pid = hello.get("pid").and_then(Value::as_u64).unwrap_or(0);
+224:        let operator_label = format!("local-operator-tty[pid={}]", operator_pid);
+307:        "approve" | "deny" => {
+315:            let result = if cmd == "approve" {
+316:                runtime.approve_by_operator(rest, operator_label)
+318:                runtime.deny_by_operator(rest, operator_label)
+322:                    let action = if cmd == "approve" {
+323:                        "approved"
+366:        "unfreeze" => {
+368:                "operator_unfreeze"
+13:use std::io::{self, BufRead, BufReader, IsTerminal, Write};
+65:        std::process::exit(2);
+90:    // 发送 hello（含 tty=true 与 pid；服务端仅接受 TTY 标记并生成本机操作者标签）。
+93:        let hello = serde_json::json!({
+94:            "op": "hello",
+95:            "tty": true,
+98:        if let Err(e) = writeln!(guard, "{}", hello).and_then(|_| guard.flush()) {
+99:            eprintln!("[tentacle-operator] 发送 hello 失败: {}", e);
+=== main flags / fail-closed / transports ===
+22:    security::install_global_runtime,
+55:    consensus: Option<String>,
+58:    #[arg(long = "security-state-dir", value_name = "DIR")]
+61:    /// 操作者本地静态 Critical 策略 JSON（只可升级 manifest Critical；需配合 --security-state-dir）
+62:    #[arg(long = "critical-policy", value_name = "PATH")]
+66:    #[arg(long = "caller-keys", value_name = "PATH")]
+109:            "--consensus {} 已移除：生产自动批准/Noop 路径不存在；Critical 审批只能由本机操作者终端（tentacle-operator）处理",
+222:                info!("caller-keys 已加载: key_count={} path={}", ring.len(), path);
+226:                error!("caller-keys 加载失败: {}（不启动服务，不回落匿名）", e);
+232:                warn!("未提供 --caller-keys：网络入口密钥表为空，所有 HTTP/gRPC 请求将 fail-closed");
+243:                    "critical-policy 已加载: tool_count={} path={}",
+250:                error!("critical-policy 加载失败: {}（不启动服务，不回落空策略以外行为）", e);
+287:            if let Err(e) = install_global_runtime(runtime.clone()) {
+312:                error!("--critical-policy 需要同时提供 --security-state-dir（Critical 审批必须持久化）");
+315:            info!("未配置 --security-state-dir：Critical 工具 fail-closed（approval unavailable）；无 freeze/审批状态");
+340:    caller_keys: Arc<CallerKeyring>,
+490:        ToolError::ApprovalPending(challenge) => serde_json::json!({
+540:    caller_keys: Arc<CallerKeyring>,
+=== HTTP auth & mappings ===
+23:    execute_authorized_with_context,
+33:pub const APPROVAL_HANDLE_HEADER: &str = "x-tentacle-approval-handle";
+112:async fn auth_middleware(
+122:                "code": "GATE_AUTH_UNAVAILABLE"
+138:                    "code": "AUTH_MISSING"
+149:                    "code": "INVALID_TOKEN"
+166:                "code": "INSUFFICIENT_SCOPE",
+225:fn approval_pending_response(challenge: &ApprovalChallenge) -> Response {
+251:                    "code": "APPROVAL_DENIED",
+262:                    "code": "EXECUTION_FROZEN",
+339:    match execute_authorized_with_context(
+406:    match execute_authorized_with_context(
+=== gRPC auth & mappings ===
+22:use tentacle_core::execute_authorized_with_context;
+30:pub const APPROVAL_HANDLE_METADATA: &str = "x-tentacle-approval-handle";
+69:    fn authenticate(
+76:                "GATE_AUTH_UNAVAILABLE: empty caller key table",
+82:                "AUTH_MISSING: caller authentication required",
+85:                "INVALID_TOKEN: caller authentication failed",
+90:                        "INSUFFICIENT_SCOPE: required scope={required_scope}"
+114:                .unwrap_or_else(|_| "{\"code\":\"APPROVAL_PENDING\"}".to_string());
+115:            Status::failed_precondition(format!("APPROVAL_PENDING: {}", payload))
+118:            Status::permission_denied(format!("APPROVAL_DENIED: {}", detail))
+121:            Status::permission_denied(format!("EXECUTION_FROZEN: {}", detail))
+252:            execute_authorized_with_context(
+316:            execute_authorized_with_context(
+705:            err.message().contains("GATE_AUTH_UNAVAILABLE"),
+716:        assert!(err.message().contains("AUTH_MISSING"), "{}", err.message());
+729:        assert!(err.message().contains("INVALID_TOKEN"), "{}", err.message());
+778:        // 只读 scope：manifest 可读，execute 拒绝（INSUFFICIENT_SCOPE）。
+795:        assert!(err.message().contains("INSUFFICIENT_SCOPE"), "{}", err.message());
+797:        // 吊销/过期：统一 INVALID_TOKEN，不泄露密钥或原因。
+807:            assert!(err.message().contains("INVALID_TOKEN"), "{}", err.message());
+=== MCP mappings ===
+30:use tentacle_core::execute_authorized_with_context;
+199:        let approval_handle = params["_meta"]["approvalHandle"]
+238:            execute_authorized_with_context(
+256:                code: -32004,
+259:                    "code": "APPROVAL_PENDING",
+269:                code: -32005,
+274:                code: -32006,
+276:                data: Some(json!({ "code": "EXECUTION_FROZEN", "detail": detail })),
+279:                code: -32007,
+284:                code: -32008,
+904:        // 1) 无批准 -> APPROVAL_PENDING (-32004)，不执行工具（result 为 None）
+908:        assert_eq!(err.code, -32004, "{}", err.message);
+910:        assert_eq!(data["code"], "APPROVAL_PENDING");
+914:        // 2) 本机操作者批准后，原调用方通过 _meta.approvalHandle resume 成功一次
+918:        resume["params"]["_meta"] = json!({"approvalHandle": handle});
+923:        // 3) 重放 -> APPROVAL_DENIED (-32005)
+926:        replay["params"]["_meta"] = json!({"approvalHandle": handle});
+930:        assert_eq!(err.code, -32005, "{}", err.message);
+933:        // 4) freeze -> EXECUTION_FROZEN (-32006)
+939:        assert_eq!(err.code, -32006, "{}", err.message);
+940:        assert_eq!(err.data.unwrap()["code"], "EXECUTION_FROZEN");
+943:        // 5) 操作者拒绝 -> resume 返回 APPROVAL_DENIED (-32005)
+948:        assert_eq!(err.code, -32004);
+955:        deny_resume["params"]["_meta"] = json!({"approvalHandle": deny_handle});
+958:        assert_eq!(err.code, -32005, "{}", err.message);
+961:        // 6) 未配置安全运行时 + manifest Critical -> fail-closed APPROVAL_UNAVAILABLE (-32007)
+981:        assert_eq!(err.code, -32007, "{}", err.message);
+=== E2E tests ===
+505:fn stdio_critical_approval_real_pty_single_use_binding_deny_restart() {
+675:fn stdio_expiry_and_late_operator_approval_are_rejected() {
+705:fn freeze_persists_across_restart_blocks_cli_and_only_real_tty_operator_can_unfreeze() {
+771:fn http_caller_auth_freeze_and_critical_approval_matrix() {
+1218:fn http_freeze_persists_across_restart() {
+1285:async fn grpc_caller_auth_and_critical_approval_mapping_end_to_end() {
+1443:fn consensus_flag_is_rejected_and_operator_requires_tty() {
+1477:fn wait_file_helper_is_used_for_async_side_effect_checks() {
+=== E2E specific red-team lines ===
+546:            .contains("already_consumed"),
+551:    let forged = proc.send(&with_handle(
+552:        touch_req("forged.txt"),
+555:    assert_eq!(forged["code"], "APPROVAL_DENIED", "{forged}");
+556:    assert!(!fx.workspace.join("forged.txt").exists());
+631:            .contains("invalidated_restart"),
+691:    op.wait_for_after(before, "request expired", Duration::from_secs(5));
+935:    assert_eq!(dave_exec.status, 403, "{}", dave_exec.body);
+960:    let forged = http_alice(
+967:    assert_eq!(forged.status, 403, "{}", forged.body);
+968:    assert_eq!(forged.json()["code"], "APPROVAL_DENIED", "{}", forged.body);
+980:    assert_eq!(eve_swap.status, 403, "{}", eve_swap.body);
+1004:    assert_eq!(param_swap.status, 403, "{}", param_swap.body);
+1049:    assert_eq!(replay.status, 403, "{}", replay.body);
+1055:            .contains("already_consumed"),
+1060:    // 4) /execute_stream 也走同一批准门：pending 428 -> 批准 -> 200 -> 重放 403
+1099:    assert_eq!(sreplay.status, 403, "{}", sreplay.body);
+1101:    // 5) 并发抢用同一已批准句柄：恰好一个 200，其余 403；只允许一次真实执行
+1149:        vec![200, 403],
+1165:    assert_eq!(frozen.status, 403, "{}", frozen.body);
+1168:    let no_api = http_alice(port, "POST", "/v1/freeze", Some("{}"), None);
+1170:        no_api.status, 404,
+1172:        no_api.body
+1181:    assert_eq!(still_frozen.status, 403, "{}", still_frozen.body);
+1270:    assert_eq!(frozen.status, 403, "{}", frozen.body);
+1432:        replay.message().contains("already_consumed"),
+=== E0 network ===
+61:                    if is_link_local_or_metadata_ip(ip) {
+63:                            "ip_literal_forbidden[entry={}]: 链路本地/云元数据地址禁止写入 permissions.network",
+134:            if is_link_local_or_metadata_ip(canonical) {
+136:                    "ip_literal_forbidden[host={}]: 链路本地/云元数据地址无条件拒绝",
+182:            if is_link_local_or_metadata_ip(canonical) {
+184:                    "ip_literal_forbidden[host={}]: 链路本地/云元数据地址无条件拒绝",
+318:pub fn is_link_local_or_metadata_ip(ip: IpAddr) -> bool {
+628:            assert!(err.contains("ip_literal_forbidden"), "{host}: {err}");
+635:                is_link_local_or_metadata_ip(ip),
+646:                err.contains("ip_literal_forbidden") || err.contains("ip_literal_not_allowed"),
+654:            if is_link_local_or_metadata_ip(ip) {
+658:                assert!(err.contains("ip_literal_forbidden"), "{host}: {err}");

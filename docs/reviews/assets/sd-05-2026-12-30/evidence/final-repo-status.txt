@@ -1,0 +1,34 @@
+ M README.md
+ M README.zh-CN.md
+ M crates/tentacle-core/src/consensus.rs
+ M crates/tentacle-core/src/error.rs
+ M crates/tentacle-core/src/lib.rs
+ M crates/tentacle-core/src/network.rs
+ M crates/tentacle-core/src/permission.rs
+ M crates/tentacle-integration-tests/tests/transport_integration.rs
+ M crates/tentacle-tools/src/controlled_cli.rs
+ M crates/tentacle-tools/src/js_tool.rs
+ M crates/tentacle-tools/src/runtime_loader.rs
+ M crates/tentacle-tools/src/targeted_scraper.rs
+ M crates/tentacle-tools/src/wasm_tool.rs
+ M crates/tentacle-transport-grpc/src/lib.rs
+ M crates/tentacle-transport-http/src/lib.rs
+ M crates/tentacle-transport-http/tests/integration.rs
+ M crates/tentacle-transport-mcp/src/lib.rs
+ M crates/tentacle/Cargo.toml
+ M crates/tentacle/src/main.rs
+ M crates/tentacle/tests/controlled_cli_e2e.rs
+ M crates/tentacle/tests/runtime_e2e.rs
+ M crates/tentacle/tests/security2_capability_e2e.rs
+ M crates/tentacle/tests/security_permission_e2e.rs
+ M docs/spec/architecture.md
+ M docs/spec/contract.md
+ M docs/spec/safety.md
+?? crates/tentacle-core/src/approval.rs
+?? crates/tentacle-core/src/caller_auth.rs
+?? crates/tentacle-core/src/operator_bridge.rs
+?? crates/tentacle-core/src/security.rs
+?? crates/tentacle/src/bin/
+?? crates/tentacle/tests/sd05_critical_approval_e2e.rs
+?? docs/decisions/ADR-0006-deny-link-local-and-metadata-ip-literals.md
+?? docs/decisions/ADR-0007-critical-approval-caller-auth-and-freeze.md

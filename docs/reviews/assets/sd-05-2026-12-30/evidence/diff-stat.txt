@@ -1,0 +1,74 @@
+=== git diff --stat (tracked) ===
+ README.md                                          |  27 +-
+ README.zh-CN.md                                    |  28 +-
+ crates/tentacle-core/src/consensus.rs              |  16 +-
+ crates/tentacle-core/src/error.rs                  |  18 +
+ crates/tentacle-core/src/lib.rs                    |  19 +
+ crates/tentacle-core/src/network.rs                | 115 ++++-
+ crates/tentacle-core/src/permission.rs             |  14 +-
+ .../tests/transport_integration.rs                 |  73 ++-
+ crates/tentacle-tools/src/controlled_cli.rs        |  19 +
+ crates/tentacle-tools/src/js_tool.rs               |   1 +
+ crates/tentacle-tools/src/runtime_loader.rs        |   9 +-
+ crates/tentacle-tools/src/targeted_scraper.rs      |   2 +
+ crates/tentacle-tools/src/wasm_tool.rs             |   3 +-
+ crates/tentacle-transport-grpc/src/lib.rs          | 405 +++++++++++++---
+ crates/tentacle-transport-http/src/lib.rs          | 525 +++++++++++++++++----
+ .../tentacle-transport-http/tests/integration.rs   |  46 +-
+ crates/tentacle-transport-mcp/src/lib.rs           | 174 ++++++-
+ crates/tentacle/Cargo.toml                         |   4 +
+ crates/tentacle/src/main.rs                        | 314 ++++++++++--
+ crates/tentacle/tests/controlled_cli_e2e.rs        |  32 +-
+ crates/tentacle/tests/runtime_e2e.rs               |  61 ++-
+ crates/tentacle/tests/security2_capability_e2e.rs  |  21 +-
+ crates/tentacle/tests/security_permission_e2e.rs   |  50 +-
+ docs/spec/architecture.md                          |   9 +-
+ docs/spec/contract.md                              |  47 +-
+ docs/spec/safety.md                                |  38 +-
+ 26 files changed, 1750 insertions(+), 320 deletions(-)
+
+=== untracked/new files ===
+    1682 crates/tentacle-core/src/approval.rs
+     609 crates/tentacle-core/src/caller_auth.rs
+     445 crates/tentacle-core/src/operator_bridge.rs
+     307 crates/tentacle-core/src/security.rs
+     239 crates/tentacle/src/bin/tentacle-operator.rs
+    1485 crates/tentacle/tests/sd05_critical_approval_e2e.rs
+      43 docs/decisions/ADR-0006-deny-link-local-and-metadata-ip-literals.md
+      90 docs/decisions/ADR-0007-critical-approval-caller-auth-and-freeze.md
+
+=== git status --short ===
+ M README.md
+ M README.zh-CN.md
+ M crates/tentacle-core/src/consensus.rs
+ M crates/tentacle-core/src/error.rs
+ M crates/tentacle-core/src/lib.rs
+ M crates/tentacle-core/src/network.rs
+ M crates/tentacle-core/src/permission.rs
+ M crates/tentacle-integration-tests/tests/transport_integration.rs
+ M crates/tentacle-tools/src/controlled_cli.rs
+ M crates/tentacle-tools/src/js_tool.rs
+ M crates/tentacle-tools/src/runtime_loader.rs
+ M crates/tentacle-tools/src/targeted_scraper.rs
+ M crates/tentacle-tools/src/wasm_tool.rs
+ M crates/tentacle-transport-grpc/src/lib.rs
+ M crates/tentacle-transport-http/src/lib.rs
+ M crates/tentacle-transport-http/tests/integration.rs
+ M crates/tentacle-transport-mcp/src/lib.rs
+ M crates/tentacle/Cargo.toml
+ M crates/tentacle/src/main.rs
+ M crates/tentacle/tests/controlled_cli_e2e.rs
+ M crates/tentacle/tests/runtime_e2e.rs
+ M crates/tentacle/tests/security2_capability_e2e.rs
+ M crates/tentacle/tests/security_permission_e2e.rs
+ M docs/spec/architecture.md
+ M docs/spec/contract.md
+ M docs/spec/safety.md
+?? crates/tentacle-core/src/approval.rs
+?? crates/tentacle-core/src/caller_auth.rs
+?? crates/tentacle-core/src/operator_bridge.rs
+?? crates/tentacle-core/src/security.rs
+?? crates/tentacle/src/bin/
+?? crates/tentacle/tests/sd05_critical_approval_e2e.rs
+?? docs/decisions/ADR-0006-deny-link-local-and-metadata-ip-literals.md
+?? docs/decisions/ADR-0007-critical-approval-caller-auth-and-freeze.md

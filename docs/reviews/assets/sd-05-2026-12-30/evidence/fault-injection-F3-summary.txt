@@ -1,0 +1,9 @@
+F3: bypass freeze checks in check_frozen and ensure_not_frozen_for_approval_locked
+red_exit=101 green_exit=0
+--- red result ---
+thread 'freeze_persists_across_restart_blocks_cli_and_only_real_tty_operator_can_unfreeze' (45438899) panicked at crates/tentacle/tests/sd05_critical_approval_e2e.rs:735:9:
+assertion `left == right` failed: {"code":"APPROVAL_DENIED","detail":"approval_invalid_handle[reason=malformed]","error":"approval denied: approval_invalid_handle[reason=malformed]","ok":false}
+test freeze_persists_across_restart_blocks_cli_and_only_real_tty_operator_can_unfreeze ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 1.24s
+--- green result ---
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 1.54s

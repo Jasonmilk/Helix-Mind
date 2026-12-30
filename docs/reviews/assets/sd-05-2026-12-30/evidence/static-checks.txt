@@ -1,0 +1,12 @@
+HEAD=6ea00282d7c2792eab160111171a754aa08c4f2c
+=== git diff --check ===
+git_diff_check_exit=0
+=== rustfmt --check new SD-05 files ===
+crates/tentacle-core/src/caller_auth.rs rc=0 lines=     609
+crates/tentacle-core/src/approval.rs rc=0 lines=    1682
+crates/tentacle-core/src/security.rs rc=0 lines=     307
+crates/tentacle-core/src/operator_bridge.rs rc=0 lines=     445
+crates/tentacle/src/bin/tentacle-operator.rs rc=0 lines=     239
+crates/tentacle/tests/sd05_critical_approval_e2e.rs rc=0 lines=    1485
+=== debug leftovers check ===
+none
