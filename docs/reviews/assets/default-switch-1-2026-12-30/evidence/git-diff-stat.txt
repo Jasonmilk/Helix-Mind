@@ -1,0 +1,21 @@
+ ci/baseline.toml                   |  43 ++++--
+ src/adapters/tentacle.rs           | 198 +++++++++++++++++++++++---
+ src/bin/foundation_run.rs          |   6 +-
+ src/foundation_entry.rs            |   6 +-
+ src/identity_prompt.rs             |  11 +-
+ src/main.rs                        |  16 ++-
+ src/pipeline/mod.rs                |  27 +++-
+ tests/common/mod.rs                |  79 ++++++++++-
+ tests/execution_gate.rs            |   5 +-
+ tests/foundation_main_path.rs      | 284 ++++++++++++++++++++++++++++++++++++-
+ tests/foundation_vertical_slice.rs |   3 +-
+ tests/irreversible_matrix.rs       |   7 +-
+ tests/mock_tentacle.rs             |  12 +-
+ tests/pipeline_e2e.rs              |   6 +-
+ tests/plugin_live.rs               |  10 +-
+ tests/replay_guard.rs              |  78 ++++++++--
+ tests/run_cycle_pipeline.rs        |   2 +-
+ tests/security_gate.rs             |   2 +-
+ tests/stage_events.rs              |   2 +-
+ tests/tuck_gate.rs                 |   2 +-
+ 20 files changed, 718 insertions(+), 81 deletions(-)

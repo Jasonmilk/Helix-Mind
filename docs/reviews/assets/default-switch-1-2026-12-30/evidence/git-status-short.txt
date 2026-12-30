@@ -1,0 +1,22 @@
+ M ci/baseline.toml
+ M src/adapters/tentacle.rs
+ M src/bin/foundation_run.rs
+ M src/foundation_entry.rs
+ M src/identity_prompt.rs
+ M src/main.rs
+ M src/pipeline/mod.rs
+ M tests/common/mod.rs
+ M tests/execution_gate.rs
+ M tests/foundation_main_path.rs
+ M tests/foundation_vertical_slice.rs
+ M tests/irreversible_matrix.rs
+ M tests/mock_tentacle.rs
+ M tests/pipeline_e2e.rs
+ M tests/plugin_live.rs
+ M tests/replay_guard.rs
+ M tests/run_cycle_pipeline.rs
+ M tests/security_gate.rs
+ M tests/stage_events.rs
+ M tests/tuck_gate.rs
+?? tests/tentacle_caller_key.rs
+?? tests/tentacle_caller_key_e2e.rs

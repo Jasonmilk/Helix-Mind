@@ -1,0 +1,40 @@
+Working tree: /Users/jason/Developer/Jasonmilk/anaphase-helix (HEAD 56dad940ae76)
+All commands run with PATH="/Users/jason/.rustup/toolchains/stable-aarch64-apple-darwin/bin:$PATH" when cargo is used.
+
+[PASS] cargo test --test tentacle_caller_key -- --nocapture
+  exit 0 | 6 passed; 0 failed; 0 ignored | log: caller-key-unit.log
+  note: run before final rustfmt of the two new test files (formatting-only diff).
+
+[PASS] cargo test --test tentacle_caller_key_e2e -- --ignored --nocapture
+  exit 0 | 1 passed; 0 failed; 0 ignored | log: caller-key-real-e2e.log
+  note: run before final rustfmt (formatting-only diff); real tentacle + real tuck gate; key_count=4.
+
+[PASS] cargo test --test foundation_main_path foundation_http_chat_real_tentacle_caller_key_and_real_tuck_gate -- --ignored --nocapture
+  exit 0 | 1 passed; 5 filtered out; finished in 1.01s | log: real-e2e-raw.log
+  includes raw (secret-scanned) stdout/stderr of real Anaphase + real Tentacle + real Tuck gate.
+
+[PASS] cargo test --test execution_gate (in related-suite attempt before foundation_main_path)
+  exit 0 | 3 passed; 0 failed | log: blocked-host-start-delay-foundation-main-path.log
+
+[BLOCKED/ENV] cargo test --all-targets
+  not completed: each newly compiled test binary on this host waited 25s-5min+ at first exec
+  in the host process policy queue; interrupted before completion. Log: blocked-interrupted-cargo-test-all-targets.log
+
+[BLOCKED/ENV] related suites including foundation_main_path mock tests
+  4 tests failed only at binary readiness: "anaphase did not become ready; stderr="
+  after 45.82s (8s test wait; child never reached main). Same binary passed real E2E above.
+  Log: blocked-host-start-delay-foundation-main-path.log
+
+[PASS] python3 ci/check_line_budget.py --root .
+  exit 0 | PASS ratchet held | log: line-budget.log
+
+[PASS] git diff --check
+  exit 0 | log: git-diff-check.log
+
+[PASS] rustfmt --edition 2021 --config skip_children=true --check tests/tentacle_caller_key.rs tests/tentacle_caller_key_e2e.rs
+  exit 0 | formatted new files only | existing modified files have baseline formatting drift, not bulk-reformatted.
+
+[PASS] six-repo status check
+  anaphase-helix HEAD=56dad940ae76 with local changes only (see git-status-short.txt)
+  helix-tentacle@7c94999f8b38 clean; Tuck@b2389ce4ce64 clean; helix-mind@d0e5fc62ffe0 clean;
+  Cellrix@567e416448fe clean; FlowModus@94d5f22fb3d4 clean. No commit/push/merge.

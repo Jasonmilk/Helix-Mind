@@ -2,6 +2,7 @@
 
 - **状态**：`ACCEPTED_AND_MERGED`（**SD-05 Tentacle 侧首版**；未做 Anaphase/Tuck 调用方适配与默认切换；SD-03 仍待 Accountable 对 C 边界/残余签收）
 - **后续（2026-12-30）**：Accountable 已按选项 C 签收 SD-03，见 [SD-03 签收记录](sd03-closure-2026-12-30.md)；本记录中关于 SD-03 待签收的表述保留为当时状态。
+- **后续（2026-12-30，客户端适配）**：Anaphase 的 Tentacle caller-key 客户端适配已验收合入 `anaphase-helix 48e3e0b`，见 [default-switch-1 验收](default-switch-1-caller-key-adapter-acceptance-2026-12-30.md)；Tuck 无 Tentacle 网络客户端，无需改动；仍默认 legacy、未部署。
 - **执行 owner**：db-agent；**独立验收 / 合入**：lead
 - **合入**：`helix-tentacle` **E0 `a944c55`**（2 files，+149 / −10）+ **SD-05 `a344269`**（32 files，+6502 / −310），基线 `6ea0028`；未 push。五只读仓干净。
 - **ADR**：`ADR-0006`、`ADR-0007` 为 **Active**，lead 已补“lead 验收通过”并接受其内容。
