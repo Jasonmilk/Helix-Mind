@@ -38,7 +38,7 @@
   - `helix-window` 使用响应 `period_id`，不受影响；
   - `Cellrix/live-agent` 已由 `567e416` 统一用 `period_id`，原先的恢复缺口关闭；
   - 统一口径：`period_id` 是跨仓唯一身份/恢复句柄；Foundation `/v1/chat` 的 `job_id` 是直接 chat 兼容别名，`replay_job_id` 是派生摘要。
-- **ADR-0057 仍为 Proposed**：lead 验收通过、跨仓消费面对齐已完成；按 ADR 自身流程待 Accountable 确认转 `Active`。本单不代签。
+- **ADR-0057 已激活（2026-12-30）**：lead 验收通过、跨仓消费面对齐已完成；Accountable 已于 2026-12-30 确认转 `Active`（`anaphase-helix rs@56dad94`）。本单不代签；报告原文的 Proposed 为验收当时状态。
 
 ## 边界与残留
 

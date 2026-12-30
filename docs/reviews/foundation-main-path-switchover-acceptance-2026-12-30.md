@@ -5,13 +5,13 @@
 - **交付**：`fe9e636560d951c6ff47561b8ef3ce19e414203d`（续聊、identity/工具目录、消费端字段）+ `41a9877bf7c221dd20c674900c9a7317fd63b798`（ADR-0057、恢复口径与断言）；基线 `anaphase-helix rs@7647767`（Foundation 2 已验收）；**fast-forward 合入 `anaphase-helix rs@41a9877`**。分支 `db-agent/foundation-switchover` 保留；worktree 已移除。
 - **依据**：[Foundation 2.5 交接单](/Users/jason/Developer/Jasonmilk/临时资料存放/db-agent-handoff-foundation-2-5-switchover-2026-12-30.md)、[Foundation 2 验收记录](foundation-main-path-acceptance-2026-12-30.md)、Accountable 2026-12-30 的路线与“优先级你来决定”。
 - **未 push**；`helix-mind`、`helix-tentacle`、`Tuck` 源码未改动。
-- **ADR 状态**：`ADR-0057` 仍为 **Proposed**。lead 验收接受该契约为 Foundation opt-in 模式的现行实现依据；**转 Active 待 Accountable 确认**（ADR 自身与仓库流程），本记录不代签。此项不阻塞本切片合入，但应在默认切换前处理。
+- **ADR 状态**：`ADR-0057` 已于 2026-12-30 由 Accountable 确认转 **Active**（lead 验收通过、跨仓 consumer alignment 已完成；`anaphase-helix rs@56dad94`）。本报告其余处出现的 `Proposed` 为验收当时状态、保留为历史。
 
 ## 结论
 
 Foundation 模式真实 `POST /v1/chat` 的**直接 chat 路径**现已支持 kernel period 连续三轮续聊、从既有 journal 确定性抽取历史、恢复 legacy 等价的 identity 与 Tentacle 工具目录，并补齐 `Cellrix/live-agent` 直接 chat 路径读取的字段；旧 legacy period 仍只读字节不变，默认仍是 legacy，旧 `run_cycle`/`pipeline` 未归档。
 
-**本单仍不等于“默认切换就绪 / 旧内核可归档”**：真实 E2E 尚未做；`/v1/sessions` 的会话恢复路径仍有已知消费端缺口（见下）；ADR-0057 仍为 Proposed。默认切换与旧内核退役留待 Foundation 3 → 真实 E2E 后按 lead/Accountable 决定。
+**本单仍不等于“默认切换就绪 / 旧内核可归档”**：真实 E2E 尚未做；`/v1/sessions` 的会话恢复路径当时仍有消费端缺口（后续已由 Cellrix 小单关闭）；ADR-0057 当时为 Proposed、现已由 Accountable 确认转 Active。默认切换与旧内核退役留待 Foundation 3 → 真实 E2E 后按 lead/Accountable 决定。
 
 ## 交付内容（实际合入）
 
