@@ -1,0 +1,99 @@
+   Compiling tentacle-core v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-core)
+warning: unused import: `Duration`
+  --> crates/tentacle-core/src/metrics.rs:14:17
+   |
+14 | use std::time::{Duration, Instant};
+   |                 ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `ResourceLimiter`
+   --> crates/tentacle-core/src/metrics.rs:531:23
+    |
+531 | use crate::resource::{ResourceLimiter, ResourceUsage};
+    |                       ^^^^^^^^^^^^^^^
+
+warning: field `tool_name` is never read
+   --> crates/tentacle-core/src/metrics.rs:550:5
+    |
+548 | pub struct ToolExecutionMetrics<'a> {
+    |            -------------------- field in this struct
+549 |     collector: &'a dyn MetricsCollector,
+550 |     tool_name: String,
+    |     ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling tentacle-wasm v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-wasm)
+   Compiling tentacle-js v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-js)
+   Compiling tentacle-http v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-http)
+warning: `tentacle-core` (lib) generated 3 warnings (run `cargo fix --lib -p tentacle-core` to apply 1 suggestion)
+   Compiling tentacle-tools v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.97s
+     Running unittests src/lib.rs (target/debug/deps/tentacle_tools-d07d36ccb8f464cb)
+
+running 56 tests
+test controlled_cli::tests::sensitive_param_marker_is_redacted_ready ... ok
+test forager::tests::test_bloom_miss_normal_gain ... ok
+test forager::tests::test_bloom_hit_zero_gain ... ok
+test forager::tests::test_bloom_partial_coverage ... ok
+test forager::tests::test_extract_tokens_english ... ok
+test forager::tests::test_extract_tokens_chinese_ngram ... ok
+test forager::tests::test_extract_tokens_mixed ... ok
+test forager::tests::test_forager_chinese_query ... ok
+test forager::tests::test_forager_empty_query ... ok
+test forager::tests::test_forager_continue_high_gain ... ok
+test forager::tests::test_forager_seen_entropy_accumulates ... ok
+test forager::tests::test_forager_stop_low_gain ... ok
+test forager::tests::test_forager_stop_max_pages ... ok
+test forager::tests::test_no_bloom_backward_compatible ... ok
+test forager::tests::test_forager_zero_gain_streak ... ok
+test controlled_cli::tests::config_rejects_shell_unknown_fields_bad_templates_and_wildcards ... ok
+test js_tool::tests::test_js_tool_name_and_manifest ... ok
+test js_tool::tests::test_js_tool_trait_object ... ok
+test loader::tests::test_load_all_empty_dir ... ok
+test js_tool::tests::test_js_tool_execute ... ok
+test controlled_cli::tests::unregistered_invalid_args_cwd_env_and_path_escape_are_denied_before_spawn ... ok
+test js_tool::tests::test_js_tool_string_result ... ok
+test loader::tests::test_plugin_loader_new ... ok
+test runtime_loader::tests::legacy_classifier_separates_node_host_api_from_sandbox_js ... ok
+test loader::tests::test_plugin_loader_permission_denied_registers_non_executable_placeholder ... ok
+test runtime_loader::tests::malformed_permission_declaration_is_named_reject_at_load ... ok
+test runtime_loader::tests::legacy_node_plugin_is_named_reject_by_default_and_trust_layer_is_explicit ... ok
+test loader::tests::test_load_js_plugin ... ok
+test runtime_loader::tests::sandbox_js_plugin_runs_via_unified_runtime_with_params ... ok
+test runtime_loader::tests::unavailable_wasm_sandbox_is_named_reject ... ok
+test runtime_loader::tests::unavailable_js_sandbox_is_named_reject_not_process_fallback ... ok
+test runtime_loader::tests::wasm_listed_in_trust_layer_does_not_switch_route ... ok
+test controlled_cli::tests::structured_argv_executes_without_shell_expansion_and_marks_trust_layer ... ok
+test runtime_loader::tests::sandbox_invalid_resource_declarations_are_named_reject_at_load ... ok
+test runtime_loader::tests::sandbox_js_unsupported_permissions_are_named_reject_and_never_run ... ok
+test runtime_loader::tests::wasm_permission_gate_allows_existing_preopen_path_and_denies_unsupported ... ok
+test targeted_scraper::tests::test_extract_text_basic ... ok
+test targeted_scraper::tests::test_extract_text_decodes_entities ... ok
+test targeted_scraper::tests::test_extract_text_removes_script ... ok
+test runtime_loader::tests::sandbox_js_resource_permissions_run_and_enforce_named_limits ... ok
+test runtime_loader::tests::trust_layer_runs_despite_permission_declarations_and_is_marked_not_enforced ... ok
+test targeted_scraper::tests::test_scraper_name_and_manifest ... ok
+test targeted_scraper::tests::test_scraper_empty_urls_returns_error ... ok
+test targeted_scraper::tests::test_scraper_permission_denied_before_network_side_effect ... ok
+test targeted_scraper::tests::scraper_denies_non_allowlisted_target_before_network_side_effect ... ok
+test targeted_scraper::tests::scraper_prevalidates_all_urls_before_any_send ... ok
+test targeted_scraper::tests::test_scraper_trait_object ... ok
+test targeted_scraper::tests::test_scraper_with_identity_labels ... ok
+test wasm_tool::tests::test_wasm_tool_name_and_manifest ... ok
+test wasm_tool::tests::test_wasm_tool_trait_object ... ok
+test targeted_scraper::tests::scraper_rejects_cross_origin_redirect ... ok
+test targeted_scraper::tests::scraper_maps_http_403_to_permission_denied ... ok
+test targeted_scraper::tests::scraper_allows_explicit_ip_literal_and_fetches_html ... ok
+test targeted_scraper::tests::scraper_follows_same_origin_redirect ... ok
+test wasm_tool::tests::test_wasm_tool_execute ... ok
+test controlled_cli::tests::timeout_and_output_limit_are_named_and_bounded ... ok
+
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+   Doc-tests tentacle_tools
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

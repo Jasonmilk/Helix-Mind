@@ -1,0 +1,46 @@
+warning: unused import: `Duration`
+  --> crates/tentacle-core/src/metrics.rs:14:17
+   |
+14 | use std::time::{Duration, Instant};
+   |                 ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `ResourceLimiter`
+   --> crates/tentacle-core/src/metrics.rs:531:23
+    |
+531 | use crate::resource::{ResourceLimiter, ResourceUsage};
+    |                       ^^^^^^^^^^^^^^^
+
+warning: field `tool_name` is never read
+   --> crates/tentacle-core/src/metrics.rs:550:5
+    |
+548 | pub struct ToolExecutionMetrics<'a> {
+    |            -------------------- field in this struct
+549 |     collector: &'a dyn MetricsCollector,
+550 |     tool_name: String,
+    |     ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tentacle-core` (lib) generated 3 warnings (run `cargo fix --lib -p tentacle-core` to apply 1 suggestion)
+   Compiling tentacle-js v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-js)
+   Compiling tentacle-tools v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.94s
+     Running unittests src/lib.rs (target/debug/deps/tentacle_tools-b4782e852c63658e)
+
+running 12 tests
+test runtime_loader::tests::legacy_classifier_separates_node_host_api_from_sandbox_js ... ok
+test runtime_loader::tests::malformed_permission_declaration_is_named_reject_at_load ... ok
+test runtime_loader::tests::sandbox_invalid_resource_declarations_are_named_reject_at_load ... ok
+test runtime_loader::tests::unavailable_js_sandbox_is_named_reject_not_process_fallback ... ok
+test runtime_loader::tests::wasm_listed_in_trust_layer_does_not_switch_route ... ok
+test runtime_loader::tests::unavailable_wasm_sandbox_is_named_reject ... ok
+test runtime_loader::tests::legacy_node_plugin_is_named_reject_by_default_and_trust_layer_is_explicit ... ok
+test runtime_loader::tests::sandbox_js_plugin_runs_via_unified_runtime_with_params ... ok
+test runtime_loader::tests::sandbox_js_unsupported_permissions_are_named_reject_and_never_run ... ok
+test runtime_loader::tests::wasm_permission_gate_allows_existing_preopen_path_and_denies_unsupported ... ok
+test runtime_loader::tests::trust_layer_runs_despite_permission_declarations_and_is_marked_not_enforced ... ok
+test runtime_loader::tests::sandbox_js_resource_permissions_run_and_enforce_named_limits ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.14s

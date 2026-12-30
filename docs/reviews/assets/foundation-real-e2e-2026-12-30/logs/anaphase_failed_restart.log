@@ -1,0 +1,9 @@
+[Identity] system prompt (6039 chars) head: [identity — gene lock, immutable]
+# helix-mind gene lock (runtime placeholder, 2026-10-27, PORT-01 up_setup)
+
+[tools available — use them before guessing; 0-token tools first, then few-token, then big LLM]
+tool weather(city) — current + tod
+Events trail: no existing log at events.jsonl (fresh trail)
+Pipeline wired to Tentacle endpoint (deterministic execution channel active)
+  bound: no — /v1/bind/start to bind your human (HITL)
+Error: Os { code: 48, kind: AddrInUse, message: "Address already in use" }

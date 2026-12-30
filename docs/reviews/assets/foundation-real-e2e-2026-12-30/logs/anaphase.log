@@ -1,0 +1,15 @@
+[Identity] system prompt (6039 chars) head: [identity — gene lock, immutable]
+# helix-mind gene lock (runtime placeholder, 2026-10-27, PORT-01 up_setup)
+
+[tools available — use them before guessing; 0-token tools first, then few-token, then big LLM]
+tool weather(city) — current + tod
+Events trail: no existing log at events.jsonl (fresh trail)
+Pipeline wired to Tentacle endpoint (deterministic execution channel active)
+  bound: no — /v1/bind/start to bind your human (HITL)
+CAP HTTP server started: http://0.0.0.0:60161
+Anaphase-Helix v0.1.0 started successfully
+⚠️  governance: indeterminate — 1 precondition(s) are defined outside this crate: tuck_audit_path; 1 name(s) B17 lists as preconditions have no definition anywhere: anaphase_endpoint — a defect in B17's own text, not an uncertainty here (preconditions known: 1/2)
+CAP HTTP endpoint: http://0.0.0.0:60161
+[WakeUp] 无历史纪元（首次唤醒）
+Press Ctrl+C to shutdown the service
+[2m2026-12-30T05:26:53.190071Z[0m [33m WARN[0m [2manaphase::run_cycle::safety_gate[0m[2m:[0m [SafetyGate] HITL unavailable for "calc", blocked (fail-closed) (hitl-unavailable: no channel could answer)

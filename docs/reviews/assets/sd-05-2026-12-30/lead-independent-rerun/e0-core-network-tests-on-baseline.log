@@ -1,0 +1,64 @@
+   Compiling libc v0.2.192
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.230
+   Compiling getrandom v0.4.4
+   Compiling rustix v1.1.6
+   Compiling serde v1.0.230
+   Compiling serde_json v1.0.157
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.4
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling syn v3.0.10
+   Compiling serde_derive v1.0.230
+   Compiling errno v0.3.15
+   Compiling cpufeatures v0.2.17
+   Compiling sha2 v0.10.9
+   Compiling tempfile v3.27.0
+   Compiling tentacle-core v0.1.0 (/private/tmp/sd05-e0-verify/crates/tentacle-core)
+warning: unused import: `Duration`
+  --> crates/tentacle-core/src/metrics.rs:14:17
+   |
+14 | use std::time::{Duration, Instant};
+   |                 ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `ResourceLimiter`
+   --> crates/tentacle-core/src/metrics.rs:531:23
+    |
+531 | use crate::resource::{ResourceLimiter, ResourceUsage};
+    |                       ^^^^^^^^^^^^^^^
+
+warning: field `tool_name` is never read
+   --> crates/tentacle-core/src/metrics.rs:550:5
+    |
+548 | pub struct ToolExecutionMetrics<'a> {
+    |            -------------------- field in this struct
+549 |     collector: &'a dyn MetricsCollector,
+550 |     tool_name: String,
+    |     ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: comparison is useless due to type limits
+   --> crates/tentacle-core/src/resource.rs:549:17
+    |
+549 |         assert!(final_usage.elapsed_ms >= 0);
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_comparisons)]` on by default
+
+warning: `tentacle-core` (lib test) generated 4 warnings (run `cargo fix --lib -p tentacle-core --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.36s
+     Running unittests src/lib.rs (/Users/jason/Developer/Jasonmilk/helix-tentacle/target/debug/deps/tentacle_core-cfa795726d2eb2b0)
+
+running 6 tests
+test network::tests::public_ip_classification_blocks_private_loopback_link_local_metadata_and_special ... ok
+test network::tests::host_matching_is_exact_or_wildcard_subdomain_only ... ok
+test network::tests::check_url_parts_enforces_scheme_credentials_host_and_ip_literals ... ok
+test network::tests::grammar_rejects_broad_wildcards_urls_paths_ports_and_bad_labels ... ok
+test network::tests::explicit_ip_literal_allows_private_loopback_ula_but_unconditionally_rejects_link_local_and_metadata ... ok
+test network::tests::dns_filter_allows_public_for_allowed_host_and_blocks_private_rebinding ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.00s

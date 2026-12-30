@@ -1,0 +1,58 @@
+   Compiling tentacle-core v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-core)
+warning: use of deprecated method `tonic_build::Builder::compile`: renamed to `compile_protos()`
+ --> crates/tentacle-transport-grpc/build.rs:5:10
+  |
+5 |         .compile(&["proto/tentacle.proto"], &["proto/"])?;
+  |          ^^^^^^^
+  |
+  = note: `#[warn(deprecated)]` on by default
+
+warning: `tentacle-transport-grpc` (build script) generated 1 warning
+warning: unused import: `Duration`
+  --> crates/tentacle-core/src/metrics.rs:14:17
+   |
+14 | use std::time::{Duration, Instant};
+   |                 ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `ResourceLimiter`
+   --> crates/tentacle-core/src/metrics.rs:531:23
+    |
+531 | use crate::resource::{ResourceLimiter, ResourceUsage};
+    |                       ^^^^^^^^^^^^^^^
+
+warning: field `tool_name` is never read
+   --> crates/tentacle-core/src/metrics.rs:550:5
+    |
+548 | pub struct ToolExecutionMetrics<'a> {
+    |            -------------------- field in this struct
+549 |     collector: &'a dyn MetricsCollector,
+550 |     tool_name: String,
+    |     ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling tentacle-js v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-js)
+   Compiling tentacle-wasm v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-wasm)
+   Compiling tentacle-transport-http v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http)
+   Compiling tentacle-transport-grpc v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-grpc)
+warning: `tentacle-core` (lib) generated 3 warnings (run `cargo fix --lib -p tentacle-core` to apply 1 suggestion)
+warning: function `manifest_index_to_proto` is never used
+   --> crates/tentacle-transport-grpc/src/lib.rs:342:4
+    |
+342 | fn manifest_index_to_proto(index: ManifestIndex) -> proto::ManifestIndex {
+    |    ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling tentacle-tools v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools)
+warning: `tentacle-transport-grpc` (lib) generated 1 warning
+   Compiling tentacle v0.1.0 (/Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.00s
+     Running tests/sd05_critical_approval_e2e.rs (target/debug/deps/sd05_critical_approval_e2e-96c5edb4aa923aa5)
+
+running 1 test
+test freeze_persists_across_restart_blocks_cli_and_only_real_tty_operator_can_unfreeze ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 1.54s

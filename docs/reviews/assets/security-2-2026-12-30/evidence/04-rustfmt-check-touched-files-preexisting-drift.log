@@ -1,0 +1,1618 @@
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-core/src/lib.rs:7:
+ //! - 修正1：ExecutionRequest 用 identity_labels，无明文 credentials
+ //! - 修正4：ConsensusHook trait（Standalone/Helix/Mcp 动态适配）
+
+[32m+pub mod consensus;
+(B[m[32m+pub mod error;
+(B[m pub mod manifest;
+[32m+pub mod metrics;
+(B[m pub mod network;
+ pub mod permission;
+[31m-pub mod tool;
+(B[m[31m-pub mod registry;
+(B[m pub mod redact;
+[31m-pub mod consensus;
+(B[m[31m-pub mod error;
+(B[m[32m+pub mod registry;
+(B[m pub mod resource;
+[31m-pub mod metrics;
+(B[m[32m+pub mod tool;
+(B[m
+ /// 插件热插拔监听器（可选 feature: hot-reload）
+ #[cfg(feature = "hot-reload")]
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-core/src/lib.rs:23:
+ pub mod plugin_watcher;
+
+[31m-pub use network::NetworkPolicy;
+(B[m[32m+pub use consensus::{Approval, ConsensusError, ConsensusHook, ConsensusMode};
+(B[m[32m+pub use error::{RegistryError, ToolError};
+(B[m pub use manifest::{
+[31m-    Manifest, ManifestIndex, Integrity, ForagingConfig, Permission, SecurityLevel,
+(B[m[31m-    RequiresIdentity, PlatformSupport,
+(B[m[32m+    ForagingConfig, Integrity, Manifest, ManifestIndex, Permission, PlatformSupport,
+(B[m[32m+    RequiresIdentity, SecurityLevel,
+(B[m };
+[32m+pub use metrics::{
+(B[m[32m+    record_resource_usage, register_standard_metrics, InMemoryMetrics, Metric, MetricType,
+(B[m[32m+    MetricValue, MetricsCollector, ToolExecutionMetrics,
+(B[m[32m+};
+(B[m[32m+pub use network::NetworkPolicy;
+(B[m pub use permission::{
+     execute_authorized, execute_stream_authorized, validate_manifest_identity,
+     validate_scanned_manifest, ExecutionSurface, PermissionDeniedTool, PermissionGate,
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-core/src/lib.rs:33:
+     PermissionReceipt, UnifiedRuntimeKind,
+ };
+[31m-pub use tool::{Tool, ToolOutput, OutputChunk, ExecutionRequest, StopReason};
+(B[m[31m-pub use registry::ToolRegistry;
+(B[m pub use redact::Redactor;
+[31m-pub use consensus::{ConsensusHook, ConsensusMode, Approval, ConsensusError};
+(B[m[31m-pub use error::{ToolError, RegistryError};
+(B[m[32m+pub use registry::ToolRegistry;
+(B[m pub use resource::{
+[31m-    ResourceQuota, ResourceUsage, ResourceLimiter, ResourceLimitError, AtomicResourceLimiter,
+(B[m[32m+    AtomicResourceLimiter, ResourceLimitError, ResourceLimiter, ResourceQuota, ResourceUsage,
+(B[m };
+[31m-pub use metrics::{
+(B[m[31m-    MetricType, MetricValue, Metric, MetricsCollector, InMemoryMetrics,
+(B[m[31m-    register_standard_metrics, record_resource_usage, ToolExecutionMetrics,
+(B[m[31m-};
+(B[m[32m+pub use tool::{ExecutionRequest, OutputChunk, StopReason, Tool, ToolOutput};
+(B[m
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-core/src/permission.rs:154:
+                 manifest.name, reason
+             ))
+         };
+[31m-        let policy = NetworkPolicy::from_entries(&p.network).map_err(|reason| {
+(B[m[31m-            deny(format!("invalid_permission_declaration[network]: {reason}"))
+(B[m[31m-        })?;
+(B[m[32m+        let policy = NetworkPolicy::from_entries(&p.network)
+(B[m[32m+            .map_err(|reason| deny(format!("invalid_permission_declaration[network]: {reason}")))?;
+(B[m         if policy.is_empty() {
+             return Err(deny(
+                 "network_allowlist_required: permissions.network 未声明或为空；                 NativeHttp 未获允许出网，拒绝在参数解析与出网之前"
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-core/src/permission.rs:382:
+         if *mb == 0 {
+             return Err("max_memory_mb must be >= 1".to_string());
+         }
+[31m-        let mb_usize = usize::try_from(*mb)
+(B[m[31m-            .map_err(|_| "max_memory_mb does not fit usize".to_string())?;
+(B[m[32m+        let mb_usize =
+(B[m[32m+            usize::try_from(*mb).map_err(|_| "max_memory_mb does not fit usize".to_string())?;
+(B[m         mb_usize
+             .checked_mul(1024 * 1024)
+             .ok_or_else(|| "max_memory_mb overflows byte limit on this platform".to_string())?;
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-core/src/permission.rs:681:
+             )
+             .expect("WASM resources are enforced in runtime");
+             assert!(receipt.permissions_enforced);
+[31m-            assert!(receipt.boundary.contains("resource limits"), "{}", receipt.boundary);
+(B[m[32m+            assert!(
+(B[m[32m+                receipt.boundary.contains("resource limits"),
+(B[m[32m+                "{}",
+(B[m[32m+                receipt.boundary
+(B[m[32m+            );
+(B[m             assert!(receipt.boundary.contains(marker), "{}", receipt.boundary);
+         }
+
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-core/src/permission.rs:752:
+             )
+             .expect("JS runtime enforces resource limits");
+             assert!(receipt.permissions_enforced);
+[31m-            assert!(receipt.boundary.contains("resource limits"), "{}", receipt.boundary);
+(B[m[32m+            assert!(
+(B[m[32m+                receipt.boundary.contains("resource limits"),
+(B[m[32m+                "{}",
+(B[m[32m+                receipt.boundary
+(B[m[32m+            );
+(B[m
+             let m = manifest_with("lib_res", perm.clone());
+             let err = PermissionGate::authorize(
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-core/src/permission.rs:762:
+             .unwrap_err();
+             assert!(matches!(err, ToolError::PermissionDenied(_)));
+             assert!(
+[31m-                err.to_string().contains("unsupported_permission[resources]"),
+(B[m[32m+                err.to_string()
+(B[m[32m+                    .contains("unsupported_permission[resources]"),
+(B[m                 "{err}"
+             );
+         }
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-core/src/permission.rs:835:
+         let receipt = PermissionGate::authorize(&allowed, ExecutionSurface::NativeHttp)
+             .expect("valid non-empty allowlist is enforced by NativeHttp");
+         assert!(receipt.permissions_enforced);
+[31m-        assert!(receipt.boundary.contains("native-http"), "{}", receipt.boundary);
+(B[m[32m+        assert!(
+(B[m[32m+            receipt.boundary.contains("native-http"),
+(B[m[32m+            "{}",
+(B[m[32m+            receipt.boundary
+(B[m[32m+        );
+(B[m
+         let invalid = manifest_with(
+             "targeted_scraper",
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-core/src/network.rs:154:
+     /// - 普通 hostname 只过滤出公网全局单播地址；任何非公网地址被丢弃；
+     /// - `localhost` / `*.localhost` 额外允许 loopback 地址；
+     /// - 全部被拒绝时返回 `dns_resolved_to_disallowed_address[...]`。
+[31m-    pub fn filter_resolved_ips(
+(B[m[31m-        &self,
+(B[m[31m-        host: &str,
+(B[m[31m-        ips: &[IpAddr],
+(B[m[31m-    ) -> Result<Vec<IpAddr>, String> {
+(B[m[32m+    pub fn filter_resolved_ips(&self, host: &str, ips: &[IpAddr]) -> Result<Vec<IpAddr>, String> {
+(B[m         if ips.is_empty() {
+             return Err(format!("dns_no_addresses[host={}]: DNS 未返回地址", host));
+         }
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-core/src/network.rs:229:
+             "network entry must be a host pattern or IP literal, not URL/path: {entry:?}"
+         ));
+     }
+[31m-    let unbracketed = entry
+(B[m[31m-        .strip_prefix('[')
+(B[m[31m-        .and_then(|s| s.strip_suffix(']'));
+(B[m[32m+    let unbracketed = entry.strip_prefix('[').and_then(|s| s.strip_suffix(']'));
+(B[m     if let Some(inner) = unbracketed {
+         let ip = inner.parse::<IpAddr>().map_err(|_| {
+             format!("invalid_network_entry[entry={entry}]: 方括号内不是合法 IP 字面量")
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-core/src/network.rs:273:
+ }
+
+ fn normalize_hostname(host: &str) -> String {
+[31m-    host.trim()
+(B[m[31m-        .trim_end_matches('.')
+(B[m[31m-        .to_ascii_lowercase()
+(B[m[32m+    host.trim().trim_end_matches('.').to_ascii_lowercase()
+(B[m }
+
+ fn is_valid_domain(domain: &str) -> bool {
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-core/src/network.rs:287:
+             && label.len() <= 63
+             && !label.starts_with('-')
+             && !label.ends_with('-')
+[31m-            && label
+(B[m[31m-                .chars()
+(B[m[31m-                .all(|c| c.is_ascii_alphanumeric() || c == '-')
+(B[m[32m+            && label.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+(B[m     })
+ }
+
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-core/src/network.rs:441:
+     #[test]
+     fn check_url_parts_enforces_scheme_credentials_host_and_ip_literals() {
+         let p = policy(&["example.com", "127.0.0.1", "::1", "10.0.0.5"]);
+[31m-        assert!(p.check_url_parts("http", "example.com", Some(80), false).is_ok());
+(B[m[31m-        assert!(p.check_url_parts("https", "EXAMPLE.com.", None, false).is_ok());
+(B[m         assert!(p
+[32m+            .check_url_parts("http", "example.com", Some(80), false)
+(B[m[32m+            .is_ok());
+(B[m[32m+        assert!(p
+(B[m[32m+            .check_url_parts("https", "EXAMPLE.com.", None, false)
+(B[m[32m+            .is_ok());
+(B[m[32m+        assert!(p
+(B[m             .check_url_parts("http", "example.com", Some(80), true)
+             .unwrap_err()
+             .contains("credentials_not_allowed"));
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-core/src/network.rs:456:
+             .unwrap_err()
+             .contains("host_not_allowed"));
+         // IP 字面量需精确条目（含括号 IPv6）
+[31m-        assert!(p.check_url_parts("http", "127.0.0.1", Some(8080), false).is_ok());
+(B[m[31m-        assert!(p.check_url_parts("http", "[::1]", Some(8080), false).is_ok());
+(B[m[31m-        assert!(p.check_url_parts("http", "10.0.0.5", Some(80), false).is_ok());
+(B[m         assert!(p
+[32m+            .check_url_parts("http", "127.0.0.1", Some(8080), false)
+(B[m[32m+            .is_ok());
+(B[m[32m+        assert!(p
+(B[m[32m+            .check_url_parts("http", "[::1]", Some(8080), false)
+(B[m[32m+            .is_ok());
+(B[m[32m+        assert!(p
+(B[m[32m+            .check_url_parts("http", "10.0.0.5", Some(80), false)
+(B[m[32m+            .is_ok());
+(B[m[32m+        assert!(p
+(B[m             .check_url_parts("http", "10.0.0.6", Some(80), false)
+             .unwrap_err()
+             .contains("ip_literal_not_allowed"));
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-core/src/network.rs:502:
+             let ip: IpAddr = non_public.parse().unwrap();
+             assert!(!is_public_ip(ip), "must be non-public: {non_public}");
+         }
+[31m-        for public in ["1.1.1.1", "8.8.8.8", "93.184.216.34", "2606:4700:4700::1111"] {
+(B[m[32m+        for public in [
+(B[m[32m+            "1.1.1.1",
+(B[m[32m+            "8.8.8.8",
+(B[m[32m+            "93.184.216.34",
+(B[m[32m+            "2606:4700:4700::1111",
+(B[m[32m+        ] {
+(B[m             let ip: IpAddr = public.parse().unwrap();
+             assert!(is_public_ip(ip), "must be public: {public}");
+         }
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-core/src/network.rs:517:
+         let metadata: IpAddr = "169.254.169.254".parse().unwrap();
+
+         // 公网地址允许；混合结果时只保留公网地址
+[31m-        assert_eq!(p.filter_resolved_ips("example.com", &[public]).unwrap(), vec![public]);
+(B[m         assert_eq!(
+[31m-            p.filter_resolved_ips("example.com", &[public, private]).unwrap(),
+(B[m[32m+            p.filter_resolved_ips("example.com", &[public]).unwrap(),
+(B[m             vec![public]
+         );
+[32m+        assert_eq!(
+(B[m[32m+            p.filter_resolved_ips("example.com", &[public, private])
+(B[m[32m+                .unwrap(),
+(B[m[32m+            vec![public]
+(B[m[32m+        );
+(B[m
+         // 普通 hostname 解析到 loopback/private/metadata 一律拒绝（即使 IP 在 allowlist 中）
+         for ip in [loopback, private, metadata] {
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-core/src/network.rs:545:
+     #[test]
+     fn explicit_ip_literal_is_allowed_for_private_metadata_but_not_hostname_rebinding() {
+         let p = policy(&["169.254.169.254", "10.1.2.3"]);
+[31m-        assert!(p.check_url_parts("http", "169.254.169.254", None, false).is_ok());
+(B[m[32m+        assert!(p
+(B[m[32m+            .check_url_parts("http", "169.254.169.254", None, false)
+(B[m[32m+            .is_ok());
+(B[m         assert!(p.check_url_parts("http", "10.1.2.3", None, false).is_ok());
+         // 即使有 IP 条目，普通主机名解析到该 IP 也不允许
+         let err = p
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-core/src/network.rs:554:
+         assert!(err.contains("host_not_allowed"), "{err}");
+     }
+ }
+[32m+
+(B[mDiff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-http/src/lib.rs:10:
+ //!   （普通 hostname 仅公网全局单播；`localhost`/`*.localhost` 仅 loopback）；
+ //! - 每次请求前显式校验 URL（scheme/host/IP 字面量/userinfo/port）。
+
+[32m+pub use reqwest;
+(B[m use reqwest::dns::{Addrs, Name, Resolve, Resolving};
+ use reqwest::redirect;
+ use reqwest::{Client, RequestBuilder, Url};
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-http/src/lib.rs:16:
+[31m-pub use reqwest;
+(B[m use std::collections::HashMap;
+ use std::error::Error as StdError;
+ use std::fmt;
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-http/src/lib.rs:32:
+
+ impl NetworkPolicyError {
+     pub fn new(reason: impl Into<String>) -> Self {
+[31m-        Self { reason: reason.into() }
+(B[m[32m+        Self {
+(B[m[32m+            reason: reason.into(),
+(B[m[32m+        }
+(B[m     }
+ }
+
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-http/src/lib.rs:77:
+                     "host_not_allowed[host={host}]: DNS 解析前复核主机不在 allowlist 中"
+                 ))) as Box<dyn StdError + Send + Sync>);
+             }
+[31m-            let resolved = tokio::net::lookup_host((host.as_str(), 0)).await.map_err(|e| {
+(B[m[31m-                Box::new(NetworkPolicyError::new(format!(
+(B[m[31m-                    "dns_resolution_failed[host={host}]: {e}"
+(B[m[31m-                ))) as Box<dyn StdError + Send + Sync>
+(B[m[31m-            })?;
+(B[m[32m+            let resolved = tokio::net::lookup_host((host.as_str(), 0))
+(B[m[32m+                .await
+(B[m[32m+                .map_err(|e| {
+(B[m[32m+                    Box::new(NetworkPolicyError::new(format!(
+(B[m[32m+                        "dns_resolution_failed[host={host}]: {e}"
+(B[m[32m+                    ))) as Box<dyn StdError + Send + Sync>
+(B[m[32m+                })?;
+(B[m             let addrs: Vec<std::net::SocketAddr> = resolved.collect();
+             let ips: Vec<IpAddr> = addrs.iter().map(|addr| addr.ip()).collect();
+[31m-            let filtered = policy
+(B[m[31m-                .filter_resolved_ips(&host, &ips)
+(B[m[31m-                .map_err(|reason| {
+(B[m[31m-                    Box::new(NetworkPolicyError::new(reason)) as Box<dyn StdError + Send + Sync>
+(B[m[31m-                })?;
+(B[m[32m+            let filtered = policy.filter_resolved_ips(&host, &ips).map_err(|reason| {
+(B[m[32m+                Box::new(NetworkPolicyError::new(reason)) as Box<dyn StdError + Send + Sync>
+(B[m[32m+            })?;
+(B[m             // 只返回通过策略的地址，绑定本次连接（hyper 不会二次 DNS 查询）。
+             let permitted: Vec<std::net::SocketAddr> = addrs
+                 .into_iter()
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-http/src/lib.rs:167:
+                 return attempt.error(NetworkPolicyError::new(format!(
+                     "network_policy_redirect_denied[reason=cross_origin from={}://{}:{:?} \
+                      to={}://{}:{:?}]: 只允许同源重定向（scheme/host/port 不变）",
+[31m-                    prev_origin.0, prev_origin.1, prev_origin.2,
+(B[m[31m-                    next_origin.0, next_origin.1, next_origin.2
+(B[m[32m+                    prev_origin.0,
+(B[m[32m+                    prev_origin.1,
+(B[m[32m+                    prev_origin.2,
+(B[m[32m+                    next_origin.0,
+(B[m[32m+                    next_origin.1,
+(B[m[32m+                    next_origin.2
+(B[m                 )));
+             }
+             attempt.follow()
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-http/src/lib.rs:175:
+         })
+     };
+[31m-    let resolver = Arc::new(PolicyResolver { policy: policy.clone() });
+(B[m[32m+    let resolver = Arc::new(PolicyResolver {
+(B[m[32m+        policy: policy.clone(),
+(B[m[32m+    });
+(B[m     Client::builder()
+         // 禁用宿主/环境代理：代理会绕过 Python 侧/策略侧的目标判定。
+         .no_proxy()
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-http/src/lib.rs:240:
+     /// 解析并校验 URL（若配置策略则执行 scheme/host/IP/userinfo/port 校验）。
+     /// 任何 `send()` 之前调用；策略错误返回 `NetworkPolicyError`。
+     pub fn validate_url(&self, url: &str) -> Result<Url, NetworkPolicyError> {
+[31m-        let parsed = Url::parse(url).map_err(|e| {
+(B[m[31m-            NetworkPolicyError::new(format!("invalid_url: 无法解析 URL: {e}"))
+(B[m[31m-        })?;
+(B[m[32m+        let parsed = Url::parse(url)
+(B[m[32m+            .map_err(|e| NetworkPolicyError::new(format!("invalid_url: 无法解析 URL: {e}")))?;
+(B[m         if let Some(policy) = &self.policy {
+             let host = parsed.host_str().unwrap_or("");
+             policy
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-http/src/lib.rs:395:
+         let err = client.validate_url("ftp://example.com/").unwrap_err();
+         assert!(err.reason.contains("scheme_not_allowed"), "{err}");
+
+[31m-        let err = client.validate_url("http://other.example.net/").unwrap_err();
+(B[m[32m+        let err = client
+(B[m[32m+            .validate_url("http://other.example.net/")
+(B[m[32m+            .unwrap_err();
+(B[m         assert!(err.reason.contains("host_not_allowed"), "{err}");
+
+         assert!(client
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-http/src/lib.rs:437:
+         std::env::set_var("HTTP_PROXY", "http://127.0.0.1:9");
+         std::env::set_var("ALL_PROXY", "http://127.0.0.1:9");
+
+[31m-        let client = IdentityHttpClient::with_policy(
+(B[m[31m-            policy(&["127.0.0.1"]),
+(B[m[31m-            HashMap::new(),
+(B[m[31m-        )
+(B[m[31m-        .unwrap();
+(B[m[32m+        let client =
+(B[m[32m+            IdentityHttpClient::with_policy(policy(&["127.0.0.1"]), HashMap::new()).unwrap();
+(B[m         let url = format!("http://127.0.0.1:{}/", addr.port());
+         let response = client.get_checked(&url).unwrap().send().await;
+
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-http/src/lib.rs:462:
+     #[tokio::test]
+     async fn controlled_client_allows_explicit_localhost_entry_to_reach_loopback() {
+         let addr = serve_once("local-ok", "").await;
+[31m-        let client = IdentityHttpClient::with_policy(policy(&["localhost"]), HashMap::new()).unwrap();
+(B[m[32m+        let client =
+(B[m[32m+            IdentityHttpClient::with_policy(policy(&["localhost"]), HashMap::new()).unwrap();
+(B[m         let url = format!("http://localhost:{}/", addr.port());
+         let response = client
+             .get_checked(&url)
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-js/src/lib.rs:341:
+                             let _ = handle.join();
+                         }
+                     }
+[31m-
+(B[m[32m+
+(B[m                     // task_rx 断开（JsSandbox 被 drop），worker 线程退出
+                 });
+
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-js/src/lib.rs:484:
+
+             // manifest 资源声明已由 PermissionGate 校验；这里计算任务级生效上限。
+             let max_memory_mb = manifest.permissions.max_memory_mb;
+[31m-            let manifest_memory_bytes = max_memory_mb
+(B[m[31m-                .map(|mb| (mb as usize).saturating_mul(1024 * 1024));
+(B[m[32m+            let manifest_memory_bytes =
+(B[m[32m+                max_memory_mb.map(|mb| (mb as usize).saturating_mul(1024 * 1024));
+(B[m             let sandbox_default_limit = if self.memory_limit > 0 {
+                 Some(self.memory_limit)
+             } else {
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-js/src/lib.rs:507:
+             };
+             let cpu_limit = manifest.permissions.max_cpu_time_ms.map(u64::from);
+             let deadline = match (timeout_limit, cpu_limit) {
+[31m-                (Some(timeout), Some(cpu)) if cpu < timeout => {
+(B[m[31m-                    Some((cpu, JsDeadlineKind::CpuTime))
+(B[m[31m-                }
+(B[m[32m+                (Some(timeout), Some(cpu)) if cpu < timeout => Some((cpu, JsDeadlineKind::CpuTime)),
+(B[m                 (Some(timeout), Some(_)) => Some((timeout, JsDeadlineKind::Timeout)),
+                 (Some(timeout), None) => Some((timeout, JsDeadlineKind::Timeout)),
+                 (None, Some(cpu)) => Some((cpu, JsDeadlineKind::CpuTime)),
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-js/src/lib.rs:531:
+             };
+
+             // 发送任务给 worker
+[31m-            worker.task_tx.send(task).map_err(|_| JsError::WorkerStopped)?;
+(B[m[32m+            worker
+(B[m[32m+                .task_tx
+(B[m[32m+                .send(task)
+(B[m[32m+                .map_err(|_| JsError::WorkerStopped)?;
+(B[m
+             // 等待结果：有截止时间时兜底 = 截止 + 1s；无截止时间时阻塞等待 worker 返回。
+             let deadline_error = |kind: JsDeadlineKind| -> JsError {
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-js/src/lib.rs:640:
+     fn test_js_string_result() {
+         let sandbox = JsSandbox::default();
+         let manifest = Manifest::default();
+[31m-        let output = sandbox.execute("'hello' + ' ' + 'world'", &manifest, 5000).unwrap();
+(B[m[32m+        let output = sandbox
+(B[m[32m+            .execute("'hello' + ' ' + 'world'", &manifest, 5000)
+(B[m[32m+            .unwrap();
+(B[m         assert_eq!(output.value, "hello world");
+     }
+
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-js/src/lib.rs:683:
+         let result = sandbox.execute("require('fs')", &manifest, 5000);
+         match result {
+             Err(JsError::Execute(_)) => {}
+[31m-            other => panic!("expected Execute error (require not defined), got {:?}", other),
+(B[m[32m+            other => panic!(
+(B[m[32m+                "expected Execute error (require not defined), got {:?}",
+(B[m[32m+                other
+(B[m[32m+            ),
+(B[m         }
+     }
+
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-js/src/lib.rs:799:
+         let sandbox = JsSandbox::with_workers(50 * 1024 * 1024, 1);
+         let mut manifest = Manifest::default();
+         manifest.permissions.max_cpu_time_ms = Some(80);
+[31m-        let err = sandbox.execute("while(true) {}", &manifest, 5000).unwrap_err();
+(B[m[32m+        let err = sandbox
+(B[m[32m+            .execute("while(true) {}", &manifest, 5000)
+(B[m[32m+            .unwrap_err();
+(B[m         match &err {
+             JsError::ResourceLimit(msg) => {
+                 assert!(
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:192:
+         }
+     }
+
+[31m-    fn load_wasm(&self, manifest: &Manifest, exe_path: &Path) -> (RuntimeRoute, String, Arc<dyn Tool>) {
+(B[m[32m+    fn load_wasm(
+(B[m[32m+        &self,
+(B[m[32m+        manifest: &Manifest,
+(B[m[32m+        exe_path: &Path,
+(B[m[32m+    ) -> (RuntimeRoute, String, Arc<dyn Tool>) {
+(B[m         if let Err(e) = PermissionGate::authorize(
+             manifest,
+             ExecutionSurface::UnifiedRuntime(UnifiedRuntimeKind::Wasm),
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:228:
+         )
+     }
+
+[31m-    fn load_js(&self, manifest: &Manifest, exe_path: &Path) -> (RuntimeRoute, String, Arc<dyn Tool>) {
+(B[m[32m+    fn load_js(
+(B[m[32m+        &self,
+(B[m[32m+        manifest: &Manifest,
+(B[m[32m+        exe_path: &Path,
+(B[m[32m+    ) -> (RuntimeRoute, String, Arc<dyn Tool>) {
+(B[m         let source = match std::fs::read_to_string(exe_path) {
+             Ok(s) => s,
+             Err(e) => {
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:522:
+         // 根据 executable 扩展名选择执行方式（沿用既有显式信任路径的行为）。
+         let output = if self.executable_path.extension().and_then(|e| e.to_str()) == Some("js") {
+             // MCP-Learner manifest 的 ci144 块含 mcp_server 配置；从同目录 sidecar 读出来交给 proxy。
+[31m-            let sidecar = Some(self.plugin_dir.join(format!("{}.manifest.json", self.manifest.name)));
+(B[m[32m+            let sidecar = Some(
+(B[m[32m+                self.plugin_dir
+(B[m[32m+                    .join(format!("{}.manifest.json", self.manifest.name)),
+(B[m[32m+            );
+(B[m             let server_config = sidecar
+                 .and_then(|p| std::fs::read_to_string(p).ok())
+                 .and_then(|s| serde_json::from_str::<serde_json::Value>(&s).ok())
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:625:
+             "double.js",
+             "JSON.stringify({doubled: (globalThis.__tentacle_params__.x || 0) * 2})",
+         );
+[31m-        let loader = RuntimeLoader::new(dir.path())
+(B[m[31m-            .with_js_sandbox(Arc::new(JsSandbox::default()));
+(B[m[32m+        let loader = RuntimeLoader::new(dir.path()).with_js_sandbox(Arc::new(JsSandbox::default()));
+(B[m         let mut registry = ToolRegistry::with_plugin_dir(dir.path());
+         let report = loader.load_all(&mut registry).unwrap();
+         assert_eq!(report.scan.scanned, 1);
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:634:
+         assert_eq!(entry.route, RuntimeRoute::UnifiedRuntime("js-sandbox"));
+
+         let tool = registry.get_tool("double").expect("tool registered");
+[31m-        let out = tool.execute(req("double", serde_json::json!({"x": 21}))).unwrap();
+(B[m[32m+        let out = tool
+(B[m[32m+            .execute(req("double", serde_json::json!({"x": 21})))
+(B[m[32m+            .unwrap();
+(B[m         assert!(out.ok);
+         assert_eq!(out.data.unwrap()["doubled"], 42);
+     }
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:650:
+         );
+
+         // 默认：无信任层 ⇒ 具名拒绝，不启动进程。
+[31m-        let loader = RuntimeLoader::new(dir.path())
+(B[m[31m-            .with_js_sandbox(Arc::new(JsSandbox::default()));
+(B[m[32m+        let loader = RuntimeLoader::new(dir.path()).with_js_sandbox(Arc::new(JsSandbox::default()));
+(B[m         let mut registry = ToolRegistry::with_plugin_dir(dir.path());
+         let report = loader.load_all(&mut registry).unwrap();
+         let entry = report.entries.iter().find(|e| e.tool == "legacy").unwrap();
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:658:
+         assert_eq!(entry.route, RuntimeRoute::NamedReject);
+         let tool = registry.get_tool("legacy").unwrap();
+[31m-        let err = tool.execute(req("legacy", serde_json::json!({}))).unwrap_err();
+(B[m[32m+        let err = tool
+(B[m[32m+            .execute(req("legacy", serde_json::json!({})))
+(B[m[32m+            .unwrap_err();
+(B[m         let msg = err.to_string();
+         assert!(msg.contains("runtime_rejected"), "{msg}");
+         assert!(msg.contains("legacy_node_script"), "{msg}");
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:686:
+             "JSON.stringify({ok: true})",
+         );
+         // 即便操作者在信任层列了名字，沙箱方言 JS 也不会切到 ProcessTool（不是 fallback）。
+[31m-        let loader = RuntimeLoader::new(dir.path()).with_trusted_process_tools(vec![
+(B[m[31m-            TrustedProcessEntry {
+(B[m[32m+        let loader =
+(B[m[32m+            RuntimeLoader::new(dir.path()).with_trusted_process_tools(vec![TrustedProcessEntry {
+(B[m                 tool: "sandbox_only".to_string(),
+                 reason: "must not override unified runtime".to_string(),
+[31m-            },
+(B[m[31m-        ]);
+(B[m[32m+            }]);
+(B[m         let mut registry = ToolRegistry::with_plugin_dir(dir.path());
+         let report = loader.load_all(&mut registry).unwrap();
+         let entry = report
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:700:
+             .find(|e| e.tool == "sandbox_only")
+             .unwrap();
+         assert_eq!(entry.route, RuntimeRoute::NamedReject);
+[31m-        assert!(entry.detail.contains("runtime_unavailable"), "{}", entry.detail);
+(B[m[32m+        assert!(
+(B[m[32m+            entry.detail.contains("runtime_unavailable"),
+(B[m[32m+            "{}",
+(B[m[32m+            entry.detail
+(B[m[32m+        );
+(B[m         let tool = registry.get_tool("sandbox_only").unwrap();
+[31m-        let err = tool.execute(req("sandbox_only", serde_json::json!({}))).unwrap_err();
+(B[m[32m+        let err = tool
+(B[m[32m+            .execute(req("sandbox_only", serde_json::json!({})))
+(B[m[32m+            .unwrap_err();
+(B[m         assert!(err.to_string().contains("runtime_unavailable"), "{err}");
+         assert_eq!(report.unused_trusted_requests, vec!["sandbox_only"]);
+     }
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:714:
+         let loader = RuntimeLoader::new(dir.path());
+         let mut registry = ToolRegistry::with_plugin_dir(dir.path());
+         let report = loader.load_all(&mut registry).unwrap();
+[31m-        let entry = report.entries.iter().find(|e| e.tool == "wasm_tool").unwrap();
+(B[m[32m+        let entry = report
+(B[m[32m+            .entries
+(B[m[32m+            .iter()
+(B[m[32m+            .find(|e| e.tool == "wasm_tool")
+(B[m[32m+            .unwrap();
+(B[m         assert_eq!(entry.route, RuntimeRoute::NamedReject);
+[31m-        assert!(entry.detail.contains("runtime_unavailable"), "{}", entry.detail);
+(B[m[32m+        assert!(
+(B[m[32m+            entry.detail.contains("runtime_unavailable"),
+(B[m[32m+            "{}",
+(B[m[32m+            entry.detail
+(B[m[32m+        );
+(B[m         let err = registry
+             .get_tool("wasm_tool")
+             .unwrap()
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:737:
+     #[test]
+     fn sandbox_js_unsupported_permissions_are_named_reject_and_never_run() {
+         let cases = [
+[31m-            ("js_net", serde_json::json!({"network": ["example.com"]}), "unsupported_permission[network]"),
+(B[m[31m-            ("js_fs", serde_json::json!({"filesystem": ["read:/tmp/example"]}), "unsupported_permission[filesystem]"),
+(B[m[31m-            ("js_exec", serde_json::json!({"execute": true}), "unsupported_permission[execute]"),
+(B[m[32m+            (
+(B[m[32m+                "js_net",
+(B[m[32m+                serde_json::json!({"network": ["example.com"]}),
+(B[m[32m+                "unsupported_permission[network]",
+(B[m[32m+            ),
+(B[m[32m+            (
+(B[m[32m+                "js_fs",
+(B[m[32m+                serde_json::json!({"filesystem": ["read:/tmp/example"]}),
+(B[m[32m+                "unsupported_permission[filesystem]",
+(B[m[32m+            ),
+(B[m[32m+            (
+(B[m[32m+                "js_exec",
+(B[m[32m+                serde_json::json!({"execute": true}),
+(B[m[32m+                "unsupported_permission[execute]",
+(B[m[32m+            ),
+(B[m         ];
+         for (name, permissions, marker) in cases {
+             let dir = tempdir().unwrap();
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:751:
+                 source,
+                 serde_json::json!({"permissions": permissions}),
+             );
+[31m-            let loader = RuntimeLoader::new(dir.path())
+(B[m[31m-                .with_js_sandbox(Arc::new(JsSandbox::default()));
+(B[m[32m+            let loader =
+(B[m[32m+                RuntimeLoader::new(dir.path()).with_js_sandbox(Arc::new(JsSandbox::default()));
+(B[m             let mut registry = ToolRegistry::with_plugin_dir(dir.path());
+             let report = loader.load_all(&mut registry).unwrap();
+             let entry = report.entries.iter().find(|e| e.tool == name).unwrap();
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:759:
+             assert_eq!(entry.route, RuntimeRoute::NamedReject, "{name}");
+[31m-            assert!(entry.detail.contains("permission_denied"), "{name}: {}", entry.detail);
+(B[m[32m+            assert!(
+(B[m[32m+                entry.detail.contains("permission_denied"),
+(B[m[32m+                "{name}: {}",
+(B[m[32m+                entry.detail
+(B[m[32m+            );
+(B[m             assert!(entry.detail.contains(marker), "{name}: {}", entry.detail);
+
+             // 索引保留但执行必须返回 PermissionDenied，且日志不得出现统一 runtime 执行。
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:764:
+             assert!(registry.contains(name));
+             let tool = registry.get_tool(name).unwrap();
+             let err = tool.execute(req(name, serde_json::json!({}))).unwrap_err();
+[31m-            assert!(matches!(err, ToolError::PermissionDenied(_)), "{name}: {err}");
+(B[m[32m+            assert!(
+(B[m[32m+                matches!(err, ToolError::PermissionDenied(_)),
+(B[m[32m+                "{name}: {err}"
+(B[m[32m+            );
+(B[m             let msg = err.to_string();
+             assert!(msg.contains("permission_denied"), "{name}: {msg}");
+             assert!(msg.contains(marker), "{name}: {msg}");
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:799:
+             "JSON.stringify({ok: true})",
+             serde_json::json!({"permissions": {"max_memory_mb": 8, "max_cpu_time_ms": 1000}}),
+         );
+[31m-        let loader = RuntimeLoader::new(dir.path())
+(B[m[31m-            .with_js_sandbox(Arc::new(JsSandbox::default()));
+(B[m[32m+        let loader = RuntimeLoader::new(dir.path()).with_js_sandbox(Arc::new(JsSandbox::default()));
+(B[m         let mut registry = ToolRegistry::with_plugin_dir(dir.path());
+         let report = loader.load_all(&mut registry).unwrap();
+         for name in ["js_mem_limit", "js_cpu_limit", "js_res_ok"] {
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:818:
+             .unwrap()
+             .execute(req("js_mem_limit", serde_json::json!({})))
+             .unwrap_err();
+[31m-        assert!(matches!(mem_err, ToolError::ExecutionFailed(_)), "{mem_err}");
+(B[m         assert!(
+[32m+            matches!(mem_err, ToolError::ExecutionFailed(_)),
+(B[m[32m+            "{mem_err}"
+(B[m[32m+        );
+(B[m[32m+        assert!(
+(B[m             mem_err
+                 .to_string()
+                 .contains("resource_limit_exceeded[resource=memory limit_mb=1]"),
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:831:
+             .unwrap()
+             .execute(req("js_cpu_limit", serde_json::json!({})))
+             .unwrap_err();
+[31m-        assert!(matches!(cpu_err, ToolError::ExecutionFailed(_)), "{cpu_err}");
+(B[m         assert!(
+[32m+            matches!(cpu_err, ToolError::ExecutionFailed(_)),
+(B[m[32m+            "{cpu_err}"
+(B[m[32m+        );
+(B[m[32m+        assert!(
+(B[m             cpu_err
+                 .to_string()
+                 .contains("resource_limit_exceeded[resource=cpu_time limit_ms=80]"),
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:862:
+                 "JSON.stringify({ran: true})",
+                 serde_json::json!({"permissions": permissions}),
+             );
+[31m-            let loader = RuntimeLoader::new(dir.path())
+(B[m[31m-                .with_js_sandbox(Arc::new(JsSandbox::default()));
+(B[m[32m+            let loader =
+(B[m[32m+                RuntimeLoader::new(dir.path()).with_js_sandbox(Arc::new(JsSandbox::default()));
+(B[m             let mut registry = ToolRegistry::with_plugin_dir(dir.path());
+             let report = loader.load_all(&mut registry).unwrap();
+             let entry = report.entries.iter().find(|e| e.tool == name).unwrap();
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:870:
+             assert_eq!(entry.route, RuntimeRoute::NamedReject, "{name}");
+             assert!(
+[31m-                entry.detail.contains("invalid_permission_declaration[resources]"),
+(B[m[32m+                entry
+(B[m[32m+                    .detail
+(B[m[32m+                    .contains("invalid_permission_declaration[resources]"),
+(B[m                 "{name}: {}",
+                 entry.detail
+             );
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:886:
+             "JSON.stringify({ok:true})",
+             serde_json::json!({"permissions": {"network": ["bad host"]}}),
+         );
+[31m-        let loader = RuntimeLoader::new(dir.path())
+(B[m[31m-            .with_js_sandbox(Arc::new(JsSandbox::default()));
+(B[m[32m+        let loader = RuntimeLoader::new(dir.path()).with_js_sandbox(Arc::new(JsSandbox::default()));
+(B[m         let mut registry = ToolRegistry::with_plugin_dir(dir.path());
+         let report = loader.load_all(&mut registry).unwrap();
+         let entry = report.entries.iter().find(|e| e.tool == "bad_net").unwrap();
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:894:
+         assert_eq!(entry.route, RuntimeRoute::NamedReject);
+[31m-        assert!(entry.detail.contains("invalid_permission_declaration[network]"), "{}", entry.detail);
+(B[m[32m+        assert!(
+(B[m[32m+            entry
+(B[m[32m+                .detail
+(B[m[32m+                .contains("invalid_permission_declaration[network]"),
+(B[m[32m+            "{}",
+(B[m[32m+            entry.detail
+(B[m[32m+        );
+(B[m         let err = registry
+             .get_tool("bad_net")
+             .unwrap()
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:928:
+         let mut registry = ToolRegistry::with_plugin_dir(dir.path());
+         let report = loader.load_all(&mut registry).unwrap();
+         let entry = report.entries.iter().find(|e| e.tool == "wasm_fs").unwrap();
+[31m-        assert_eq!(entry.route, RuntimeRoute::UnifiedRuntime("wasm"), "{}", entry.detail);
+(B[m[32m+        assert_eq!(
+(B[m[32m+            entry.route,
+(B[m[32m+            RuntimeRoute::UnifiedRuntime("wasm"),
+(B[m[32m+            "{}",
+(B[m[32m+            entry.detail
+(B[m[32m+        );
+(B[m         let out = registry
+             .get_tool("wasm_fs")
+             .unwrap()
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:948:
+         let loader = RuntimeLoader::new(dir.path()).with_wasm_sandbox(sandbox);
+         let mut registry = ToolRegistry::with_plugin_dir(dir.path());
+         let report = loader.load_all(&mut registry).unwrap();
+[31m-        let entry = report.entries.iter().find(|e| e.tool == "wasm_net").unwrap();
+(B[m[32m+        let entry = report
+(B[m[32m+            .entries
+(B[m[32m+            .iter()
+(B[m[32m+            .find(|e| e.tool == "wasm_net")
+(B[m[32m+            .unwrap();
+(B[m         assert_eq!(entry.route, RuntimeRoute::NamedReject);
+[31m-        assert!(entry.detail.contains("unsupported_permission[network]"), "{}", entry.detail);
+(B[m[32m+        assert!(
+(B[m[32m+            entry.detail.contains("unsupported_permission[network]"),
+(B[m[32m+            "{}",
+(B[m[32m+            entry.detail
+(B[m[32m+        );
+(B[m         let err = registry
+             .get_tool("wasm_net")
+             .unwrap()
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:988:
+         let loader = RuntimeLoader::new(dir.path()).with_wasm_sandbox(sandbox);
+         let mut registry = ToolRegistry::with_plugin_dir(dir.path());
+         let report = loader.load_all(&mut registry).unwrap();
+[31m-        let res_entry = report.entries.iter().find(|e| e.tool == "wasm_res").unwrap();
+(B[m[32m+        let res_entry = report
+(B[m[32m+            .entries
+(B[m[32m+            .iter()
+(B[m[32m+            .find(|e| e.tool == "wasm_res")
+(B[m[32m+            .unwrap();
+(B[m         assert_eq!(
+             res_entry.route,
+             RuntimeRoute::UnifiedRuntime("wasm"),
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:1017:
+     fn wasm_listed_in_trust_layer_does_not_switch_route() {
+         let dir = tempdir().unwrap();
+         write_plugin(dir.path(), "wasm_tool", "wasm_tool.wasm", "\0asm\x01\0\0\0");
+[31m-        let loader = RuntimeLoader::new(dir.path()).with_trusted_process_tools(vec![
+(B[m[31m-            TrustedProcessEntry {
+(B[m[32m+        let loader =
+(B[m[32m+            RuntimeLoader::new(dir.path()).with_trusted_process_tools(vec![TrustedProcessEntry {
+(B[m                 tool: "wasm_tool".to_string(),
+                 reason: "must not override unified runtime".to_string(),
+[31m-            },
+(B[m[31m-        ]);
+(B[m[32m+            }]);
+(B[m         let mut registry = ToolRegistry::with_plugin_dir(dir.path());
+         let report = loader.load_all(&mut registry).unwrap();
+[31m-        let entry = report.entries.iter().find(|e| e.tool == "wasm_tool").unwrap();
+(B[m[32m+        let entry = report
+(B[m[32m+            .entries
+(B[m[32m+            .iter()
+(B[m[32m+            .find(|e| e.tool == "wasm_tool")
+(B[m[32m+            .unwrap();
+(B[m         assert_eq!(entry.route, RuntimeRoute::NamedReject);
+[31m-        assert!(entry.detail.contains("runtime_unavailable"), "{}", entry.detail);
+(B[m[32m+        assert!(
+(B[m[32m+            entry.detail.contains("runtime_unavailable"),
+(B[m[32m+            "{}",
+(B[m[32m+            entry.detail
+(B[m[32m+        );
+(B[m         assert_eq!(report.unused_trusted_requests, vec!["wasm_tool"]);
+     }
+
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:1057:
+         perms.set_mode(0o755);
+         std::fs::set_permissions(dir.path().join("legacy_trust.sh"), perms).unwrap();
+
+[31m-        let trusted = RuntimeLoader::new(dir.path()).with_trusted_process_tools(vec![
+(B[m[31m-            TrustedProcessEntry {
+(B[m[32m+        let trusted =
+(B[m[32m+            RuntimeLoader::new(dir.path()).with_trusted_process_tools(vec![TrustedProcessEntry {
+(B[m                 tool: "legacy_trust".to_string(),
+                 reason: "unit-test explicit opt-in".to_string(),
+[31m-            },
+(B[m[31m-        ]);
+(B[m[32m+            }]);
+(B[m         let mut registry = ToolRegistry::with_plugin_dir(dir.path());
+         let report = trusted.load_all(&mut registry).unwrap();
+         let entry = report
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:1071:
+             .find(|e| e.tool == "legacy_trust")
+             .unwrap();
+         assert_eq!(entry.route, RuntimeRoute::TrustLayer);
+[31m-        assert!(entry.detail.contains("permissions 不强制"), "{}", entry.detail);
+(B[m[32m+        assert!(
+(B[m[32m+            entry.detail.contains("permissions 不强制"),
+(B[m[32m+            "{}",
+(B[m[32m+            entry.detail
+(B[m[32m+        );
+(B[m         assert!(entry.detail.contains("非沙箱"), "{}", entry.detail);
+         let out = registry
+             .get_tool("legacy_trust")
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/runtime_loader.rs:1082:
+         assert_eq!(out.data.unwrap()["trusted"], true);
+     }
+ }
+[32m+
+(B[mDiff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/targeted_scraper.rs:13:
+ //! - 极致节能：渐进式觅食在信息增益低于阈值时自动终止，避免无效爬取
+ //! - 凭证标签流转：出网请求只携带 X-Identity-Label，明文凭证由 Tuck 注入
+
+[31m-use crate::forager::{ForageDecision, ForagingEvaluator, ForageStopReason};
+(B[m[32m+use crate::forager::{ForageDecision, ForageStopReason, ForagingEvaluator};
+(B[m use tentacle_core::error::ToolError;
+ use tentacle_core::manifest::Manifest;
+ use tentacle_core::network::NetworkPolicy;
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/targeted_scraper.rs:197:
+                 ForageDecision::Continue => {}
+                 ForageDecision::Stop { reason } => {
+                     stop_reason = Some(match reason {
+[31m-                        ForageStopReason::LowInformationGain { last_gain, threshold } => {
+(B[m[31m-                            StopReason::LowInformationGain { last_gain, threshold }
+(B[m[31m-                        }
+(B[m[32m+                        ForageStopReason::LowInformationGain {
+(B[m[32m+                            last_gain,
+(B[m[32m+                            threshold,
+(B[m[32m+                        } => StopReason::LowInformationGain {
+(B[m[32m+                            last_gain,
+(B[m[32m+                            threshold,
+(B[m[32m+                        },
+(B[m                         ForageStopReason::MaxPagesReached { pages } => {
+                             StopReason::MaxPagesReached { pages }
+                         }
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/targeted_scraper.rs:243:
+     fn execute(&self, req: ExecutionRequest) -> Result<ToolOutput, ToolError> {
+         // 权限门先裁决：空 allowlist / 非法声明 / 未强制声明在参数解析与出网前拒绝。
+         PermissionGate::authorize(&self.manifest, self.execution_surface())?;
+[31m-        let policy = NetworkPolicy::from_entries(&self.manifest.permissions.network).map_err(
+(B[m[31m-            |reason| {
+(B[m[32m+        let policy =
+(B[m[32m+            NetworkPolicy::from_entries(&self.manifest.permissions.network).map_err(|reason| {
+(B[m                 ToolError::PermissionDenied(format!(
+                     "permission_denied[tool={} layer=native-http]: \
+                      invalid_permission_declaration[network]: {reason}",
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/targeted_scraper.rs:251:
+                     self.manifest.name
+                 ))
+[31m-            },
+(B[m[31m-        )?;
+(B[m[32m+            })?;
+(B[m         // 每次 execute 重建受控客户端（禁用代理、同源重定向、DNS 过滤），
+         // 仅复用凭证标签；绝不使用无策略客户端出网。
+[31m-        let http_client = IdentityHttpClient::with_policy(
+(B[m[31m-            policy,
+(B[m[31m-            self.http_client.identity_labels().clone(),
+(B[m[31m-        )
+(B[m[31m-        .map_err(ToolError::ExecutionFailed)?;
+(B[m[32m+        let http_client =
+(B[m[32m+            IdentityHttpClient::with_policy(policy, self.http_client.identity_labels().clone())
+(B[m[32m+                .map_err(ToolError::ExecutionFailed)?;
+(B[m         self.scrape(&http_client, &req)
+     }
+ }
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/targeted_scraper.rs:363:
+         let mut labels = HashMap::new();
+         labels.insert("weibo".to_string(), "weibo_session_1".to_string());
+         let scraper = TargetedScraper::with_identity_labels(test_manifest(), labels);
+[31m-        assert_eq!(scraper.http_client.identity_labels().get("weibo"), Some(&"weibo_session_1".to_string()));
+(B[m[32m+        assert_eq!(
+(B[m[32m+            scraper.http_client.identity_labels().get("weibo"),
+(B[m[32m+            Some(&"weibo_session_1".to_string())
+(B[m[32m+        );
+(B[m     }
+
+     #[test]
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/targeted_scraper.rs:385:
+         };
+         let err = scraper.execute(req).unwrap_err();
+         assert!(matches!(err, ToolError::PermissionDenied(_)), "{err}");
+[31m-        assert!(err.to_string().contains("network_allowlist_required"), "{err}");
+(B[m[32m+        assert!(
+(B[m[32m+            err.to_string().contains("network_allowlist_required"),
+(B[m[32m+            "{err}"
+(B[m[32m+        );
+(B[m         // Security-2：空 allowlist 必须发生在任何连接/网络副作用之前。
+         match listener.accept() {
+             Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {}
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/targeted_scraper.rs:436:
+
+     #[test]
+     fn scraper_allows_explicit_ip_literal_and_fetches_html() {
+[31m-        let (addr, handle) = spawn_http_server("200 OK", "<html><body><h1>Hello</h1></body></html>", None);
+(B[m[32m+        let (addr, handle) =
+(B[m[32m+            spawn_http_server("200 OK", "<html><body><h1>Hello</h1></body></html>", None);
+(B[m         let scraper = TargetedScraper::new(manifest_with_network(&["127.0.0.1"]));
+         let out = scraper
+[31m-            .execute(req_for_urls(vec![format!("http://127.0.0.1:{}/", addr.port())]))
+(B[m[32m+            .execute(req_for_urls(vec![format!(
+(B[m[32m+                "http://127.0.0.1:{}/",
+(B[m[32m+                addr.port()
+(B[m[32m+            )]))
+(B[m             .expect("allowlisted literal succeeds");
+         handle.join().unwrap();
+         assert!(out.ok);
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/targeted_scraper.rs:459:
+         let addr = listener.local_addr().unwrap();
+         let scraper = TargetedScraper::new(manifest_with_network(&["example.com"]));
+         let err = scraper
+[31m-            .execute(req_for_urls(vec![format!("http://127.0.0.1:{}/", addr.port())]))
+(B[m[32m+            .execute(req_for_urls(vec![format!(
+(B[m[32m+                "http://127.0.0.1:{}/",
+(B[m[32m+                addr.port()
+(B[m[32m+            )]))
+(B[m             .unwrap_err();
+         assert!(matches!(err, ToolError::PermissionDenied(_)), "{err}");
+         assert!(err.to_string().contains("ip_literal_not_allowed"), "{err}");
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/targeted_scraper.rs:493:
+         let (addr, handle) = spawn_http_server("403 Forbidden", "forbidden", None);
+         let scraper = TargetedScraper::new(manifest_with_network(&["127.0.0.1"]));
+         let err = scraper
+[31m-            .execute(req_for_urls(vec![format!("http://127.0.0.1:{}/", addr.port())]))
+(B[m[32m+            .execute(req_for_urls(vec![format!(
+(B[m[32m+                "http://127.0.0.1:{}/",
+(B[m[32m+                addr.port()
+(B[m[32m+            )]))
+(B[m             .unwrap_err();
+         handle.join().unwrap();
+         assert!(matches!(err, ToolError::PermissionDenied(_)), "{err}");
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/targeted_scraper.rs:506:
+         target_listener.set_nonblocking(true).unwrap();
+         let target_addr = target_listener.local_addr().unwrap();
+         let location = format!("http://127.0.0.1:{}/secret", target_addr.port());
+[31m-        let (redirect_addr, redirect_handle) =
+(B[m[31m-            spawn_http_server("302 Found", "", Some(location));
+(B[m[32m+        let (redirect_addr, redirect_handle) = spawn_http_server("302 Found", "", Some(location));
+(B[m         let scraper = TargetedScraper::new(manifest_with_network(&["127.0.0.1"]));
+         let err = scraper
+             .execute(req_for_urls(vec![format!(
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/targeted_scraper.rs:533:
+         let handle = std::thread::spawn(move || {
+             let mut requests = 0;
+             while requests < 2 {
+[31m-                let Ok((mut stream, _)) = listener.accept() else { break };
+(B[m[32m+                let Ok((mut stream, _)) = listener.accept() else {
+(B[m[32m+                    break;
+(B[m[32m+                };
+(B[m                 requests += 1;
+                 let mut buf = [0u8; 4096];
+                 let n = stream.read(&mut buf).unwrap_or(0);
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-tools/src/targeted_scraper.rs:543:
+                         "HTTP/1.1 302 Found\r\nLocation: /final\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                     )
+                 } else {
+[31m-                    "HTTP/1.1 200 OK\r\nContent-Length: 5\r\nConnection: close\r\n\r\nfinal".to_string()
+(B[m[32m+                    "HTTP/1.1 200 OK\r\nContent-Length: 5\r\nConnection: close\r\n\r\nfinal"
+(B[m[32m+                        .to_string()
+(B[m                 };
+                 let _ = stream.write_all(resp.as_bytes());
+             }
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http/src/lib.rs:60:
+     }
+
+     /// 注册已实例化的工具（用于内置工具或测试）
+[31m-    pub fn register_tool(&self, tool: Arc<dyn Tool>) -> Result<(), tentacle_core::error::RegistryError> {
+(B[m[32m+    pub fn register_tool(
+(B[m[32m+        &self,
+(B[m[32m+        tool: Arc<dyn Tool>,
+(B[m[32m+    ) -> Result<(), tentacle_core::error::RegistryError> {
+(B[m         self.registry.lock().unwrap().register_tool(tool)
+     }
+ }
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http/src/lib.rs:82:
+     let prom = state.metrics.export_prometheus();
+     (
+         StatusCode::OK,
+[31m-        [(axum::http::header::CONTENT_TYPE, "text/plain; version=0.0.4")],
+(B[m[32m+        [(
+(B[m[32m+            axum::http::header::CONTENT_TYPE,
+(B[m[32m+            "text/plain; version=0.0.4",
+(B[m[32m+        )],
+(B[m         prom,
+     )
+ }
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http/src/lib.rs:102:
+     let registry = state.registry.lock().unwrap();
+     match registry.get_manifest(&name) {
+         Some(m) => Json(m.clone()).into_response(),
+[31m-        None => (StatusCode::NOT_FOUND, Json(serde_json::json!({"error": "tool not found"}))).into_response(),
+(B[m[32m+        None => (
+(B[m[32m+            StatusCode::NOT_FOUND,
+(B[m[32m+            Json(serde_json::json!({"error": "tool not found"})),
+(B[m[32m+        )
+(B[m[32m+            .into_response(),
+(B[m     }
+ }
+
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http/src/lib.rs:130:
+         return (
+             StatusCode::BAD_REQUEST,
+             Json(serde_json::json!({"error": "tool name mismatch"})),
+[31m-        ).into_response();
+(B[m[32m+        )
+(B[m[32m+            .into_response();
+(B[m     }
+
+     let registry = state.registry.lock().unwrap();
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http/src/lib.rs:140:
+             return (
+                 StatusCode::NOT_FOUND,
+                 Json(serde_json::json!({"error": "tool not found or not instantiated"})),
+[31m-            ).into_response();
+(B[m[32m+            )
+(B[m[32m+                .into_response();
+(B[m         }
+     };
+
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http/src/lib.rs:147:
+     // Critical 级工具需共识审批（四修正4）
+     let manifest = tool.manifest().clone();
+[31m-    if matches!(manifest.security_level, tentacle_core::manifest::SecurityLevel::Critical) {
+(B[m[32m+    if matches!(
+(B[m[32m+        manifest.security_level,
+(B[m[32m+        tentacle_core::manifest::SecurityLevel::Critical
+(B[m[32m+    ) {
+(B[m         match state.consensus.request_approval(&name, &req.params) {
+             Ok(approval) if !approval.approved => {
+                 return (
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http/src/lib.rs:153:
+                     StatusCode::FORBIDDEN,
+[31m-                    Json(serde_json::json!({"error": "consensus denied", "reason": approval.reason})),
+(B[m[31m-                ).into_response();
+(B[m[32m+                    Json(
+(B[m[32m+                        serde_json::json!({"error": "consensus denied", "reason": approval.reason}),
+(B[m[32m+                    ),
+(B[m[32m+                )
+(B[m[32m+                    .into_response();
+(B[m             }
+             Err(e) => {
+                 return (
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http/src/lib.rs:167:
+     drop(registry);
+
+     // 指标记录（P5-T3：可观测性）
+[31m-    let exec_metrics = tentacle_core::metrics::ToolExecutionMetrics::new(state.metrics.as_ref(), &name)
+(B[m[31m-        .with_label("transport", "http");
+(B[m[32m+    let exec_metrics =
+(B[m[32m+        tentacle_core::metrics::ToolExecutionMetrics::new(state.metrics.as_ref(), &name)
+(B[m[32m+            .with_label("transport", "http");
+(B[m
+     // 执行工具（统一先过权限门）
+     match execute_authorized(tool.as_ref(), req) {
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http/src/lib.rs:189:
+             (
+                 StatusCode::INTERNAL_SERVER_ERROR,
+                 Json(serde_json::json!({"error": e.to_string()})),
+[31m-            ).into_response()
+(B[m[32m+            )
+(B[m[32m+                .into_response()
+(B[m         }
+     }
+ }
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http/src/lib.rs:204:
+         return (
+             StatusCode::BAD_REQUEST,
+             Sse::new(stream::empty::<Result<Event, Infallible>>()).into_response(),
+[31m-        ).into_response();
+(B[m[32m+        )
+(B[m[32m+            .into_response();
+(B[m     }
+
+     let registry = state.registry.lock().unwrap();
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http/src/lib.rs:214:
+             return (
+                 StatusCode::NOT_FOUND,
+                 Sse::new(stream::empty::<Result<Event, Infallible>>()).into_response(),
+[31m-            ).into_response();
+(B[m[32m+            )
+(B[m[32m+                .into_response();
+(B[m         }
+     };
+     drop(registry);
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http/src/lib.rs:224:
+     match execute_authorized(tool.as_ref(), req) {
+         Ok(output) => {
+             let json = serde_json::to_string(&output).unwrap_or_default();
+[31m-            let sse_stream = stream::once(async move {
+(B[m[31m-                Ok::<_, Infallible>(Event::default().data(json))
+(B[m[31m-            });
+(B[m[32m+            let sse_stream =
+(B[m[32m+                stream::once(async move { Ok::<_, Infallible>(Event::default().data(json)) });
+(B[m             Sse::new(sse_stream).into_response()
+         }
+         Err(ToolError::PermissionDenied(detail)) => permission_denied_response(&detail),
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http/src/lib.rs:257:
+         manifest: Manifest,
+     }
+     impl Tool for MockTool {
+[31m-        fn name(&self) -> &str { &self.manifest.name }
+(B[m[31m-        fn manifest(&self) -> &Manifest { &self.manifest }
+(B[m[32m+        fn name(&self) -> &str {
+(B[m[32m+            &self.manifest.name
+(B[m[32m+        }
+(B[m[32m+        fn manifest(&self) -> &Manifest {
+(B[m[32m+            &self.manifest
+(B[m[32m+        }
+(B[m         fn execute(&self, _req: ExecutionRequest) -> Result<ToolOutput, ToolError> {
+[31m-            Ok(ToolOutput::success(json!({"result": "ok", "token": "secret"})))
+(B[m[32m+            Ok(ToolOutput::success(
+(B[m[32m+                json!({"result": "ok", "token": "secret"}),
+(B[m[32m+            ))
+(B[m         }
+     }
+
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http/src/lib.rs:275:
+             security_level: SecurityLevel::Normal,
+             ..Default::default()
+         };
+[31m-        state.register_tool(Arc::new(MockTool { manifest: m })).unwrap();
+(B[m         state
+[32m+            .register_tool(Arc::new(MockTool { manifest: m }))
+(B[m[32m+            .unwrap();
+(B[m[32m+        state
+(B[m     }
+
+     #[tokio::test]
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http/src/lib.rs:283:
+     async fn test_list_manifests() {
+         let app = router(test_state());
+         let resp = app
+[31m-            .oneshot(Request::builder().uri("/v1/manifest").body(Body::empty()).unwrap())
+(B[m[32m+            .oneshot(
+(B[m[32m+                Request::builder()
+(B[m[32m+                    .uri("/v1/manifest")
+(B[m[32m+                    .body(Body::empty())
+(B[m[32m+                    .unwrap(),
+(B[m[32m+            )
+(B[m             .await
+             .unwrap();
+         assert_eq!(resp.status(), StatusCode::OK);
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http/src/lib.rs:290:
+[31m-        let body = axum::body::to_bytes(resp.into_body(), usize::MAX).await.unwrap();
+(B[m[32m+        let body = axum::body::to_bytes(resp.into_body(), usize::MAX)
+(B[m[32m+            .await
+(B[m[32m+            .unwrap();
+(B[m         let v: Vec<serde_json::Value> = serde_json::from_slice(&body).unwrap();
+         assert_eq!(v.len(), 1);
+         assert_eq!(v[0]["name"], "mock");
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http/src/lib.rs:299:
+     async fn test_get_manifest() {
+         let app = router(test_state());
+         let resp = app
+[31m-            .oneshot(Request::builder().uri("/v1/tools/mock/manifest").body(Body::empty()).unwrap())
+(B[m[32m+            .oneshot(
+(B[m[32m+                Request::builder()
+(B[m[32m+                    .uri("/v1/tools/mock/manifest")
+(B[m[32m+                    .body(Body::empty())
+(B[m[32m+                    .unwrap(),
+(B[m[32m+            )
+(B[m             .await
+             .unwrap();
+         assert_eq!(resp.status(), StatusCode::OK);
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http/src/lib.rs:306:
+[31m-        let body = axum::body::to_bytes(resp.into_body(), usize::MAX).await.unwrap();
+(B[m[32m+        let body = axum::body::to_bytes(resp.into_body(), usize::MAX)
+(B[m[32m+            .await
+(B[m[32m+            .unwrap();
+(B[m         let m: Manifest = serde_json::from_slice(&body).unwrap();
+         assert_eq!(m.name, "mock");
+     }
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http/src/lib.rs:312:
+     async fn test_get_manifest_not_found() {
+         let app = router(test_state());
+         let resp = app
+[31m-            .oneshot(Request::builder().uri("/v1/tools/nonexistent/manifest").body(Body::empty()).unwrap())
+(B[m[32m+            .oneshot(
+(B[m[32m+                Request::builder()
+(B[m[32m+                    .uri("/v1/tools/nonexistent/manifest")
+(B[m[32m+                    .body(Body::empty())
+(B[m[32m+                    .unwrap(),
+(B[m[32m+            )
+(B[m             .await
+             .unwrap();
+         assert_eq!(resp.status(), StatusCode::NOT_FOUND);
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http/src/lib.rs:340:
+             .await
+             .unwrap();
+         assert_eq!(resp.status(), StatusCode::OK);
+[31m-        let body = axum::body::to_bytes(resp.into_body(), usize::MAX).await.unwrap();
+(B[m[32m+        let body = axum::body::to_bytes(resp.into_body(), usize::MAX)
+(B[m[32m+            .await
+(B[m[32m+            .unwrap();
+(B[m         let out: ToolOutput = serde_json::from_slice(&body).unwrap();
+         assert!(out.ok);
+         // 脱敏：token 字段被替换为 [REDACTED]
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http/src/lib.rs:407:
+             ..Default::default()
+         };
+         state
+[31m-            .register_tool(Arc::new(tentacle_core::permission::PermissionDeniedTool::new(
+(B[m[31m-                m,
+(B[m[31m-                "unsupported_permission[network]: allowlist not implemented",
+(B[m[31m-            )))
+(B[m[32m+            .register_tool(Arc::new(
+(B[m[32m+                tentacle_core::permission::PermissionDeniedTool::new(
+(B[m[32m+                    m,
+(B[m[32m+                    "unsupported_permission[network]: allowlist not implemented",
+(B[m[32m+                ),
+(B[m[32m+            ))
+(B[m             .unwrap();
+         state
+     }
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http/src/lib.rs:441:
+             .await
+             .unwrap();
+         assert_eq!(resp.status(), StatusCode::FORBIDDEN);
+[31m-        let body = axum::body::to_bytes(resp.into_body(), usize::MAX).await.unwrap();
+(B[m[32m+        let body = axum::body::to_bytes(resp.into_body(), usize::MAX)
+(B[m[32m+            .await
+(B[m[32m+            .unwrap();
+(B[m         let v: serde_json::Value = serde_json::from_slice(&body).unwrap();
+         assert_eq!(v["code"], "PERMISSION_DENIED", "{v}");
+         assert_eq!(v["error"], "permission denied", "{v}");
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http/src/lib.rs:448:
+[31m-        assert!(v["detail"].as_str().unwrap_or("").contains("unsupported_permission[network]"));
+(B[m[32m+        assert!(v["detail"]
+(B[m[32m+            .as_str()
+(B[m[32m+            .unwrap_or("")
+(B[m[32m+            .contains("unsupported_permission[network]"));
+(B[m     }
+
+     #[tokio::test]
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http/src/lib.rs:463:
+             .await
+             .unwrap();
+         assert_eq!(resp.status(), StatusCode::FORBIDDEN);
+[31m-        let body = axum::body::to_bytes(resp.into_body(), usize::MAX).await.unwrap();
+(B[m[32m+        let body = axum::body::to_bytes(resp.into_body(), usize::MAX)
+(B[m[32m+            .await
+(B[m[32m+            .unwrap();
+(B[m         let v: serde_json::Value = serde_json::from_slice(&body).unwrap();
+         assert_eq!(v["code"], "PERMISSION_DENIED", "{v}");
+         assert_eq!(v["error"], "permission denied", "{v}");
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-transport-http/src/lib.rs:484:
+             .await
+             .unwrap();
+         assert_eq!(resp.status(), StatusCode::OK);
+[31m-        let body = axum::body::to_bytes(resp.into_body(), usize::MAX).await.unwrap();
+(B[m[32m+        let body = axum::body::to_bytes(resp.into_body(), usize::MAX)
+(B[m[32m+            .await
+(B[m[32m+            .unwrap();
+(B[m         let text = String::from_utf8_lossy(&body);
+         assert!(text.contains("result"), "{text}");
+         assert!(text.contains("\"ok\":true"), "{text}");
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-wasm/src/lib.rs:23:
+ use tentacle_core::Manifest;
+
+ #[cfg(feature = "runtime")]
+[32m+use std::path::{Component, Path, PathBuf};
+(B[m[32m+#[cfg(feature = "runtime")]
+(B[m use wasmtime::{
+     Engine, Linker, Module, ResourceLimiter, Store, StoreLimits, StoreLimitsBuilder, TypedFunc,
+ };
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-wasm/src/lib.rs:29:
+ #[cfg(feature = "runtime")]
+ use wasmtime_wasi::preview1::WasiP1Ctx;
+[31m-#[cfg(feature = "runtime")]
+(B[m[31m-use std::path::{Component, Path, PathBuf};
+(B[m
+ #[cfg(feature = "runtime")]
+[31m-use wasmtime_wasi::{DirPerms, FilePerms, WasiCtxBuilder};
+(B[m[31m-#[cfg(feature = "runtime")]
+(B[m use wasmtime_wasi::pipe::{MemoryInputPipe, MemoryOutputPipe};
+ #[cfg(feature = "runtime")]
+ use wasmtime_wasi::preview1::add_to_linker_sync;
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-wasm/src/lib.rs:40:
+[32m+#[cfg(feature = "runtime")]
+(B[m[32m+use wasmtime_wasi::{DirPerms, FilePerms, WasiCtxBuilder};
+(B[m
+ /// Epoch 递增间隔（毫秒）
+ ///
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-wasm/src/lib.rs:401:
+             // 3. 配置文件系统权限（按 manifest.permissions.filesystem）
+             //    Security-2：显式 preopen，规范化宿主路径，拒绝不存在/非目录/symlink 根/悬空路径。
+             for entry in &manifest.permissions.filesystem {
+[31m-                let (host_path, guest_path, dir_perms, file_perms) = prepare_preopen(entry)
+(B[m[31m-                    .map_err(|reason| WasmError::PreopenDir(reason))?;
+(B[m[32m+                let (host_path, guest_path, dir_perms, file_perms) =
+(B[m[32m+                    prepare_preopen(entry).map_err(|reason| WasmError::PreopenDir(reason))?;
+(B[m                 wasi_builder
+                     .preopened_dir(&host_path, &guest_path, dir_perms, file_perms)
+                     .map_err(|e| {
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-wasm/src/lib.rs:414:
+
+             // 4. 创建 Store（data = WasmStoreState，含 WASI + StoreLimits，独立内存空间）
+             let max_memory_mb = manifest.permissions.max_memory_mb;
+[31m-            let memory_limit_bytes = max_memory_mb
+(B[m[31m-                .map(|mb| (mb as usize).saturating_mul(1024 * 1024));
+(B[m[32m+            let memory_limit_bytes =
+(B[m[32m+                max_memory_mb.map(|mb| (mb as usize).saturating_mul(1024 * 1024));
+(B[m             let limits = match memory_limit_bytes {
+                 Some(bytes) => StoreLimitsBuilder::new()
+                     .memory_size(bytes)
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-wasm/src/lib.rs:450:
+             };
+             let cpu_limit = manifest.permissions.max_cpu_time_ms.map(u64::from);
+             let (deadline_kind, effective_ms) = match (timeout_limit, cpu_limit) {
+[31m-                (Some(timeout), Some(cpu)) if cpu < timeout => {
+(B[m[31m-                    (DeadlineKind::CpuTime, cpu)
+(B[m[31m-                }
+(B[m[32m+                (Some(timeout), Some(cpu)) if cpu < timeout => (DeadlineKind::CpuTime, cpu),
+(B[m                 (Some(timeout), Some(_)) => (DeadlineKind::Timeout, timeout),
+                 (Some(timeout), None) => (DeadlineKind::Timeout, timeout),
+                 (None, Some(cpu)) => (DeadlineKind::CpuTime, cpu),
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-wasm/src/lib.rs:496:
+                 if let Some(trap) = e.downcast_ref::<wasmtime::Trap>() {
+                     if matches!(trap, wasmtime::Trap::Interrupt) {
+                         return match deadline_kind {
+[31m-                            DeadlineKind::CpuTime => {
+(B[m[31m-                                match manifest.permissions.max_cpu_time_ms {
+(B[m[31m-                                    Some(limit_ms) => cpu_limit_error(limit_ms),
+(B[m[31m-                                    None => WasmError::Timeout,
+(B[m[31m-                                }
+(B[m[31m-                            }
+(B[m[32m+                            DeadlineKind::CpuTime => match manifest.permissions.max_cpu_time_ms {
+(B[m[32m+                                Some(limit_ms) => cpu_limit_error(limit_ms),
+(B[m[32m+                                None => WasmError::Timeout,
+(B[m[32m+                            },
+(B[m                             DeadlineKind::Timeout => WasmError::Timeout,
+                             DeadlineKind::None => {
+                                 WasmError::Execute("unexpected epoch interrupt".to_string())
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-wasm/src/lib.rs:654:
+     fn test_wasm_simple_execution() {
+         let sandbox = WasmSandbox::new().unwrap();
+         let manifest = Manifest::default();
+[31m-        let output = sandbox.execute(SIMPLE_WAT.as_bytes(), &manifest, 5000).unwrap();
+(B[m[32m+        let output = sandbox
+(B[m[32m+            .execute(SIMPLE_WAT.as_bytes(), &manifest, 5000)
+(B[m[32m+            .unwrap();
+(B[m         assert_eq!(output.exit_code, 42);
+         assert!(output.stdout.is_empty()); // 简单模块不写 stdout
+     }
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-wasm/src/lib.rs:688:
+         let sandbox = WasmSandbox::new().unwrap();
+         let manifest = Manifest::default();
+
+[31m-        let output1 = sandbox.execute(SIMPLE_WAT.as_bytes(), &manifest, 5000).unwrap();
+(B[m[32m+        let output1 = sandbox
+(B[m[32m+            .execute(SIMPLE_WAT.as_bytes(), &manifest, 5000)
+(B[m[32m+            .unwrap();
+(B[m         assert_eq!(output1.exit_code, 42);
+
+[31m-        let output2 = sandbox.execute(SIMPLE_WAT.as_bytes(), &manifest, 5000).unwrap();
+(B[m[32m+        let output2 = sandbox
+(B[m[32m+            .execute(SIMPLE_WAT.as_bytes(), &manifest, 5000)
+(B[m[32m+            .unwrap();
+(B[m         assert_eq!(output2.exit_code, 42);
+     }
+
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-wasm/src/lib.rs:730:
+             .unwrap();
+
+         // path_open 成功，返回 errno=0
+[31m-        assert_eq!(output.exit_code, 0, "expected errno=0 (success), got {}", output.exit_code);
+(B[m[32m+        assert_eq!(
+(B[m[32m+            output.exit_code, 0,
+(B[m[32m+            "expected errno=0 (success), got {}",
+(B[m[32m+            output.exit_code
+(B[m[32m+        );
+(B[m
+         // 清理
+         fs::remove_dir_all(&temp_dir).ok();
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle-wasm/src/lib.rs:755:
+             .unwrap();
+
+         // 未预打开目录，dirfd=3 不存在，path_open 应返回非 0 errno
+[31m-        assert_ne!(output.exit_code, 0, "expected non-zero errno (path_open failed), got 0");
+(B[m[32m+        assert_ne!(
+(B[m[32m+            output.exit_code, 0,
+(B[m[32m+            "expected non-zero errno (path_open failed), got 0"
+(B[m[32m+        );
+(B[m
+         // 清理
+         fs::remove_dir_all(&temp_dir).ok();
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle/tests/security2_capability_e2e.rs:44:
+ )
+ "#;
+
+[31m-const JS_MEM_SCRIPT: &str = "let a = []; for (let i = 0; i < 100000; i++) a.push(new Array(100).fill('x')); a.length";
+(B[m[32m+const JS_MEM_SCRIPT: &str =
+(B[m[32m+    "let a = []; for (let i = 0; i < 100000; i++) a.push(new Array(100).fill('x')); a.length";
+(B[m const JS_CPU_SCRIPT: &str = "while (true) {}";
+ const JS_OK_SCRIPT: &str = "JSON.stringify({ok: true, sum: 42})";
+
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle/tests/security2_capability_e2e.rs:288:
+
+ fn error_of(line: &serde_json::Value) -> &str {
+     assert_eq!(line["ok"], false, "应失败: {line}");
+[31m-    line["error"].as_str().unwrap_or_else(|| panic!("缺少 error: {line}"))
+(B[m[32m+    line["error"]
+(B[m[32m+        .as_str()
+(B[m[32m+        .unwrap_or_else(|| panic!("缺少 error: {line}"))
+(B[m }
+
+ #[test]
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle/tests/security2_capability_e2e.rs:306:
+         err.contains("resource_limit_exceeded[resource=cpu_time limit_ms=80]"),
+         "JS CPU 应具名失败: {err}"
+     );
+[31m-    assert!(cpu_start.elapsed() < Duration::from_secs(4), "CPU 限制未及时中断: {:?}", cpu_start.elapsed());
+(B[m[32m+    assert!(
+(B[m[32m+        cpu_start.elapsed() < Duration::from_secs(4),
+(B[m[32m+        "CPU 限制未及时中断: {:?}",
+(B[m[32m+        cpu_start.elapsed()
+(B[m[32m+    );
+(B[m
+     let wasm_cpu_start = Instant::now();
+     let (code, lines, stderr) = run_stdio(&dir, &[], &[r#"{"tool":"wasm_cpu","params":{}}"#]);
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle/tests/security2_capability_e2e.rs:383:
+     ] {
+         assert!(stderr.contains(needle), "缺少路由日志 `{needle}`: {stderr}");
+     }
+[31m-    assert!(!stderr.contains("[runtime] execute tool=js_zero"), "{stderr}");
+(B[m[31m-    assert!(!stderr.contains("[runtime] execute tool=wasm_zero"), "{stderr}");
+(B[m[32m+    assert!(
+(B[m[32m+        !stderr.contains("[runtime] execute tool=js_zero"),
+(B[m[32m+        "{stderr}"
+(B[m[32m+    );
+(B[m[32m+    assert!(
+(B[m[32m+        !stderr.contains("[runtime] execute tool=wasm_zero"),
+(B[m[32m+        "{stderr}"
+(B[m[32m+    );
+(B[m     assert!(!stderr.contains("[runtime] execute tool=js_fs"), "{stderr}");
+[31m-    assert!(!stderr.contains("[runtime] execute tool=wasm_bad_fs"), "{stderr}");
+(B[m[31m-    assert!(!stderr.contains("[trust-layer] execute tool=js_zero"), "{stderr}");
+(B[m[32m+    assert!(
+(B[m[32m+        !stderr.contains("[runtime] execute tool=wasm_bad_fs"),
+(B[m[32m+        "{stderr}"
+(B[m[32m+    );
+(B[m[32m+    assert!(
+(B[m[32m+        !stderr.contains("[trust-layer] execute tool=js_zero"),
+(B[m[32m+        "{stderr}"
+(B[m[32m+    );
+(B[m
+     let _ = fs::remove_dir_all(&dir);
+ }
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle/tests/security2_capability_e2e.rs:416:
+
+     // (tool, 具名标记)
+     for (tool, marker) in [
+[31m-        ("js_mem", "resource_limit_exceeded[resource=memory limit_mb=1]"),
+(B[m[31m-        ("js_cpu", "resource_limit_exceeded[resource=cpu_time limit_ms=80]"),
+(B[m[31m-        ("wasm_mem", "resource_limit_exceeded[resource=memory limit_mb=1]"),
+(B[m[31m-        ("wasm_cpu", "resource_limit_exceeded[resource=cpu_time limit_ms=80]"),
+(B[m[32m+        (
+(B[m[32m+            "js_mem",
+(B[m[32m+            "resource_limit_exceeded[resource=memory limit_mb=1]",
+(B[m[32m+        ),
+(B[m[32m+        (
+(B[m[32m+            "js_cpu",
+(B[m[32m+            "resource_limit_exceeded[resource=cpu_time limit_ms=80]",
+(B[m[32m+        ),
+(B[m[32m+        (
+(B[m[32m+            "wasm_mem",
+(B[m[32m+            "resource_limit_exceeded[resource=memory limit_mb=1]",
+(B[m[32m+        ),
+(B[m[32m+        (
+(B[m[32m+            "wasm_cpu",
+(B[m[32m+            "resource_limit_exceeded[resource=cpu_time limit_ms=80]",
+(B[m[32m+        ),
+(B[m     ] {
+         let body = req(tool);
+         let started = Instant::now();
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle/tests/security2_capability_e2e.rs:426:
+[31m-        let (status, unary_body) =
+(B[m[31m-            http_request(port, "POST", &format!("/v1/tools/{tool}/execute"), Some(&body));
+(B[m[32m+        let (status, unary_body) = http_request(
+(B[m[32m+            port,
+(B[m[32m+            "POST",
+(B[m[32m+            &format!("/v1/tools/{tool}/execute"),
+(B[m[32m+            Some(&body),
+(B[m[32m+        );
+(B[m         assert_eq!(status, 500, "unary {tool}: {unary_body}");
+[31m-        assert!(unary_body.contains(marker), "unary {tool} 缺具名标记: {unary_body}");
+(B[m         assert!(
+[32m+            unary_body.contains(marker),
+(B[m[32m+            "unary {tool} 缺具名标记: {unary_body}"
+(B[m[32m+        );
+(B[m[32m+        assert!(
+(B[m             started.elapsed() < Duration::from_secs(4),
+             "unary {tool} 未及时失败: {:?}",
+             started.elapsed()
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle/tests/security2_capability_e2e.rs:434:
+         );
+
+[31m-        let (status, stream_body) =
+(B[m[31m-            http_request(port, "POST", &format!("/v1/tools/{tool}/execute_stream"), Some(&body));
+(B[m[32m+        let (status, stream_body) = http_request(
+(B[m[32m+            port,
+(B[m[32m+            "POST",
+(B[m[32m+            &format!("/v1/tools/{tool}/execute_stream"),
+(B[m[32m+            Some(&body),
+(B[m[32m+        );
+(B[m         assert_eq!(status, 500, "stream {tool}: {stream_body}");
+         assert!(
+             stream_body.contains(marker),
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle/tests/security2_capability_e2e.rs:443:
+
+         // 每次失败后立刻验证同一服务可继续处理成功请求（运行时回收、不污染后续）。
+         let (status, ok_body) = {
+[31m-            let ok_tool = if tool.starts_with("wasm") { "wasm_ok" } else { "js_ok" };
+(B[m[32m+            let ok_tool = if tool.starts_with("wasm") {
+(B[m[32m+                "wasm_ok"
+(B[m[32m+            } else {
+(B[m[32m+                "js_ok"
+(B[m[32m+            };
+(B[m             http_request(
+                 port,
+                 "POST",
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle/tests/security2_capability_e2e.rs:462:
+         ("js_fs", "unsupported_permission[filesystem]"),
+         ("wasm_bad_fs", "invalid_permission_declaration[filesystem]"),
+     ] {
+[31m-        for path in [format!("/v1/tools/{tool}/execute"), format!("/v1/tools/{tool}/execute_stream")] {
+(B[m[32m+        for path in [
+(B[m[32m+            format!("/v1/tools/{tool}/execute"),
+(B[m[32m+            format!("/v1/tools/{tool}/execute_stream"),
+(B[m[32m+        ] {
+(B[m             let (status, body) = http_request(port, "POST", &path, Some(&req(tool)));
+             assert_eq!(status, 403, "{path}: {body}");
+             assert!(body.contains("PERMISSION_DENIED"), "{path}: {body}");
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle/tests/security2_capability_e2e.rs:471:
+     }
+
+     let stderr = svc.stderr_text();
+[31m-    assert!(stderr.contains("runtime-loader tool=wasm_cpu route=unified-runtime runtime=wasm"), "{stderr}");
+(B[m[31m-    assert!(stderr.contains("runtime-loader tool=js_zero route=named-reject detail=permission_denied"), "{stderr}");
+(B[m[31m-    assert!(!stderr.contains("[trust-layer] execute tool=js_zero"), "{stderr}");
+(B[m[32m+    assert!(
+(B[m[32m+        stderr.contains("runtime-loader tool=wasm_cpu route=unified-runtime runtime=wasm"),
+(B[m[32m+        "{stderr}"
+(B[m[32m+    );
+(B[m[32m+    assert!(
+(B[m[32m+        stderr.contains("runtime-loader tool=js_zero route=named-reject detail=permission_denied"),
+(B[m[32m+        "{stderr}"
+(B[m[32m+    );
+(B[m[32m+    assert!(
+(B[m[32m+        !stderr.contains("[trust-layer] execute tool=js_zero"),
+(B[m[32m+        "{stderr}"
+(B[m[32m+    );
+(B[m     svc.stop();
+     let _ = fs::remove_dir_all(&dir);
+ }
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle/tests/security2_capability_e2e.rs:514:
+     assert!(!canary.exists(), "默认拒绝不得启动外部进程");
+
+     // 显式 --trust-layer：仍按既有边界忽略 permissions，并明确标注非强制/非沙箱。
+[31m-    let (code, lines, stderr) = run_stdio(
+(B[m[31m-        &dir,
+(B[m[31m-        &["--trust-layer", "legacy_trust"],
+(B[m[31m-        &input,
+(B[m[31m-    );
+(B[m[32m+    let (code, lines, stderr) = run_stdio(&dir, &["--trust-layer", "legacy_trust"], &input);
+(B[m     assert_eq!(code, 0, "{stderr}");
+     assert_eq!(lines.len(), 1, "{lines:?}");
+     assert_eq!(lines[0]["ok"], true, "{:?}", lines[0]);
+Diff in /Users/jason/Developer/Jasonmilk/helix-tentacle/crates/tentacle/tests/security2_capability_e2e.rs:528:
+         stderr.contains("[trust-layer] execute tool=legacy_trust route=trust-layer permission_enforced=false non_sandbox=true"),
+         "trust-layer 应明确标注非强制/非沙箱: {stderr}"
+     );
+[31m-    assert!(!stderr.contains("[runtime] execute tool=legacy_trust"), "{stderr}");
+(B[m[32m+    assert!(
+(B[m[32m+        !stderr.contains("[runtime] execute tool=legacy_trust"),
+(B[m[32m+        "{stderr}"
+(B[m[32m+    );
+(B[m     let _ = fs::remove_dir_all(&dir);
+ }

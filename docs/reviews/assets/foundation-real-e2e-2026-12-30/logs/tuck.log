@@ -1,0 +1,2 @@
+[2m2026-12-30T05:21:18.391663Z[0m [32m INFO[0m [2mtuck::startup[0m[2m:[0m Tuck starting up [3mversion[0m[2m=[0m"0.1.0" [3mhost[0m[2m=[0m127.0.0.1 [3mport[0m[2m=[0m60152 [3mfail_closed[0m[2m=[0mtrue
+[2m2026-12-30T05:21:18.395267Z[0m [32m INFO[0m [2mtuck::gateway[0m[2m:[0m content-governance gateway serving [3maddr[0m[2m=[0m127.0.0.1:60152 [3mupstream[0m[2m=[0mhttp://127.0.0.1:59099/v1 [3maudit[0m[2m=[0m/Users/jason/Doubao/chats/2026-12-30/new-chat/evidence/e2e-real/data/tuck_audit.chain

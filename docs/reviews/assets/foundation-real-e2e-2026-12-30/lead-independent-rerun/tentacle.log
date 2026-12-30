@@ -1,0 +1,22 @@
+2026-12-30T05:31:19.181556Z  INFO tentacle: Helix-Tentacle v0.1.0 启动
+2026-12-30T05:31:19.181614Z  INFO tentacle: 传输模式: grpc
+2026-12-30T05:31:19.181627Z  INFO tentacle: 插件目录: /Users/jason/Developer/Jasonmilk/helix-tentacle/fixtures
+2026-12-30T05:31:19.184337Z  INFO tentacle: 插件扫描完成: 扫描 8 个, 成功注册 8 个, 跳过 0 个
+2026-12-30T05:31:19.184367Z  INFO tentacle: runtime-loader tool=calc route=unified-runtime runtime=js-sandbox detail=统一 runtime/loader：QuickJS sandbox（参数注入 __tentacle_params__，结果按 JSON 解析）
+2026-12-30T05:31:19.184380Z  INFO tentacle: runtime-loader tool=fs-mcp.list_allowed_directories route=named-reject detail=legacy_node_script: 使用 Node/CommonJS 主机能力，不属于沙箱 JS 方言；不在显式信任层（如确需旧外部进程，由操作者显式 --trust-layer fs-mcp.list_allowed_directories）
+2026-12-30T05:31:19.184391Z  INFO tentacle: runtime-loader tool=fs-mcp.list_directory route=named-reject detail=legacy_node_script: 使用 Node/CommonJS 主机能力，不属于沙箱 JS 方言；不在显式信任层（如确需旧外部进程，由操作者显式 --trust-layer fs-mcp.list_directory）
+2026-12-30T05:31:19.184401Z  INFO tentacle: runtime-loader tool=fs-mcp.read_text_file route=named-reject detail=legacy_node_script: 使用 Node/CommonJS 主机能力，不属于沙箱 JS 方言；不在显式信任层（如确需旧外部进程，由操作者显式 --trust-layer fs-mcp.read_text_file）
+2026-12-30T05:31:19.184412Z  INFO tentacle: runtime-loader tool=numbers route=unified-runtime runtime=js-sandbox detail=统一 runtime/loader：QuickJS sandbox（参数注入 __tentacle_params__，结果按 JSON 解析）
+2026-12-30T05:31:19.184422Z  INFO tentacle: runtime-loader tool=rate route=unified-runtime runtime=js-sandbox detail=统一 runtime/loader：QuickJS sandbox（参数注入 __tentacle_params__，结果按 JSON 解析）
+2026-12-30T05:31:19.184431Z  INFO tentacle: runtime-loader tool=weather route=named-reject detail=legacy_node_script: 使用 Node/CommonJS 主机能力，不属于沙箱 JS 方言；不在显式信任层（如确需旧外部进程，由操作者显式 --trust-layer weather）
+2026-12-30T05:31:19.184439Z  INFO tentacle: runtime-loader tool=web_search route=named-reject detail=legacy_node_script: 使用 Node/CommonJS 主机能力，不属于沙箱 JS 方言；不在显式信任层（如确需旧外部进程，由操作者显式 --trust-layer web_search）
+2026-12-30T05:31:19.184449Z  INFO tentacle: 已实例化工具数: 8
+2026-12-30T05:31:19.194904Z  INFO tentacle: 已注册工具数: 8
+2026-12-30T05:31:19.194968Z  INFO tentacle: gRPC 服务器监听: 0.0.0.0:60154
+2026-12-30T05:31:19.194978Z  INFO tentacle: 端点:
+2026-12-30T05:31:19.194984Z  INFO tentacle:   ListManifests   — 工具索引
+2026-12-30T05:31:19.194991Z  INFO tentacle:   GetManifest     — 工具说明书
+2026-12-30T05:31:19.194998Z  INFO tentacle:   ExecuteTool     — 执行工具
+2026-12-30T05:31:19.195005Z  INFO tentacle:   ExecuteToolStream — 流式执行
+[runtime] execute tool=calc route=unified-runtime runtime=js-sandbox
+[runtime] execute tool=calc route=unified-runtime runtime=js-sandbox

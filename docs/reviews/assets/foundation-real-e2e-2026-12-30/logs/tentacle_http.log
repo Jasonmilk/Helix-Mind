@@ -1,0 +1,25 @@
+[2m2026-12-30T05:21:44.308696Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m Helix-Tentacle v0.1.0 启动
+[2m2026-12-30T05:21:44.308757Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m 传输模式: http
+[2m2026-12-30T05:21:44.308772Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m 插件目录: /Users/jason/Developer/Jasonmilk/helix-tentacle/fixtures
+[2m2026-12-30T05:21:44.311445Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m 插件扫描完成: 扫描 8 个, 成功注册 8 个, 跳过 0 个
+[2m2026-12-30T05:21:44.311491Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m runtime-loader tool=calc route=unified-runtime runtime=js-sandbox detail=统一 runtime/loader：QuickJS sandbox（参数注入 __tentacle_params__，结果按 JSON 解析）
+[2m2026-12-30T05:21:44.311502Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m runtime-loader tool=fs-mcp.list_allowed_directories route=named-reject detail=legacy_node_script: 使用 Node/CommonJS 主机能力，不属于沙箱 JS 方言；不在显式信任层（如确需旧外部进程，由操作者显式 --trust-layer fs-mcp.list_allowed_directories）
+[2m2026-12-30T05:21:44.311514Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m runtime-loader tool=fs-mcp.list_directory route=named-reject detail=legacy_node_script: 使用 Node/CommonJS 主机能力，不属于沙箱 JS 方言；不在显式信任层（如确需旧外部进程，由操作者显式 --trust-layer fs-mcp.list_directory）
+[2m2026-12-30T05:21:44.311525Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m runtime-loader tool=fs-mcp.read_text_file route=named-reject detail=legacy_node_script: 使用 Node/CommonJS 主机能力，不属于沙箱 JS 方言；不在显式信任层（如确需旧外部进程，由操作者显式 --trust-layer fs-mcp.read_text_file）
+[2m2026-12-30T05:21:44.311534Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m runtime-loader tool=numbers route=unified-runtime runtime=js-sandbox detail=统一 runtime/loader：QuickJS sandbox（参数注入 __tentacle_params__，结果按 JSON 解析）
+[2m2026-12-30T05:21:44.311543Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m runtime-loader tool=rate route=unified-runtime runtime=js-sandbox detail=统一 runtime/loader：QuickJS sandbox（参数注入 __tentacle_params__，结果按 JSON 解析）
+[2m2026-12-30T05:21:44.311552Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m runtime-loader tool=weather route=named-reject detail=legacy_node_script: 使用 Node/CommonJS 主机能力，不属于沙箱 JS 方言；不在显式信任层（如确需旧外部进程，由操作者显式 --trust-layer weather）
+[2m2026-12-30T05:21:44.311561Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m runtime-loader tool=web_search route=named-reject detail=legacy_node_script: 使用 Node/CommonJS 主机能力，不属于沙箱 JS 方言；不在显式信任层（如确需旧外部进程，由操作者显式 --trust-layer web_search）
+[2m2026-12-30T05:21:44.311571Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m 已实例化工具数: 8
+[2m2026-12-30T05:21:44.322123Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m 已注册工具数: 8
+[2m2026-12-30T05:21:44.322822Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m HTTP 服务器监听: http://0.0.0.0:60155
+[2m2026-12-30T05:21:44.322842Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m 端点:
+[2m2026-12-30T05:21:44.322850Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m   GET  /v1/manifest              — 工具索引
+[2m2026-12-30T05:21:44.322858Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m   GET  /v1/tools/{name}/manifest — 工具说明书
+[2m2026-12-30T05:21:44.322866Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m   POST /v1/tools/{name}/execute  — 执行工具
+[2m2026-12-30T05:21:44.322873Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m   GET  /metrics                    — Prometheus 指标
+[runtime-reject] execute tool=weather reason=legacy_node_script: 使用 Node/CommonJS 主机能力，不属于沙箱 JS 方言；不在显式信任层（如确需旧外部进程，由操作者显式 --trust-layer weather）
+[runtime-reject] execute tool=web_search reason=legacy_node_script: 使用 Node/CommonJS 主机能力，不属于沙箱 JS 方言；不在显式信任层（如确需旧外部进程，由操作者显式 --trust-layer web_search）
+[runtime-reject] execute tool=fs-mcp.list_allowed_directories reason=legacy_node_script: 使用 Node/CommonJS 主机能力，不属于沙箱 JS 方言；不在显式信任层（如确需旧外部进程，由操作者显式 --trust-layer fs-mcp.list_allowed_directories）
+[runtime-reject] execute tool=fs-mcp.list_directory reason=legacy_node_script: 使用 Node/CommonJS 主机能力，不属于沙箱 JS 方言；不在显式信任层（如确需旧外部进程，由操作者显式 --trust-layer fs-mcp.list_directory）
+[runtime-reject] execute tool=fs-mcp.read_text_file reason=legacy_node_script: 使用 Node/CommonJS 主机能力，不属于沙箱 JS 方言；不在显式信任层（如确需旧外部进程，由操作者显式 --trust-layer fs-mcp.read_text_file）
