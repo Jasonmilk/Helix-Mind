@@ -65,4 +65,4 @@
 - 独立复跑：[lead-independent-rerun](assets/foundation-real-e2e-2026-12-30/lead-independent-rerun)
 - 关键原始读数：`logs/verification_summary.txt`、`logs/chat_r1.json`、`logs/chat_r2.json`、`logs/replay_after_restart_r2.json`、`logs/replay_after_restart_live_agent.json`、`logs/tentacle.log`、`logs/tentacle_http.log`、`logs/tuck_stats_final.json`、`logs/audit_requests.jsonl`、`logs/live_agent_summary.json`、`logs/cleanup.txt`
 
-- **验收记录提交**：`helix-mind rs@<to-backfill>`（本报告 + 归档证据；不含 `.gate_token`、临时配置或 Mind DB）。
+- **验收记录提交**：`helix-mind rs@2d6dd56`（本报告 + 归档证据；不含 `.gate_token`、临时配置或 Mind DB）。
