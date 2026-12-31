@@ -1,0 +1,26 @@
+   Compiling cellrix-transport v0.1.0 (/Users/jason/Developer/Jasonmilk/Cellrix/transport)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.94s
+     Running tests/p3_pty_contracts.rs (target/debug/deps/p3_pty_contracts-db209b162f72065c)
+
+running 5 tests
+test c5_command_policy_refuses_what_is_not_allowed ... ok
+test c2_environment_isolation_is_explicit ... ok
+test c3_timeout_reaps_a_stuck_command_and_distinguishes_a_normal_exit ... ok
+test c4_drop_reaps_the_whole_process_group ... ok
+test c1_signal_forwarding_reaches_the_process_group ... FAILED
+
+failures:
+
+---- c1_signal_forwarding_reaches_the_process_group stdout ----
+
+thread 'c1_signal_forwarding_reaches_the_process_group' (48535844) panicked at transport/tests/p3_pty_contracts.rs:46:5:
+SIGINT must reach the command, not just the shell: ""
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    c1_signal_forwarding_reaches_the_process_group
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.11s
+
+error: test failed, to rerun pass `-p cellrix-transport --test p3_pty_contracts`

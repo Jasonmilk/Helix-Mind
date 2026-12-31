@@ -1,0 +1,9 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s
+     Running tests/webui_actions_failures.rs (target/debug/deps/webui_actions_failures-40ded60c3978c7db)
+
+running 3 tests
+test manifest_exposes_only_the_four_real_actions ... ok
+test set_model_preference_validation_upstream_failures_and_single_post ... ok
+test resume_session_validation_failures_never_change_anchor_or_touch_upstream ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.06s

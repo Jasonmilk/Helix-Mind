@@ -1,0 +1,20 @@
+Lead orphan scan for pre-switch cleanup A (2027-01-01)
+
+Method: `ps -axo pid=,ppid=,command=` filtered to ppid==1 and Cellrix target/debug live-agent|cellrix-cli.
+
+BEFORE lead runs (preexisting, older than this card):
+11419 57042 57392 57433 57933 63669 65492 65765 66523 72097 72098 97933
+
+After `cargo test -p live-agent --test webui_actions_failures` (3 passed) and
+`cargo test -p cellrix-cli --test serve_approval_flow` (1 passed):
+AFTER_ORPHANS=11419 57042 57392 57433 57933 63669 65492 65765 66523 72097 72098 97933
+NEW_ORPHANS=<empty>
+
+Before/after `node tools/approval_ui_probe.js` (exit 0, 10 checks):
+BEFORE_ORPHANS=11419 57042 57392 57433 57933 63669 65492 65765 66523 72097 72098 97933
+AFTER_ORPHANS=11419 57042 57392 57433 57933 63669 65492 65765 66523 72097 72098 97933
+NEW_ORPHANS=<empty>
+
+Final inventory after Anaphase full all-targets, 14 ignored E2E, and Cellrix quiet reruns:
+11419 57042 57392 57433 57933 63669 65492 65765 66523 72097 72098 97933
+(no additional orphans; the 12 preexisting older processes were not killed).

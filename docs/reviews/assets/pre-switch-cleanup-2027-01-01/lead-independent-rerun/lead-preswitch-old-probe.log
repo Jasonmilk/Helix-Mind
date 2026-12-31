@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "checks": [
+    "428 pending card fields",
+    "all pending/resume fields escaped (0 injected elements, __xss=0)",
+    "copy only text, 0 HTTP",
+    "resume button disabled/aria-busy while in-flight",
+    "double click -> 1 POST, body only request_id",
+    "200 tool_completed result + single-call scope note",
+    "500 executed=true journal alert exact + 0 retry buttons + no auto retry",
+    "403 denied not success",
+    "428 resume keeps pending card",
+    "no auto chat/resume; chat=4 resume=4; no apv_/handle header"
+  ]
+}

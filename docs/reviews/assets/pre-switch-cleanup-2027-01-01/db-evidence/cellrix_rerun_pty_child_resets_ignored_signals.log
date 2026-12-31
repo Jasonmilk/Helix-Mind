@@ -1,0 +1,23 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running tests/pty_child_resets_ignored_signals.rs (target/debug/deps/pty_child_resets_ignored_signals-15946606b70145d1)
+
+running 1 test
+test a_pane_child_resets_signals_that_the_parent_ignores ... FAILED
+
+failures:
+
+---- a_pane_child_resets_signals_that_the_parent_ignores stdout ----
+[sigreset] attempt 1 空串（输出 ""）⇒ 换 pane 重试
+[sigreset] attempt 2 空串（输出 ""）⇒ 换 pane 重试
+
+thread 'a_pane_child_resets_signals_that_the_parent_ignores' (48537501) panicked at transport/tests/pty_child_resets_ignored_signals.rs:62:5:
+对照组就该绿: ""
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    a_pane_child_resets_signals_that_the_parent_ignores
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.05s
+
+error: test failed, to rerun pass `-p cellrix-transport --test pty_child_resets_ignored_signals`
