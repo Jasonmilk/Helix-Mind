@@ -41,3 +41,7 @@
 - [db-agent 交付报告](assets/critical-approval-client-2026-12-31/REPORT-critical-approval-client-2026-12-31.md)、[计划](assets/critical-approval-client-2026-12-31/PLAN-critical-approval-client-2026-12-31.md)
 - [db-agent 关键日志](assets/critical-approval-client-2026-12-31/db-evidence/)（真实 E2E、最终 guard）
 - [lead 独立复跑日志](assets/critical-approval-client-2026-12-31/lead-independent-rerun/)
+
+## 后续补记（2026-12-31，up 审批用户面验收时）
+
+- 全量 `cargo test --all-targets` 发现：本提交把 `ActionPort` 改为 `execute_tool_classified` 后，`tests/foundation_ownership_guard.rs` 仍断言旧方法名 `execute_tool_with_labels`，导致该 guard 测试失败。该失败在本验收时因未跑全量 all-targets 而未被发现。lead 已按新调用名更新断言（保留“必须经 Tentacle 分类调用携带 trace/identity/bloom”的语义）并在 `anaphase-helix cbc7d2b` 验证 `foundation_ownership_guard` 3 passed；该修复尚未 push。详见 [up 审批用户面验收](up-approval-ui-acceptance-2026-12-31.md)。

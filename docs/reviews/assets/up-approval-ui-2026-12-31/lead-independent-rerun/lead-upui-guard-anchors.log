@@ -1,0 +1,15 @@
+impasse-survives: src/run_cycle/mod.rs matches=1
+hitl-error-blocks: src/run_cycle/safety_gate.rs matches=1
+governance-states: src/governance.rs matches=1
+probes-false-never-governed: src/governance.rs matches=1
+audit-growth-required: src/governance.rs matches=1
+auth-failure-blocks: src/governance.rs matches=1
+gate-probe-not-tcp: src/health.rs matches=1
+fix-cap-ratio: ci/allowances.py matches=1
+config-fields-classified: src/governance_tests.rs matches=1
+reflex-fail-closed: src/run_cycle/mod.rs matches=1
+reflex-bell: src/run_cycle/mod.rs matches=1
+reflex-normalised: src/reflex.rs matches=1
+no-gate-blocks-high-risk: src/pipeline/mod.rs matches=1
+ANCHORS_BAD []
+GUARD_COUNT 13

@@ -1,0 +1,2 @@
+CHECKER ERROR: 1 key(s) have no valid signed seed:
+        src/foundation_entry.rs: signed for 669 but measures 865. Re-take the seed by editing baseline.toml deliberately; letting the checker follow the code upward is the one direction a ratchet must not move.
