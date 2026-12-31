@@ -1,0 +1,7 @@
+WARN  CI-7 took 906s against a declared budget of 240s with 13 guard(s).
+        Not a failure: a check that is expensive to extend is one that stops
+        being extended, which costs more than the seconds. Tier the slowest
+        guards (`tier = "slow"`) when the wall-clock actually starts to hurt.
+OK    13 guard(s) verified: each declared mutation reddens its NAMED test, the build still compiles, and every test is green without it. 906s of 240s.
+CI7-SUMMARY {"budget_seconds": 240, "decoration": 0, "guards": 13, "over_budget": true, "seconds": 906.2, "skipped_slow": 0}
+EXIT:0
