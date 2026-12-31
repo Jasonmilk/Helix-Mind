@@ -1,0 +1,299 @@
+warning: unused import: `std::sync::Arc`
+  --> live-agent/tests/cold_start_says_which_chain.rs:14:5
+   |
+14 | use std::sync::Arc;
+   |     ^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `live-agent` (test "cold_start_says_which_chain") generated 1 warning (run `cargo fix --test "cold_start_says_which_chain" -p live-agent` to apply 1 suggestion)
+warning: unused import: `cellrix_transport::screen::screen_text`
+  --> cli/tests/condition_hidden_reaches_screen.rs:12:5
+   |
+12 | use cellrix_transport::screen::screen_text;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cellrix-cli` (test "condition_hidden_reaches_screen") generated 1 warning (run `cargo fix --test "condition_hidden_reaches_screen" -p cellrix-cli` to apply 1 suggestion)
+warning: unused import: `std::io::Read`
+  --> cli/tests/mode_stream_e2e.rs:14:5
+   |
+14 | use std::io::Read;
+   |     ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cellrix-cli` (test "mode_stream_e2e") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.42s
+     Running unittests src/main.rs (target/debug/deps/cellrix_cli-d876156b91c1c385)
+
+running 18 tests
+test serve::llm_options_tests::text_detection_requires_explicit_text_and_no_nontext_modality ... ok
+test serve::llm_options_tests::projects_only_text_models_and_keeps_unknown_capabilities_null ... ok
+test serve::llm_options_tests::picker_page_exposes_model_selector_and_window_copy ... ok
+test serve::projection_note_tests::p0_r2_failure_modes_queue_cap_and_polite_live_contract ... ok
+test serve::projection_note_tests::p1_retry_last_is_single_new_turn_with_busy_guard_contract ... ok
+test serve::projection_note_tests::conversation_workbench_shell_layout_and_responsive_contract ... ok
+test serve::projection_note_tests::the_note_counts_empty_nodes_and_when_hidden_zones ... ok
+test serve::projection_note_tests::stage2_stage0_consumption_baseline_is_wired ... ok
+test serve::tests::api_state_uses_the_conversation_field_and_its_watermark ... ok
+test serve::tests::escaping_is_not_applied_to_the_state_text ... ok
+test serve::tests::the_state_body_is_the_grid_text_verbatim ... ok
+test slice_single_source_tests::one_slice_element_yields_one_canonical_node ... ok
+test serve::projection_note_tests::p0_send_failure_queue_and_no_fake_stop_contract ... ok
+test slice_content_shape_tests::a_slice_text_node_carries_its_body_under_the_text_key ... ok
+test serve::projection_note_tests::p2_composer_whole_card_scroll_follow_and_clearance_contract ... ok
+test serve::projection_note_tests::p3_wb_roles_semantic_distinctions_and_state_hooks ... ok
+test serve::projection_note_tests::p4_memory_in_process_and_turn_detail_contract ... ok
+test serve::projection_note_tests::webui_sessions_tree_is_lazy_and_default_closed ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/audit_failure_points_somewhere.rs (target/debug/deps/audit_failure_points_somewhere-fb525dfd56e7999c)
+
+running 1 test
+test a_failed_audit_exits_nonzero_and_names_where_the_recipe_lives ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s
+
+     Running tests/cfg_marker_reaches_the_real_screen.rs (target/debug/deps/cfg_marker_reaches_the_real_screen-9bb8932b33054bdb)
+
+running 2 tests
+test a_broken_config_is_visible_on_the_real_screen ... ok
+test a_sane_config_leaves_no_marker_on_the_real_screen ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.02s
+
+     Running tests/chat_geometry_agrees_in_a_real_pty.rs (target/debug/deps/chat_geometry_agrees_in_a_real_pty-394ff2a7c2c61308)
+
+running 1 test
+test the_record_geometry_agrees_with_the_reference_on_a_real_chain ... ignored, needs the live chain (anaphase + upstream); run with --ignored
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/chat_geometry_agrees_in_the_fixture.rs (target/debug/deps/chat_geometry_agrees_in_the_fixture-c0a37e0fe7dc638e)
+
+running 1 test
+test the_record_geometry_agrees_with_the_reference_on_the_fixture_chain ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.02s
+
+     Running tests/chat_reaches_the_browser_face.rs (target/debug/deps/chat_reaches_the_browser_face-c288b9888651aa52)
+
+running 1 test
+test projected_conversation_is_on_the_tui_and_the_web_face_from_the_same_snapshot ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.01s
+
+     Running tests/condition_hidden_reaches_screen.rs (target/debug/deps/condition_hidden_reaches_screen-b8eab11ff517487d)
+
+running 3 tests
+test the_real_chain_hides_the_ecosystem_panel_when_everything_is_up ... ok
+test a_condition_that_holds_puts_the_panel_on_screen ... ok
+test a_condition_hidden_panel_is_absent_and_counted_in_a_real_terminal ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.02s
+
+     Running tests/declared_grid_reaches_the_renderer.rs (target/debug/deps/declared_grid_reaches_the_renderer-ab07cce5b5003cf1)
+
+running 1 test
+test the_manifest_grid_reaches_the_layout_engine_end_to_end ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/docs_vocab_extractor_self_test.rs (target/debug/deps/docs_vocab_extractor_self_test-58b33fcc1e525ca0)
+
+running 6 tests
+test a_field_moved_out_of_the_declaration_section_turns_red ... ok
+test an_empty_covers_list_turns_red ... ok
+test a_missing_declaration_section_turns_red ... ok
+test fields_inside_the_declaration_section_pass ... ok
+test an_injected_word_must_be_reported ... ok
+test the_same_word_is_not_reported_when_the_code_has_it ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/docs_vocab_gate.rs (target/debug/deps/docs_vocab_gate-cf14416e1bc23372)
+
+running 1 test
+test the_contract_document_keeps_no_retired_words_and_declares_its_subset ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/fallback_keeps_the_record_panel.rs (target/debug/deps/fallback_keeps_the_record_panel-b8012876713b1490)
+
+running 2 tests
+test the_fallback_chain_still_has_a_place_to_type ... ok
+test the_fallback_chain_still_declares_the_record_panel ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/headless_reconciliation.rs (target/debug/deps/headless_reconciliation-e58e6e8406d2fa87)
+
+running 1 test
+test the_grid_can_be_judged_without_any_terminal ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/html_projection_matches_the_grid.rs (target/debug/deps/html_projection_matches_the_grid-84d6f23e6f6a050b)
+
+running 2 tests
+=== Slice ===
+Source: /var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/cellrix-agui-page/s.json
+Elements: 1
+Nodes: 1
+Rows: 2 (status 1 + elements 1)
+Grid: 80x24
+grid_hash(paint_a) = 0x76cf34744d05ba72
+grid_hash(paint_b) = 0x76cf34744d05ba72
+two_painters_agree = true
+
+HTML: /var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/cellrix-agui-page/p.html (3391 B, 静态单文件)
+
+=== Addressable (row, col) ===
+  row=1 col=5 id=p-a ok=false
+test every_addressable_row_names_a_label_that_is_really_there ... ok
+=== Slice ===
+Source: /var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/cellrix-agui-page/s.json
+Elements: 1
+Nodes: 1
+Rows: 2 (status 1 + elements 1)
+Grid: 80x24
+grid_hash(paint_a) = 0x76cf34744d05ba72
+grid_hash(paint_b) = 0x76cf34744d05ba72
+two_painters_agree = true
+
+HTML: /var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/cellrix-agui-page/p.html (3391 B, 静态单文件)
+
+=== Addressable (row, col) ===
+  row=1 col=5 id=p-a ok=false
+test the_agui_section_says_unfinished_when_no_finish_event_exists ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/intent_loop.rs (target/debug/deps/intent_loop-68a895851e138be8)
+
+running 8 tests
+test c5_an_unknown_key_fails_the_parse ... ok
+test c4_the_same_intent_twice_appends_once ... ok
+test c7_an_empty_refusal_reason_is_refused ... ok
+test the_display_path_states_what_an_image_intent_drew ... ok
+test c3_a_named_refusal_writes_nothing ... ok
+test c1_appending_a_row_keeps_the_old_bytes_as_a_prefix ... ok
+test c6_an_injected_clock_changes_the_hash ... ok
+test c2_the_display_path_agrees_with_itself_and_every_row_is_addressable ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/isomorphism_no_fact_reads_in_the_paint_layer.rs (target/debug/deps/isomorphism_no_fact_reads_in_the_paint_layer-43aa6c01174450cc)
+
+running 4 tests
+test the_fact_read_detector_speaks_both_ways ... ok
+test every_fact_route_in_the_app_goes_through_a_projection_gateway ... ok
+test app_direct_reads_never_outgrow_the_sealed_baseline ... ok
+test the_paint_layer_does_not_read_fact_fields_directly ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/lost_family_reaches_the_real_screen.rs (target/debug/deps/lost_family_reaches_the_real_screen-52f3d8ec0b1d9561)
+
+running 2 tests
+test a_dropped_must_keep_family_is_named_on_the_real_screen ... ok
+test a_wide_screen_drops_nothing_and_says_nothing ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.02s
+
+     Running tests/missing_agent_says_which_program.rs (target/debug/deps/missing_agent_says_which_program-729a8c083290eb23)
+
+running 2 tests
+test a_missing_executable_names_itself_in_the_error ... ok
+test a_working_executable_still_produces_a_snapshot ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mode_stream_e2e.rs (target/debug/deps/mode_stream_e2e-6f9200bed529b4ac)
+
+running 2 tests
+test without_a_period_the_run_refuses_by_name ... ok
+test two_tab_presses_write_two_rows_with_the_injected_period ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.27s
+
+     Running tests/no_byte_slices_on_text.rs (target/debug/deps/no_byte_slices_on_text-e2d77a32d756e376)
+
+running 3 tests
+test the_production_splitter_only_cuts_at_a_real_module_marker ... ok
+test the_range_checker_flags_what_it_claims_to_flag ... ok
+test no_byte_slices_on_text_in_production_code ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/no_cjk_grep_in_terminal_assertions.rs (target/debug/deps/no_cjk_grep_in_terminal_assertions-3cc8d0f1943a94dd)
+
+running 2 tests
+test the_cjk_detector_flags_searches_and_spares_messages ... ok
+test terminal_assertions_do_not_search_for_chinese_in_raw_bytes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/no_vacuous_assertions.rs (target/debug/deps/no_vacuous_assertions-cf47384c77734c96)
+
+running 2 tests
+test the_checker_flags_the_shapes_it_claims_to_flag ... ok
+test no_vacuous_assertions_in_the_repository ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/resize_keeps_the_layout_alive.rs (target/debug/deps/resize_keeps_the_layout_alive-8bfabf27b1c27b9e)
+
+running 1 test
+test the_process_survives_a_sequence_of_resizes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.47s
+
+     Running tests/s1_removal_loses_no_conversation.rs (target/debug/deps/s1_removal_loses_no_conversation-37a0b24d1356b568)
+
+running 2 tests
+test the_snapshot_field_detector_speaks_both_ways ... ok
+test removing_s1_requires_conversation_to_be_a_protocol_fact ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/scripts_wait_with_a_ceiling.rs (target/debug/deps/scripts_wait_with_a_ceiling-f7acf14c07efe1b3)
+
+running 2 tests
+test the_detectors_flag_and_spare ... ok
+test every_script_wait_has_a_ceiling ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/selected_row_is_uniform_and_marked.rs (target/debug/deps/selected_row_is_uniform_and_marked-43773813d858422e)
+
+running 1 test
+test the_clicked_row_is_uniform_and_carries_the_marker ... ignored, needs a live chain that has session nodes; run with --ignored
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/serve_approval_flow.rs (target/debug/deps/serve_approval_flow-fc60bab040774f6d)
+
+running 1 test
+test pending_and_resume_projection_through_real_serve_and_live_agent ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+
+     Running tests/serve_is_loopback_read_only.rs (target/debug/deps/serve_is_loopback_read_only-027a8615be91641b)
+
+running 12 tests
+test a_zero_refresh_interval_is_clamped_and_named ... ok
+test an_unreachable_agent_is_named_instead_of_faked ... ok
+test a_bind_without_a_port_says_what_to_write ... ok
+test a_non_loopback_bind_is_refused ... ok
+test declared_action_reaches_the_agent_and_honours_its_reply ... ok
+test a_foreign_host_header_is_refused ... ok
+test the_state_route_serves_the_same_rows_as_the_grid_and_nothing_else ... ok
+test api_state_is_structured_and_names_the_unprojected_conversation ... ok
+test the_frame_route_serves_the_tui_frame_not_the_rows_text ... ok
+test undeclared_action_is_refused_by_name ... ok
+test the_reaper_clears_orphan_serve_children ... ok
+test the_viewport_is_a_parameter_and_is_reported_as_used has been running for over 60 seconds

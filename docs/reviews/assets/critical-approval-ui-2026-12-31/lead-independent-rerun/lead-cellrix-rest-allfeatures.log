@@ -1,0 +1,350 @@
+   Compiling cellrix-transport v0.1.0 (/Users/jason/Developer/Jasonmilk/Cellrix/transport)
+warning: unnecessary parentheses around closure body
+  --> layout/tests/declared_grid_reaches_the_engine.rs:82:27
+   |
+82 |             .map(|(_, r)| (*r))
+   |                           ^  ^
+   |
+   = note: `#[warn(unused_parens)]` (part of `#[warn(unused)]`) on by default
+help: remove these parentheses
+   |
+82 -             .map(|(_, r)| (*r))
+82 +             .map(|(_, r)| *r)
+   |
+
+warning: `cellrix-layout` (test "declared_grid_reaches_the_engine") generated 1 warning (run `cargo fix --test "declared_grid_reaches_the_engine" -p cellrix-layout` to apply 1 suggestion)
+warning: unused variable: `src`
+   --> transport/tests/env_mutating_tests_hold_a_lock.rs:167:17
+    |
+167 |             let src = scoped;
+    |                 ^^^ help: if this is intentional, prefix it with an underscore: `_src`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cellrix-transport` (test "env_mutating_tests_hold_a_lock") generated 1 warning (run `cargo fix --test "env_mutating_tests_hold_a_lock" -p cellrix-transport` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 37.67s
+     Running unittests src/lib.rs (target/debug/deps/cellrix_layout-fb1405e06fa88dd6)
+
+running 24 tests
+test conditions::order_tests::the_input_region_sits_below_the_reading_region ... ok
+test conditions::tests::a_condition_hides_a_node_only_when_it_is_declared_and_false ... ok
+test conditions::tests::a_missing_operator_defaults_to_greater_than ... ok
+test conditions::tests::a_misspelled_operator_shows_the_node_instead_of_hiding_it ... ok
+test conditions::tests::a_non_numeric_metric_hides_the_node ... ok
+test conditions::tests::a_stringly_value_is_currently_read_as_zero ... ok
+test conditions::tests::a_when_that_is_not_an_object_is_treated_as_no_condition ... ok
+test conditions::tests::every_named_operator_means_what_it_says ... ok
+test focus_manager::resolve_tests::a_status_string_is_not_a_focus_id ... ok
+test focus_manager::resolve_tests::agent_recommendation_wins_on_first_frame ... ok
+test focus_manager::resolve_tests::empty_tree_resolves_to_none ... ok
+test focus_manager::resolve_tests::human_choice_is_not_stolen_by_the_next_frame ... ok
+test focus_manager::resolve_tests::without_a_recommendation_the_first_activatable_wins ... ok
+test layout_engine::box_selection_takes_only_the_hit_box ... ok
+test layout_engine::nodes_in_one_slot_get_distinct_rects ... ok
+test layout_engine::tests::a_perturbed_state_moves_at_least_one_rect ... ok
+test layout_engine::tests::layout_rects_are_deterministic_for_the_same_state ... ok
+test layout_engine::tests::needs_input_action_button_gets_taller_bottom_slot ... ok
+test layout_engine::tests::node_rects_are_ordered_by_node_id ... ok
+test layout_engine::tests::plain_action_button_keeps_short_bottom_slot ... ok
+test mouse_selector::innermost_tests::disjoint_frames_keep_the_only_hit ... ok
+test mouse_selector::innermost_tests::the_innermost_frame_wins_when_rects_overlap ... ok
+test mouse_selector::no_wrap_tests::a_frame_gives_up_its_body_not_its_payload_wrapper ... ok
+test mouse_selector::no_wrap_tests::the_same_content_out_of_a_narrow_and_a_wide_frame_is_byte_identical ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/a_condition_hides_and_is_counted.rs (target/debug/deps/a_condition_hides_and_is_counted-347f77889d4f1b2a)
+
+running 1 test
+test a_false_condition_hides_the_node_and_the_hiding_is_counted ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/a_slot_is_divided_between_its_nodes.rs (target/debug/deps/a_slot_is_divided_between_its_nodes-5e0c87582a503b37)
+
+running 2 tests
+test a_binding_to_a_missing_slot_is_reported_not_swallowed ... ok
+test two_nodes_in_one_slot_get_disjoint_rectangles_that_fill_it ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/declared_grid_reaches_the_engine.rs (target/debug/deps/declared_grid_reaches_the_engine-ff7ce6f33b4fedae)
+
+running 1 test
+test the_declared_slots_are_the_slots_that_get_laid_out ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/input_region_is_below_reading.rs (target/debug/deps/input_region_is_below_reading-39a7f4987f5d72b8)
+
+running 2 tests
+test the_chat_slot_sits_below_the_conversation_slot ... ok
+test the_reading_region_keeps_the_majority_of_the_width ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/proportional_at_any_size.rs (target/debug/deps/proportional_at_any_size-fbc0deb948e5f9a4)
+
+running 2 tests
+test every_zone_survives_on_every_screen ... ok
+test the_sidebar_stays_within_its_share ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/regions_are_data.rs (target/debug/deps/regions_are_data-1cc2fdf844864ca6)
+
+running 4 tests
+test a_node_with_a_slot_binding_lands_in_that_region ... ok
+test every_declared_slot_is_keyed_in_the_output_and_nothing_else_is ... ok
+test five_regions_can_be_expressed_as_sidebar_plus_main ... ok
+test five_regions_come_from_data_and_the_engine_is_untouched ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/cellrix_transport-c95a1898fd7efa40)
+
+running 104 tests
+test anaphase_client::tests::test_chrono_now ... ok
+test anaphase_client::tests::test_mock_client_approve_nonexistent_request ... ok
+test anaphase_client::tests::test_mock_client_approve_request ... ok
+test anaphase_client::tests::test_mock_client_get_hitl_requests ... ok
+test anaphase_client::tests::test_mock_client_get_hitl_status ... ok
+test anaphase_client::tests::test_mock_client_get_lifecycle ... ok
+test anaphase_client::tests::test_mock_client_get_state ... ok
+test anaphase_client::tests::test_mock_client_get_task_dag ... ok
+test anaphase_client::tests::test_mock_client_health_check ... ok
+test anaphase_client::tests::test_mock_client_new ... ok
+test anaphase_client::tests::test_mock_client_reject_request ... ok
+test anaphase_client::tests::test_mock_client_simulate_error ... ok
+test anaphase_client::tests::test_mock_snapshot_views ... ok
+test anaphase_client::tests::test_mock_snapshot_views_error ... ok
+test anaphase_client::tests::test_parse_snapshot_body_booting_is_empty ... ok
+test anaphase_client::tests::test_parse_snapshot_body_full ... ok
+test anaphase_client::tests::test_parse_snapshot_body_malformed ... ok
+test config::tests::test_client_config_default ... ok
+test config::tests::test_client_endpoint_config_defaults ... ok
+test config::tests::test_client_endpoint_config_durations ... ok
+test config::tests::test_config_error_display ... ok
+test config::tests::test_config_from_toml ... ok
+test config::tests::test_config_new ... ok
+test config::tests::test_config_validate_invalid_timeout ... ok
+test config::tests::test_config_validate_invalid_ui_refresh ... ok
+test config::tests::test_config_validate_valid ... ok
+test config::tests::test_default_config ... ok
+test config::tests::test_log_config_default ... ok
+test config::tests::test_log_level_display ... ok
+test config::tests::test_log_level_from_str ... ok
+test config::tests::test_metrics_config_defaults ... ok
+test config::tests::test_metrics_config_health_check_interval ... ok
+test config::tests::test_ui_config_defaults ... ok
+test config::tests::test_ui_config_refresh_interval ... ok
+test health::tests::test_component_health_builders ... ok
+test health::tests::test_component_health_mark_checked ... ok
+test health::tests::test_component_health_new ... ok
+test health::tests::test_component_type_name ... ok
+test health::tests::test_composite_health_checker ... ok
+test health::tests::test_health_check_result_add_component ... ok
+test health::tests::test_health_check_result_degraded ... ok
+test health::tests::test_health_check_result_new ... ok
+test health::tests::test_health_check_result_unhealthy ... ok
+test health::tests::test_health_status_default ... ok
+test health::tests::test_health_status_is_critical ... ok
+test health::tests::test_health_status_is_healthy ... ok
+test health::tests::test_health_status_label ... ok
+test health::tests::test_memory_metrics_collector_counter ... ok
+test health::tests::test_memory_metrics_collector_gauge ... ok
+test health::tests::test_memory_metrics_collector_histogram ... ok
+test health::tests::test_metric_key_with_labels ... ok
+test health::tests::test_mock_health_checker ... ok
+test helix_mind_client::tests::test_client_error_display ... ok
+test helix_mind_client::tests::test_consolidate_type_from_str ... ok
+test helix_mind_client::tests::test_consolidate_type_label ... ok
+test helix_mind_client::tests::test_mock_client_add_node ... ok
+test helix_mind_client::tests::test_mock_client_consolidate_crystallize ... ok
+test helix_mind_client::tests::test_mock_client_consolidate_digest ... ok
+test helix_mind_client::tests::test_mock_client_consolidate_hibernate ... ok
+test helix_mind_client::tests::test_mock_client_forget ... ok
+test helix_mind_client::tests::test_mock_client_get_snapshot ... ok
+test helix_mind_client::tests::test_mock_client_health_check ... ok
+test helix_mind_client::tests::test_mock_client_helix_query ... ok
+test helix_mind_client::tests::test_mock_client_query ... ok
+test helix_mind_client::tests::test_mock_client_query_no_match ... ok
+test helix_mind_client::tests::test_mock_client_remember ... ok
+test helix_mind_client::tests::test_mock_client_simulate_error ... ok
+test helix_mind_client::tests::test_query_request_new ... ok
+test helix_mind_client::tests::test_remember_request_new ... ok
+test logging::tests::test_init_logging_default_config ... ok
+test logging::tests::test_init_logging_twice ... ok
+test logging::tests::test_is_logging_initialized_default ... ok
+test logging::tests::test_log_config_file_output ... ok
+test logging::tests::test_log_config_formats ... ok
+test logging::tests::test_log_config_include_options ... ok
+test logging::tests::test_log_config_levels ... ok
+test logging::tests::test_log_error_display ... ok
+test logging::tests::test_logging_guard_drop ... ok
+test replay::tests::boundary_events_do_not_enter_the_hash ... ok
+test replay::tests::dropping_an_in_domain_event_changes_the_hash ... ok
+test replay::tests::restart_rebuilds_the_same_hash ... ok
+test screen::tests::a_string_written_with_cursor_moves_is_reassembled ... ok
+test screen::tests::private_mode_sequences_leave_no_debris ... ok
+test sessions::tests::a_full_channel_is_counted_not_absorbed ... ok
+test sessions::tests::delete_kills_the_old_handle ... ok
+test sessions::tests::policy_is_explicit_and_readable ... ok
+test sessions::tests::two_clients_writing_concurrently_do_not_corrupt_the_registry ... ok
+test tentacle_client::tests::test_mock_client_cancel_execution ... ok
+test tentacle_client::tests::test_mock_client_cancel_nonexistent_execution ... ok
+test tentacle_client::tests::test_mock_client_get_active_executions ... ok
+test tentacle_client::tests::test_mock_client_get_call_chain ... ok
+test tentacle_client::tests::test_mock_client_get_plugin_audit ... ok
+test tentacle_client::tests::test_mock_client_get_plugins ... ok
+test tentacle_client::tests::test_mock_client_get_recent_executions ... ok
+test tentacle_client::tests::test_mock_client_get_state ... ok
+test tentacle_client::tests::test_mock_client_health_check ... ok
+test tentacle_client::tests::test_mock_client_metrics ... ok
+test tentacle_client::tests::test_mock_client_new ... ok
+test tentacle_client::tests::test_mock_client_simulate_error ... ok
+test tuck_audit_client::tests::fetch_hits_gateway_contract ... ok
+test tuck_audit_client::tests::live_fetch_from_real_gateway ... ignored, requires the real Tuck gateway running
+test tuck_audit_client::tests::trace_id_encoding_rule ... ok
+test version::tests::older_and_newer_are_both_refused_with_both_numbers_named ... ok
+test version::tests::same_version_is_accepted ... ok
+
+test result: ok. 103 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running unittests src/bin/cellrix-seq-writer.rs (target/debug/deps/cellrix_seq_writer-d9dc97c489106789)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/a_read_timeout_is_not_a_disconnect.rs (target/debug/deps/a_read_timeout_is_not_a_disconnect-8021d98406ddcb75)
+
+running 1 test
+test the_frame_timeout_is_shorter_than_a_heartbeat_but_is_not_fatal ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/agent_stderr_does_not_reach_the_screen.rs (target/debug/deps/agent_stderr_does_not_reach_the_screen-3bfc995a79fd2067)
+
+running 1 test
+test a_childs_stderr_never_lands_on_our_terminal ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/anaphase_live.rs (target/debug/deps/anaphase_live-706c1795ef0ec6f2)
+
+running 1 test
+test live_snapshot_roundtrip ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ci144_anaphase_live.rs (target/debug/deps/ci144_anaphase_live-7f174d324b24984d)
+
+running 1 test
+test live_manifest_snapshot_actions ... ignored, requires the real Anaphase binary (cargo build first)
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/env_mutating_tests_hold_a_lock.rs (target/debug/deps/env_mutating_tests_hold_a_lock-9888a1fd9bc40de4)
+
+running 4 tests
+test a_file_with_a_single_test_is_not_required_to_lock ... ok
+test every_file_that_sets_process_env_holds_one_lock ... ok
+test the_body_splitter_finds_each_test_and_their_env_writes ... ok
+test the_splitter_ignores_what_is_only_mentioned_in_comments ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/logging_file_actually_written.rs (target/debug/deps/logging_file_actually_written-4ffed44117d391ec)
+
+running 1 test
+test a_configured_log_file_receives_the_lines ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/p1_process_axis.rs (target/debug/deps/p1_process_axis-98a404a7ac3c8f0a)
+
+running 1 test
+test p1_process_axis_eight_scenarios_report ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/p1d_seq_stream.rs (target/debug/deps/p1d_seq_stream-8981d71a05929eaf)
+
+running 3 tests
+test threads_serialize_without_duplicates ... ok
+test two_processes_serialize_without_duplicates ... ok
+test two_processes_writing_the_same_seq_produce_a_duplicate ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+     Running tests/p3_bridge_pty.rs (target/debug/deps/p3_bridge_pty-c2cb11b0c780f68d)
+
+running 5 tests
+test pipe_is_not_a_pane ... ok
+test pty_pane_is_interactive ... ok
+test resize_reaches_the_child ... ok
+test second_project_is_data_only ... ok
+test two_declaration_files_are_enough_and_source_names_none ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/p3_pty_contracts.rs (target/debug/deps/p3_pty_contracts-a92796e3c421fbc3)
+
+running 5 tests
+test c1_signal_forwarding_reaches_the_process_group ... ok
+test c2_environment_isolation_is_explicit ... ok
+test c3_timeout_reaps_a_stuck_command_and_distinguishes_a_normal_exit ... ok
+test c4_drop_reaps_the_whole_process_group ... ok
+test c5_command_policy_refuses_what_is_not_allowed ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.66s
+
+     Running tests/p3_real_tui.rs (target/debug/deps/p3_real_tui-1ec74c902af220cc)
+
+running 2 tests
+test a_real_tui_renders_and_answers_keys ... ok
+test without_a_key_the_tui_keeps_running ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.06s
+
+     Running tests/pty_child_resets_ignored_signals.rs (target/debug/deps/pty_child_resets_ignored_signals-8aa9d5199a6b8ffd)
+
+running 1 test
+test a_pane_child_resets_signals_that_the_parent_ignores ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/uds_test.rs (target/debug/deps/uds_test-70caa2d94b88aa7a)
+
+running 2 tests
+test test_cib19_watchdog_self_healing_timeout ... ok
+test test_uds_symmetrical_handshake_and_framing ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.12s
+
+     Running tests/unknown_event_stops_the_stream.rs (target/debug/deps/unknown_event_stops_the_stream-16800e14eea51b1d)
+
+running 1 test
+test an_unknown_tag_ends_the_stream_and_wakes_a_pending_request ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+     Running unittests src/main.rs (target/debug/deps/mock_agent-32ee3739c8554e5b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cellrix_layout
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cellrix_transport
+
+running 1 test
+test transport/src/logging.rs - logging::init_logging (line 70) - compile ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.80s

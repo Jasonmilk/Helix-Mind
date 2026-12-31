@@ -1,0 +1,19 @@
+   Compiling cellrix-cli v0.1.0 (/Users/jason/Developer/Jasonmilk/Cellrix/cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.72s
+     Running tests/serve_is_loopback_read_only.rs (target/debug/deps/serve_is_loopback_read_only-be21e85389f09cab)
+
+running 12 tests
+test a_bind_without_a_port_says_what_to_write ... ok
+test a_foreign_host_header_is_refused ... ok
+test a_non_loopback_bind_is_refused ... ok
+test a_zero_refresh_interval_is_clamped_and_named ... ok
+test an_unreachable_agent_is_named_instead_of_faked ... ok
+test api_state_is_structured_and_names_the_unprojected_conversation ... ok
+test declared_action_reaches_the_agent_and_honours_its_reply ... ok
+test the_frame_route_serves_the_tui_frame_not_the_rows_text ... ok
+test the_reaper_clears_orphan_serve_children ... ok
+test the_state_route_serves_the_same_rows_as_the_grid_and_nothing_else ... ok
+test the_viewport_is_a_parameter_and_is_reported_as_used ... ok
+test undeclared_action_is_refused_by_name ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.78s

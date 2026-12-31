@@ -1,0 +1,1115 @@
+warning: unused import: `cellrix_transport::screen::screen_text`
+  --> cli/tests/condition_hidden_reaches_screen.rs:12:5
+   |
+12 | use cellrix_transport::screen::screen_text;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `std::sync::Arc`
+  --> live-agent/tests/cold_start_says_which_chain.rs:14:5
+   |
+14 | use std::sync::Arc;
+   |     ^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cellrix-cli` (test "condition_hidden_reaches_screen") generated 1 warning (run `cargo fix --test "condition_hidden_reaches_screen" -p cellrix-cli` to apply 1 suggestion)
+warning: `live-agent` (test "cold_start_says_which_chain") generated 1 warning (run `cargo fix --test "cold_start_says_which_chain" -p live-agent` to apply 1 suggestion)
+warning: unused import: `std::io::Read`
+  --> cli/tests/mode_stream_e2e.rs:14:5
+   |
+14 | use std::io::Read;
+   |     ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cellrix-cli` (test "mode_stream_e2e") generated 1 warning
+   Compiling cellrix-cli v0.1.0 (/Users/jason/Developer/Jasonmilk/Cellrix/cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.30s
+     Running unittests src/main.rs (target/debug/deps/cellrix_cli-d876156b91c1c385)
+
+running 18 tests
+test serve::llm_options_tests::text_detection_requires_explicit_text_and_no_nontext_modality ... ok
+test serve::llm_options_tests::projects_only_text_models_and_keeps_unknown_capabilities_null ... ok
+test serve::projection_note_tests::p0_r2_failure_modes_queue_cap_and_polite_live_contract ... ok
+test serve::projection_note_tests::p1_retry_last_is_single_new_turn_with_busy_guard_contract ... ok
+test serve::llm_options_tests::picker_page_exposes_model_selector_and_window_copy ... ok
+test serve::projection_note_tests::the_note_counts_empty_nodes_and_when_hidden_zones ... ok
+test serve::tests::escaping_is_not_applied_to_the_state_text ... ok
+test serve::tests::api_state_uses_the_conversation_field_and_its_watermark ... ok
+test serve::projection_note_tests::stage2_stage0_consumption_baseline_is_wired ... ok
+test serve::tests::the_state_body_is_the_grid_text_verbatim ... ok
+test slice_single_source_tests::one_slice_element_yields_one_canonical_node ... ok
+test serve::projection_note_tests::p2_composer_whole_card_scroll_follow_and_clearance_contract ... ok
+test slice_content_shape_tests::a_slice_text_node_carries_its_body_under_the_text_key ... ok
+test serve::projection_note_tests::conversation_workbench_shell_layout_and_responsive_contract ... ok
+test serve::projection_note_tests::p3_wb_roles_semantic_distinctions_and_state_hooks ... ok
+test serve::projection_note_tests::p0_send_failure_queue_and_no_fake_stop_contract ... ok
+test serve::projection_note_tests::p4_memory_in_process_and_turn_detail_contract ... ok
+test serve::projection_note_tests::webui_sessions_tree_is_lazy_and_default_closed ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/audit_failure_points_somewhere.rs (target/debug/deps/audit_failure_points_somewhere-fb525dfd56e7999c)
+
+running 1 test
+test a_failed_audit_exits_nonzero_and_names_where_the_recipe_lives ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+     Running tests/cfg_marker_reaches_the_real_screen.rs (target/debug/deps/cfg_marker_reaches_the_real_screen-9bb8932b33054bdb)
+
+running 2 tests
+test a_sane_config_leaves_no_marker_on_the_real_screen ... ok
+test a_broken_config_is_visible_on_the_real_screen ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.03s
+
+     Running tests/chat_geometry_agrees_in_a_real_pty.rs (target/debug/deps/chat_geometry_agrees_in_a_real_pty-394ff2a7c2c61308)
+
+running 1 test
+test the_record_geometry_agrees_with_the_reference_on_a_real_chain ... ignored, needs the live chain (anaphase + upstream); run with --ignored
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/chat_geometry_agrees_in_the_fixture.rs (target/debug/deps/chat_geometry_agrees_in_the_fixture-c0a37e0fe7dc638e)
+
+running 1 test
+test the_record_geometry_agrees_with_the_reference_on_the_fixture_chain ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.02s
+
+     Running tests/chat_reaches_the_browser_face.rs (target/debug/deps/chat_reaches_the_browser_face-c288b9888651aa52)
+
+running 1 test
+test projected_conversation_is_on_the_tui_and_the_web_face_from_the_same_snapshot ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.03s
+
+     Running tests/condition_hidden_reaches_screen.rs (target/debug/deps/condition_hidden_reaches_screen-b8eab11ff517487d)
+
+running 3 tests
+test the_real_chain_hides_the_ecosystem_panel_when_everything_is_up ... ok
+test a_condition_hidden_panel_is_absent_and_counted_in_a_real_terminal ... ok
+test a_condition_that_holds_puts_the_panel_on_screen ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.02s
+
+     Running tests/declared_grid_reaches_the_renderer.rs (target/debug/deps/declared_grid_reaches_the_renderer-ab07cce5b5003cf1)
+
+running 1 test
+test the_manifest_grid_reaches_the_layout_engine_end_to_end ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/docs_vocab_extractor_self_test.rs (target/debug/deps/docs_vocab_extractor_self_test-58b33fcc1e525ca0)
+
+running 6 tests
+test fields_inside_the_declaration_section_pass ... ok
+test a_missing_declaration_section_turns_red ... ok
+test a_field_moved_out_of_the_declaration_section_turns_red ... ok
+test an_empty_covers_list_turns_red ... ok
+test the_same_word_is_not_reported_when_the_code_has_it ... ok
+test an_injected_word_must_be_reported ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/docs_vocab_gate.rs (target/debug/deps/docs_vocab_gate-cf14416e1bc23372)
+
+running 1 test
+test the_contract_document_keeps_no_retired_words_and_declares_its_subset ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/fallback_keeps_the_record_panel.rs (target/debug/deps/fallback_keeps_the_record_panel-b8012876713b1490)
+
+running 2 tests
+test the_fallback_chain_still_declares_the_record_panel ... ok
+test the_fallback_chain_still_has_a_place_to_type ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/headless_reconciliation.rs (target/debug/deps/headless_reconciliation-e58e6e8406d2fa87)
+
+running 1 test
+test the_grid_can_be_judged_without_any_terminal ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/html_projection_matches_the_grid.rs (target/debug/deps/html_projection_matches_the_grid-84d6f23e6f6a050b)
+
+running 2 tests
+=== Slice ===
+Source: /var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/cellrix-agui-page/s.json
+Elements: 1
+Nodes: 1
+Rows: 2 (status 1 + elements 1)
+Grid: 80x24
+grid_hash(paint_a) = 0x76cf34744d05ba72
+grid_hash(paint_b) = 0x76cf34744d05ba72
+two_painters_agree = true
+
+HTML: /var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/cellrix-agui-page/p.html (3391 B, 静态单文件)
+
+=== Addressable (row, col) ===
+  row=1 col=5 id=p-a ok=false
+test every_addressable_row_names_a_label_that_is_really_there ... ok
+=== Slice ===
+Source: /var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/cellrix-agui-page/s.json
+Elements: 1
+Nodes: 1
+Rows: 2 (status 1 + elements 1)
+Grid: 80x24
+grid_hash(paint_a) = 0x76cf34744d05ba72
+grid_hash(paint_b) = 0x76cf34744d05ba72
+two_painters_agree = true
+
+HTML: /var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/cellrix-agui-page/p.html (3391 B, 静态单文件)
+
+=== Addressable (row, col) ===
+  row=1 col=5 id=p-a ok=false
+test the_agui_section_says_unfinished_when_no_finish_event_exists ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/intent_loop.rs (target/debug/deps/intent_loop-68a895851e138be8)
+
+running 8 tests
+test c5_an_unknown_key_fails_the_parse ... ok
+test c7_an_empty_refusal_reason_is_refused ... ok
+test the_display_path_states_what_an_image_intent_drew ... ok
+test c1_appending_a_row_keeps_the_old_bytes_as_a_prefix ... ok
+test c4_the_same_intent_twice_appends_once ... ok
+test c3_a_named_refusal_writes_nothing ... ok
+test c6_an_injected_clock_changes_the_hash ... ok
+test c2_the_display_path_agrees_with_itself_and_every_row_is_addressable ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/isomorphism_no_fact_reads_in_the_paint_layer.rs (target/debug/deps/isomorphism_no_fact_reads_in_the_paint_layer-43aa6c01174450cc)
+
+running 4 tests
+test the_fact_read_detector_speaks_both_ways ... ok
+test every_fact_route_in_the_app_goes_through_a_projection_gateway ... ok
+test app_direct_reads_never_outgrow_the_sealed_baseline ... ok
+test the_paint_layer_does_not_read_fact_fields_directly ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/lost_family_reaches_the_real_screen.rs (target/debug/deps/lost_family_reaches_the_real_screen-52f3d8ec0b1d9561)
+
+running 2 tests
+test a_wide_screen_drops_nothing_and_says_nothing ... ok
+test a_dropped_must_keep_family_is_named_on_the_real_screen ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.01s
+
+     Running tests/missing_agent_says_which_program.rs (target/debug/deps/missing_agent_says_which_program-729a8c083290eb23)
+
+running 2 tests
+test a_missing_executable_names_itself_in_the_error ... ok
+test a_working_executable_still_produces_a_snapshot ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/mode_stream_e2e.rs (target/debug/deps/mode_stream_e2e-6f9200bed529b4ac)
+
+running 2 tests
+test without_a_period_the_run_refuses_by_name ... ok
+test two_tab_presses_write_two_rows_with_the_injected_period ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.28s
+
+     Running tests/no_byte_slices_on_text.rs (target/debug/deps/no_byte_slices_on_text-e2d77a32d756e376)
+
+running 3 tests
+test the_production_splitter_only_cuts_at_a_real_module_marker ... ok
+test the_range_checker_flags_what_it_claims_to_flag ... ok
+test no_byte_slices_on_text_in_production_code ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/no_cjk_grep_in_terminal_assertions.rs (target/debug/deps/no_cjk_grep_in_terminal_assertions-3cc8d0f1943a94dd)
+
+running 2 tests
+test the_cjk_detector_flags_searches_and_spares_messages ... ok
+test terminal_assertions_do_not_search_for_chinese_in_raw_bytes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/no_vacuous_assertions.rs (target/debug/deps/no_vacuous_assertions-cf47384c77734c96)
+
+running 2 tests
+test the_checker_flags_the_shapes_it_claims_to_flag ... ok
+test no_vacuous_assertions_in_the_repository ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/resize_keeps_the_layout_alive.rs (target/debug/deps/resize_keeps_the_layout_alive-8bfabf27b1c27b9e)
+
+running 1 test
+test the_process_survives_a_sequence_of_resizes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.47s
+
+     Running tests/s1_removal_loses_no_conversation.rs (target/debug/deps/s1_removal_loses_no_conversation-37a0b24d1356b568)
+
+running 2 tests
+test the_snapshot_field_detector_speaks_both_ways ... ok
+test removing_s1_requires_conversation_to_be_a_protocol_fact ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/scripts_wait_with_a_ceiling.rs (target/debug/deps/scripts_wait_with_a_ceiling-f7acf14c07efe1b3)
+
+running 2 tests
+test the_detectors_flag_and_spare ... ok
+test every_script_wait_has_a_ceiling ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/selected_row_is_uniform_and_marked.rs (target/debug/deps/selected_row_is_uniform_and_marked-43773813d858422e)
+
+running 1 test
+test the_clicked_row_is_uniform_and_carries_the_marker ... ignored, needs a live chain that has session nodes; run with --ignored
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/serve_approval_flow.rs (target/debug/deps/serve_approval_flow-fc60bab040774f6d)
+
+running 1 test
+test pending_and_resume_projection_through_real_serve_and_live_agent ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+
+     Running tests/serve_is_loopback_read_only.rs (target/debug/deps/serve_is_loopback_read_only-027a8615be91641b)
+
+running 12 tests
+test a_zero_refresh_interval_is_clamped_and_named ... ok
+test a_bind_without_a_port_says_what_to_write ... ok
+test an_unreachable_agent_is_named_instead_of_faked ... ok
+test a_non_loopback_bind_is_refused ... ok
+kill: 66615: No such process
+kill: 66615: No such process
+test declared_action_reaches_the_agent_and_honours_its_reply ... ok
+test api_state_is_structured_and_names_the_unprojected_conversation ... ok
+test the_state_route_serves_the_same_rows_as_the_grid_and_nothing_else ... ok
+test undeclared_action_is_refused_by_name ... ok
+test a_foreign_host_header_is_refused ... ok
+test the_frame_route_serves_the_tui_frame_not_the_rows_text ... ok
+test the_viewport_is_a_parameter_and_is_reported_as_used ... ok
+test the_reaper_clears_orphan_serve_children ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.34s
+
+     Running tests/slice_reaches_the_screen.rs (target/debug/deps/slice_reaches_the_screen-dd429408ff5695a0)
+
+running 1 test
+test the_slice_text_actually_appears_in_the_real_terminal ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.02s
+
+     Running tests/tools_inventory_is_complete.rs (target/debug/deps/tools_inventory_is_complete-000dfbd407f121d7)
+
+running 4 tests
+test the_inventory_parser_reads_table_rows_only ... ok
+test the_mutation_probe_does_not_fail_on_survivors ... ok
+test every_file_in_tools_is_listed_and_every_listed_file_exists ... ok
+test human_run_tools_name_someone_sometime_and_a_record ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tui_smoke.rs (target/debug/deps/tui_smoke-8883cb60e683d2b2)
+
+running 1 test
+test the_real_tui_survives_the_keymap_and_exits_cleanly ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.71s
+
+     Running unittests src/lib.rs (target/debug/deps/cellrix_protocol-987934bf6894dfba)
+
+running 147 tests
+test anaphase::tests::test_cognitive_phase_order ... ok
+test anaphase::tests::test_cognitive_phase_label ... ok
+test anaphase::tests::test_cognitive_phase_from_str ... ok
+test anaphase::tests::test_hitl_request_status_from_str ... ok
+test anaphase::tests::test_anaphase_state_new ... ok
+test anaphase::tests::test_hitl_status ... ok
+test anaphase::tests::test_hitl_request_new ... ok
+test anaphase::tests::test_lifecycle_phase_from_str ... ok
+test anaphase::tests::test_lifecycle_phase_is_active ... ok
+test anaphase::tests::test_hitl_request_full_command ... ok
+test anaphase::tests::test_lifecycle_status_new ... ok
+test anaphase::tests::test_lifecycle_status_formatted_uptime ... ok
+test anaphase::tests::test_risk_level_from_str ... ok
+test anaphase::tests::test_risk_level_requires_hitl ... ok
+test anaphase::tests::test_risk_level_ordering ... ok
+test anaphase::tests::test_task_dag_snapshot ... ok
+test anaphase::tests::test_task_edge_new ... ok
+test anaphase::tests::test_task_node_intent_preview ... ok
+test anaphase::tests::test_task_node_kind_from_str ... ok
+test anaphase::tests::test_task_node_new ... ok
+test anaphase::tests::test_task_status_from_str ... ok
+test anaphase::tests::test_task_status_is_terminal ... ok
+test bridge::tests::a_bad_declaration_is_named_not_swallowed ... ok
+test bridge::tests::adding_a_second_project_needs_only_a_declaration ... ok
+test bridge::tests::registry_knows_no_project_by_name ... ok
+test bypass::tests::record_increments_and_count_reads_back ... ok
+test helix_mind::tests::test_activation_entry ... ok
+test helix_mind::tests::test_cognitive_mode_from_str ... ok
+test helix_mind::tests::test_cognitive_mode_label ... ok
+test helix_mind::tests::test_cognitive_status_impasse ... ok
+test helix_mind::tests::test_concentration_from_str ... ok
+test helix_mind::tests::test_helix_snapshot ... ok
+test helix_mind::tests::test_knowledge_graph ... ok
+test helix_mind::tests::test_knowledge_node_content_preview ... ok
+test helix_mind::tests::test_metabolism_status_heat ... ok
+test helix_mind::tests::test_metabolism_status_tension ... ok
+test helix_mind::tests::test_phase_state_from_str ... ok
+test helix_mind::tests::test_phase_state_label ... ok
+test helix_mind::tests::test_suggested_action ... ok
+test interaction_mode::tests::switching_interaction_mode_cycles_through_all_four ... ok
+test pfp::tests::test_body_stance_all_values ... ok
+test pfp::tests::test_builder_default ... ok
+test pfp::tests::test_builder_full ... ok
+test pfp::tests::test_builder_roundtrip ... ok
+test pfp::tests::test_catastrophic_override ... ok
+test pfp::tests::test_catastrophic_override_blocked_by_replay_disabled ... ok
+test pfp::tests::test_family_magic ... ok
+test pfp::tests::test_from_bytes ... ok
+test pfp::tests::test_from_slice_too_short ... ok
+test pfp::tests::test_from_slice_valid ... ok
+test pfp::tests::test_invalid_magic ... ok
+test pfp::tests::test_modality_all_values ... ok
+test pfp::tests::test_output_dest ... ok
+test pfp::tests::test_override_flag ... ok
+test pfp::tests::test_pfp_size ... ok
+test pfp::tests::test_proximity_edge_all_values ... ok
+test pfp::tests::test_replay_enable ... ok
+test pfp::tests::test_reserved_not_clean ... ok
+test pfp::tests::test_risk_level_all_values ... ok
+test pfp::tests::test_rule6_replay_disabled_forces_medium ... ok
+test pfp::tests::test_rule6_replay_enabled_keeps_original ... ok
+test pfp::tests::test_zero_copy_no_allocation ... ok
+test sap::tests::test_builder_default ... ok
+test prove_track::tests::parses_real_audit_shape ... ok
+test prove_track::tests::response_entry_has_status ... ok
+test sap::tests::test_builder_full ... ok
+test sap::tests::test_builder_roundtrip ... ok
+test sap::tests::test_constants ... ok
+test sap::tests::test_from_bytes_valid ... ok
+test sap::tests::test_from_slice_too_short ... ok
+test sap::tests::test_from_slice_valid ... ok
+test sap::tests::test_invalid_magic ... ok
+test sap::tests::test_invalid_protocol_id ... ok
+test sap::tests::test_needs_key_rotation_false ... ok
+test sap::tests::test_needs_key_rotation_max ... ok
+test sap::tests::test_needs_key_rotation_true ... ok
+test sap::tests::test_pah_hash ... ok
+test sap::tests::test_pah_signature ... ok
+test sap::tests::test_pfp_sap_combination ... ok
+test sap::tests::test_reserved_not_clean ... ok
+test sap::tests::test_sap_size ... ok
+test sap::tests::test_seq_counter ... ok
+test sap::tests::test_seq_counter_max ... ok
+test sap::tests::test_zero_copy_no_allocation ... ok
+test snapshot::tests::conversation_absence_is_not_an_error_and_unknown_roles_degrade ... ok
+test snapshot::tests::conversation_projection_survives_the_wire ... ok
+test snapshot::tests::test_snapshot_invalid_pfp_returns_none ... ok
+test snapshot::tests::test_snapshot_new_default ... ok
+test snapshot::tests::test_snapshot_no_pfp_returns_none ... ok
+test snapshot::tests::test_snapshot_rule6_replay_disabled ... ok
+test snapshot::tests::test_snapshot_serde_backward_compat ... ok
+test snapshot::tests::test_snapshot_serde_skip_none_pfp ... ok
+test snapshot::tests::test_snapshot_serde_with_pfp ... ok
+test snapshot::tests::test_snapshot_with_pfp_and_sap ... ok
+test snapshot::tests::test_snapshot_with_pfp ... ok
+test snapshot::tests::test_snapshot_with_sap ... ok
+test stream_ids::tests::the_stream_ids_are_distinct ... ok
+test mode_event::tests::the_row_is_plain_json_a_foreign_reader_can_parse ... ok
+test tentacle::tests::test_plugin_audit_action_label ... ok
+test mode_event::next_seq_tests::seq_is_max_plus_one_over_mode_rows_only ... ok
+test tentacle::tests::test_plugin_audit_entry_fail ... ok
+test tentacle::tests::test_plugin_audit_entry_new ... ok
+test tentacle::tests::test_plugin_info_enable_disable ... ok
+test tentacle::tests::test_plugin_info_new ... ok
+test tentacle::tests::test_plugin_info_record_execution ... ok
+test tentacle::tests::test_plugin_info_success_rate_no_executions ... ok
+test tentacle::tests::test_plugin_status_is_executable ... ok
+test mode_event::tests::a_mode_switch_is_readable_by_an_agent ... ok
+test tentacle::tests::test_plugin_status_label ... ok
+test tentacle::tests::test_tentacle_metrics_success_rate ... ok
+test tentacle::tests::test_tentacle_metrics_success_rate_no_executions ... ok
+test tentacle::tests::test_tentacle_state_add_active_execution ... ok
+test tentacle::tests::test_tentacle_state_add_audit_entry ... ok
+test tentacle::tests::test_tentacle_state_complete_execution ... ok
+test tentacle::tests::test_tentacle_state_new ... ok
+test tentacle::tests::test_tentacle_state_recent_failure_count ... ok
+test tentacle::tests::test_tentacle_state_register_plugin ... ok
+test mode_event::tests::without_the_row_there_is_nothing_to_read ... ok
+test tentacle::tests::test_tool_call_chain_add_edge ... ok
+test tentacle::tests::test_tool_call_chain_add_node ... ok
+test tentacle::tests::test_tool_call_chain_calculate_total_duration ... ok
+test tentacle::tests::test_tool_call_chain_failed_count ... ok
+test tentacle::tests::test_tool_call_chain_new ... ok
+test tentacle::tests::test_tool_call_chain_progress ... ok
+test tentacle::tests::test_tool_call_node_from_execution ... ok
+test tentacle::tests::test_tool_call_relation_label ... ok
+test tentacle::tests::test_tool_execution_cancel ... ok
+test tentacle::tests::test_tool_execution_fail ... ok
+test tentacle::tests::test_tool_execution_lifecycle ... ok
+test tentacle::tests::test_tool_execution_new ... ok
+test tentacle::tests::test_tool_execution_status_is_active ... ok
+test tentacle::tests::test_tool_execution_status_is_terminal ... ok
+test tentacle::tests::test_tool_execution_status_label ... ok
+test tentacle::tests::test_tool_execution_timeout ... ok
+test tuck_audit::tests::test_audit_entry_formatted_time ... ok
+test tuck_audit::tests::test_audit_entry_parsing ... ok
+test tuck_audit::tests::test_audit_error_file_not_found ... ok
+test tuck_audit::tests::test_risk_level_color ... ok
+test tuck_audit::tests::test_tuck_decision_high_priority ... ok
+test tuck_audit::tests::test_tuck_decision_parsing ... ok
+test tuck_audit::tests::test_audit_log_reader_filter_by_decision ... ok
+test tuck_audit::tests::test_audit_log_reader_pending_confirmations ... ok
+test tuck_audit::tests::test_audit_stats ... ok
+test tuck_audit::tests::test_audit_log_reader_filter_by_risk_level ... ok
+test tuck_audit::tests::test_audit_log_reader_read_all ... ok
+test tuck_audit::tests::test_audit_log_reader_read_last_n ... ok
+test tuck_audit::tests::test_audit_log_reader_high_priority_events ... ok
+
+test result: ok. 147 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/parser_test.rs (target/debug/deps/parser_test-9af661adc16b20ae)
+
+running 2 tests
+test test_parser_graceful_recovery_on_corrupted_json ... ok
+test test_parser_defense_against_massive_payload ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/physical_intent.rs (target/debug/deps/physical_intent-e8408d25beac194f)
+
+running 20 tests
+test an_unknown_key_is_a_parse_failure_not_an_ignored_extra ... ok
+test c1_a_refusal_names_gate_and_reason_and_writes_nothing ... ok
+test c1_an_empty_source_is_refused ... ok
+test c1_an_injected_clock_turns_the_projection_red ... ok
+test c1_the_projection_is_identical_twice ... ok
+test c1_applying_the_same_intent_twice_appends_once ... ok
+test c1_append_only_keeps_the_old_bytes_as_a_prefix ... ok
+test c1_every_row_is_addressable ... ok
+test q1_old_event_rows_without_a_direction_still_project ... ok
+test a_confidence_outside_zero_to_one_is_refused ... ok
+test q1_direction_is_whitelisted_and_outbound_is_refused_on_the_uplink ... ok
+test t7_2_the_hint_moves_the_route_and_never_the_interpretation ... ok
+test t8_4_describing_a_semantic_needs_no_reference_at_all ... ok
+test both_dictionary_layers_reject_free_text ... ok
+test apply_image_itself_refuses_an_unresolvable_reference ... ok
+test t7_3_a_business_conclusion_in_the_physical_layer_is_refused ... ok
+test t8_2_a_local_reference_resolves_to_metadata_not_bytes ... ok
+test semantic_is_a_controlled_shape_and_rejects_bytes_smuggled_inside ... ok
+test t7_1_no_hint_names_the_degradation_in_the_row ... ok
+test the_row_carries_time_and_old_rows_without_it_still_parse ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/unknown_event_tag.rs (target/debug/deps/unknown_event_tag-cf0537d77e682164)
+
+running 5 tests
+test streamed_deltas_accumulate_to_the_final_body ... ok
+test tool_trail_lines_render_the_three_states_distinctly ... ok
+test tool_calls_become_rows_that_can_be_reconciled ... ok
+test the_panel_and_the_status_bar_name_a_run_state_with_the_same_word ... ok
+test an_unknown_event_tag_is_a_named_error_not_a_silent_skip ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/cellrix_ui-4c4a939c5d2036ca)
+
+running 239 tests
+test app::dispatch::tests::a_hardcoded_route_would_miss_the_data_driven_action ... ok
+test app::dispatch::tests::known_actions_are_routed_and_unknown_ones_pass_through ... ok
+test app::dispatch::tests::cycling_matches_the_fact_layer_transition ... ok
+test app::handler::confirm_intent_tests::no_recommendation_still_lands_on_an_activatable_node ... ok
+test app::handler::confirm_intent_tests::a_status_string_in_active_focus_cannot_be_a_focus_target ... ok
+test app::a_chat_only_change_is_a_view_change ... ok
+test app::handler::confirm_intent_tests::without_an_injected_sink_the_button_does_not_write ... ok
+test app::handler::confirm_intent_tests::human_tab_is_not_stolen_by_the_next_snapshot ... ok
+test app::handler::confirm_intent_tests::the_third_state_cancel_writes_nothing_and_is_distinguishable_from_reject ... ok
+test app::handler::confirm_intent_tests::pressing_enter_with_a_rejecting_gate_writes_nothing ... ok
+test app::handler::confirm_intent_tests::pressing_enter_with_an_empty_reason_writes_nothing ... ok
+test app::handler::tests::line_editing_keys_do_what_terminal_users_expect ... ok
+test app::load_axis_tests::a_new_projection_is_a_change_but_an_equal_one_is_not ... ok
+test app::handler::tests::the_copy_receipt_counts_columns_not_characters ... ok
+test app::load_axis_tests::the_old_always_dirty_behaviour_would_be_wrong ... ok
+test app::handler::confirm_intent_tests::a_declared_confirm_button_dispatches_without_a_magic_action_id ... ok
+test app::handler::confirm_intent_tests::real_chain_enter_hits_the_agent_declared_confirm_button ... ok
+test app::handler::confirm_intent_tests::pressing_enter_on_the_confirm_button_appends_one_row ... ok
+test app::render_on_demand_tests::a_cockpit_or_provetrack_update_redraws_even_when_the_snapshot_hash_is_unchanged ... ok
+test app::handler::tests::chat_typing_records_conversation_and_sends ... ok
+test app::render_on_demand_tests::a_condition_flip_does_not_change_the_declared_set ... ok
+test app::render_on_demand_tests::a_reliability_event_redraws ... ok
+test app::render_on_demand_tests::a_resize_changes_the_identity ... ok
+test app::render_on_demand_tests::a_condition_hidden_node_is_reported_in_the_status_bar ... ok
+test app::render_on_demand_tests::a_run_without_finish_stays_visibly_unfinished ... ok
+test app::render_on_demand_tests::a_run_with_finish_shows_finished ... ok
+test app::render_on_demand_tests::an_error_reaching_the_state_bar_forces_a_frame ... ok
+test app::render_on_demand_tests::an_input_event_redraws_even_when_content_is_unchanged ... ok
+test app::render_on_demand_tests::a_default_drag_leaves_the_text_to_the_terminal ... ok
+test app::render_on_demand_tests::changed_content_does_redraw ... ok
+test app::render_on_demand_tests::a_condition_on_a_missing_metric_shows_in_the_status_bar ... ok
+test app::render_on_demand_tests::a_button_without_an_action_is_reported_in_the_status_bar ... ok
+test app::render_on_demand_tests::a_binding_to_a_missing_slot_is_reported_in_the_status_bar ... ok
+test app::render_on_demand_tests::fetch_calls_are_counted_where_the_call_happens_not_where_the_value_lands ... ok
+test app::render_on_demand_tests::every_status_marker_stays_fully_visible ... ok
+test app::render_on_demand_tests::keyboard_mouse_and_resize_all_need_a_frame ... ok
+test app::render_on_demand_tests::a_breakpoint_hidden_zone_is_not_a_fault ... ok
+test app::render_on_demand_tests::main_loop_gate_matches_spec ... ok
+test app::render_on_demand_tests::error_clear_frame_is_drawn_by_the_real_loop ... ok
+test app::render_on_demand_tests::main_loop_key_triggers_draw ... ok
+test app::render_on_demand_tests::an_undeclared_action_is_reported_in_the_status_bar ... ok
+test app::render_on_demand_tests::main_loop_mouse_triggers_draw ... ok
+test app::render_on_demand_tests::mode_rows_are_written_only_with_an_injected_sink_and_real_period ... ok
+test app::render_on_demand_tests::a_manually_hidden_sidebar_is_reported_in_the_status_bar ... ok
+test app::render_on_demand_tests::projected_conversation_clears_the_chat_unprojected_mark ... ok
+test app::render_on_demand_tests::projected_conversation_is_part_of_view_identity ... ok
+test app::render_on_demand_tests::renaming_a_node_changes_the_render_identity ... ok
+test app::render_on_demand_tests::healthy_buttons_show_no_action_marker ... ok
+test app::render_on_demand_tests::nothing_unbound_means_no_marker ... ok
+test app::render_on_demand_tests::a_broken_config_is_reported_on_screen ... ok
+test app::render_on_demand_tests::the_config_marker_is_two_way_and_must_survive ... ok
+test app::render_on_demand_tests::the_diff_input_is_the_declared_tree_not_the_drawn_one ... ok
+test app::render_on_demand_tests::the_first_frame_always_draws ... ok
+test app::render_on_demand_tests::all_three_outcomes_show_a_marker_in_the_status_bar ... ok
+test app::render_on_demand_tests::pressing_enter_on_a_button_without_an_action_refuses_and_says_so ... ok
+test app::render_on_demand_tests::the_same_content_under_a_new_epoch_does_not_redraw ... ok
+test app::render_on_demand_tests::pressing_enter_on_a_healthy_button_does_not_show_that_refusal ... ok
+test app::render_on_demand_tests::the_sidebar_marker_carries_the_key_to_bring_it_back ... ok
+test app::render_on_demand_tests::pressing_f3_draws_a_frame_and_shows_the_selected_frame_id ... ok
+test app::render_on_demand_tests::the_status_bar_reports_nodes_that_appeared ... ok
+test app::render_on_demand_tests::the_same_events_from_two_sources_paint_identically ... ok
+test app::render_on_demand_tests::tab_cycles_mode_and_does_not_touch_the_focus_latch ... ok
+test app::render_on_demand_tests::the_audit_panel_is_counted_even_when_the_renderer_is_bypassed ... ok
+test app::render_on_demand_tests::switching_to_cockpit_fetches_exactly_once ... ok
+test app::render_on_demand_tests::unbound_caused_by_an_intentional_hide_is_not_a_fault ... ok
+test app::state::tests::input_lifecycle_is_plain_fields ... ok
+test app::state::tests::input_starts_inert_but_pending_chat ... ok
+test app::state::tests::test_set_cockpit_updates_projection ... ok
+test blocks::tests::alternating_reasoning_still_forms_one_block ... ok
+test blocks::tests::blocks_keep_the_order_things_happened_in ... ok
+test blocks::tests::proof_blocks_are_not_model_text_and_survive_as_their_own_entry ... ok
+test blocks::tests::the_folded_summary_comes_from_the_last_reasoning_line ... ok
+test grid::tests::dropped_node_changes_the_grid ... ok
+test grid::tests::injected_clock_makes_the_grid_differ ... ok
+test grid::tests::same_state_renders_the_same_grid_twice ... ok
+test grid::tests::two_painters_agree_on_one_core ... ok
+test keymap::tests::a_hardcoded_key_map_fails_the_data_driven_claim ... ok
+test keymap::tests::f3_chord_resolves_to_the_frame_selection_action ... ok
+test keymap::tests::hints_follow_the_data ... ok
+test keymap::tests::mode_is_an_argument_not_state ... ok
+test keymap::tests::no_run_mode_switch_verb_exists ... ok
+test keymap::tests::pageup_is_declared_in_the_default_document ... ok
+test keymap::tests::swapping_the_data_changes_the_keys ... ok
+test keymap::tests::the_same_key_follows_the_data_file ... ok
+test lifecycle::tests::a_finished_turn_leaves_no_stream_half_open ... ok
+test lifecycle::tests::closing_one_stream_does_not_close_the_others ... ok
+test presentation::conversation_projection_tests::projected_entries_keep_seq_role_text_and_absence_stays_empty ... ok
+test presentation::lost_must_tests::a_must_keep_that_gets_squeezed_out_is_named ... ok
+test presentation::lost_must_tests::every_family_has_a_short_label ... ok
+test presentation::lost_must_tests::nothing_is_reported_lost_when_everything_fits ... ok
+test presentation::must_keep_tests::the_declared_families_are_the_ones_that_survive ... ok
+test presentation::must_keep_tests::the_family_list_cannot_change_without_this_case_changing ... ok
+test presentation::pack_tests::nothing_is_dropped_when_everything_fits ... ok
+test presentation::pack_tests::rows_hold_whole_items_and_name_what_was_dropped ... ok
+test presentation::pack_tests::the_last_row_makes_room_for_the_dropped_marker ... ok
+test presentation::priority_tests::narrow_keeps_the_must_survive_and_names_the_rest ... ok
+test presentation::priority_tests::the_three_families_that_must_survive_are_named ... ok
+test presentation::priority_tests::wide_keeps_everything ... ok
+test presentation::tests::layout_limits_have_defaults_and_report_bad_overrides ... ok
+test app::render_on_demand_tests::the_recommendation_only_applies_on_the_first_frame ... ok
+test presentation::tests::the_table_matches_the_reference_semantics ... ok
+test presentation::tests::the_view_mode_is_read_from_configuration_not_hardcoded ... ok
+test presentation::window_tests::expanded_thinking_has_more_room_than_the_summary_needs ... ok
+test presentation::window_tests::forcing_all_zones_overrides_the_breakpoint ... ok
+test presentation::window_tests::non_negotiable_limits_cannot_be_configured_away ... ok
+test presentation::window_tests::scrolling_clamps_at_both_ends ... ok
+test presentation::window_tests::the_breakpoints_never_hide_the_reading_or_the_input ... ok
+test presentation::window_tests::the_policy_table_cannot_add_or_remove_zones ... ok
+test presentation::window_tests::the_process_window_clamps_and_sticks_to_the_bottom ... ok
+test presentation::tests::no_renderer_compares_the_mode ... ok
+test renderer::tests::copying_a_line_of_wide_characters_respects_columns ... ok
+test renderer::tests::copied_text_is_exactly_what_the_screen_shows ... ok
+test renderer::tests::needs_input_action_renders_input_box_not_plain_button ... ok
+test app::render_on_demand_tests::thinking_from_the_local_mirror_is_not_drawn_but_named ... ok
+test renderer::tests::render_twice_produces_an_identical_grid ... ok
+test renderer::tests::the_highlight_is_gone_after_the_mouse_is_released ... ok
+test selection::frame_tests::a_disjoint_frame_never_leaks_its_neighbour ... ok
+test selection::frame_tests::extract_box_hits_the_innermost_frame_only ... ok
+test selection::frame_tests::reverse_drag_yields_the_same_rect_as_forward_drag ... ok
+test selection::frame_tests::the_default_text_path_is_unchanged ... ok
+test selection::mouse_domain_tests::alt_drag_selects_only_the_hit_frame ... ok
+test selection::mouse_domain_tests::the_domain_is_taken_at_press_not_at_release ... ok
+test selection::nested_corner_tests::focus_preference_does_not_leak_to_a_frame_the_point_is_not_in ... ok
+test selection::nested_corner_tests::focus_prefers_the_frame_it_was_told_about ... ok
+test selection::nested_corner_tests::mouse_still_takes_the_innermost_frame ... ok
+test stream_ids::tests::the_stream_ids_are_distinct ... ok
+test widgets::anaphase_widget::tests::test_anaphase_snapshot_widget_creation ... ok
+test renderer::tests::the_chat_panel_paints_the_same_background_as_its_neighbours ... ok
+test widgets::anaphase_widget::tests::test_build_progress_bar ... ok
+test widgets::anaphase_widget::tests::test_cognitive_phase_indicator_creation ... ok
+test widgets::anaphase_widget::tests::test_hitl_widget_creation ... ok
+test widgets::anaphase_widget::tests::test_hex_to_color ... ok
+test widgets::anaphase_widget::tests::test_hitl_widget_stats_line ... ok
+test widgets::anaphase_widget::tests::test_hitl_widget_pending_items ... ok
+test widgets::anaphase_widget::tests::test_lifecycle_widget_info_lines ... ok
+test widgets::anaphase_widget::tests::test_lifecycle_widget_creation ... ok
+test widgets::anaphase_widget::tests::test_task_dag_widget_creation ... ok
+test widgets::anaphase_widget::tests::test_task_dag_widget_node_items ... ok
+test widgets::anaphase_widget::tests::test_task_dag_widget_stats_line ... ok
+test widgets::audit::tests::test_audit_filter_cycle ... ok
+test widgets::audit::tests::test_audit_filter_matches ... ok
+test widgets::audit::tests::test_audit_log_state_empty ... ok
+test widgets::audit::tests::test_audit_log_state_navigation ... ok
+test widgets::audit::tests::test_audit_log_state_new ... ok
+test widgets::audit::tests::test_audit_log_state_set_filter ... ok
+test widgets::audit::tests::test_decision_str ... ok
+test widgets::audit::tests::test_format_time ... ok
+test widgets::audit::tests::test_risk_str ... ok
+test widgets::blocks::tests::blocks_are_read_only_when_declared ... ok
+test widgets::blocks::tests::the_paint_start_is_the_common_prefix ... ok
+test widgets::cockpit::tests::test_cockpit_creation ... ok
+test widgets::cockpit::tests::test_cockpit_empty_ledger ... ok
+test widgets::helix_mind_widget::tests::test_cognitive_widget_activation_vector ... ok
+test widgets::cockpit::tests::test_cockpit_renders_mode_episode_ledger ... ok
+test widgets::helix_mind_widget::tests::test_cognitive_widget_creation ... ok
+test widgets::helix_mind_widget::tests::test_cognitive_widget_header_lines ... ok
+test widgets::helix_mind_widget::tests::test_cognitive_widget_suggested_actions ... ok
+test widgets::helix_mind_widget::tests::test_graph_widget_creation ... ok
+test widgets::helix_mind_widget::tests::test_graph_widget_edge_items ... ok
+test widgets::helix_mind_widget::tests::test_graph_widget_node_items ... ok
+test widgets::helix_mind_widget::tests::test_graph_widget_stats_line ... ok
+test widgets::helix_mind_widget::tests::test_metabolism_widget_creation ... ok
+test widgets::helix_mind_widget::tests::test_metabolism_widget_heat_bar ... ok
+test widgets::helix_mind_widget::tests::test_metabolism_widget_metadata_lines ... ok
+test widgets::helix_mind_widget::tests::test_metabolism_widget_phase_indicator ... ok
+test widgets::helix_mind_widget::tests::test_metabolism_widget_tension_bar ... ok
+test widgets::helix_mind_widget::tests::test_snapshot_widget_creation ... ok
+test widgets::lights::tests::the_four_states_are_distinguishable ... ok
+test widgets::hex_color_tests::a_colour_string_never_panics_the_painter ... ok
+test widgets::metrics::tests::metrics_render_as_a_line_not_as_json ... ok
+test widgets::msg_geometry::tests::an_unmodelled_block_is_a_named_skip_not_an_agree ... ok
+test widgets::msg_geometry::tests::geometry_totals_and_boundaries_are_both_checked ... ok
+test widgets::msg_geometry::tests::the_prefix_width_is_part_of_the_model ... ok
+test widgets::msg_geometry::tests::the_model_agrees_with_the_assembly_primitive ... ok
+test widgets::msg_geometry::tests::the_reading_that_started_this_is_a_mismatch ... ok
+test widgets::msg_geometry::tests::tool_blocks_are_one_row_each ... ok
+test widgets::msg_geometry::tests::the_reference_agrees_with_the_assembly_below_the_minimum_width ... ok
+test widgets::pfp_widget::tests::test_all_colors_distinct ... ok
+test widgets::pfp_widget::tests::test_body_stance_str ... ok
+test widgets::pfp_widget::tests::test_field_line ... ok
+test widgets::pfp_widget::tests::test_modality_str ... ok
+test widgets::pfp_widget::tests::test_output_dest_str ... ok
+test widgets::pfp_widget::tests::test_override_flag_str ... ok
+test widgets::pfp_widget::tests::test_pfp_status_bar_new ... ok
+test widgets::pfp_widget::tests::test_pfp_status_bar_none ... ok
+test widgets::pfp_widget::tests::test_pfp_widget_new_with_none ... ok
+test widgets::pfp_widget::tests::test_pfp_widget_with_custom_title ... ok
+test widgets::pfp_widget::tests::test_proximity_edge_str ... ok
+test widgets::pfp_widget::tests::test_replay_enable_str ... ok
+test widgets::pfp_widget::tests::test_risk_level_color ... ok
+test widgets::pfp_widget::tests::test_risk_level_indicator_new ... ok
+test widgets::pfp_widget::tests::test_risk_level_indicator_hide_label ... ok
+test widgets::pfp_widget::tests::test_risk_level_percent ... ok
+test widgets::pfp_widget::tests::test_risk_level_str ... ok
+test widgets::security_notification::tests::test_confirm_option_toggle ... ok
+test widgets::security_notification::tests::test_event_ids_unique ... ok
+test widgets::security_notification::tests::test_security_event_confirm_ignore_expire ... ok
+test widgets::security_notification::tests::test_security_event_constructors ... ok
+test widgets::progress_bar::missing_field_tests::a_missing_percent_says_so_instead_of_looking_like_zero ... ok
+test widgets::security_notification::tests::test_security_event_new ... ok
+test widgets::security_notification::tests::test_security_event_queue_clear ... ok
+test widgets::security_notification::tests::test_security_event_queue_confirm_current ... ok
+test widgets::security_notification::tests::test_security_event_queue_has_confirmation_needed ... ok
+test widgets::security_notification::tests::test_security_event_queue_has_emergency ... ok
+test widgets::security_notification::tests::test_security_event_queue_ignore_current ... ok
+test widgets::security_notification::tests::test_security_event_queue_pop ... ok
+test widgets::security_notification::tests::test_security_event_queue_push_and_peek ... ok
+test widgets::security_notification::tests::test_security_event_type_is_emergency ... ok
+test widgets::security_notification::tests::test_security_event_type_label ... ok
+test widgets::security_notification::tests::test_security_event_type_needs_confirmation ... ok
+test app::render_on_demand_tests::the_status_bar_never_shows_half_a_marker ... ok
+test widgets::security_notification::tests::test_security_event_type_priority ... ok
+test widgets::security_notification::tests::test_security_event_with_audit_and_risk ... ok
+test widgets::state_tree::tests::branches_are_drawn_as_a_tree_and_other_shapes_are_left_alone ... ok
+test widgets::tag_strip::tests::tags_carry_state_shape_and_source ... ok
+test widgets::tentacle_widget::tests::test_build_progress_bar ... ok
+test widgets::tentacle_widget::tests::test_hex_to_color ... ok
+test widgets::tentacle_widget::tests::test_plugin_audit_widget_audit_items ... ok
+test widgets::tentacle_widget::tests::test_plugin_audit_widget_creation ... ok
+test widgets::tentacle_widget::tests::test_plugin_audit_widget_stats_line ... ok
+test widgets::tentacle_widget::tests::test_tentacle_snapshot_widget_creation ... ok
+test widgets::tentacle_widget::tests::test_tentacle_snapshot_widget_header_line ... ok
+test widgets::tentacle_widget::tests::test_tool_call_chain_widget_creation ... ok
+test widgets::tentacle_widget::tests::test_tool_call_chain_widget_node_items ... ok
+test widgets::tentacle_widget::tests::test_tool_call_chain_widget_none ... ok
+test widgets::tentacle_widget::tests::test_tool_call_chain_widget_stats_line ... ok
+test widgets::tentacle_widget::tests::test_tool_execution_widget_creation ... ok
+test widgets::tentacle_widget::tests::test_tool_execution_widget_execution_items ... ok
+test widgets::tentacle_widget::tests::test_tool_execution_widget_stats_line ... ok
+test widgets::tentacle_widget::tests::test_tool_execution_widget_with_title ... ok
+test widgets::truncate_tests::truncation_counts_characters_not_bytes ... ok
+test widgets::truncate_tests::wrapping_counts_columns_and_indents_continuations ... ok
+test renderer::tests::only_the_changed_node_is_repainted_and_the_result_is_identical ... ok
+test app::render_on_demand_tests::the_status_rows_setting_actually_reaches_the_status_bar ... ok
+test app::render_on_demand_tests::the_think_keep_setting_reaches_the_truncation ... ok
+test app::render_on_demand_tests::dual_report_idle_heartbeats_do_not_draw ... ok
+test app::render_on_demand_tests::the_gated_track_draws_exactly_on_the_events_that_change_the_screen ... ok
+test app::render_on_demand_tests::a_single_node_change_repaints_one_node_and_nothing_else ... ok
+test app::render_on_demand_tests::the_total_trend_falls_across_windows ... ok
+
+test result: ok. 239 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.66s
+
+     Running tests/a4_real_data_row_highlight.rs (target/debug/deps/a4_real_data_row_highlight-7fed68561da5cc09)
+
+running 1 test
+test the_selected_session_row_is_filled_on_real_data ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/a_failure_adds_no_record.rs (target/debug/deps/a_failure_adds_no_record-33c18c9116c42230)
+
+running 5 tests
+test a_recoverable_failure_after_real_text_keeps_the_record_and_stays_neutral ... ok
+test an_unrecoverable_failure_reports_and_keeps_what_was_said ... ok
+test thinking_alone_is_content_but_is_not_an_answer ... ok
+test a_failure_after_an_empty_stream_leaves_no_assistant_record ... ok
+test the_event_loop_never_creates_a_record_because_a_stream_started ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/assembly_cost_reading.rs (target/debug/deps/assembly_cost_reading-bf22cc8dc45cfa2f)
+
+running 1 test
+test per_frame_cost_at_several_history_sizes ... ignored, reading, not a gate: prints per-frame assembly cost at several history sizes
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/blocks_append_only_repaints_the_tail.rs (target/debug/deps/blocks_append_only_repaints_the_tail-c02e89b4d8a39a61)
+
+running 1 test
+test appending_a_block_repaints_one_and_changing_the_first_repaints_all ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/blocks_reach_the_screen.rs (target/debug/deps/blocks_reach_the_screen-35edffed403e2708)
+
+running 1 test
+test blocks_are_drawn_and_the_old_shape_still_works ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/buttons_without_action.rs (target/debug/deps/buttons_without_action-d60a7db5571b95f1)
+
+running 4 tests
+test healthy_buttons_and_non_buttons_are_not_reported ... ok
+test an_empty_string_action_is_a_hole_too ... ok
+test an_action_the_agent_never_declared_is_reported ... ok
+test a_button_without_an_action_is_a_hole ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/empty_nodes_take_no_space.rs (target/debug/deps/empty_nodes_take_no_space-733a768f98f2ef3b)
+
+running 1 test
+test an_empty_node_is_skipped_and_a_filled_one_is_not ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/errors_do_not_look_like_answers.rs (target/debug/deps/errors_do_not_look_like_answers-f1aa286119e27cb6)
+
+running 1 test
+test a_failure_line_is_marked_as_one ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/errors_live_in_their_own_slot.rs (target/debug/deps/errors_live_in_their_own_slot-2cdcf5f29fcecbb2)
+
+running 1 test
+test a_failure_is_not_dressed_as_an_assistant_turn ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/expanded_thinking_is_capped.rs (target/debug/deps/expanded_thinking_is_capped-e66caba32e663b2c)
+
+running 1 test
+test a_long_reasoning_block_stays_capped_and_the_input_stays_visible ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/failure_status_two_way.rs (target/debug/deps/failure_status_two_way-f6fd630a617bd95a)
+
+running 1 test
+test a_recoverable_failure_after_streamed_content_is_not_an_error ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/focus_never_lands_on_a_hidden_node.rs (target/debug/deps/focus_never_lands_on_a_hidden_node-6ab301f573f3df2c)
+
+running 9 tests
+test without_a_condition_the_first_focusable_still_wins ... ok
+test a_condition_that_is_merely_false_is_not_dead ... ok
+test the_two_markers_never_count_the_same_node ... ok
+test a_condition_on_a_missing_metric_is_reported_as_dead ... ok
+test a_hidden_button_is_not_used_as_the_activatable_fallback ... ok
+test the_focus_does_not_stay_on_a_panel_whose_condition_is_false ... ok
+test several_dead_conditions_report_the_count_and_name_the_first ... ok
+test a_node_whose_condition_holds_is_still_a_candidate ... ok
+test the_readout_and_the_tui_share_one_focus_decision ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/history_text_is_drawn_once.rs (target/debug/deps/history_text_is_drawn_once-fae5ea622390e14b)
+
+running 2 tests
+test the_answer_text_appears_once_on_screen ... ok
+test the_think_row_carries_reasoning_and_not_the_answer ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/late_deltas_are_ignored_after_final.rs (target/debug/deps/late_deltas_are_ignored_after_final-cf783fc85924882d)
+
+running 2 tests
+test a_delta_arriving_after_the_turn_is_finalised_changes_nothing ... ok
+test an_end_marker_alone_does_not_close_the_answer_stream ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/node_diff_is_counted.rs (target/debug/deps/node_diff_is_counted-5fa1325ea09f1d46)
+
+running 1 test
+test appearing_and_vanishing_nodes_are_counted_and_silent_when_nothing_changed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/painters_do_not_read_the_clock.rs (target/debug/deps/painters_do_not_read_the_clock-1be8c3a7537eba0f)
+
+running 2 tests
+test the_check_actually_catches_a_clock_reader ... ok
+test nobody_in_the_paint_layer_reads_the_clock_on_its_own ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/process_folds_after_silence.rs (target/debug/deps/process_folds_after_silence-3df83cc58b8e38a8)
+
+running 1 test
+test folding_has_a_finite_silence_threshold ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/render_call_passes_the_manifest.rs (target/debug/deps/render_call_passes_the_manifest-0a79fdf419c787a4)
+
+running 1 test
+test neither_call_site_drops_the_manifest ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/selected_session_row_is_filled.rs (target/debug/deps/selected_session_row_is_filled-e9ccb965bed5c7ca)
+
+running 1 test
+test the_selected_row_differs_from_the_unselected_one ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/sidebar_default_has_one_source.rs (target/debug/deps/sidebar_default_has_one_source-d6a171dd2a1f3cd7)
+
+running 3 tests
+test only_a_literal_zero_turns_the_sidebar_off ... ok
+test the_default_is_the_one_constant ... ok
+test the_fixture_cannot_silently_disagree_with_the_default ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/slice_consumption.rs (target/debug/deps/slice_consumption-b63a632a45e22004)
+
+running 6 tests
+test a_duplicate_id_is_refused ... ok
+test a_leaked_intermediate_row_is_detected ... ok
+test every_slice_element_becomes_an_addressable_grid_node ... ok
+test same_source_two_projections_are_byte_identical ... ok
+test injected_clock_turns_it_red ... ok
+test an_element_without_an_id_is_refused ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/status_bar_carries_no_body_text.rs (target/debug/deps/status_bar_carries_no_body_text-fcd24a87c2803f8a)
+
+running 1 test
+test the_status_bar_reports_sizes_and_never_echoes_text ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tag_strip_renders_as_labels.rs (target/debug/deps/tag_strip_renders_as_labels-31ea4bdf22fbd4bb)
+
+running 5 tests
+test the_unbound_marker_is_absent_when_nothing_fell_back ... ok
+test an_empty_strip_says_so_instead_of_drawing_nothing ... ok
+test tool_states_are_drawn_as_distinct_labels ... ok
+test a_text_panel_and_a_strip_in_one_slot_are_both_visible ... ok
+test a_fallen_back_binding_is_shown_in_the_legend ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/think_summary_cap_comes_from_the_setting.rs (target/debug/deps/think_summary_cap_comes_from_the_setting-5219380ca3f122c5)
+
+running 3 tests
+test the_app_hands_the_setting_to_the_widget ... ok
+test a_small_cap_truncates_the_folded_summary_and_names_it ... ok
+test the_default_cap_shows_the_same_line_in_full ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/thinking_max_rows_is_a_widget_rule.rs (target/debug/deps/thinking_max_rows_is_a_widget_rule-817b8b9d43ac9fb3)
+
+running 1 test
+test the_cap_hides_rows_and_says_how_many_were_hidden ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/thinking_never_enters_the_conversation.rs (target/debug/deps/thinking_never_enters_the_conversation-eab20e3a4f6e1a8e)
+
+running 1 test
+test thinking_chunks_are_counted_and_kept_out_of_history ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tool_state_has_one_word.rs (target/debug/deps/tool_state_has_one_word-c1216c4ac4d2bf04)
+
+running 2 tests
+test the_tool_status_word_comes_from_the_shared_function ... ok
+test the_end_marker_still_names_the_tool ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/verbose_mode_keeps_completed_turns_open.rs (target/debug/deps/verbose_mode_keeps_completed_turns_open-e2fdd172fd563f11)
+
+running 2 tests
+test only_verbose_keeps_completed_turns_unfolded ... ok
+test unfolding_a_completed_turn_costs_more_rows_only_when_expanded ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/main.rs (target/debug/deps/live_agent-65722792af9f5918)
+
+running 7 tests
+test tests::a_blank_first_chunk_does_not_decide_the_kind ... ok
+test tests::the_decision_cannot_flip_mid_stream ... ok
+test tests::a_plan_stream_is_never_forwarded_as_body_text ... ok
+test tests::period_anchor_is_period_id_only ... ok
+test tests::the_unreachable_notice_escalates_on_the_third_round ... ok
+test tests::the_tool_line_shows_outcome_and_duration ... ok
+test tests::the_streak_is_not_a_per_turn_local_again ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/approval_flow.rs (target/debug/deps/approval_flow-573c1e5f88a21a96)
+
+running 4 tests
+test upstream_manifest_keeps_existing_actions_and_adds_resume_approval ... ok
+test resume_preserves_named_outcomes_including_journal_failure ... ok
+test malformed_pending_and_extra_fields_fail_named_without_fake_pending ... ok
+test chat_428_is_structured_pending_and_resume_is_one_explicit_post ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/bridge_roundtrip.rs (target/debug/deps/bridge_roundtrip-65aca4364b8edb96)
+
+running 1 test
+test a_message_round_trips_through_the_real_transport ... ignored, live chain: anaphase + model (run with --ignored)
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cold_start_says_which_chain.rs (target/debug/deps/cold_start_says_which_chain-c17a39dab4c6b329)
+
+running 2 tests
+test a_cold_start_without_upstream_declares_the_fixture_and_stays_quiet ... ok
+test a_reachable_upstream_does_not_claim_the_fixture ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.06s
+
+     Running tests/degraded_upstream_escalates.rs (target/debug/deps/degraded_upstream_escalates-234f7cc4e860aa48)
+
+running 2 tests
+test a_plan_stream_never_reaches_the_body_end_to_end ... ok
+test the_streak_accumulates_across_turns_and_resets_after_recovery ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.11s
+
+     Running tests/fixture_has_no_duplicate_process_panels.rs (target/debug/deps/fixture_has_no_duplicate_process_panels-3799a947043805cc)
+
+running 1 test
+test the_fixture_has_no_separate_process_panels ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/period_anchor_recovery.rs (target/debug/deps/period_anchor_recovery-16db1c931678d4f6)
+
+running 4 tests
+test resume_without_period_id_is_named_failure_not_digest_fallback ... ok
+test direct_chat_without_period_id_is_named_failure_and_never_uses_digest_anchor ... ok
+test resume_uses_selected_period_id_when_two_periods_share_a_job_digest ... ok
+test direct_chat_anchors_next_turn_on_period_id_for_both_runtimes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/real_chain_never_publishes_the_fixture.rs (target/debug/deps/real_chain_never_publishes_the_fixture-6a325b69ddd370d2)
+
+running 1 test
+test the_real_chain_branch_has_no_fixture_snapshot ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sessions_panel_says_why_it_is_empty.rs (target/debug/deps/sessions_panel_says_why_it_is_empty-69d466f9155702a6)
+
+running 5 tests
+test an_unreachable_sessions_endpoint_says_so_instead_of_claiming_zero ... ok
+test an_empty_sessions_list_says_zero ... ok
+test a_non_empty_sessions_list_shows_them ... ok
+test resuming_when_the_list_is_unreachable_says_unreachable_not_missing ... ok
+test resuming_a_missing_index_names_the_index_and_the_count ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/tools_payload_failures_are_named.rs (target/debug/deps/tools_payload_failures_are_named-04a1198de1e37d58)
+
+running 2 tests
+test a_healthy_tools_array_produces_tool_events_without_noise ... ok
+test a_tools_payload_that_is_not_an_array_is_named ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.54s
+
+     Running tests/upstream_shape_is_not_unreachability.rs (target/debug/deps/upstream_shape_is_not_unreachability-03f9b7c77e9d0e95)
+
+running 3 tests
+test a_projection_without_a_tree_is_named_as_malformed ... ok
+test a_500_is_not_reported_as_a_malformed_shape ... ok
+test a_projection_without_metrics_is_named_as_malformed ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.22s
+
+   Doc-tests cellrix_protocol
+
+running 5 tests
+test protocol/src/bypass_macro.rs - bypass_macro::bypass (line 7) ... ignored
+test protocol/src/tuck_audit.rs - tuck_audit::AuditLogReader (line 177) ... ignored
+test protocol/src/intent.rs - intent::_CompileFailDocsOnly (line 116) - compile fail ... ok
+test protocol/src/intent.rs - intent::_CompileFailDocsOnly (line 111) - compile fail ... ok
+test protocol/src/intent.rs - intent::_CompileFailDocsOnly (line 120) - compile fail ... ok
+
+test result: ok. 3 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 12.95s
+
+   Doc-tests cellrix_ui
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
