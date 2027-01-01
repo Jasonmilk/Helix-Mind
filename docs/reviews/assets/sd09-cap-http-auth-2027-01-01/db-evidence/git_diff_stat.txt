@@ -1,0 +1,13 @@
+ ci/baseline.toml              | 41 ++++++++++++------
+ ci/pits.toml                  |  5 +++
+ docs/decisions/README.md      |  1 +
+ src/bin/up.rs                 | 43 +++++++++++++++++++
+ src/bind.rs                   | 62 ++++++++++++++++++++-------
+ src/config.rs                 | 10 +++++
+ src/governance_tests.rs       |  3 ++
+ src/lib.rs                    |  1 +
+ src/main.rs                   | 99 +++++++++++++++++++++++++++++++------------
+ tests/foundation_main_path.rs |  4 ++
+ tests/up_fail_closed.rs       |  2 +
+ tests/up_tool_catalog_e2e.rs  |  5 +++
+ 12 files changed, 220 insertions(+), 56 deletions(-)

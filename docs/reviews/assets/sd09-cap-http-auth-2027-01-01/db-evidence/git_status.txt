@@ -1,0 +1,15 @@
+ M ci/baseline.toml
+ M ci/pits.toml
+ M docs/decisions/README.md
+ M src/bin/up.rs
+ M src/bind.rs
+ M src/config.rs
+ M src/governance_tests.rs
+ M src/lib.rs
+ M src/main.rs
+ M tests/foundation_main_path.rs
+ M tests/up_fail_closed.rs
+ M tests/up_tool_catalog_e2e.rs
+?? docs/decisions/ADR-0059-cap-http-bind-and-unbound-auth.md
+?? src/http_auth.rs
+?? tests/cap_http_auth.rs
