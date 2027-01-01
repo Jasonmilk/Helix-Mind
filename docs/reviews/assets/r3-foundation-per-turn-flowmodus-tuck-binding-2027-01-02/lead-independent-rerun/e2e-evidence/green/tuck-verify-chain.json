@@ -1,0 +1,11 @@
+{
+  "command": "/Users/jason/Developer/Jasonmilk/anaphase-helix/../Tuck/target/debug/tuck --verify-chain /tmp/lead-r3-evidence.3FcQy6/green/tuck-audit.jsonl",
+  "exit_code": 0,
+  "stderr": "",
+  "stdout": {
+    "first_break": null,
+    "ok": true,
+    "reason": null,
+    "records": 9
+  }
+}

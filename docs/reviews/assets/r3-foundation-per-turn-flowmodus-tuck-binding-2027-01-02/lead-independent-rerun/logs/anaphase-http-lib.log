@@ -1,0 +1,115 @@
+   Compiling anaphase v0.1.0 (/Users/jason/Developer/Jasonmilk/anaphase-helix)
+warning: unused imports: `contains_tool_request`, `contradicts_evidence`, and `parse_reasoning_output`
+  --> src/run_cycle/mod.rs:16:5
+   |
+16 |     contains_tool_request, contradicts_evidence, derive_episode_id, parse_reasoning_output, Call,
+   |     ^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^                     ^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `trace`
+  --> src/run_cycle/mod.rs:30:28
+   |
+30 | use tracing::{debug, info, trace, warn};
+   |                            ^^^^^
+
+warning: unused import: `fold_memory_nodes_with_report`
+  --> src/run_cycle/reasoning.rs:20:13
+   |
+20 | use super::{fold_memory_nodes_with_report, usage, AgentLoop, TransitionCondition};
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `debug` and `trace`
+  --> src/run_cycle/reasoning.rs:23:15
+   |
+23 | use tracing::{debug, info, trace, warn};
+   |               ^^^^^        ^^^^^
+
+warning: unused imports: `debug` and `trace`
+  --> src/run_cycle/reflection.rs:20:15
+   |
+20 | use tracing::{debug, info, trace, warn};
+   |               ^^^^^        ^^^^^
+
+warning: unused import: `debug`
+  --> src/run_cycle/memory_retrieval.rs:18:15
+   |
+18 | use tracing::{debug, info, trace, warn};
+   |               ^^^^^
+
+warning: unused import: `super::super::*`
+ --> src/run_cycle/tests.rs:7:5
+  |
+7 | use super::super::*;
+  |     ^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::adapters::*`
+  --> src/run_cycle/tests.rs:11:5
+   |
+11 | use crate::adapters::*;
+   |     ^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `super::*`
+  --> src/reflex_tests.rs:10:9
+   |
+10 |     use super::*;
+   |         ^^^^^^^^
+
+warning: duplicated attribute
+   --> src/session_events/query_tests.rs:541:1
+    |
+541 | #[test]
+    | ^^^^^^^
+    |
+    = note: `#[warn(duplicate_macro_attributes)]` on by default
+
+warning: variable does not need to be mutable
+  --> src/run_cycle/usage.rs:33:395
+   |
+33 | ...::new(&dir), usize::MAX).unwrap_or_default(); let mut out: Vec<(String, String)> = crate::session_events::group_into_conversation...
+   |                                                      ----^^^
+   |                                                      |
+   |                                                      help: remove this `mut`
+   |
+   = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `ecosystem_nodes`
+   --> src/ci144/mod.rs:271:9
+    |
+271 |     let ecosystem_nodes: Vec<SemanticNode> = snap
+    |         ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_ecosystem_nodes`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src/config.rs:510:9
+    |
+510 |     let mut take = |field: &mut Option<String>, var: &str| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/session_events/gc.rs:148:9
+    |
+148 |     let mut sort = |v: &mut Vec<String>| v.sort();
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: `anaphase` (lib test) generated 14 warnings (run `cargo fix --lib -p anaphase --tests` to apply 13 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.52s
+     Running unittests src/lib.rs (target/debug/deps/anaphase-ad75e6ae6f5f542c)
+
+running 9 tests
+test adapters::http_reasoning::tests::new_turn_clears_previous_served_model ... ok
+test adapters::http_reasoning::tests::stream_without_usage_reports_none ... ok
+test adapters::http_reasoning::tests::non_sse_fallback_captures_usage ... ok
+test adapters::http_reasoning::tests::stream_usage_survives_chunks_that_lack_it ... ok
+test adapters::http_reasoning::tests::null_usage_never_clears_a_captured_value ... ok
+test adapters::http_reasoning::tests::reason_stream_falls_back_to_plain_json ... ok
+test adapters::http_reasoning::tests::buffered_path_captures_usage ... ok
+test adapters::http_reasoning::tests::reason_stream_parses_sse_deltas_in_order ... ok
+test adapters::http_reasoning::tests::a_call_without_usage_does_not_replay_the_previous_call ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 392 filtered out; finished in 30.40s

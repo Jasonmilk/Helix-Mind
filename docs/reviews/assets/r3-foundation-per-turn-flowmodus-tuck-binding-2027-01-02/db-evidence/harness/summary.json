@@ -1,0 +1,39 @@
+{
+  "commands": [
+    "adr-refs.log",
+    "anaphase-diff-check.log",
+    "anaphase-r3-e2e.log",
+    "anaphase-r3-route-binding.log",
+    "line-budget.log",
+    "rustfmt-head-baseline-config.log",
+    "rustfmt-head-baseline-model_routing.log",
+    "rustfmt-mod.log",
+    "rustfmt-r3_flowmodus_tuck_e2e.log",
+    "rustfmt-r3_route_binding.log",
+    "rustfmt-route_binding.log",
+    "rustfmt-strict_route_tier.log",
+    "tuck-build.log",
+    "tuck-core-tests.log",
+    "tuck-diff-check.log",
+    "tuck-gateway-tests.log",
+    "tuck-strict-route-tier-tests.log",
+    "verify-chain.log"
+  ],
+  "all_commands_exit_zero": true,
+  "green_verify_chain": {
+    "first_break": null,
+    "ok": true,
+    "reason": null,
+    "records": 9
+  },
+  "residual_processes": [],
+  "sensitive_scan_matches": 0,
+  "sensitive_scan_files": 114,
+  "read_only_repos_clean": true,
+  "artifacts": {
+    "green": "/Users/jason/Doubao/chats/2026-12-30/new-chat/assets/r3-foundation-per-turn-flowmodus-tuck-binding-2027-01-02/db-evidence/green",
+    "red": "/Users/jason/Doubao/chats/2026-12-30/new-chat/assets/r3-foundation-per-turn-flowmodus-tuck-binding-2027-01-02/db-evidence/red",
+    "red_tuck_startup": "/Users/jason/Doubao/chats/2026-12-30/new-chat/assets/r3-foundation-per-turn-flowmodus-tuck-binding-2027-01-02/db-evidence/red-tuck-startup",
+    "harness": "/Users/jason/Doubao/chats/2026-12-30/new-chat/assets/r3-foundation-per-turn-flowmodus-tuck-binding-2027-01-02/db-evidence/harness"
+  }
+}

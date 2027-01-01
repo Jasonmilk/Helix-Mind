@@ -1,0 +1,2 @@
+{"timestamp":"2027-01-01T19:17:08.507789Z","level":"INFO","fields":{"message":"Tuck starting up","version":"0.1.0","host":"127.0.0.1","port":58162,"fail_closed":true},"target":"tuck::startup"}
+{"timestamp":"2027-01-01T19:17:08.508713Z","level":"INFO","fields":{"message":"content-governance gateway serving","addr":"127.0.0.1:58162","upstream":"http://127.0.0.1:9/v1","audit":"/tmp/lead-r3-evidence.3FcQy6/red/missing-tier/tuck-audit.jsonl"},"target":"tuck::gateway"}

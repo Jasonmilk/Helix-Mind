@@ -1,0 +1,26 @@
+{
+  "supplier_a": [
+    {
+      "authorization_is_supplier_a_key": true,
+      "model": "model-a",
+      "path": "/v1/chat/completions",
+      "route_tier": null
+    },
+    {
+      "authorization_is_supplier_a_key": true,
+      "model": "model-a",
+      "path": "/v1/chat/completions",
+      "route_tier": null
+    }
+  ],
+  "supplier_a_hits": 2,
+  "supplier_b": [
+    {
+      "authorization_is_supplier_b_key": true,
+      "model": "model-b",
+      "path": "/v1/chat/completions",
+      "route_tier": null
+    }
+  ],
+  "supplier_b_hits": 1
+}

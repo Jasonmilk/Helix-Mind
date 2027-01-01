@@ -1,0 +1,16 @@
+ M ci/baseline.toml
+ M ci/pits.toml
+ M docs/decisions/README.md
+ M src/adapters/http_reasoning.rs
+ M src/config.rs
+ M src/foundation_entry.rs
+ M src/kernel/state.rs
+ M src/lib.rs
+ M src/main.rs
+ M src/model_routing.rs
+ M src/run_cycle/model_route.rs
+?? docs/decisions/ADR-0061-foundation-per-turn-flowmodus-tuck-binding.md
+?? src/route_binding.rs
+?? tests/r3_flowmodus_tuck_e2e.rs
+?? tests/r3_route_binding.rs
+?? tests/r3_support/

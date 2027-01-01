@@ -1,0 +1,447 @@
+diff --git a/crates/tuck-core/src/config.rs b/crates/tuck-core/src/config.rs
+index 7de455e..a776c30 100644
+--- a/crates/tuck-core/src/config.rs
++++ b/crates/tuck-core/src/config.rs
+@@ -319,10 +319,52 @@ impl TuckConfig {
+         }
+
+         self.validate_gateway_auth()?;
++        self.validate_gateway_route_tier()?;
+
+         Ok(())
+     }
+
++    /// R3 (Tuck:ADR-0010): strict route-tier upstream table structural rules.
++    /// Equality with FlowModus supplier_id is reconciled by Anaphase's startup
++    /// preflight; Tuck enforces non-empty unique tiers and per-entry base_url
++    /// and upstream_key here. Error strings never include key values.
++    fn validate_gateway_route_tier(&self) -> Result<(), ConfigError> {
++        let gw = &self.gateway;
++        if !gw.route_tier_strict {
++            return Ok(());
++        }
++        if gw.upstreams.is_empty() {
++            return Err(ConfigError::Validation(
++                "gateway.route_tier_strict requires non-empty [[gateway.upstreams]]".to_string(),
++            ));
++        }
++        let mut seen = std::collections::BTreeSet::new();
++        for (i, entry) in gw.upstreams.iter().enumerate() {
++            if entry.tier.trim().is_empty() {
++                return Err(ConfigError::Validation(format!(
++                    "gateway.upstreams[{i}].tier must not be empty"
++                )));
++            }
++            if !seen.insert(entry.tier.as_str()) {
++                return Err(ConfigError::Validation(format!(
++                    "gateway.upstreams: duplicate tier {:?}",
++                    entry.tier
++                )));
++            }
++            if entry.base_url.trim().is_empty() {
++                return Err(ConfigError::Validation(format!(
++                    "gateway.upstreams[{i}].base_url must not be empty"
++                )));
++            }
++            if entry.upstream_key.trim().is_empty() {
++                return Err(ConfigError::Validation(format!(
++                    "gateway.upstreams[{i}].upstream_key must not be empty when route_tier_strict is enabled"
++                )));
++            }
++        }
++        Ok(())
++    }
++
+     /// SD-01 gate authentication configuration validation.
+     ///
+     /// Structural rules live here (so `ConfigError::Validation` refuses startup
+@@ -405,6 +447,12 @@ pub struct GatewayConfig {
+     /// no header / unknown tier falls back to the default upstream.
+     #[serde(default)]
+     pub upstreams: Vec<UpstreamEntry>,
++    /// R3 (Tuck:ADR-0010): strict tier binding. Default false keeps legacy
++    /// fallback behavior. When true, startup requires a non-empty upstreams
++    /// table with non-empty unique tiers, base_url and per-tier upstream_key,
++    /// and chat requests never fall back to the default upstream/key.
++    #[serde(default)]
++    pub route_tier_strict: bool,
+     /// Tuck identity-gate static key (fail-closed: empty = deny all).
+     #[serde(default)]
+     pub api_key: String,
+@@ -1354,4 +1402,77 @@ enabled = false
+         let err = missing_res.unwrap_err();
+         assert!(format!("{err}").contains("gate_auth_keys"), "{err}");
+     }
++
++    fn strict_gateway_config() -> TuckConfig {
++        let mut c = gateway_config_with_key();
++        c.gateway.route_tier_strict = true;
++        c.gateway.upstreams = vec![
++            UpstreamEntry {
++                tier: "supplier-a".into(),
++                base_url: "http://127.0.0.1:4111/v1".into(),
++                upstream_key: "synthetic-a-key".into(),
++            },
++            UpstreamEntry {
++                tier: "supplier-b".into(),
++                base_url: "http://127.0.0.1:4222/v1".into(),
++                upstream_key: "synthetic-b-key".into(),
++            },
++        ];
++        c
++    }
++
++    #[test]
++    fn r3_route_tier_strict_defaults_false_and_keeps_legacy_config_valid() {
++        let parsed = TuckConfig::from_toml("[gateway]\nenabled = false\n").unwrap();
++        assert!(!parsed.gateway.route_tier_strict);
++        let mut c = TuckConfig::default();
++        c.gateway.enabled = true;
++        c.gateway.gate_auth_keys = vec![sample_gate_key()];
++        assert!(!c.gateway.route_tier_strict);
++        assert!(c.validate().is_ok(), "non-strict empty upstreams stays valid");
++    }
++
++    #[test]
++    fn r3_route_tier_strict_accepts_valid_unique_upstreams() {
++        let c = strict_gateway_config();
++        assert!(c.validate().is_ok());
++        let rendered = c.to_toml().unwrap();
++        assert!(rendered.contains("route_tier_strict = true"));
++        assert!(rendered.contains("tier = \"supplier-a\""));
++    }
++
++    #[test]
++    fn r3_route_tier_strict_requires_non_empty_upstreams() {
++        let mut c = strict_gateway_config();
++        c.gateway.upstreams.clear();
++        let err = c.validate().unwrap_err().to_string();
++        assert!(err.contains("route_tier_strict requires non-empty [[gateway.upstreams]]"), "{err}");
++    }
++
++    #[test]
++    fn r3_route_tier_strict_rejects_empty_tier_base_url_or_key() {
++        let mut c = strict_gateway_config();
++        c.gateway.upstreams[0].tier = "  ".into();
++        let err = c.validate().unwrap_err().to_string();
++        assert!(err.contains("upstreams[0].tier must not be empty"), "{err}");
++
++        let mut c = strict_gateway_config();
++        c.gateway.upstreams[0].base_url = "".into();
++        let err = c.validate().unwrap_err().to_string();
++        assert!(err.contains("upstreams[0].base_url must not be empty"), "{err}");
++
++        let mut c = strict_gateway_config();
++        c.gateway.upstreams[0].upstream_key = "   ".into();
++        let err = c.validate().unwrap_err().to_string();
++        assert!(err.contains("upstreams[0].upstream_key must not be empty"), "{err}");
++        assert!(!err.contains("synthetic-"), "validation error leaked key material: {err}");
++    }
++
++    #[test]
++    fn r3_route_tier_strict_rejects_duplicate_tier() {
++        let mut c = strict_gateway_config();
++        c.gateway.upstreams[1].tier = "supplier-a".into();
++        let err = c.validate().unwrap_err().to_string();
++        assert!(err.contains("duplicate tier \"supplier-a\""), "{err}");
++    }
+ }
+diff --git a/crates/tuck-gateway/src/gov.rs b/crates/tuck-gateway/src/gov.rs
+index be6c7ea..abb473c 100644
+--- a/crates/tuck-gateway/src/gov.rs
++++ b/crates/tuck-gateway/src/gov.rs
+@@ -137,11 +137,54 @@ pub async fn governed_chat(
+     /// M6-A：本轮的模型名（若请求声明了）。**在准入块之外**取，供流式闭包内的响应记录使用。
+     let model_label: Option<String> = body.get("model").and_then(Value::as_str).map(str::to_string);
+
++    // R3 (Tuck:ADR-0010): strict route-tier binding is resolved before
++    // access/redaction/forwarding. Missing/unknown tier or a matching entry
++    // without its own upstream_key rejects before any upstream network call,
++    // never falls back to the default upstream/key, and writes exactly one
++    // terminal response audit row (no request row).
++    let strict_route = if p.state.route_tier_strict {
++        match p.state.resolve_strict_route(&headers) {
++            Ok(route) => Some(route),
++            Err(rejection) => {
++                let status = StatusCode::from_u16(rejection.http_status())
++                    .unwrap_or(StatusCode::BAD_REQUEST);
++                record(
++                    &p,
++                    "response",
++                    &trace_id,
++                    json!({
++                        "status": rejection.http_status(),
++                        "error_class": rejection.error_class(),
++                        "error_reason": rejection.error_reason(),
++                        "route_tier": rejection.requested_tier(),
++                        "session": session,
++                        "caller": caller_of(&caller),
++                    }),
++                );
++                return (
++                    status,
++                    Json(json!({
++                        "error": {
++                            "type": rejection.error_class(),
++                            "message": rejection.message(),
++                        }
++                    })),
++                )
++                    .into_response();
++            }
++        }
++    } else {
++        None
++    };
++
+     // Access gate (H-2, ADR-0005): admission runs before detection — a
+     // destination that is not allowed never has its payload read.
+     #[cfg(feature = "access")]
+     if let Some(table) = &p.state.access {
+-        let (_, _, tier) = p.state.resolve_upstream(&headers);
++        let tier = match &strict_route {
++            Some(route) => route.tier.clone(),
++            None => p.state.resolve_upstream(&headers).2,
++        };
+         // The fallback label names the absence of a supplier, not one; gating
+         // on it would force every single-upstream deployment to invent a name.
+         let supplier = if tier == crate::state::DEFAULT_TIER_LABEL {
+@@ -282,7 +325,10 @@ pub async fn governed_chat(
+     }
+
+     // Audit the decision before anything leaves (feature `audit`).
+-    let (_, _, route_tier) = p.state.resolve_upstream(&headers);
++    let route_tier = match &strict_route {
++        Some(route) => route.tier.clone(),
++        None => p.state.resolve_upstream(&headers).2,
++    };
+     record(&p, "request", &trace_id, json!({
+         "destination": dest,
+         "action": "forward",
+@@ -292,21 +338,39 @@ pub async fn governed_chat(
+         "caller": caller_of(&caller),
+     }));
+
+-    // Forward to upstream (multi-upstream: X-Route-Tier wins, else default).
+-    let (route_base, route_key, _) = p.state.resolve_upstream(&headers);
+-    let upstream_url = format!("{}/chat/completions", route_base.trim_end_matches('/'));
+-    let mut req = p.state.client.post(&upstream_url);
+-    match route_key.or(p.state.upstream_key.as_deref()) {
+-        // L2: upstream credential injected at the physical edge — the caller
+-        // credential never leaves the machine.
+-        Some(key) => {
+-            req = req.header("authorization", format!("Bearer {key}"));
+-        }
+-        // No upstream credential configured: transparent passthrough.
++    // Forward to upstream. Strict mode uses only the selected entry's own
++    // base_url + upstream_key (never the default upstream/key); non-strict
++    // keeps the legacy X-Route-Tier fallback and key fallback.
++    let (upstream_url, route_key) = match &strict_route {
++        Some(route) => (
++            format!("{}/chat/completions", route.base_url.trim_end_matches('/')),
++            Some(route.upstream_key.clone()),
++        ),
+         None => {
+-            if let Some(auth) = headers.get("authorization") {
+-                if let Ok(v) = auth.to_str() {
+-                    req = req.header("authorization", v);
++            let (route_base, route_key, _) = p.state.resolve_upstream(&headers);
++            (
++                format!("{}/chat/completions", route_base.trim_end_matches('/')),
++                route_key.map(str::to_string),
++            )
++        }
++    };
++    let mut req = p.state.client.post(&upstream_url);
++    if strict_route.is_some() {
++        let key = route_key.as_deref().unwrap_or_default();
++        req = req.header("authorization", format!("Bearer {key}"));
++    } else {
++        match route_key.as_deref().or(p.state.upstream_key.as_deref()) {
++            // L2: upstream credential injected at the physical edge — the caller
++            // credential never leaves the machine.
++            Some(key) => {
++                req = req.header("authorization", format!("Bearer {key}"));
++            }
++            // No upstream credential configured: transparent passthrough.
++            None => {
++                if let Some(auth) = headers.get("authorization") {
++                    if let Ok(v) = auth.to_str() {
++                        req = req.header("authorization", v);
++                    }
+                 }
+             }
+         }
+diff --git a/crates/tuck-gateway/src/lib.rs b/crates/tuck-gateway/src/lib.rs
+index e60ad99..8deff85 100644
+--- a/crates/tuck-gateway/src/lib.rs
++++ b/crates/tuck-gateway/src/lib.rs
+@@ -59,7 +59,7 @@ pub use access::{AccessConfig, AccessRule, AccessTable, Admission, Effect};
+ #[cfg(all(feature = "policy", feature = "redact"))]
+ pub mod state;
+ #[cfg(all(feature = "policy", feature = "redact"))]
+-pub use state::{AuthConfig, Caller, GatewayState, Pipeline, UpstreamEntry};
++pub use state::{AuthConfig, Caller, GatewayState, Pipeline, RouteTierRejection, StrictRoute, UpstreamEntry};
+
+ /// Caller identity gate (features `policy` + `redact`).
+ #[cfg(all(feature = "policy", feature = "redact"))]
+diff --git a/crates/tuck-gateway/src/state.rs b/crates/tuck-gateway/src/state.rs
+index 7710e73..212dfb0 100644
+--- a/crates/tuck-gateway/src/state.rs
++++ b/crates/tuck-gateway/src/state.rs
+@@ -65,6 +65,9 @@ pub struct GatewayState {
+     /// Multi-upstream routing table (tier → endpoint). Empty = single
+     /// `upstream` (backward compatible). Selected by `X-Route-Tier`.
+     pub upstreams: Vec<UpstreamEntry>,
++    /// R3 (Tuck:ADR-0010): strict tier binding; default false preserves the
++    /// legacy fallback to `upstream` / `upstream_key`.
++    pub route_tier_strict: bool,
+     /// Session id → mapping table. In-memory only (Rosetta stone rule).
+     pub tables: Arc<Mutex<HashMap<String, MappingTable>>>,
+         /// Corpus file watched for hot reload (ADR-0005 D9). `None` = no watcher —
+@@ -95,6 +98,70 @@ pub struct UpstreamEntry {
+     pub upstream_key: Option<String>,
+ }
+
++/// Strict-mode route resolution result (Tuck:ADR-0010). Owns the selected
++/// base URL/key/tier so the governed chat path never falls back to defaults.
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub struct StrictRoute {
++    pub base_url: String,
++    pub upstream_key: String,
++    pub tier: String,
++}
++
++/// Strict-mode rejection before any upstream call. Error class/reason are the
++/// fixed audit vocabulary in Tuck:ADR-0010.
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub enum RouteTierRejection {
++    MissingHeader,
++    UnknownTier(String),
++    MissingKey(String),
++}
++
++impl RouteTierRejection {
++    pub fn error_class(&self) -> &'static str {
++        match self {
++            RouteTierRejection::MissingHeader => "route_tier_missing",
++            RouteTierRejection::UnknownTier(_) => "route_tier_unknown",
++            RouteTierRejection::MissingKey(_) => "upstream_key_missing",
++        }
++    }
++
++    pub fn error_reason(&self) -> &'static str {
++        match self {
++            RouteTierRejection::MissingHeader => "x_route_tier_header_required",
++            RouteTierRejection::UnknownTier(_) => "tier_not_in_strict_upstreams",
++            RouteTierRejection::MissingKey(_) => "tier_upstream_key_missing",
++        }
++    }
++
++    pub fn http_status(&self) -> u16 {
++        match self {
++            RouteTierRejection::MissingHeader | RouteTierRejection::UnknownTier(_) => 400,
++            RouteTierRejection::MissingKey(_) => 502,
++        }
++    }
++
++    pub fn message(&self) -> &'static str {
++        match self {
++            RouteTierRejection::MissingHeader => {
++                "X-Route-Tier header is required when gateway.route_tier_strict is enabled"
++            }
++            RouteTierRejection::UnknownTier(_) => {
++                "X-Route-Tier does not match any configured strict upstream tier"
++            }
++            RouteTierRejection::MissingKey(_) => {
++                "the selected strict upstream has no upstream_key configured"
++            }
++        }
++    }
++
++    pub fn requested_tier(&self) -> Option<&str> {
++        match self {
++            RouteTierRejection::MissingHeader => None,
++            RouteTierRejection::UnknownTier(t) | RouteTierRejection::MissingKey(t) => Some(t),
++        }
++    }
++}
++
+ impl GatewayState {
+     pub fn new(upstream: String) -> Self {
+         let client = reqwest::Client::builder()
+@@ -106,6 +173,7 @@ impl GatewayState {
+             upstream,
+             upstream_key: None,
+             upstreams: Vec::new(),
++            route_tier_strict: false,
+             tables: Arc::new(Mutex::new(HashMap::new())),
+             #[cfg(feature = "audit")]
+             chain: None,
+@@ -137,6 +205,43 @@ impl GatewayState {
+         self
+     }
+
++    /// Enable strict tier binding (Tuck:ADR-0010). Default false keeps the
++    /// legacy fallback behavior in `resolve_upstream`.
++    pub fn with_route_tier_strict(mut self, strict: bool) -> Self {
++        self.route_tier_strict = strict;
++        self
++    }
++
++    /// Strict-mode resolution: require a non-empty `X-Route-Tier`, a matching
++    /// upstreams entry and that entry's own non-empty key. Never falls back to
++    /// the default upstream/key.
++    pub fn resolve_strict_route(&self, headers: &HeaderMap) -> Result<StrictRoute, RouteTierRejection> {
++        let Some(tier) = headers
++            .get("x-route-tier")
++            .and_then(|v| v.to_str().ok())
++            .map(str::trim)
++            .filter(|s| !s.is_empty())
++        else {
++            return Err(RouteTierRejection::MissingHeader);
++        };
++        let Some(entry) = self.upstreams.iter().find(|e| e.tier == tier) else {
++            return Err(RouteTierRejection::UnknownTier(tier.to_string()));
++        };
++        let Some(key) = entry
++            .upstream_key
++            .as_deref()
++            .map(str::trim)
++            .filter(|s| !s.is_empty())
++        else {
++            return Err(RouteTierRejection::MissingKey(tier.to_string()));
++        };
++        Ok(StrictRoute {
++            base_url: entry.base_url.clone(),
++            upstream_key: key.to_string(),
++            tier: tier.to_string(),
++        })
++    }
++
+     /// Resolve the upstream for a request: `X-Route-Tier` header wins when a
+     /// matching entry exists; otherwise the default upstream (单上游兼容).
+     /// Returns `(base_url, key, tier_label)` — the tier label is recorded in
+diff --git a/crates/tuck/src/main.rs b/crates/tuck/src/main.rs
+index f752f62..8cd22e1 100644
+--- a/crates/tuck/src/main.rs
++++ b/crates/tuck/src/main.rs
+@@ -191,7 +191,7 @@ async fn serve_gateway(config: tuck_core::config::TuckConfig) -> Result<(), Box<
+     use tuck_gateway::{AuthConfig, GatewayState, governance_router};
+
+     let gw = config.gateway;
+-    if gw.upstream.is_empty() {
++    if gw.upstream.is_empty() && !(gw.route_tier_strict && !gw.upstreams.is_empty()) {
+         tracing::error!(target: "tuck::gateway", "gateway enabled but upstream is empty");
+         return Err("gateway enabled but upstream is empty".into());
+     }
+@@ -202,7 +202,8 @@ async fn serve_gateway(config: tuck_core::config::TuckConfig) -> Result<(), Box<
+         jwt_secret: if gw.jwt_secret.is_empty() { None } else { Some(gw.jwt_secret.clone()) },
+     };
+
+-    let mut state = GatewayState::new(gw.upstream.clone());
++    let mut state = GatewayState::new(gw.upstream.clone())
++        .with_route_tier_strict(gw.route_tier_strict);
+     if !gw.upstream_key.is_empty() {
+         state = state.with_upstream_key(gw.upstream_key.clone());
+     }

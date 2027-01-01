@@ -1,0 +1,38 @@
+file=crates/tuck-core/src/config.rs
+HEAD rustfmt --check exit_code=1 (non-zero = pre-existing repo formatting drift at baseline)
+Diff in /Users/jason/Doubao/chats/2026-12-30/new-chat/assets/r3-foundation-per-turn-flowmodus-tuck-binding-2027-01-02/db-evidence/harness/head-baseline-config.rs:130:
+ pub fn parse_anchor_seed(hex: &str) -> Result<[u8; 32], String> {
+     let t = hex.trim();
+     if t.len() != 64 {
+[31m-        return Err(format!("anchor key must be 64 hex chars (32-byte seed), got {}", t.len()));
+(B[m[32m+        return Err(format!(
+(B[m[32m+            "anchor key must be 64 hex chars (32-byte seed), got {}",
+(B[m[32m+            t.len()
+(B[m[32m+        ));
+(B[m     }
+     let mut out = [0u8; 32];
+     for (i, b) in out.iter_mut().enumerate() {
+Diff in /Users/jason/Doubao/chats/2026-12-30/new-chat/assets/r3-foundation-per-turn-flowmodus-tuck-binding-2027-01-02/db-evidence/harness/head-baseline-config.rs:137:
+[31m-        *b = u8::from_str_radix(&t[i * 2..i * 2 + 2], 16).map_err(|e| format!("anchor key not hex: {e}"))?;
+(B[m[32m+        *b = u8::from_str_radix(&t[i * 2..i * 2 + 2], 16)
+(B[m[32m+            .map_err(|e| format!("anchor key not hex: {e}"))?;
+(B[m     }
+     Ok(out)
+ }
+Diff in /Users/jason/Doubao/chats/2026-12-30/new-chat/assets/r3-foundation-per-turn-flowmodus-tuck-binding-2027-01-02/db-evidence/harness/head-baseline-config.rs:147:
+             return Some(h);
+         }
+     }
+[31m-    std::env::var("HOME").ok().filter(|h| !h.is_empty()).map(|h| format!("{h}/.helix/tuck"))
+(B[m[32m+    std::env::var("HOME")
+(B[m[32m+        .ok()
+(B[m[32m+        .filter(|h| !h.is_empty())
+(B[m[32m+        .map(|h| format!("{h}/.helix/tuck"))
+(B[m }
+
+ pub fn default_audit_path(enabled: bool, configured: &str, home: Option<&str>) -> Option<String> {
+Diff in /Users/jason/Doubao/chats/2026-12-30/new-chat/assets/r3-foundation-per-turn-flowmodus-tuck-binding-2027-01-02/db-evidence/harness/head-baseline-config.rs:154:
+     if !enabled || !configured.is_empty() {
+         return None;
+     }
+[31m-    home.filter(|h| !h.is_empty()).map(|h| format!("

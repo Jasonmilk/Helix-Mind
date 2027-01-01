@@ -1,0 +1,25 @@
+[
+  {
+    "mode": "auto",
+    "query": "r3 turn one",
+    "requirements": {
+      "allowed_supplier_ids": [
+        "supplier-a",
+        "supplier-b"
+      ]
+    }
+  },
+  {
+    "manual": {
+      "model_id": "model-b",
+      "supplier_id": "supplier-b"
+    },
+    "mode": "manual",
+    "requirements": {
+      "allowed_supplier_ids": [
+        "supplier-a",
+        "supplier-b"
+      ]
+    }
+  }
+]

@@ -1,0 +1,17 @@
+=== lead independent chain verification ===
+--- db-evidence/green/tuck-audit.jsonl
+{
+  "first_break": null,
+  "ok": true,
+  "reason": null,
+  "records": 9
+}
+exit=0
+--- lead-independent-rerun/e2e-evidence/green/tuck-audit.jsonl
+{
+  "first_break": null,
+  "ok": true,
+  "reason": null,
+  "records": 9
+}
+exit=0

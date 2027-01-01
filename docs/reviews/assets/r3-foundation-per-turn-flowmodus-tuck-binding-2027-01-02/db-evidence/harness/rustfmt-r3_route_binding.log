@@ -1,0 +1,2 @@
+$ (cd /Users/jason/Developer/Jasonmilk/anaphase-helix && rustfmt --edition 2021 --config skip_children=true --check tests/r3_route_binding.rs)
+exit_code=0

@@ -1,0 +1,241 @@
+$ (cd /Users/jason/Developer/Jasonmilk/Tuck && cargo test -p tuck-gateway --all-features)
+exit_code=0
+
+warning: unused doc comment
+   --> crates/tuck-gateway/src/gov.rs:137:5
+    |
+137 |     /// M6-A：本轮的模型名（若请求声明了）。**在准入块之外**取，供流式闭包内的响应记录使用。
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+138 |     let model_label: Option<String> = body.get("model").and_then(Value::as_str).map(str::to_string);
+    |     ------------------------------------------------------------------------------------------------ rustdoc does not generate documentation for statements
+    |
+    = help: use `//` for a plain comment
+    = note: `#[warn(unused_doc_comments)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tuck-gateway` (lib) generated 1 warning
+warning: `tuck-gateway` (lib test) generated 1 warning (1 duplicate)
+   Compiling tuck-gateway v0.1.0 (/Users/jason/Developer/Jasonmilk/Tuck/crates/tuck-gateway)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.98s
+     Running unittests src/lib.rs (target/debug/deps/tuck_gateway-3cb4d072ddafd6d3)
+
+running 57 tests
+test capability::tests::invoke_and_model_carry_their_qualifier ... ok
+test capability::tests::blank_values_are_not_promoted_into_capabilities ... ok
+test capability::tests::required_always_includes_egress ... ok
+test capability::tests::required_adds_a_dimension_only_when_present ... ok
+test capability::tests::egress_is_domain_plus_action ... ok
+test capability::tests::required_is_deterministic ... ok
+test gov::tests::lone_trailing_p_is_held_then_decided ... ok
+test gov::tests::multibyte_text_never_slices_outside_a_character ... ok
+test gov::tests::response_payload_leaves_model_null_when_absent ... ok
+test gov::tests::response_payload_names_the_model_when_declared ... ok
+test matrix::tests::external_mapping_requests_redact ... ok
+test matrix::tests::hold_hit_suspends_everywhere ... ok
+test gov::tests::four_byte_placeholder_split_at_every_boundary ... ok
+test notify::tests::no_sinks_means_nothing_is_sent ... ok
+test notify::tests::every_sink_receives_the_denial ... ok
+test notify::tests::a_panicking_sink_does_not_stop_the_others ... ok
+test policy::tests::dict_hit_detects_and_labels_category ... ok
+test policy::tests::entropy_ignores_plain_text ... ok
+test policy::tests::entropy_detects_secret_like_token ... ok
+test gov::tests::prefix_of_wider_token_is_never_resolved_early ... ok
+test policy::tests::invalid_regex_fails_at_compile ... ok
+test redact::tests::demap_does_not_panic_on_multibyte_after_prefix ... ok
+test redact::tests::demap_miss_is_counted_not_swallowed ... ok
+test gov::tests::five_byte_placeholder_split_at_every_boundary ... ok
+test redact::tests::demap_miss_counts_unknown_and_paraphrased_placeholders ... ok
+test redact::tests::demap_restores_originals ... ok
+test redact::tests::full_flow_external_redact_then_restore ... ok
+test redact::tests::deterministic_same_input_same_output ... ok
+test redact::tests::demap_resolves_wide_placeholder_to_its_own_entity ... ok
+test policy::tests::hits_sorted_by_position ... ok
+test redact::tests::hits_need_start_end_guard_against_overlap ... ok
+test redact::tests::redact_removes_entities_adds_placeholders ... ok
+test redact::tests::replacement_carries_the_hit_category_not_a_default ... ok
+test redact::tests::same_entity_same_placeholder ... ok
+test redact::tests::generation_matches_the_shared_width_rule ... ok
+test redact::tests::unissued_wide_placeholder_is_a_miss_never_an_alias ... ok
+test redact::tests::redact_demap_round_trip_past_256_entities ... ok
+test reload::tests::invalid_regex_is_rejected_not_degraded ... ok
+test redact::tests::two_digit_placeholders_resolve_to_their_own_entities ... ok
+test token::tests::algorithm_confusion_rejected ... ok
+test reload::tests::valid_corpus_compiles ... ok
+test token::tests::deterministic_issue_same_claims_same_token ... ok
+test token::tests::empty_issuer_rejected ... ok
+test token::tests::expired_token_rejected ... ok
+test reload::tests::missing_file_is_an_error ... ok
+test reload::tests::reload_swaps_rules_and_keeps_them_on_failure ... ok
+test matrix::tests::no_hit_passes_quietly ... ok
+test token::tests::missing_exp_is_always_expired ... ok
+test matrix::tests::external_guard_hit_blocks ... ok
+test token::tests::missing_issuer_claim_rejected ... ok
+test token::tests::tampered_payload_rejected ... ok
+test token::tests::valid_token_round_trips ... ok
+test token::tests::wrong_issuer_rejected ... ok
+test token::tests::wrong_secret_rejected ... ok
+test matrix::tests::local_guard_hit_is_hygiene_only ... ok
+test policy::tests::regex_hit_finds_all_matches ... ok
+test gov::tests::ordinary_text_with_prefix_does_not_grow_the_carry ... ok
+
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/access_gate_test.rs (target/debug/deps/access_gate_test-735cda1bef9b8743)
+
+running 8 tests
+test gate_runs_before_content_detection ... ok
+test installed_empty_table_denies_everything ... ok
+test a_registered_sink_receives_the_denial ... ok
+test denial_body_names_the_reason ... ok
+test no_sink_registered_means_nothing_is_sent ... ok
+test no_table_abstains_entirely ... ok
+test observe_mode_still_reports_the_denial ... ok
+test observe_mode_does_not_enforce ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/access_test.rs (target/debug/deps/access_test-ce5df49dd0fed1be)
+
+running 22 tests
+test default_action_is_configurable_to_allow ... ok
+test admit_is_a_pure_function ... ok
+test a_caller_without_scope_is_denied_outright ... ok
+test denied_supplier_stops_the_call_and_names_the_rule ... ok
+test blank_scope_is_treated_as_no_scope ... ok
+test a_call_without_supplier_or_model_is_gated_on_egress_alone ... ok
+test default_config_is_deny_and_enforcing ... ok
+test denied_model_stops_the_call ... ok
+test deny_wins_regardless_of_order ... ok
+test duplicate_id_is_rejected_at_compile ... ok
+test empty_fields_are_rejected_at_compile ... ok
+test empty_table_denies_everything ... ok
+test explicit_allow_admits ... ok
+test explicit_deny_rejects ... ok
+test missing_egress_denies_even_when_the_supplier_is_allowed ... ok
+test observe_mode_records_a_denial_without_enforcing_it ... ok
+test observe_only_records_without_enforcing ... ok
+test request_is_admitted_when_every_capability_is_allowed ... ok
+test rules_round_trip_through_the_table ... ok
+test scope_isolation_same_capability_different_scope ... ok
+test unmatched_falls_through_to_default_deny ... ok
+test unknown_supplier_falls_through_to_the_default ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/audit_query.rs (target/debug/deps/audit_query-ea3329031b2baa1d)
+
+running 8 tests
+test audit_query_requires_credential ... ok
+test jwt_with_wrong_issuer_is_rejected_while_expected_issuer_succeeds ... ok
+test gate_auth_stats_tests::historical_opt_out_fixture_stays_queryable_and_new_requests_never_emit_it ... ok
+test upstream_key_replaces_caller_credential_at_the_edge ... ok
+test static_key_still_works_system_level ... ok
+test jwt_scope_lands_in_audit_and_query_returns_pair ... ok
+test gate_auth_stats_tests::legacy_rows_stay_queryable_and_gate_auth_results_are_counted ... ok
+test audit_query_action_filter_matches_the_action_that_occurred ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gate_auth_test.rs (target/debug/deps/gate_auth_test-6a76a4b865c084c8)
+
+running 14 tests
+test gate_auth_config_defaults_to_enforced_empty_table ... ok
+test bind_scope_selects_only_from_allowed_scopes ... ok
+test debug_output_never_prints_hashes ... ok
+test compile_accepts_valid_keys_and_reports_keys_without_expiry ... ok
+test compile_rejects_duplicate_key_id_and_duplicate_hash ... ok
+test gate_auth_config_enforced_and_unavailable_are_the_only_constructors ... ok
+test sanitize_requested_scope_bounds_bytes_and_flags_substitutions ... ok
+test sha256_hex_matches_known_vector ... ok
+test utc_timestamp_parser_is_exact_and_rejects_bad_dates ... ok
+test compile_rejects_malformed_key_id_principal_hash_and_scopes ... ok
+test compile_validates_not_after_format_and_calendar ... ok
+test verify_bearer_rejects_malformed_credentials ... ok
+test verify_bearer_treats_absent_or_non_bearer_as_missing ... ok
+test verify_bearer_distinguishes_failure_reasons_for_audit_and_authenticates ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/governance_test.rs (target/debug/deps/governance_test-17cd0c9cc9e6da01)
+
+running 7 tests
+test audit_ledger::fail_closed_when_no_key_configured ... ok
+test audit_ledger::unauthorized_denied_without_credential ... ok
+test audit_ledger::every_call_lands_in_ledger_with_trace ... ok
+test governance::external_guard_blocked_before_forward ... ok
+test governance::external_mapping_redacted_before_forward ... ok
+test governance::response_demaps_placeholder_back ... ok
+test governance::local_guard_hygiene_only_passes ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/proxy.rs (target/debug/deps/proxy-1f33a87abf57af93)
+
+running 4 tests
+test gateway_failure_returns_bad_gateway ... ok
+test auth_header_forwarded ... ok
+test non_stream_round_trip ... ok
+test stream_passes_through_chunks ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/security_gate_test.rs (target/debug/deps/security_gate_test-d64ea2ff7f4fb55e)
+
+running 19 tests
+test gate_endpoint_exists_and_answers_the_agreed_shape ... ok
+test gate_reason_names_whether_a_gate_is_installed ... ok
+test default_gateway_config_refuses_unauthenticated_gate_calls ... ok
+test gate_paths_never_emit_hitl_required_decisions ... ok
+test installed_gate_names_its_verdict_even_in_observe_mode ... ok
+test gate_auth_unavailable_returns_named_503_before_table ... ok
+test every_verdict_leaves_a_row_in_the_audit_chain ... ok
+test request_headers_and_query_cannot_disable_enforced_auth ... ok
+test enforced_requests_never_emit_opt_out_auth_result_or_sunset_field ... ok
+test audit_rows_have_all_fields_and_never_contain_secrets ... ok
+test legacy_static_key_and_jwt_are_rejected_at_gate ... ok
+test empty_request_scope_uses_single_allowed_scope ... ok
+test bad_bearer_credentials_return_identical_401_and_audit_reason ... ok
+test missing_or_non_bearer_credential_is_401_auth_missing_before_table ... ok
+test missing_table_authenticates_before_gate_none ... ok
+test valid_credential_with_allowed_scope_and_allow_rule_passes ... ok
+test observe_only_applies_only_to_table_policy_not_401_or_403 ... ok
+test scope_outside_allowed_or_ambiguous_empty_is_403 ... ok
+test requested_scope_is_bounded_and_sanitized_in_audit ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/strict_route_tier.rs (target/debug/deps/strict_route_tier-033cb112d646cb39)
+
+running 8 tests
+test strict_resolution_helper_never_falls_back ... ok
+test strict_rejects_unknown_tier_before_upstream_and_writes_single_terminal_row ... ok
+test strict_rejects_missing_per_tier_key_without_default_key_fallback ... ok
+test strict_rejects_missing_tier_before_upstream_and_writes_single_terminal_row ... ok
+test non_strict_legacy_fallback_behavior_is_unchanged ... ok
+test strict_routes_to_selected_tier_with_own_base_url_and_key_and_audits_tier ... ok
+test strict_rejections_share_a_preopened_chain_without_forking_it ... ok
+test strict_uses_selected_tier_on_second_turn_and_does_not_cache_previous_tier ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/upstream_error_audit.rs (target/debug/deps/upstream_error_audit-ef9b575413b73202)
+
+running 11 tests
+test stream_connect_failure_writes_one_bounded_terminal_row ... ok
+test non_stream_404_writes_class_and_upstream_status_without_a_second_row ... ok
+test non_stream_success_stays_request_plus_plain_response ... ok
+test non_stream_429_writes_class_and_upstream_status_without_a_second_row ... ok
+test non_stream_empty_2xx_body_is_named_and_response_semantics_stay ... ok
+test non_stream_connect_failure_writes_one_bounded_terminal_row ... ok
+test non_stream_500_writes_class_and_upstream_status_without_a_second_row ... ok
+test non_stream_read_failure_is_bounded_and_has_one_terminal_row ... ok
+test stream_404_writes_class_and_upstream_status_without_a_second_row ... ok
+test non_stream_invalid_json_2xx_body_is_named_and_response_semantics_stay ... ok
+test stream_success_stays_request_plus_plain_response ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests tuck_gateway
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

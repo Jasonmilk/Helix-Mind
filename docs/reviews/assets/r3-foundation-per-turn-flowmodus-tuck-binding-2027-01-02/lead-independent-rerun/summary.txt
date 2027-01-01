@@ -1,0 +1,48 @@
+R3 lead independent verification summary (2027-01-02)
+
+Scope
+- Inspected the delivery report, PLAN, both repo diffs, ADR-0061 and ADR-0010, new tests, and the archived raw evidence.
+- Re-ran the affected tests and the real dual-process E2E against locally built modified binaries; no external FlowModus/model/free API/real key was called. Memory was not maintained.
+
+Accepted local commits (not pushed)
+- Tuck: e0ee673 (baseline 74404fa; 7 files, +871/-19; includes ADR-0010 now Active, strict_route_tier test, config validation, gw/state/main wiring).
+- anaphase-helix: aba390d (baseline 94dcd20; 16 files, +4038/-31; includes ADR-0061 now Active, route_binding.rs, model_routing changes, tests, line-budget registrations, real dual-process E2E).
+- FlowModus 94d5f22, helix-tentacle 7c94999, Cellrix c970462 remained clean/read-only. helix-mind acceptance commit follows.
+
+Test results independently re-run by lead (all exit 0)
+- Tuck build: cargo build -p tuck --bin tuck --features gateway,access,audit_chain.
+- Tuck core: 327 + 3 + 11 = 341 passed (8 doc ignored).
+- Tuck gateway --all-features: 57 + 8 + 22 + 8 + 14 + 7 + 4 + 19 + 8 + 11 = 158 passed.
+- Tuck strict_route_tier: 8 passed.
+- Anaphase r3_route_binding: 22 passed (includes both criterion-3 unit tests by name).
+- Anaphase r3_flowmodus_tuck_e2e: 3 passed (non-ignored; real Tuck + real Anaphase, local FlowModus contract/route double + two local upstream doubles A/B, mock gRPC Mind/Tentacle).
+- Anaphase foundation_main_path: 17 passed, 3 ignored.
+- Anaphase lib http_reasoning tests: 9 passed; lib model_routing tests: 6 passed.
+
+Independent E2E evidence (lead rerun; see e2e-evidence/)
+- Green: Turn1 auto -> supplier-a/model-a via Tuck; Turn2 manual -> supplier-b/model-b; Turn3 default -> config_default, route_call=false, default tier supplier-a, /api/route count unchanged at 2. Upstream hits: A twice with A-specific synthetic key, B once with B-specific key. Journal recorded the same route fields.
+- Tuck audit chain: 9 rows (seq 0..8): 1 startup gate probe, 3 request rows (route_tier supplier-a/supplier-b/supplier-a), 3 success response rows, 2 terminal rejection response rows (missing/unknown tier -> 400, error_class/error_reason present, no request rows). tuck --verify-chain exit 0, ok=true, records=9.
+- Real Tuck direct rejections: missing and unknown tier returned 400; upstream hit counts did not increase.
+- Preflight red cases (real Tuck running): strict=false, base_url mismatch, missing allowlist tier, FlowModus unreachable -> Anaphase exit 2, no HTTP bind, route/upstream 0, audit 0. Tuck invalid strict configs (empty upstreams, duplicate tier, empty tier/base_url/key) -> exit 1, audit 0.
+- Lead rerun evidence dir scanned: 0 known actual secret hits, 0 common secret-shape hits; 9-file chain rows identical count.
+
+Static / format
+- git diff --check both repos: exit 0; git show --check both commits: exit 0.
+- ci/check_line_budget.py: exit 0 (PASS; 454 long-line advisory, pre-existing).
+- ci/check_adr_refs.py: exit 0 (524 references resolved).
+- rustfmt --check --config skip_children=true on the 5 new files: exit 0. Modified pre-existing large files were not rustfmt-clean at baseline and were not fully reformatted (as disclosed).
+- Packaging/records: ADR-0061 and ADR-0010 statuses changed Draft -> Active by lead after acceptance; ADR-0061 index row changed to Active.
+
+Secret / private-doc scan
+- Scanned archived report/PLAN/diffs/ADRs/evidence plus lead rerun evidence for the four local FlowModus registry secret values: 0 exact hits. Private-key blocks, sk-like strings, GitHub tokens, JWT shapes, authorization-header values: 0. One broad regex matched a test source local variable declaration — not a credential. Synthetic fixture key literals (`synthetic-r3-e2e-upstream-key-a/b`) exist in test/harness source and the archived harness; they are synthetic, not real secrets. A private-doc name match in the tracked diff is pre-existing README context, not added by R3.
+
+Residuals / notes
+1. No real external FlowModus/model/free API/real keys were called (per Q4); E2E uses local stub FlowModus and upstream doubles A/B with mock gRPC Mind/Tentacle; real Tuck and Anaphase binaries are exercised.
+2. The non-ignored E2E requires a prebuilt Tuck binary (`../Tuck/target/debug/tuck` or R3_TUCK_BIN) with gateway/access/audit_chain; build order matters for test suites. It fails fast with a clear message if absent.
+3. Preflight reads Tuck config through a line-based non-secret TOML subset (skips lines containing upstream_key; extracts route_tier_strict and upstream tier/base_url). Unusual TOML syntax may fail closed as tuck_config_malformed; standard generated config is covered. Config edits require restart (no hot reload).
+4. Tuck main startup was relaxed to allow an empty default gateway.upstream when route_tier_strict=true and upstreams is non-empty. The R3 E2E still configures a default upstream; ADR-0010 does not explicitly call out the empty-default allowance. The security gate handler does not use the default upstream; no R2-C2 regression observed.
+5. Strict rejection writes one terminal response row with no request row (documented in ADR-0010); chain verification passes and consumers are expected to use error_class/error_reason in data. `StrictRoute` derives Debug and contains upstream_key; no log path currently prints it and scans found no key in logs, but a redacted Debug is recommended follow-up.
+6. ADR-0010 is a Tuck decision file; no decisions index exists there. Tuck README was not updated with strict-mode documentation (ADR-0010 is the reference).
+7. Not run: 1377s ci/check_guards.py, cargo test --all-targets, Cellrix full; default runtime remains legacy; R4/R5 untouched.
+
+Independent verification artifacts in this archive: logs/ (full cargo test/run logs), e2e-evidence/ (lead rerun evidence, 75 files), chain-verify.txt, secret-scan.txt, rate/shape findings in this summary, plus status snapshots.

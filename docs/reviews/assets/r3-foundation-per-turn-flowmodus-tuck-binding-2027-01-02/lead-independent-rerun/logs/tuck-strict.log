@@ -1,0 +1,26 @@
+warning: unused doc comment
+   --> crates/tuck-gateway/src/gov.rs:137:5
+    |
+137 |     /// M6-A：本轮的模型名（若请求声明了）。**在准入块之外**取，供流式闭包内的响应记录使用。
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+138 |     let model_label: Option<String> = body.get("model").and_then(Value::as_str).map(str::to_string);
+    |     ------------------------------------------------------------------------------------------------ rustdoc does not generate documentation for statements
+    |
+    = help: use `//` for a plain comment
+    = note: `#[warn(unused_doc_comments)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tuck-gateway` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running tests/strict_route_tier.rs (target/debug/deps/strict_route_tier-033cb112d646cb39)
+
+running 8 tests
+test strict_resolution_helper_never_falls_back ... ok
+test strict_rejects_missing_per_tier_key_without_default_key_fallback ... ok
+test strict_rejects_missing_tier_before_upstream_and_writes_single_terminal_row ... ok
+test strict_rejects_unknown_tier_before_upstream_and_writes_single_terminal_row ... ok
+test non_strict_legacy_fallback_behavior_is_unchanged ... ok
+test strict_routes_to_selected_tier_with_own_base_url_and_key_and_audits_tier ... ok
+test strict_rejections_share_a_preopened_chain_without_forking_it ... ok
+test strict_uses_selected_tier_on_second_turn_and_does_not_cache_previous_tier ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

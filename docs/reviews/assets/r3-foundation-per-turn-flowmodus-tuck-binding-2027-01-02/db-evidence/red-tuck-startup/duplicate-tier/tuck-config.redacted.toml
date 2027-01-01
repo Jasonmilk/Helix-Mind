@@ -1,0 +1,27 @@
+[server]
+host = "127.0.0.1"
+port = 61359
+
+[gateway]
+enabled = true
+api_key = "<redacted-tuck-caller-key>"
+audit_path = "/Users/jason/Doubao/chats/2026-12-30/new-chat/assets/r3-foundation-per-turn-flowmodus-tuck-binding-2027-01-02/db-evidence/red-tuck-startup/duplicate-tier/tuck-audit.jsonl"
+route_tier_strict = true
+upstream = "http://127.0.0.1:9/v1"
+
+[[gateway.upstreams]]
+tier = "supplier-a"
+base_url = "http://127.0.0.1:61356/v1"
+upstream_key = "<redacted-upstream-key-a>"
+
+[[gateway.upstreams]]
+tier = "supplier-a"
+base_url = "http://127.0.0.1:61357/v1"
+upstream_key = "<redacted-upstream-key-b>"
+
+[[gateway.gate_auth_keys]]
+key_id = "anaphase-r3-e2e"
+principal = "anaphase"
+key_sha256 = "<redacted-gate-key-sha256>"
+allowed_scopes = ["anaphase"]
+not_after = "2030-01-01T00:00:00Z"

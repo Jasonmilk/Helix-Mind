@@ -1,0 +1,2 @@
+{"timestamp":"2027-01-01T18:47:38.695762Z","level":"INFO","fields":{"message":"Tuck starting up","version":"0.1.0","host":"127.0.0.1","port":61286,"fail_closed":true},"target":"tuck::startup"}
+{"timestamp":"2027-01-01T18:47:38.696555Z","level":"INFO","fields":{"message":"content-governance gateway serving","addr":"127.0.0.1:61286","upstream":"http://127.0.0.1:9/v1","audit":"/Users/jason/Doubao/chats/2026-12-30/new-chat/assets/r3-foundation-per-turn-flowmodus-tuck-binding-2027-01-02/db-evidence/red/base-url-mismatch/tuck-audit.jsonl"},"target":"tuck::gateway"}

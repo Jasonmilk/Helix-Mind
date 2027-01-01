@@ -1,0 +1,38 @@
+file=src/model_routing.rs
+HEAD rustfmt --check exit_code=1 (non-zero = pre-existing repo formatting drift at baseline)
+Diff in /Users/jason/Doubao/chats/2026-12-30/new-chat/assets/r3-foundation-per-turn-flowmodus-tuck-binding-2027-01-02/db-evidence/harness/head-baseline-model_routing.rs:145:
+         .await
+         .map_err(|e| format!("flowmodus_unreachable: GET {url}: {e}"))?;
+     let status = resp.status();
+[31m-    let text = resp.text().await.map_err(|e| format!("read contract response: {e}"))?;
+(B[m[32m+    let text = resp
+(B[m[32m+        .text()
+(B[m[32m+        .await
+(B[m[32m+        .map_err(|e| format!("read contract response: {e}"))?;
+(B[m     if !status.is_success() {
+         return Err(format!(
+             "flowmodus_contract_error: HTTP {} from {url}",
+Diff in /Users/jason/Doubao/chats/2026-12-30/new-chat/assets/r3-foundation-per-turn-flowmodus-tuck-binding-2027-01-02/db-evidence/harness/head-baseline-model_routing.rs:156:
+ }
+
+ /// Resolve the single supplier whose endpoint matches the configured credential.
+[31m-fn available_supplier(
+(B[m[31m-    cfg: &AnaphaseConfig,
+(B[m[31m-    contract: &ContractResponse,
+(B[m[31m-) -> Result<String, String> {
+(B[m[32m+fn available_supplier(cfg: &AnaphaseConfig, contract: &ContractResponse) -> Result<String, String> {
+(B[m     let has_key = cfg
+         .reasoning_api_key
+         .as_deref()
+Diff in /Users/jason/Doubao/chats/2026-12-30/new-chat/assets/r3-foundation-per-turn-flowmodus-tuck-binding-2027-01-02/db-evidence/harness/head-baseline-model_routing.rs:175:
+         .ok_or_else(|| "reasoning_endpoint is not configured".to_string())?;
+     let endpoint_norm = normalize_endpoint(endpoint);
+
+[31m-    if let Some(declared) = cfg.reasoning_supplier_id.as_deref().filter(|s| !s.trim().is_empty()) {
+(B[m[32m+    if let Some(declared) = cfg
+(B[m[32m+        .reasoning_supplier_id
+(B[m[32m+        .as_deref()
+(B[m[32m+        .filter(|s| !s.trim().is_empty())
+(B[m[32m+    {
+(B[m         let matches = contract.models.iter().any(|m| {
+             m.supplier_id == declared

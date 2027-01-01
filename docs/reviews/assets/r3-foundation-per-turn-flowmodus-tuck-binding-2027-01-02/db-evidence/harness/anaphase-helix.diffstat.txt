@@ -1,0 +1,12 @@
+ ci/baseline.toml               |  49 +++--
+ ci/pits.toml                   |   5 +
+ docs/decisions/README.md       |   1 +
+ src/adapters/http_reasoning.rs |  28 ++-
+ src/config.rs                  |  13 ++
+ src/foundation_entry.rs        |   8 +
+ src/kernel/state.rs            |   9 +
+ src/lib.rs                     |   1 +
+ src/main.rs                    |   9 +
+ src/model_routing.rs           | 457 ++++++++++++++++++++++++++++++++++++++++-
+ src/run_cycle/model_route.rs   |   4 +
+ 11 files changed, 553 insertions(+), 31 deletions(-)

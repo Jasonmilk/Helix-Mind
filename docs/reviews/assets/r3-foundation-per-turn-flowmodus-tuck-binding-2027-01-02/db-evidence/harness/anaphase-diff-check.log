@@ -1,0 +1,2 @@
+$ (cd /Users/jason/Developer/Jasonmilk/anaphase-helix && git diff --check)
+exit_code=0

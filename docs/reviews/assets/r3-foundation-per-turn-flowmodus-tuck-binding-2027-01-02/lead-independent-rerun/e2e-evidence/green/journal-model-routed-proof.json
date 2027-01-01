@@ -1,0 +1,44 @@
+[
+  {
+    "allowlist_version": "sha256:56257f226c91f86085acb3685cda836e6c98b3e343ea7abe887ece814f00a5e2",
+    "endpoint": "http://127.0.0.1:58180/v1",
+    "error": null,
+    "mode": "default",
+    "model_id": "model-a",
+    "ok": true,
+    "policy": "config_default",
+    "reason": "no model preference; configured default model via Tuck default tier",
+    "route_binding": "tuck",
+    "route_call": false,
+    "supplier_id": "supplier-a",
+    "upstream_endpoint_url": "http://127.0.0.1:58175/v1"
+  },
+  {
+    "allowlist_version": "sha256:56257f226c91f86085acb3685cda836e6c98b3e343ea7abe887ece814f00a5e2",
+    "endpoint": "http://127.0.0.1:58180/v1",
+    "error": null,
+    "mode": "auto",
+    "model_id": "model-a",
+    "ok": true,
+    "policy": "auto_text_pipeline",
+    "reason": "mock route",
+    "route_binding": "tuck",
+    "route_call": true,
+    "supplier_id": "supplier-a",
+    "upstream_endpoint_url": "http://127.0.0.1:58175/v1"
+  },
+  {
+    "allowlist_version": "sha256:56257f226c91f86085acb3685cda836e6c98b3e343ea7abe887ece814f00a5e2",
+    "endpoint": "http://127.0.0.1:58180/v1",
+    "error": null,
+    "mode": "manual",
+    "model_id": "model-b",
+    "ok": true,
+    "policy": "manual_exact",
+    "reason": "mock route",
+    "route_binding": "tuck",
+    "route_call": true,
+    "supplier_id": "supplier-b",
+    "upstream_endpoint_url": "http://127.0.0.1:58176/v1"
+  }
+]
