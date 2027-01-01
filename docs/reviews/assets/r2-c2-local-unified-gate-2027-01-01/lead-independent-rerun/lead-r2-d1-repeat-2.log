@@ -1,0 +1,27 @@
+warning: missing documentation for a function
+   --> crates/tuck-core/src/config.rs:153:1
+    |
+153 | pub fn default_audit_path(enabled: bool, configured: &str, home: Option<&str>) -> Option<String> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: the lint level is defined here
+   --> crates/tuck-core/src/lib.rs:18:9
+    |
+ 18 | #![warn(missing_docs, missing_debug_implementations)]
+    |         ^^^^^^^^^^^^
+
+warning: unused doc comment
+   --> crates/tuck-gateway/src/gov.rs:137:5
+    |
+137 |     /// M6-A：本轮的模型名（若请求声明了）。**在准入块之外**取，供流式闭包内的响应记录使用。
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+138 |     let model_label: Option<String> = body.get("model").and_then(Value::as_str).map(str::to_string);
+    |     ------------------------------------------------------------------------------------------------ rustdoc does not generate documentation for statements
+    |
+    = help: use `//` for a plain comment
+    = note: `#[warn(unused_doc_comments)]` (part of `#[warn(unused)]`) on by default
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s

@@ -1,0 +1,362 @@
+warning: unused imports: `contains_tool_request`, `contradicts_evidence`, and `parse_reasoning_output`
+  --> src/run_cycle/mod.rs:16:5
+   |
+16 |     contains_tool_request, contradicts_evidence, derive_episode_id, parse_reasoning_output, Call,
+   |     ^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^                     ^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `trace`
+  --> src/run_cycle/mod.rs:30:28
+   |
+30 | use tracing::{debug, info, trace, warn};
+   |                            ^^^^^
+
+warning: unused import: `fold_memory_nodes_with_report`
+  --> src/run_cycle/reasoning.rs:20:13
+   |
+20 | use super::{fold_memory_nodes_with_report, usage, AgentLoop, TransitionCondition};
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `debug` and `trace`
+  --> src/run_cycle/reasoning.rs:23:15
+   |
+23 | use tracing::{debug, info, trace, warn};
+   |               ^^^^^        ^^^^^
+
+warning: unused imports: `debug` and `trace`
+  --> src/run_cycle/reflection.rs:20:15
+   |
+20 | use tracing::{debug, info, trace, warn};
+   |               ^^^^^        ^^^^^
+
+warning: unused import: `debug`
+  --> src/run_cycle/memory_retrieval.rs:18:15
+   |
+18 | use tracing::{debug, info, trace, warn};
+   |               ^^^^^
+
+warning: duplicated attribute
+   --> src/session_events/query_tests.rs:541:1
+    |
+541 | #[test]
+    | ^^^^^^^
+    |
+    = note: `#[warn(duplicate_macro_attributes)]` on by default
+
+warning: unused import: `super::*`
+  --> src/session_events/query_tests.rs:3:9
+   |
+ 3 |     use super::*;
+   |         ^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:64:1
+   |
+64 | mod query_tests;
+   | ^^^^^^^^^^^^^^^^
+
+warning: unused import: `super::naming::period_name`
+  --> src/session_events/query_tests.rs:4:9
+   |
+ 4 |     use super::naming::period_name;
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:64:1
+   |
+64 | mod query_tests;
+   | ^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::trace::Redaction`
+  --> src/session_events/query_tests.rs:5:9
+   |
+ 5 |     use crate::trace::Redaction;
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:64:1
+   |
+64 | mod query_tests;
+   | ^^^^^^^^^^^^^^^^
+
+warning: unused import: `super::*`
+  --> src/session_events/gc_tests.rs:5:5
+   |
+ 5 | use super::*;   /* `test_support` and the re-exports, exactly like the sibling test modules */
+   |     ^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:65:1
+   |
+65 | mod gc_tests;
+   | ^^^^^^^^^^^^^
+
+warning: unused imports: `GcInput`, `Vacancy`, and `plan`
+  --> src/session_events/gc_tests.rs:6:17
+   |
+ 6 | use super::gc::{plan, GcInput, Object, Vacancy};
+   |                 ^^^^  ^^^^^^^          ^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:65:1
+   |
+65 | mod gc_tests;
+   | ^^^^^^^^^^^^^
+
+warning: unused import: `super::refs::check_ref_name`
+  --> src/session_events/refs_tests.rs:9:5
+   |
+ 9 | use super::refs::check_ref_name;   /* the traversal guard needs its own name in scope */
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:66:1
+   |
+66 | mod refs_tests;
+   | ^^^^^^^^^^^^^^^
+
+warning: unused import: `std::fs`
+  --> src/session_events/refs_tests.rs:12:5
+   |
+12 | use std::fs;
+   |     ^^^^^^^
+   |
+help: if this is a test module, consider adding a `#[cfg(test)]` to the containing module
+  --> src/session_events/mod.rs:66:1
+   |
+66 | mod refs_tests;
+   | ^^^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+  --> src/run_cycle/usage.rs:33:395
+   |
+33 | ...::new(&dir), usize::MAX).unwrap_or_default(); let mut out: Vec<(String, String)> = crate::session_events::group_into_conversation...
+   |                                                      ----^^^
+   |                                                      |
+   |                                                      help: remove this `mut`
+   |
+   = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `ecosystem_nodes`
+   --> src/ci144/mod.rs:271:9
+    |
+271 |     let ecosystem_nodes: Vec<SemanticNode> = snap
+    |         ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_ecosystem_nodes`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src/config.rs:499:9
+    |
+499 |     let mut take = |field: &mut Option<String>, var: &str| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/session_events/gc.rs:148:9
+    |
+148 |     let mut sort = |v: &mut Vec<String>| v.sort();
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: function `append_tombstone` is never used
+   --> src/session_events/query_tests.rs:422:4
+    |
+422 | fn append_tombstone(dir: &std::path::Path, pid: &str, seq: u64) {
+    |    ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `obj` is never used
+ --> src/session_events/gc_tests.rs:8:4
+  |
+8 | fn obj(id: &str, parent: Option<&str>, stamped: bool) -> Object {
+  |    ^^^
+
+warning: function `period` is never used
+  --> src/session_events/refs_tests.rs:14:4
+   |
+14 | fn period(dir: &std::path::Path, pid: &str, job: &str) {
+   |    ^^^^^^
+
+warning: `anaphase` (lib) generated 21 warnings (run `cargo fix --lib -p anaphase` to apply 17 suggestions)
+warning: function `mode_label` is never used
+    --> src/bin/up.rs:1559:4
+     |
+1559 | fn mode_label(mode: anaphase::config::Mode) -> &'static str {
+     |    ^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `anaphase` (bin "up") generated 1 warning
+   Compiling anaphase v0.1.0 (/Users/jason/Developer/Jasonmilk/anaphase-helix)
+warning: variable does not need to be mutable
+    --> tests/foundation_main_path.rs:2086:9
+     |
+2086 |     let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_anaphase"))
+     |         ----^^^^^
+     |         |
+     |         help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> tests/foundation_main_path.rs:2233:9
+     |
+2233 |     let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_anaphase"))
+     |         ----^^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: `anaphase` (test "foundation_main_path") generated 2 warnings (run `cargo fix --test "foundation_main_path" -p anaphase` to apply 2 suggestions)
+warning: unused imports: `Child`, `Command`, and `Stdio`
+  --> tests/tentacle_live.rs:30:20
+   |
+30 | use std::process::{Child, Command, Stdio};
+   |                    ^^^^^  ^^^^^^^  ^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `anaphase` (test "tentacle_live") generated 1 warning (run `cargo fix --test "tentacle_live" -p anaphase` to apply 1 suggestion)
+warning: unused imports: `NoopReasoningAdapter` and `QueryResult`
+  --> tests/run_cycle_snapshot.rs:27:56
+   |
+27 |     MemoryAdapter, NoopFearAdapter, NoopMemoryAdapter, NoopReasoningAdapter, NoopSafetyAdapter,
+   |                                                        ^^^^^^^^^^^^^^^^^^^^
+28 |     NoopToolAdapter, NoopUiAdapter, QueryResult, ReasoningAdapter, ToolAdapter, UiAdapter,
+   |                                     ^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `anaphase` (test "run_cycle_snapshot") generated 1 warning (run `cargo fix --test "run_cycle_snapshot" -p anaphase` to apply 1 suggestion)
+warning: variable does not need to be mutable
+   --> tests/ci144_transport.rs:282:10
+    |
+282 |     let (mut client_read, mut client_write) = tokio::io::split(client_side);
+    |          ----^^^^^^^^^^^
+    |          |
+    |          help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> tests/ci144_transport.rs:338:23
+    |
+338 |     let (server_read, mut server_write) = tokio::io::split(server_side);
+    |                       ----^^^^^^^^^^^^
+    |                       |
+    |                       help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> tests/ci144_transport.rs:339:10
+    |
+339 |     let (mut client_read, mut client_write) = tokio::io::split(client_side);
+    |          ----^^^^^^^^^^^
+    |          |
+    |          help: remove this `mut`
+
+warning: `anaphase` (test "ci144_transport") generated 3 warnings (run `cargo fix --test "ci144_transport" -p anaphase` to apply 3 suggestions)
+warning: unused import: `super::super::*`
+ --> src/run_cycle/tests.rs:7:5
+  |
+7 | use super::super::*;
+  |     ^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::adapters::*`
+  --> src/run_cycle/tests.rs:11:5
+   |
+11 | use crate::adapters::*;
+   |     ^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `super::*`
+  --> src/reflex_tests.rs:10:9
+   |
+10 |     use super::*;
+   |         ^^^^^^^^
+
+warning: `anaphase` (lib test) generated 14 warnings (11 duplicates) (run `cargo fix --lib -p anaphase --tests` to apply 3 suggestions)
+warning: variable does not need to be mutable
+    --> src/bin/up.rs:1745:13
+     |
+1745 |         let mut other_cmd = Command::new("tentacle");
+     |             ----^^^^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `anaphase` (bin "up" test) generated 2 warnings (1 duplicate) (run `cargo fix --bin "up" -p anaphase --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5m 29s
+  Executable unittests src/lib.rs (target/debug/deps/anaphase-ad75e6ae6f5f542c)
+  Executable unittests src/bin/agui.rs (target/debug/deps/agui-b70daad673b32ca8)
+  Executable unittests src/main.rs (target/debug/deps/anaphase-80cdc0fa82160871)
+  Executable unittests src/bin/foundation_run.rs (target/debug/deps/foundation_run-e0625aa68c60bc1d)
+  Executable unittests src/bin/up.rs (target/debug/deps/up-4c72c93bb2998ee0)
+  Executable tests/answer_text.rs (target/debug/deps/answer_text-97c7a1381e130b0f)
+  Executable tests/approval_outcome.rs (target/debug/deps/approval_outcome-d1e23812f332b9d8)
+  Executable tests/band_heights_have_a_ceiling.rs (target/debug/deps/band_heights_have_a_ceiling-68c07ca4d9fc30e3)
+  Executable tests/cap_http_auth.rs (target/debug/deps/cap_http_auth-5d44b482250a5ca4)
+  Executable tests/ci144_live.rs (target/debug/deps/ci144_live-417e015d14a686c5)
+  Executable tests/ci144_transport.rs (target/debug/deps/ci144_transport-b4a660a6b96bfdbc)
+  Executable tests/ci144_vendored_consistency.rs (target/debug/deps/ci144_vendored_consistency-4617eeb3030fb23b)
+  Executable tests/ci_experiment_guard.rs (target/debug/deps/ci_experiment_guard-4119f576d3d0d06f)
+  Executable tests/ci_guards.rs (target/debug/deps/ci_guards-94e42331718185af)
+  Executable tests/ci_guards_policy.rs (target/debug/deps/ci_guards_policy-c644ea9c1df16850)
+  Executable tests/ci_line_budget.rs (target/debug/deps/ci_line_budget-9d2faf1d7b1e7f12)
+  Executable tests/conversation_snapshot.rs (target/debug/deps/conversation_snapshot-c0a7103aee470acc)
+  Executable tests/craft_trigger.rs (target/debug/deps/craft_trigger-125128f5feb63604)
+  Executable tests/declared_actions_have_handlers.rs (target/debug/deps/declared_actions_have_handlers-f308123c66760427)
+  Executable tests/endpoint_addr.rs (target/debug/deps/endpoint_addr-4182fd3666fc9356)
+  Executable tests/endpoint_parsing.rs (target/debug/deps/endpoint_parsing-821d72b7ad6930d3)
+  Executable tests/env_overrides.rs (target/debug/deps/env_overrides-1031701a5c81eb04)
+  Executable tests/episode_lifecycle.rs (target/debug/deps/episode_lifecycle-80f36865437d183d)
+  Executable tests/execution_gate.rs (target/debug/deps/execution_gate-d3ead6bde1c8899e)
+  Executable tests/foundation_main_path.rs (target/debug/deps/foundation_main_path-8531d5a9a22b72ea)
+  Executable tests/foundation_ownership_guard.rs (target/debug/deps/foundation_ownership_guard-e13fadaf50759e95)
+  Executable tests/foundation_real_flowmodus_tuck_e2e.rs (target/debug/deps/foundation_real_flowmodus_tuck_e2e-0bf0716adab2e5b3)
+  Executable tests/foundation_vertical_slice.rs (target/debug/deps/foundation_vertical_slice-a5e31ad0c10c463a)
+  Executable tests/health_probe_cache.rs (target/debug/deps/health_probe_cache-aa0c21072fdf2a14)
+  Executable tests/integration_test.rs (target/debug/deps/integration_test-45a1127ea8d55431)
+  Executable tests/irreversible_matrix.rs (target/debug/deps/irreversible_matrix-662f338592507040)
+  Executable tests/kernel_foundation.rs (target/debug/deps/kernel_foundation-b3e267a7969f177c)
+  Executable tests/knowledge_seed.rs (target/debug/deps/knowledge_seed-f3c70c0183f40e43)
+  Executable tests/memory_attention.rs (target/debug/deps/memory_attention-8c5d67f13c7d910c)
+  Executable tests/memory_budget.rs (target/debug/deps/memory_budget-209c1e840bf122a4)
+  Executable tests/memory_budget_edges.rs (target/debug/deps/memory_budget_edges-3e7898c5c458969d)
+  Executable tests/memory_choice_order.rs (target/debug/deps/memory_choice_order-fd47d41a6b4ef348)
+  Executable tests/memory_colloid_visible.rs (target/debug/deps/memory_colloid_visible-3e0d31ae7cc6408a)
+  Executable tests/memory_summary_tools.rs (target/debug/deps/memory_summary_tools-4a1a62c0eaa8d7a1)
+  Executable tests/memory_when_answer.rs (target/debug/deps/memory_when_answer-23927c92d52bf3d8)
+  Executable tests/memory_when_tool.rs (target/debug/deps/memory_when_tool-4c15293ebbbc059e)
+  Executable tests/metrics_are_read_or_named.rs (target/debug/deps/metrics_are_read_or_named-ea34e1fc8a52b28a)
+  Executable tests/mind_grant_policy.rs (target/debug/deps/mind_grant_policy-f10433b6ca2965fb)
+  Executable tests/mind_integration.rs (target/debug/deps/mind_integration-39f3980d35b41b66)
+  Executable tests/mind_live.rs (target/debug/deps/mind_live-45f7cdb374be13bf)
+  Executable tests/mock_tentacle.rs (target/debug/deps/mock_tentacle-f688147d6a287c6b)
+  Executable tests/model_preference_http.rs (target/debug/deps/model_preference_http-b215a68dfd9126fa)
+  Executable tests/pipeline_e2e.rs (target/debug/deps/pipeline_e2e-0adfeefda79ffa7e)
+  Executable tests/plugin_live.rs (target/debug/deps/plugin_live-eb226d4900e9f9bb)
+  Executable tests/prose_plus_plan.rs (target/debug/deps/prose_plus_plan-c7aaeb6beb87a126)
+  Executable tests/rails.rs (target/debug/deps/rails-0667023f3e0f47f7)
+  Executable tests/reasoning_error_classification.rs (target/debug/deps/reasoning_error_classification-d9607607a2d308ce)
+  Executable tests/reasoning_trace.rs (target/debug/deps/reasoning_trace-45a65fc461247c4e)
+  Executable tests/replay_guard.rs (target/debug/deps/replay_guard-5272b1d6828437ea)
+  Executable tests/run_cycle_pipeline.rs (target/debug/deps/run_cycle_pipeline-22230331450ae616)
+  Executable tests/run_cycle_snapshot.rs (target/debug/deps/run_cycle_snapshot-13c446e775b558cb)
+  Executable tests/security_gate.rs (target/debug/deps/security_gate-637080ad1d353ce5)
+  Executable tests/session_convergence.rs (target/debug/deps/session_convergence-1c1bd8a91bc25c15)
+  Executable tests/session_events_snapshot.rs (target/debug/deps/session_events_snapshot-d8e1906d0b0f551c)
+  Executable tests/sse_frames_have_no_duplicate_keys.rs (target/debug/deps/sse_frames_have_no_duplicate_keys-4b48bfc2690f227c)
+  Executable tests/stage_events.rs (target/debug/deps/stage_events-bf5b59684b13f0a9)
+  Executable tests/tentacle_caller_key.rs (target/debug/deps/tentacle_caller_key-60d06b84175ce836)
+  Executable tests/tentacle_caller_key_e2e.rs (target/debug/deps/tentacle_caller_key_e2e-d3e02f881fcfb737)
+  Executable tests/tentacle_live.rs (target/debug/deps/tentacle_live-0747f7d437a2f8d5)
+  Executable tests/tentacle_live_web_search_p0g.rs (target/debug/deps/tentacle_live_web_search_p0g-db82c7a3df13d1f2)
+  Executable tests/tuck_gate.rs (target/debug/deps/tuck_gate-91520227ac26b549)
+  Executable tests/up_fail_closed.rs (target/debug/deps/up_fail_closed-484e7b6635bff3ae)
+  Executable tests/up_tool_catalog_e2e.rs (target/debug/deps/up_tool_catalog_e2e-9e021e44bac1f0cf)
+  Executable tests/upstream_live.rs (target/debug/deps/upstream_live-524124d91e387ddf)
+  Executable tests/wakeup_trigger.rs (target/debug/deps/wakeup_trigger-dc89835be4a14cde)

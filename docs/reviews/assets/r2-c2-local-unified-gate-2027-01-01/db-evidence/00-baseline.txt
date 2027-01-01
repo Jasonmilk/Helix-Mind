@@ -1,0 +1,26 @@
+=== baseline/HEAD state (initial start check: all six clean, synced; re-checked now) ===
+2027-01-01T14:26:37Z
+Tuck            HEAD=30a3a24 origin/rs=30a3a24 ahead/behind=0/0 porcelain=4
+anaphase-helix  HEAD=6c997f0 origin/rs=6c997f0 ahead/behind=0/0 porcelain=10
+FlowModus       HEAD=94d5f22 origin/rs=94d5f22 ahead/behind=0/0 porcelain=0
+helix-tentacle  HEAD=7c94999 origin/rs=7c94999 ahead/behind=0/0 porcelain=0
+Cellrix         HEAD=c970462 origin/rs=c970462 ahead/behind=0/0 porcelain=0
+helix-mind      HEAD=462ee4f origin/rs=462ee4f ahead/behind=0/0 porcelain=0
+
+=== Tuck changed files ===
+ M crates/tuck-gateway/src/state.rs
+ M crates/tuck/src/main.rs
+?? crates/tuck/tests/
+?? docs/decisions/ADR-0009-audit-chain-single-writer.md
+
+=== Anaphase changed files ===
+ M ci/baseline.toml
+ M ci/pits.toml
+ M docs/decisions/README.md
+ M src/foundation_entry.rs
+ M src/run_cycle/safety_gate.rs
+ M src/runtime/control.rs
+ M src/runtime/main_path.rs
+ M src/security.rs
+ M tests/foundation_main_path.rs
+?? docs/decisions/ADR-0060-foundation-tuck-gate-single-authority.md

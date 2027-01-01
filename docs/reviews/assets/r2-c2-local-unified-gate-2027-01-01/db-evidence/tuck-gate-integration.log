@@ -1,0 +1,61 @@
+=== cargo test -p tuck-gateway --all-features --test security_gate_test --test gate_auth_test ===
+warning: unused doc comment
+   --> crates/tuck-gateway/src/gov.rs:137:5
+    |
+137 |     /// M6-A：本轮的模型名（若请求声明了）。**在准入块之外**取，供流式闭包内的响应记录使用。
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+138 |     let model_label: Option<String> = body.get("model").and_then(Value::as_str).map(str::to_string);
+    |     ------------------------------------------------------------------------------------------------ rustdoc does not generate documentation for statements
+    |
+    = help: use `//` for a plain comment
+    = note: `#[warn(unused_doc_comments)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tuck-gateway` (lib) generated 1 warning
+   Compiling tuck-gateway v0.1.0 (/Users/jason/Developer/Jasonmilk/Tuck/crates/tuck-gateway)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.70s
+     Running tests/gate_auth_test.rs (target/debug/deps/gate_auth_test-6a76a4b865c084c8)
+
+running 14 tests
+test debug_output_never_prints_hashes ... ok
+test gate_auth_config_enforced_and_unavailable_are_the_only_constructors ... ok
+test sanitize_requested_scope_bounds_bytes_and_flags_substitutions ... ok
+test gate_auth_config_defaults_to_enforced_empty_table ... ok
+test compile_rejects_duplicate_key_id_and_duplicate_hash ... ok
+test sha256_hex_matches_known_vector ... ok
+test compile_accepts_valid_keys_and_reports_keys_without_expiry ... ok
+test compile_validates_not_after_format_and_calendar ... ok
+test utc_timestamp_parser_is_exact_and_rejects_bad_dates ... ok
+test bind_scope_selects_only_from_allowed_scopes ... ok
+test verify_bearer_rejects_malformed_credentials ... ok
+test verify_bearer_treats_absent_or_non_bearer_as_missing ... ok
+test verify_bearer_distinguishes_failure_reasons_for_audit_and_authenticates ... ok
+test compile_rejects_malformed_key_id_principal_hash_and_scopes ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/security_gate_test.rs (target/debug/deps/security_gate_test-d64ea2ff7f4fb55e)
+
+running 19 tests
+test gate_endpoint_exists_and_answers_the_agreed_shape ... ok
+test gate_reason_names_whether_a_gate_is_installed ... ok
+test default_gateway_config_refuses_unauthenticated_gate_calls ... ok
+test every_verdict_leaves_a_row_in_the_audit_chain ... ok
+test gate_auth_unavailable_returns_named_503_before_table ... ok
+test gate_paths_never_emit_hitl_required_decisions ... ok
+test installed_gate_names_its_verdict_even_in_observe_mode ... ok
+test audit_rows_have_all_fields_and_never_contain_secrets ... ok
+test enforced_requests_never_emit_opt_out_auth_result_or_sunset_field ... ok
+test empty_request_scope_uses_single_allowed_scope ... ok
+test request_headers_and_query_cannot_disable_enforced_auth ... ok
+test missing_table_authenticates_before_gate_none ... ok
+test valid_credential_with_allowed_scope_and_allow_rule_passes ... ok
+test observe_only_applies_only_to_table_policy_not_401_or_403 ... ok
+test bad_bearer_credentials_return_identical_401_and_audit_reason ... ok
+test missing_or_non_bearer_credential_is_401_auth_missing_before_table ... ok
+test legacy_static_key_and_jwt_are_rejected_at_gate ... ok
+test scope_outside_allowed_or_ambiguous_empty_is_403 ... ok
+test requested_scope_is_bounded_and_sanitized_in_audit ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+EXIT=0

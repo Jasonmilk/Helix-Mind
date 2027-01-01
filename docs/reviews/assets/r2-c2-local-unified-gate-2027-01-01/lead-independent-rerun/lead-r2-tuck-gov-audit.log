@@ -1,0 +1,39 @@
+warning: unused doc comment
+   --> crates/tuck-gateway/src/gov.rs:137:5
+    |
+137 |     /// M6-A：本轮的模型名（若请求声明了）。**在准入块之外**取，供流式闭包内的响应记录使用。
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+138 |     let model_label: Option<String> = body.get("model").and_then(Value::as_str).map(str::to_string);
+    |     ------------------------------------------------------------------------------------------------ rustdoc does not generate documentation for statements
+    |
+    = help: use `//` for a plain comment
+    = note: `#[warn(unused_doc_comments)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tuck-gateway` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running tests/audit_query.rs (target/debug/deps/audit_query-ea3329031b2baa1d)
+
+running 8 tests
+test audit_query_action_filter_matches_the_action_that_occurred ... ok
+test audit_query_requires_credential ... ok
+test gate_auth_stats_tests::historical_opt_out_fixture_stays_queryable_and_new_requests_never_emit_it ... ok
+test gate_auth_stats_tests::legacy_rows_stay_queryable_and_gate_auth_results_are_counted ... ok
+test jwt_scope_lands_in_audit_and_query_returns_pair ... ok
+test jwt_with_wrong_issuer_is_rejected_while_expected_issuer_succeeds ... ok
+test static_key_still_works_system_level ... ok
+test upstream_key_replaces_caller_credential_at_the_edge ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/governance_test.rs (target/debug/deps/governance_test-17cd0c9cc9e6da01)
+
+running 7 tests
+test audit_ledger::every_call_lands_in_ledger_with_trace ... ok
+test audit_ledger::fail_closed_when_no_key_configured ... ok
+test audit_ledger::unauthorized_denied_without_credential ... ok
+test governance::external_guard_blocked_before_forward ... ok
+test governance::external_mapping_redacted_before_forward ... ok
+test governance::local_guard_hygiene_only_passes ... ok
+test governance::response_demaps_placeholder_back ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

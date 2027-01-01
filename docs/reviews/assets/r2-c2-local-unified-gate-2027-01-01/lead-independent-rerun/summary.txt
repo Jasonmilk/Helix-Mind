@@ -1,0 +1,30 @@
+R2-C2 lead independent verification summary (2027-01-01)
+
+Baselines on entry: Tuck 30a3a24, anaphase-helix 6c997f0, helix-mind 462ee4f, FlowModus 94d5f22, helix-tentacle 7c94999, Cellrix c970462. All six repos were clean and matched origin/rs.
+Accepted local commits: Tuck 74404fa; anaphase-helix 1c54af5. helix-mind acceptance commit follows. Not pushed.
+
+Commands / results:
+- Tuck build: cargo build -p tuck --bin tuck --features gateway,access,audit_chain,anchor -> exit 0.
+- Tuck D1 new test: cargo test -p tuck --features gateway,access,audit_chain,anchor --test audit_single_writer -> 2 passed. Re-run twice more -> 2 passed each time (3/3).
+  - concurrent 24 chat + 24 gate: 72 rows, payload=72, chat_req=24, chat_resp=24, gate=24, anchors=0, seq=0..71, verify_ok=true.
+  - anchor 8 chat + 8 gate: 47 rows, payload=24, anchors=23, seq=0..46, verify_ok=true; test also verifies anchor CLI.
+- Tuck R1 regression: cargo test -p tuck-gateway --all-features --test upstream_error_audit -> 11 passed.
+- Tuck governance/audit: cargo test -p tuck-gateway --all-features --test governance_test --test audit_query -> 8 + 7 passed.
+- Tuck gateway library: --lib -> 57 passed.
+- Tuck gate/auth: cargo test -p tuck-gateway --all-features --test security_gate_test --test gate_auth_test -> 19 + 14 passed.
+- CLI chain verification of lead-produced chains: --verify-chain -> ok=true, records=47 and records=72.
+- Anaphase C2 tests: cargo test --test foundation_main_path -- --nocapture --test-threads=1 -> 17 passed / 3 ignored, exit 0.
+- Anaphase real ignored tests: cargo test --test foundation_main_path -- --ignored --nocapture --test-threads=1 -> 3 passed (old real E2E + real local Tuck/Tentacle toolchain + B17 shared-chain anchor).
+  - Real C2 toolchain: local_audit_requests=0->0, tentacle_execs=0->1, tuck_chain_rows=0->1, gate_rows_for_period=1, verify_ok=true.
+  - B17: governance_state=governed, chain_rows=3, anchors_verified=1, verify_ok=true.
+- Legacy filters: cargo test --lib safety_gate -> 4 passed; cargo test --lib security::tests -> 4 passed.
+- Compile-all-targets check (no tests executed): cargo test --no-run -> exit 0.
+- Up Foundation opt-in WebUI/Chrome E2E regression: cargo test --test up_tool_catalog_e2e up_foundation_opt_in_webui_real_stack_and_chrome_approval_e2e -- --ignored --exact --nocapture --test-threads=1 -> 1 passed, 7.38s.
+- Static: Anaphase check_line_budget.py -> exit 0; check_adr_refs.py -> 511 references, exit 0; git diff --check both repos -> exit 0; new Tuck test rustfmt --check -> exit 0.
+- Secret scan: 37 archived files (report + delivery db-evidence + lead logs/chains) -> exact known-secret-value hits 0; private key/sk/GitHub token/JWT/Bearer/Authorization/credential-assignment/private-doc pattern hits 0.
+- Existing long-lived processes observed: live-agent/cellrix-cli group PIDs 72097-72100 started 2026-12-16, and tentacle PID 39089. They pre-date this task; no test-spawned process remained after verification.
+
+Known limitations / hygiene discrepancy:
+- The delivery report section 6.3 says test temporary directories were cleaned. The lead verified no test processes/ports remained, but macOS $TMPDIR still holds synthetic test directories: tuck-d1-* (2) and anaphase-mainpath-* (384, accumulated across prior runs). They contain only synthetic test data; this is not a real-credential leak. Acceptance does not sign "temp dirs cleaned".
+- Tuck D1 concurrency test uses 24 chat + 24 gate (and anchor 8 + 8), below the design's suggested >=64; it uses a barrier and real concurrent requests and passed 3/3.
+- Full 3b real-API smoke, default runtime switch, old-kernel archive, 1377s guard and full all-targets execution were not run.

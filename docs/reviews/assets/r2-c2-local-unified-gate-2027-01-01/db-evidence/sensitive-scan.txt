@@ -1,0 +1,48 @@
+Sensitive scan — R2-C2 local unified gate (2027-01-01)
+======================================================================
+Targets: 10 files
+  evidence dir: /Users/jason/Doubao/chats/2026-12-30/new-chat/assets/r2-c2-local-unified-gate-2027-01-01/db-evidence
+  report: /Users/jason/Doubao/chats/2026-12-30/new-chat/REPORT-r2-c2-local-unified-gate-2027-01-01.md
+
+PATTERN RESULTS
+    0  raw Authorization header value
+    0  Bearer credential
+    0  common real API key prefix
+    0  quoted api_key/access_token/secret/password assignment
+    0  private key block
+    0  synthetic test secret sentinel
+    0  gate token prefix
+
+TOTAL HITS: 0
+
+CHAIN METADATA CHECK
+----------------------------------------------------------------------
+audit-shared-chain-anchor.jsonl: rows=47
+  payload/auth_reason = ['null']
+  payload/auth_result = ['"ok"']
+  payload/data/caller/api_key_id = ['"system"']
+  payload/key_id = ['"anaphase-e2e"']
+  raw 'Bearer ' occurrences = 0
+  raw 'http://' occurrences = 0
+  raw 'https://' occurrences = 0
+  raw 'synthetic' occurrences = 0
+  raw '-----BEGIN' occurrences = 0
+audit-shared-chain-concurrent.jsonl: rows=72
+  payload/auth_reason = ['null']
+  payload/auth_result = ['"ok"']
+  payload/data/caller/api_key_id = ['"system"']
+  payload/key_id = ['"anaphase-e2e"']
+  raw 'Bearer ' occurrences = 0
+  raw 'http://' occurrences = 0
+  raw 'https://' occurrences = 0
+  raw 'synthetic' occurrences = 0
+  raw '-----BEGIN' occurrences = 0
+
+SYNTHETIC PREFIX CHECK (all targets)
+----------------------------------------------------------------------
+  occurrences = 3
+    ('REPORT-r2-c2-local-unified-gate-2027-01-01.md', 192, 'synthetic-***')
+    ('REPORT-r2-c2-local-unified-gate-2027-01-01.md', 203, 'synthetic-***')
+    ('REPORT-r2-c2-local-unified-gate-2027-01-01.md', 203, 'synthetic-***')
+
+RESULT: PASS (0 secret hits)
