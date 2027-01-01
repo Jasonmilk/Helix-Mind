@@ -1,0 +1,5 @@
+started=2027-01-01T17:47:38.316385+08:00
+cwd=/Users/jason/Developer/Jasonmilk/anaphase-helix
+REAL_* env keys: REAL_EVIDENCE_DIR, REAL_FLOWMODUS_URL, REAL_TUCK_CONFIG, REAL_TUCK_PORT, REAL_TUCK_API_KEY, REAL_GATE_TOKEN, REAL_TUCK_AUDIT_PATH (values deliberately not recorded; the Tuck caller token and gate token are synthetic and the upstream credential is never in the test process)
+cargo test --test foundation_real_flowmodus_tuck_e2e -- --ignored --nocapture --test-threads=1
+flowmodus: /Users/jason/Developer/Jasonmilk/FlowModus/flowmodus-rs/target/debug/flowmodus serve --port 60053 (cwd /Users/jason/Developer/Jasonmilk/FlowModus/flowmodus-rs)

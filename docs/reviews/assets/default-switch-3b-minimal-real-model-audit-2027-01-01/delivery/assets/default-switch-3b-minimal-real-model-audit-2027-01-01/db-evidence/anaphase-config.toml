@@ -1,0 +1,12 @@
+[anaphase]
+cap_http_enabled = true
+cap_http_port = 53919
+mind_endpoint = "http://127.0.0.1:53913"
+tentacle_endpoint = "http://127.0.0.1:53906"
+tuck_endpoint = "http://127.0.0.1:53902"
+reasoning_endpoint = "http://127.0.0.1:53902/v1"
+reasoning_model = "agnes-3.0-flash"
+reasoning_max_tokens = 32
+flowmodus_contract_endpoint = "http://127.0.0.1:60053"
+session_events_path = "/tmp/ds3b-work-4bbc93709a/events"
+bind_state_path = "/tmp/ds3b-work-4bbc93709a/bind-state.json"

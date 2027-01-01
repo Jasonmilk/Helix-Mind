@@ -1,0 +1,17 @@
+removed_at=2027-01-01T09:49:45Z
+removed_dir=/tmp/ds3b-work-60b5b938c5
+removed_dir=/tmp/ds3b-work-8bf1084183
+removed_dir=/tmp/ds3b-plugins-5179fb8d79
+removed_dir=/tmp/ds3b-plugins-6ac7166947
+removed_file=/tmp/ds3b-dyld.err
+removed_file=/tmp/ds3b-dyld.out
+removed_file=/tmp/ds3b-fm-routeprobe.log
+removed_file=/tmp/ds3b-fmhelp.out
+removed_file=/tmp/ds3b-help.out
+removed_file=/tmp/ds3b-list.err
+removed_file=/tmp/ds3b-list.out
+removed_file=/tmp/ds3b-list2.err
+removed_file=/tmp/ds3b-list2.out
+removed_file=/tmp/ds3b-tuckhelp.out
+remaining_ds3b_tmp=0
+ds3b_processes=0

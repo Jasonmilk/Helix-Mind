@@ -1,0 +1,4 @@
+upstream = "https://apihub.agnes-ai.com/v1"
+upstream_key_present = true
+api_key_present = true
+config_mode = "0600"

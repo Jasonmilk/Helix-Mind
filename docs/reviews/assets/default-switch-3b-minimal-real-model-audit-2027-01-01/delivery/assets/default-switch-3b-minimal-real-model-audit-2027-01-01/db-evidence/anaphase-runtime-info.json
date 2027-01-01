@@ -1,0 +1,8 @@
+{
+  "modes": [
+    "legacy",
+    "foundation"
+  ],
+  "runtime": "foundation",
+  "switch": "--runtime foundation | ANAPHASE_RUNTIME=foundation"
+}

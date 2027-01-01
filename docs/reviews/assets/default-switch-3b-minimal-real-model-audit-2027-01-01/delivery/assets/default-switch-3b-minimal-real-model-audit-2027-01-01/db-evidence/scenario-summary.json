@@ -1,0 +1,64 @@
+{
+  "anaphase": {
+    "http_status": 200,
+    "message": "hi",
+    "period_id": "run-08ba5f07b55ec3da-p006b377694000000",
+    "reply": "Hi! How can I help you today?",
+    "reported_model": "agnes-3.0-flash",
+    "route": {
+      "endpoint": "http://127.0.0.1:53902/v1",
+      "error": null,
+      "mode": "default",
+      "model_id": "agnes-3.0-flash",
+      "ok": true,
+      "policy": "config_default",
+      "reason": "no model preference; configured default model (supplier credentials/endpoint not resolvable from contract)",
+      "supplier_id": null
+    },
+    "runtime": "foundation",
+    "safety_audit_url": "unset",
+    "tool_events": []
+  },
+  "flowmodus": {
+    "contract_digest": "sha256:354cca2da93db37957f91ba79c742fbd7dda342d9527165a3af32e1df9a231ef",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "estimated_cost_usd": 0.0,
+    "mode": "auto",
+    "model_id": "agnes-3.0-flash",
+    "policy": "auto_text_pipeline",
+    "pricing": null,
+    "supplier_id": "agnes-ai",
+    "tier": "free",
+    "url": "http://127.0.0.1:60053"
+  },
+  "free_model_requests": 2,
+  "memory": {
+    "marker": "ds3bmemfc1ad47f",
+    "node_id": "17dbf4f8-9645-43b7-b75b-40fbbc5390c9",
+    "synthetic": true
+  },
+  "mock_flowmodus_on_path": false,
+  "mock_llm_on_path": false,
+  "tuck": {
+    "audit_path": "/Users/jason/Doubao/chats/2026-12-30/new-chat/assets/default-switch-3b-minimal-real-model-audit-2027-01-01/db-evidence/tuck-gateway-audit.chain",
+    "audit_rows_after_chat": 2,
+    "audit_rows_after_direct": 4,
+    "audit_rows_before": 0,
+    "chat_trace_id": "run-08ba5f07b55ec3da-p006b377694000000",
+    "gateway_url": "http://127.0.0.1:53902",
+    "usage_trace_id": "ds3b-usage-proof-c8a2db57b2a141f48002a5dc2baf06ac",
+    "verify_chain_after_chat_exit": 0,
+    "verify_chain_after_direct_exit": 0
+  },
+  "upstream": {
+    "model": "agnes-3.0-flash",
+    "usage": {
+      "completion_tokens": 11,
+      "prompt_tokens": 4172,
+      "prompt_tokens_details": {
+        "cached_tokens": 4096
+      },
+      "total_tokens": 4183
+    }
+  }
+}

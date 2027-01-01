@@ -1,0 +1,8 @@
+$ /Users/jason/Developer/Jasonmilk/Tuck/target/debug/tuck --verify-chain /Users/jason/Doubao/chats/2026-12-30/new-chat/assets/default-switch-3b-minimal-real-model-audit-2027-01-01/db-evidence/tuck-gateway-audit.chain
+{
+  "first_break": null,
+  "ok": true,
+  "reason": null,
+  "records": 4
+}
+EXIT=0

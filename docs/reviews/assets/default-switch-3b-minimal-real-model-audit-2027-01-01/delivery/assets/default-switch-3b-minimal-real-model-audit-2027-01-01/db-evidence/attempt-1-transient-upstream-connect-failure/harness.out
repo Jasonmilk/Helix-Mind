@@ -1,0 +1,79 @@
+unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `ecosystem_nodes`
+   --> src/ci144/mod.rs:271:9
+    |
+271 |     let ecosystem_nodes: Vec<SemanticNode> = snap
+    |         ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_ecosystem_nodes`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src/config.rs:499:9
+    |
+499 |     let mut take = |field: &mut Option<String>, var: &str| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/session_events/gc.rs:148:9
+    |
+148 |     let mut sort = |v: &mut Vec<String>| v.sort();
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: function `append_tombstone` is never used
+   --> src/session_events/query_tests.rs:422:4
+    |
+422 | fn append_tombstone(dir: &std::path::Path, pid: &str, seq: u64) {
+    |    ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `obj` is never used
+ --> src/session_events/gc_tests.rs:8:4
+  |
+8 | fn obj(id: &str, parent: Option<&str>, stamped: bool) -> Object {
+  |    ^^^
+
+warning: function `period` is never used
+  --> src/session_events/refs_tests.rs:14:4
+   |
+14 | fn period(dir: &std::path::Path, pid: &str, job: &str) {
+   |    ^^^^^^
+
+warning: `anaphase` (lib) generated 21 warnings (run `cargo fix --lib -p anaphase` to apply 17 suggestions)
+warning: function `mode_label` is never used
+    --> src/bin/up.rs:1559:4
+     |
+1559 | fn mode_label(mode: anaphase::config::Mode) -> &'static str {
+     |    ^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `anaphase` (bin "up") generated 1 warning
+   Compiling anaphase v0.1.0 (/Users/jason/Developer/Jasonmilk/anaphase-helix)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.78s
+     Running tests/foundation_real_flowmodus_tuck_e2e.rs (target/debug/deps/foundation_real_flowmodus_tuck_e2e-0bf0716adab2e5b3)
+
+running 1 test
+test foundation_real_flowmodus_auto_tuck_gateway_free_model_text_only ...
+thread 'foundation_real_flowmodus_auto_tuck_gateway_free_model_text_only' (49915473) panicked at tests/foundation_real_flowmodus_tuck_e2e.rs:761:5:
+assertion `left == right` failed: chat body={"checkpoints":["job_started","route_resolved","memory_observed","verdict"],"delta":"","done":false,"evidence_ids":[],"failure_reason":"reasoning_plan_failed: No content in response","identity_degraded":["gene_lock_not_configured","tentacle_tools_empty"],"impasse":false,"job_id":"run-a3175586fbdb9e62-p006b377599000000","journal_path":"/tmp/ds3b-work-60b5b938c5/events/run-a3175586fbdb9e62-p006b377599000000.events.jsonl","memory":"{\"colloid\":0,\"newest\":\"2027-01-01T09:44:56.540813+00:00\",\"nodes\":1,\"tools\":[]}","memory_degraded":null,"memory_node_ids":["4a1b220e-05c3-46a1-8e86-62f521640b3f"],"model":"agnes-2.5-pro-alpha","parent_period_id":null,"pending":false,"period_id":"run-a3175586fbdb9e62-p006b377599000000","reason":"reasoning_plan_failed: No content in response","replay_job_id":"run-a3175586fbdb9e62","reply":"","route":{"endpoint":"http://127.0.0.1:51615/v1","error":null,"mode":"default","model_id":"agnes-2.5-pro-alpha","ok":true,"policy":"config_default","reason":"no model preference; configured default model (supplier credentials/endpoint not resolvable from contract)","supplier_id":null},"runtime":"foundation","status":"failed","success":false}
+  left: Bool(false)
+ right: true
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    foundation_real_flowmodus_auto_tuck_gateway_free_model_text_only
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.00s
+
+error: test failed, to rerun pass `--test foundation_real_flowmodus_tuck_e2e`
+credential scan clean: 0 hits; temp Tuck config removed
+cargo test exit code: 101

@@ -1,0 +1,9 @@
+upstream = "https://apihub.agnes-ai.com/v1"
+upstream_key_present = true
+api_key_present = true
+gateway_enabled = true
+gate_auth_keys = 1
+audit_path = "/Users/jason/Doubao/chats/2026-12-30/new-chat/assets/default-switch-3b-minimal-real-model-audit-2027-01-01/db-evidence/tuck-gateway-audit.chain"
+config_mode = "600"
+config_location = repository-external /tmp/0600 (path not recorded in evidence)
+upstream_key_source = FlowModus/flowmodus-rs/registry/.secrets/free-agnes-ai.json (read-only, in memory)

@@ -1,0 +1,13 @@
+audit_path=/private/tmp/lead-ds3b-rerun2.iQ5OWA/db-evidence/tuck-gateway-audit.chain
+rows=4
+verify_chain_exit=0
+traces={
+  "run-08ba5f07b55ec3da-p006b3777a8000000": [
+    "request",
+    "response"
+  ],
+  "ds3b-usage-proof-e313d464d78449c1a8bbb17122b20d51": [
+    "request",
+    "response"
+  ]
+}

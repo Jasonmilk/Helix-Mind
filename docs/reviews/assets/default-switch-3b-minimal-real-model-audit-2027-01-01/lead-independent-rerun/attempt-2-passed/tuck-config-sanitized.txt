@@ -1,0 +1,9 @@
+upstream = "https://apihub.agnes-ai.com/v1"
+upstream_key_present = true
+api_key_present = true
+gateway_enabled = true
+gate_auth_keys = 1
+audit_path = "/private/tmp/lead-ds3b-rerun2.iQ5OWA/db-evidence/tuck-gateway-audit.chain"
+config_mode = "0600"
+config_location = repository-external /tmp/0600 (path not recorded in evidence)
+upstream_key_source = FlowModus/flowmodus-rs/registry/.secrets/free-agnes-ai.json (read-only, in memory)

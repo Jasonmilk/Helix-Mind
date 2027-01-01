@@ -1,0 +1,18 @@
+Default-switch-3b route-selection probes (pure POST /api/route, real FlowModus, no upstream model call)
+requirements.allowed_supplier_ids = ["agnes-ai"], mode = "auto", all selected tier=free / estimated_cost_usd=0.0
+2027-01-01 ~17:47 CST, FlowModus 94d5f22, binary FlowModus/flowmodus-rs/target/debug/flowmodus
+
+query -> supplier / model
+"只回复 OK" -> agnes-ai / agnes-2.5-pro-alpha
+"Reply with OK only." -> agnes-ai / agnes-2.0-flash
+"请只回复 OK，不要调用任何工具。" -> agnes-ai / agnes-2.5-pro
+"你好，请只回复 OK" -> agnes-ai / agnes-2.5-pro
+"用一句话回答：OK" -> agnes-ai / agnes-2.0-flash
+"只回复 OK [ds3bmem12345678]" -> agnes-ai / agnes-2.0-flash
+"用三句话解释 RAG" -> agnes-ai / agnes-2.5-pro-beta
+"hi" -> agnes-ai / agnes-3.0-flash
+
+Why the final fixture uses "hi":
+- attempts 1-2 sent `只回复 OK [ds3bmem<random marker>]` (real auto route selected agnes-2.5-pro-alpha): attempt 1 failed at the Tuck→upstream connection (only a request audit row), attempt 2 got upstream HTTP 404 (request+response rows). See attempt-1-transient-upstream-connect-failure/ and attempt-2-upstream-404-auto-model/.
+- "hi" is still a harmless, very short text prompt. The model is not hand-picked by the fixture: it is whatever real FlowModus auto returns for that query. Its result (agnes-3.0-flash) also matches what lead observed earlier for a short query.
+- No registry/contract was modified; no paid supplier/model was considered or allowed.

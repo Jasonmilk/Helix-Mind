@@ -1,0 +1,11 @@
+[anaphase]
+cap_http_enabled = true
+cap_http_port = 52842
+mind_endpoint = "http://127.0.0.1:52836"
+tentacle_endpoint = "http://127.0.0.1:52833"
+tuck_endpoint = "http://127.0.0.1:52822"
+reasoning_endpoint = "http://127.0.0.1:52822/v1"
+reasoning_model = "agnes-2.5-pro-alpha"
+flowmodus_contract_endpoint = "http://127.0.0.1:52821"
+session_events_path = "/tmp/ds3b-work-8bf1084183/events"
+bind_state_path = "/tmp/ds3b-work-8bf1084183/bind-state.json"

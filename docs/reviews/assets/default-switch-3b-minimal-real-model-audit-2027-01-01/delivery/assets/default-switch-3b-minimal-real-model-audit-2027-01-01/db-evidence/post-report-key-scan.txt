@@ -1,0 +1,8 @@
+scanned_at=2027-01-01T17:52:29.588285+08:00
+files_scanned=104
+exact_credential_value_hits=0
+auth_header_or_credential_assignment_shape_hits=0
+exact_value_scanned=FlowModus free-agnes-ai api_key (never printed)
+other_synthetic_tuck_tokens=already deleted with the temp config; covered by shape scan
+untracked_anaphase_files=1
+result=PASS

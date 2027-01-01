@@ -1,0 +1,11 @@
+$ /Users/jason/Developer/Jasonmilk/Tuck/target/debug/tuck --verify-chain /private/tmp/lead-ds3b-rerun.aTpWrh/db-evidence/tuck-gateway-audit.chain
+exit=0
+stdout:
+{
+  "first_break": null,
+  "ok": true,
+  "reason": null,
+  "records": 1
+}
+
+stderr:
