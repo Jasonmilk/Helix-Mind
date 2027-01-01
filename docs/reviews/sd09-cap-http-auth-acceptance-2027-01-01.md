@@ -42,4 +42,5 @@
 ## 关联状态
 
 - 安全总账：`SD-09` 由 OPEN 更新为 **FIXED（默认网络暴露关闭；本地 loopback 开发模式与 health 免鉴权残余已披露）**；新增 **SD-10 OPEN（未来治理分级，不实现）**。见 [SECURITY-DEBTS](/Users/jason/Developer/Jasonmilk/helix-mind/docs/helixECO/SECURITY-DEBTS-callerverify-2026-12-29.md)。
-- 本轮新提交 `anaphase-helix aa00d85` 与 `helix-mind` 验收提交**未 push**；默认 runtime 仍 legacy，3b 仍待真实端点/凭据/预算。
+- **后续编号补记（2027-01-01，验收后）**：真实 `up`/Cellrix CAP HTTP 配对鉴权客户端未实现，独立登记为 **SD-11 OPEN**，不包含在 SD-09 FIXED 内；见 [SECURITY-DEBTS](/Users/jason/Developer/Jasonmilk/helix-mind/docs/helixECO/SECURITY-DEBTS-callerverify-2026-12-29.md)。
+- 验收时本轮新提交 `anaphase-helix aa00d85` 与 `helix-mind 18008ac` 未 push；其后已按 Accountable 授权推送（六仓本地与 `origin/rs` 一致，详见路线记录）。默认 runtime 仍 legacy，3b 仍待真实端点/凭据/预算。
