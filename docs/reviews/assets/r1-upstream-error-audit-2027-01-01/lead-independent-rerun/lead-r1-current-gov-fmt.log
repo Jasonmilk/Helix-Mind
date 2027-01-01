@@ -1,0 +1,369 @@
+Diff in /Users/jason/Developer/Jasonmilk/Tuck/crates/tuck-gateway/src/gov.rs:39:
+ use axum::Json;
+ use serde_json::{json, Value};
+
+-use crate::matrix::{Transform, decide};
+-use crate::state::Pipeline;
+ use crate::identity::{authenticate, destination_of, session_of};
+ use crate::ledger::{caller_of, record};
++use crate::matrix::{decide, Transform};
++use crate::state::Pipeline;
+ // Single source of truth for the placeholder shape: the SSE carry below must
+ // never re-spell `P_` or assume how wide a placeholder is.
+-use crate::redact::{PLACEHOLDER_MIN_DIGITS, PLACEHOLDER_PREFIX};
+ #[cfg(feature = "access")]
+-use crate::notify::{Denial, fanout};
++use crate::notify::{fanout, Denial};
++use crate::redact::{PLACEHOLDER_MIN_DIGITS, PLACEHOLDER_PREFIX};
+
+ /// Govern one request/response round trip.
+
+Diff in /Users/jason/Developer/Jasonmilk/Tuck/crates/tuck-gateway/src/gov.rs:135:
+         .to_string();
+
+     /// M6-A：本轮的模型名（若请求声明了）。**在准入块之外**取，供流式闭包内的响应记录使用。
+-    let model_label: Option<String> = body.get("model").and_then(Value::as_str).map(str::to_string);
++    let model_label: Option<String> = body
++        .get("model")
++        .and_then(Value::as_str)
++        .map(str::to_string);
+
+     // Access gate (H-2, ADR-0005): admission runs before detection — a
+     // destination that is not allowed never has its payload read.
+Diff in /Users/jason/Developer/Jasonmilk/Tuck/crates/tuck-gateway/src/gov.rs:214:
+             };
+             match v.action {
+                 crate::matrix::Action::Block => {
+-                    record(&p, "request", &trace_id, json!({
+-                        "destination": dest,
+-                        "action": "block",
+-                        "categories": v.categories,
+-                        "session": session,
+-                        "caller": caller_of(&caller),
+-                    }));
++                    record(
++                        &p,
++                        "request",
++                        &trace_id,
++                        json!({
++                            "destination": dest,
++                            "action": "block",
++                            "categories": v.categories,
++                            "session": session,
++                            "caller": caller_of(&caller),
++                        }),
++                    );
+                     return (
+                         StatusCode::FORBIDDEN,
+                         Json(json!({
+Diff in /Users/jason/Developer/Jasonmilk/Tuck/crates/tuck-gateway/src/gov.rs:234:
+                         .into_response();
+                 }
+                 crate::matrix::Action::Hold => {
+-                    record(&p, "request", &trace_id, json!({
+-                        "destination": dest,
+-                        "action": "hold",
+-                        "categories": v.categories,
+-                        "session": session,
+-                        "caller": caller_of(&caller),
+-                    }));
++                    record(
++                        &p,
++                        "request",
++                        &trace_id,
++                        json!({
++                            "destination": dest,
++                            "action": "hold",
++                            "categories": v.categories,
++                            "session": session,
++                            "caller": caller_of(&caller),
++                        }),
++                    );
+                     return (
+                         StatusCode::CONFLICT,
+                         Json(json!({
+Diff in /Users/jason/Developer/Jasonmilk/Tuck/crates/tuck-gateway/src/gov.rs:272:
+                 governed.push(msg);
+                 // Placeholders only — safe for the audit chain.
+                 if let Some(g) = governance.last_mut() {
+-                    g["redactions"] = json!(repls.iter().map(|r| &r.placeholder).collect::<Vec<_>>());
++                    g["redactions"] =
++                        json!(repls.iter().map(|r| &r.placeholder).collect::<Vec<_>>());
+                 }
+             } else {
+                 governed.push(msg.clone());
+Diff in /Users/jason/Developer/Jasonmilk/Tuck/crates/tuck-gateway/src/gov.rs:283:
+
+     // Audit the decision before anything leaves (feature `audit`).
+     let (_, _, route_tier) = p.state.resolve_upstream(&headers);
+-    record(&p, "request", &trace_id, json!({
+-        "destination": dest,
+-        "action": "forward",
+-        "route_tier": route_tier,
+-        "messages": governance,
+-        "session": session,
+-        "caller": caller_of(&caller),
+-    }));
++    record(
++        &p,
++        "request",
++        &trace_id,
++        json!({
++            "destination": dest,
++            "action": "forward",
++            "route_tier": route_tier,
++            "messages": governance,
++            "session": session,
++            "caller": caller_of(&caller),
++        }),
++    );
+
+     // Forward to upstream (multi-upstream: X-Route-Tier wins, else default).
+     let (route_base, route_key, _) = p.state.resolve_upstream(&headers);
+Diff in /Users/jason/Developer/Jasonmilk/Tuck/crates/tuck-gateway/src/gov.rs:352:
+                         async move {
+                             use futures_util::StreamExt;
+                             match stream.next().await {
+-                            Some(Ok(chunk)) => {
+-                                let text = std::str::from_utf8(&chunk).unwrap_or_default().to_string();
+-                                carry.push_str(&text);
+-                                // A placeholder may straddle this chunk
+-                                // boundary, so demap only the prefix that is
+-                                // known not to end inside one and retain the
+-                                // rest (see `stable_prefix_end`).
+-                                let split_at = stable_prefix_end(&carry);
+-                                let stable = carry[..split_at].to_string();
+-                                let rest = carry[split_at..].to_string();
+-                                let demapped = {
+-                                    let tables = state.session_table(&session);
+-                                    let table = tables.get(&session).expect("table just inserted");
+-                                    let (demapped, _misses) = table.demap(&stable);
+-                                    demapped
+-                                };
+-                                carry = rest;
+-                                Some((Ok::<_, std::io::Error>(demapped.into_bytes()), (stream, carry)))
+-                            }
+-                            Some(Err(e)) => Some((Err(std::io::Error::other(e)), (stream, carry))),
+-                            None => {
+-                                // Flush the final carried bytes, then close
+-                                // the audit record for this call.
+-                                let mut misses = 0u64;
+-                                let final_chunk = if !carry.is_empty() {
++                                Some(Ok(chunk)) => {
++                                    let text =
++                                        std::str::from_utf8(&chunk).unwrap_or_default().to_string();
++                                    carry.push_str(&text);
++                                    // A placeholder may straddle this chunk
++                                    // boundary, so demap only the prefix that is
++                                    // known not to end inside one and retain the
++                                    // rest (see `stable_prefix_end`).
++                                    let split_at = stable_prefix_end(&carry);
++                                    let stable = carry[..split_at].to_string();
++                                    let rest = carry[split_at..].to_string();
+                                     let demapped = {
+                                         let tables = state.session_table(&session);
+-                                        let table = tables.get(&session).expect("table just inserted");
+-                                        let (demapped, m) = table.demap(&carry);
+-                                        misses += m;
++                                        let table =
++                                            tables.get(&session).expect("table just inserted");
++                                        let (demapped, _misses) = table.demap(&stable);
+                                         demapped
+                                     };
+-                                    Some(Ok::<_, std::io::Error>(demapped.into_bytes()))
+-                                } else {
+-                                    None
+-                                };
+-                                let mut payload = response_payload(
+-                                    "ok", misses, &session, &caller, model_label.clone().as_deref(),
+-                                );
+-                                if let Some((class, reason)) = &stream_http_error {
+-                                    payload["error_class"] = json!(class);
+-                                    payload["error_reason"] = json!(reason);
+-                                    payload["upstream_status"] = json!(status.as_u16());
++                                    carry = rest;
++                                    Some((
++                                        Ok::<_, std::io::Error>(demapped.into_bytes()),
++                                        (stream, carry),
++                                    ))
+                                 }
+-                                record(&pipeline, "response", &trace, payload);
+-                                final_chunk.map(|c| (c, (stream, String::new())))
++                                Some(Err(e)) => {
++                                    Some((Err(std::io::Error::other(e)), (stream, carry)))
++                                }
++                                None => {
++                                    // Flush the final carried bytes, then close
++                                    // the audit record for this call.
++                                    let mut misses = 0u64;
++                                    let final_chunk = if !carry.is_empty() {
++                                        let demapped = {
++                                            let tables = state.session_table(&session);
++                                            let table =
++                                                tables.get(&session).expect("table just inserted");
++                                            let (demapped, m) = table.demap(&carry);
++                                            misses += m;
++                                            demapped
++                                        };
++                                        Some(Ok::<_, std::io::Error>(demapped.into_bytes()))
++                                    } else {
++                                        None
++                                    };
++                                    let mut payload = response_payload(
++                                        "ok",
++                                        misses,
++                                        &session,
++                                        &caller,
++                                        model_label.clone().as_deref(),
++                                    );
++                                    if let Some((class, reason)) = &stream_http_error {
++                                        payload["error_class"] = json!(class);
++                                        payload["error_reason"] = json!(reason);
++                                        payload["upstream_status"] = json!(status.as_u16());
++                                    }
++                                    record(&pipeline, "response", &trace, payload);
++                                    final_chunk.map(|c| (c, (stream, String::new())))
++                                }
+                             }
+                         }
+-                        }
+                     },
+                 );
+                 (status, out_headers, Body::from_stream(stream)).into_response()
+Diff in /Users/jason/Developer/Jasonmilk/Tuck/crates/tuck-gateway/src/gov.rs:408:
+                 match upstream.bytes().await {
+                     Ok(bytes) => {
+                         // JSON demap: restore placeholders in choices content.
+-                        let parsed: Result<Value, serde_json::Error> = serde_json::from_slice(&bytes);
++                        let parsed: Result<Value, serde_json::Error> =
++                            serde_json::from_slice(&bytes);
+                         let body_error = if !status.is_success() {
+                             Some(upstream_http_failure(status))
+                         } else if bytes.is_empty() {
+Diff in /Users/jason/Developer/Jasonmilk/Tuck/crates/tuck-gateway/src/gov.rs:423:
+                         {
+                             let tables = p.state.session_table(&session);
+                             let table = tables.get(&session).expect("table just inserted");
+-                            if let Some(choices) = resp_body.get_mut("choices").and_then(Value::as_array_mut) {
++                            if let Some(choices) =
++                                resp_body.get_mut("choices").and_then(Value::as_array_mut)
++                            {
+                                 for choice in choices {
+-                                    if let Some(content) = choice
+-                                        .pointer_mut("/message/content")
+-                                    {
++                                    if let Some(content) = choice.pointer_mut("/message/content") {
+                                         if let Some(s) = content.as_str() {
+                                             let (restored, m) = table.demap(s);
+                                             misses += m;
+Diff in /Users/jason/Developer/Jasonmilk/Tuck/crates/tuck-gateway/src/gov.rs:458:
+                     }
+                     Err(e) => {
+                         let (class, reason) = upstream_read_failure(&e);
+-                        record(&p, "response", &trace_id, json!({
+-                            "status": 502,
+-                            "error": "upstream read failed",
+-                            "error_class": class,
+-                            "error_reason": reason,
+-                            "upstream_status": status.as_u16(),
+-                            "session": session,
+-                            "caller": caller_of(&caller),
+-                        }));
++                        record(
++                            &p,
++                            "response",
++                            &trace_id,
++                            json!({
++                                "status": 502,
++                                "error": "upstream read failed",
++                                "error_class": class,
++                                "error_reason": reason,
++                                "upstream_status": status.as_u16(),
++                                "session": session,
++                                "caller": caller_of(&caller),
++                            }),
++                        );
+                         (
+                             StatusCode::BAD_GATEWAY,
+                             Json(Value::String(format!("upstream read error: {e}"))),
+Diff in /Users/jason/Developer/Jasonmilk/Tuck/crates/tuck-gateway/src/gov.rs:478:
+         }
+         Err(e) => {
+             let (class, reason) = upstream_send_failure(&e);
+-            record(&p, "response", &trace_id, json!({
+-                "status": 502,
+-                "error": "upstream send failed",
+-                "error_class": class,
+-                "error_reason": reason,
+-                "session": session,
+-                "caller": caller_of(&caller),
+-            }));
++            record(
++                &p,
++                "response",
++                &trace_id,
++                json!({
++                    "status": 502,
++                    "error": "upstream send failed",
++                    "error_class": class,
++                    "error_reason": reason,
++                    "session": session,
++                    "caller": caller_of(&caller),
++                }),
++            );
+             (
+                 StatusCode::BAD_GATEWAY,
+                 Json(Value::String(format!("upstream unreachable: {e}"))),
+Diff in /Users/jason/Developer/Jasonmilk/Tuck/crates/tuck-gateway/src/gov.rs:684:
+         let steps = replay_steps(&table, &["AXP", "_", "0", "0", "YB"]);
+         assert_wire_invariants(&steps, "AXSECRETYB", "byte-at-a-time token");
+         assert_eq!(stable_prefix_end("AXP"), 2, "lone P held");
+-        assert_eq!(stable_prefix_end("AXP!"), 4, "P followed by ! is not a start");
++        assert_eq!(
++            stable_prefix_end("AXP!"),
++            4,
++            "P followed by ! is not a start"
++        );
+     }
+
+     /// Ordinary text that merely mentions `P_` must not stall: only a
+Diff in /Users/jason/Developer/Jasonmilk/Tuck/crates/tuck-gateway/src/gov.rs:708:
+         // candidate), the held tail is one word — bounded, not growing.
+         let wordy = "ask P_alice and P_bob then done. ".repeat(500);
+         let held = max_carry_held(&wordy);
+-        assert!(held <= 16, "carry grew to {held} bytes, not bounded by a word");
++        assert!(
++            held <= 16,
++            "carry grew to {held} bytes, not bounded by a word"
++        );
+         assert!(wordy.len() > 10_000, "input is long enough to matter");
+     }
+
+Diff in /Users/jason/Developer/Jasonmilk/Tuck/crates/tuck-gateway/src/gov.rs:771:
+                     "split at {b}, step {k}: {step:?} is not a prefix of {expected:?}"
+                 );
+             }
+-            assert_eq!(steps.last().unwrap(), expected, "split at {b}: final output");
++            assert_eq!(
++                steps.last().unwrap(),
++                expected,
++                "split at {b}: final output"
++            );
+         }
+     }
+
+Diff in /Users/jason/Developer/Jasonmilk/Tuck/crates/tuck-gateway/src/gov.rs:778:
+     // ── M6-A：响应侧记录带 model（形态甲）────────────────────────────────────
+     #[test]
+     fn response_payload_names_the_model_when_declared() {
+-        let p = response_payload("ok", 0, "sess-1", &serde_json::json!({"caller":"c"}), Some("coder-3b"));
++        let p = response_payload(
++            "ok",
++            0,
++            "sess-1",
++            &serde_json::json!({"caller":"c"}),
++            Some("coder-3b"),
++        );
+         assert_eq!(p["model"], "coder-3b", "本轮由哪个模型服务必须写进 payload");
+         assert_eq!(p["status"], "ok");
+         assert_eq!(p["demap_miss"], 0);

@@ -1,0 +1,8 @@
+R1 baseline captured at task start (2027-01-01 ~18:21 CST) from the R1 working-tree check:
+Tuck: b2389ce4ce64fbe8c2cc24ef4b9997bdcce26e8f (clean)
+anaphase-helix: 870ecb990820b50662ec9e528dc25f68d446e740 (clean)
+FlowModus: 94d5f22fb3d44a59bd23e4535fbf69faa2c24ca2 (read-only, clean)
+helix-tentacle: 7c94999f8b38e65ab89241f36d3cd7561228d890 (read-only, clean)
+Cellrix: c970462d407da8dba184ae7d4f4bb86726ae0d67 (read-only, clean)
+helix-mind: 8832a4fa6f02d92d3dad8131c98f6dd21a87e501 (read-only, clean)
+Write scope: Tuck + anaphase-helix only; no commit/push/merge.

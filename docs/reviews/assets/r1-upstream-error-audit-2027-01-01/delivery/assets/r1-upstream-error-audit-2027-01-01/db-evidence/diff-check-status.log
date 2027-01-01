@@ -1,0 +1,12 @@
+$ git -C Tuck diff --check
+EXIT=0
+$ git -C anaphase-helix diff --check
+EXIT=0
+$ git -C Tuck status --short
+ M crates/tuck-gateway/src/gov.rs
+?? crates/tuck-gateway/tests/upstream_error_audit.rs
+$ git -C anaphase-helix status --short
+ M ci/baseline.toml
+ M ci/pits.toml
+ M src/adapters/http_reasoning.rs
+?? tests/reasoning_error_classification.rs

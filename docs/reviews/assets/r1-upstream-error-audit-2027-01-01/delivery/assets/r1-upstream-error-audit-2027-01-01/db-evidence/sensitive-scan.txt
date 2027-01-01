@@ -1,0 +1,8 @@
+scanned_at=2027-01-01T18:40:16.222896+08:00
+files_scanned=27
+synthetic_sensitive_marker_hits=0
+auth_header_or_url_or_key_shape_hits=0
+scope=tuck-chains/*.jsonl + runtime/test logs + summaries + report
+excluded=scan-sensitive.py itself (contains synthetic marker constants) and rustfmt source-diff logs
+real_credentials_used=none (local loopback fixtures only)
+result=PASS

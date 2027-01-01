@@ -1,0 +1,32 @@
+R1 commands (raw logs in this directory; no real external network/model/credential used):
+
+Tuck:
+- cd Tuck && cargo test -p tuck-gateway --all-features --test upstream_error_audit -- --nocapture --test-threads=1
+  exit 0; 11 passed (chains written to tuck-chains via TUCK_R1_CHAIN_DIR)
+- cd Tuck && cargo test -p tuck-gateway --all-features --test governance_test --test audit_query
+  exit 0; audit_query 8 passed, governance_test 7 passed
+- cd Tuck && cargo test -p tuck-gateway --all-features --lib
+  exit 0; 57 passed
+- cd Tuck && cargo build -p tuck --bin tuck --features gateway,access,audit_chain
+  exit 0
+- Tuck/target/debug/tuck --verify-chain <each of 11 chains>
+  all exit 0, ok:true, records:2 (tuck-verify-chain-summary.txt)
+
+Anaphase:
+- cd anaphase-helix && cargo test --test reasoning_error_classification
+  exit 0; 10 passed
+- cd anaphase-helix && cargo test --lib http_reasoning
+  exit 0; 9 passed (392 filtered out)
+- cd anaphase-helix && cargo test --test foundation_main_path
+  exit 0; 5 passed, 1 ignored
+- cd anaphase-helix && cargo test --test foundation_real_flowmodus_tuck_e2e
+  exit 0; 0 passed, 1 ignored (ignored real-network fixture, not run)
+- cd anaphase-helix && python3 ci/check_line_budget.py --root .
+  exit 0; PASS (http_reasoning 471 NOCL = ratchet 449 + merged fix_window 22; R1 +9)
+
+Static:
+- git -C Tuck diff --check -> exit 0
+- git -C anaphase-helix diff --check -> exit 0
+- rustfmt --check on new test files (upstream_error_audit.rs, reasoning_error_classification.rs) -> exit 0
+- Modified production files were already non-rustfmt-clean at baseline (git show HEAD:file | file check -> exit 1) and were not bulk-reformatted; see static-gates.txt and rustfmt logs.
+Not run (per card): full workspace all-features, check_guards, all-targets, Cellrix/full unrelated suites.

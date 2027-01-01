@@ -1,0 +1,246 @@
+Diff in /private/tmp/lead-r1-base-http.rs:1:
++use super::usage::{parse_usage, UpstreamMeta};
++use super::ReasoningAdapter;
+ use async_trait::async_trait;
+ use futures_util::StreamExt;
+ use serde_json::json;
+Diff in /private/tmp/lead-r1-base-http.rs:4:
+-use super::usage::{parse_usage, UpstreamMeta};
+-use super::ReasoningAdapter;
+
+ /// Identity rides the system channel: `[{system}, {user}]` — the vendor's
+ /// default identity is replaced, not argued with. No system = user-only
+Diff in /private/tmp/lead-r1-base-http.rs:152:
+     /// nothing else — an adapter must not carry it across calls (D12). An
+     /// absent report stays absent rather than replaying the previous call's
+     /// numbers.
+-    fn last_meta(&self) -> UpstreamMeta { self.last_meta.lock().unwrap().clone() }
+-    fn begin_turn(&self) { let mut m = self.last_meta.lock().unwrap(); m.model = None; m.usage = None; }
++    fn last_meta(&self) -> UpstreamMeta {
++        self.last_meta.lock().unwrap().clone()
++    }
++    fn begin_turn(&self) {
++        let mut m = self.last_meta.lock().unwrap();
++        m.model = None;
++        m.usage = None;
++    }
+
+-    async fn reason(&self, prompt: &str, _mode_label: &str, trace_id: &str) -> Result<String, String> {
++    async fn reason(
++        &self,
++        prompt: &str,
++        _mode_label: &str,
++        trace_id: &str,
++    ) -> Result<String, String> {
+         self.begin_round_trip();
+         let resp = self.post_chat(prompt, trace_id, false).await?;
+         let json: serde_json::Value = resp.json().await.map_err(|e| e.to_string())?;
+Diff in /private/tmp/lead-r1-base-http.rs:204:
+                 *thinking.lock().unwrap() = think.clone();
+             }
+             let _ = deltas.send(crate::adapters::StreamDelta {
+-                content: full.clone(), thinking: think, ..Default::default()
++                content: full.clone(),
++                thinking: think,
++                ..Default::default()
+             });
+             return Ok(full);
+         }
+Diff in /private/tmp/lead-r1-base-http.rs:239:
+                                     thinking.lock().unwrap().push_str(think);
+                                 }
+                                 let _ = deltas.send(crate::adapters::StreamDelta {
+-                                    content: content.to_string(), thinking: think.to_string(), ..Default::default()
++                                    content: content.to_string(),
++                                    thinking: think.to_string(),
++                                    ..Default::default()
+                                 });
+                             }
+                         }
+Diff in /private/tmp/lead-r1-base-http.rs:258:
+ mod tests {
+     use super::*;
+
+-    #[test] fn new_turn_clears_previous_served_model() { let cfg = crate::config::AnaphaseConfig::default(); let a = HttpReasoningAdapter::new(&cfg, None); a.last_meta.lock().unwrap().model = Some("old-model".into()); assert_eq!(a.last_model().as_deref(), Some("old-model")); a.begin_turn(); assert!(a.last_model().is_none(), "failed new Turn must not inherit prior model"); }
++    #[test]
++    fn new_turn_clears_previous_served_model() {
++        let cfg = crate::config::AnaphaseConfig::default();
++        let a = HttpReasoningAdapter::new(&cfg, None);
++        a.last_meta.lock().unwrap().model = Some("old-model".into());
++        assert_eq!(a.last_model().as_deref(), Some("old-model"));
++        a.begin_turn();
++        assert!(
++            a.last_model().is_none(),
++            "failed new Turn must not inherit prior model"
++        );
++    }
+     /// Deterministic fake gateway: answers a fixed SSE chat-completions
+     /// stream so the parser contract is pinned byte-for-byte.
+     struct FakeSseGateway {
+Diff in /private/tmp/lead-r1-base-http.rs:271:
+         let addr = listener.local_addr().unwrap();
+         let handle = tokio::spawn(async move {
+             loop {
+-                let Ok((mut sock, _)) = listener.accept().await else { break };
++                let Ok((mut sock, _)) = listener.accept().await else {
++                    break;
++                };
+                 let body = stream_lines.to_string();
+                 tokio::spawn(async move {
+                     use tokio::io::{AsyncReadExt, AsyncWriteExt};
+Diff in /private/tmp/lead-r1-base-http.rs:304:
+         let adapter = HttpReasoningAdapter::new(&cfg, None);
+         let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<crate::adapters::StreamDelta>();
+         let full = adapter
+-            .reason_stream("hi", "fake", "t1", tx, &std::sync::Mutex::new(String::new()))
++            .reason_stream(
++                "hi",
++                "fake",
++                "t1",
++                tx,
++                &std::sync::Mutex::new(String::new()),
++            )
+             .await
+             .unwrap();
+         assert_eq!(full, "hello world");
+Diff in /private/tmp/lead-r1-base-http.rs:326:
+         let addr = listener.local_addr().unwrap();
+         tokio::spawn(async move {
+             loop {
+-                let Ok((mut sock, _)) = listener.accept().await else { break };
++                let Ok((mut sock, _)) = listener.accept().await else {
++                    break;
++                };
+                 tokio::spawn(async move {
+                     use tokio::io::{AsyncReadExt, AsyncWriteExt};
+                     let mut buf = [0u8; 4096];
+Diff in /private/tmp/lead-r1-base-http.rs:347:
+         let adapter = HttpReasoningAdapter::new(&cfg, None);
+         let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<crate::adapters::StreamDelta>();
+         let full = adapter
+-            .reason_stream("hi", "fake", "t1", tx, &std::sync::Mutex::new(String::new()))
++            .reason_stream(
++                "hi",
++                "fake",
++                "t1",
++                tx,
++                &std::sync::Mutex::new(String::new()),
++            )
+             .await
+             .unwrap();
+         assert_eq!(full, "plain");
+Diff in /private/tmp/lead-r1-base-http.rs:377:
+         let adapter = adapter_for(gw.addr);
+         let (tx, _rx) = tokio::sync::mpsc::unbounded_channel::<crate::adapters::StreamDelta>();
+         let full = adapter
+-            .reason_stream("hi", "fake", "t1", tx, &std::sync::Mutex::new(String::new()))
++            .reason_stream(
++                "hi",
++                "fake",
++                "t1",
++                tx,
++                &std::sync::Mutex::new(String::new()),
++            )
+             .await
+             .unwrap();
+         assert_eq!(full, "ab");
+Diff in /private/tmp/lead-r1-base-http.rs:401:
+         let adapter = adapter_for(gw.addr);
+         let (tx, _rx) = tokio::sync::mpsc::unbounded_channel::<crate::adapters::StreamDelta>();
+         let _ = adapter
+-            .reason_stream("hi", "fake", "t1", tx, &std::sync::Mutex::new(String::new()))
++            .reason_stream(
++                "hi",
++                "fake",
++                "t1",
++                tx,
++                &std::sync::Mutex::new(String::new()),
++            )
+             .await
+             .unwrap();
+         let meta = adapter.last_meta();
+Diff in /private/tmp/lead-r1-base-http.rs:408:
+-        assert!(meta.usage.is_none(), "no upstream usage -> honest None, never zero");
+-        assert_eq!(meta.model.as_deref(), Some("m1"), "model is captured independently");
++        assert!(
++            meta.usage.is_none(),
++            "no upstream usage -> honest None, never zero"
++        );
++        assert_eq!(
++            meta.model.as_deref(),
++            Some("m1"),
++            "model is captured independently"
++        );
+         gw.handle.abort();
+     }
+
+Diff in /private/tmp/lead-r1-base-http.rs:423:
+         let adapter = adapter_for(gw.addr);
+         let (tx, _rx) = tokio::sync::mpsc::unbounded_channel::<crate::adapters::StreamDelta>();
+         let _ = adapter
+-            .reason_stream("hi", "fake", "t1", tx, &std::sync::Mutex::new(String::new()))
++            .reason_stream(
++                "hi",
++                "fake",
++                "t1",
++                tx,
++                &std::sync::Mutex::new(String::new()),
++            )
+             .await
+             .unwrap();
+-        let u = adapter.last_meta().usage.expect("a null update must not clear it");
++        let u = adapter
++            .last_meta()
++            .usage
++            .expect("a null update must not clear it");
+         assert_eq!(u.prompt_tokens, 10);
+         gw.handle.abort();
+     }
+Diff in /private/tmp/lead-r1-base-http.rs:437:
+         let addr = listener.local_addr().unwrap();
+         tokio::spawn(async move {
+             loop {
+-                let Ok((mut sock, _)) = listener.accept().await else { break };
++                let Ok((mut sock, _)) = listener.accept().await else {
++                    break;
++                };
+                 tokio::spawn(async move {
+                     use tokio::io::{AsyncReadExt, AsyncWriteExt};
+                     let mut buf = [0u8; 4096];
+Diff in /private/tmp/lead-r1-base-http.rs:466:
+         let addr = listener.local_addr().unwrap();
+         tokio::spawn(async move {
+             loop {
+-                let Ok((mut sock, _)) = listener.accept().await else { break };
++                let Ok((mut sock, _)) = listener.accept().await else {
++                    break;
++                };
+                 tokio::spawn(async move {
+                     use tokio::io::{AsyncReadExt, AsyncWriteExt};
+                     let mut buf = [0u8; 4096];
+Diff in /private/tmp/lead-r1-base-http.rs:484:
+         let (tx, _rx) = tokio::sync::mpsc::unbounded_channel::<crate::adapters::StreamDelta>();
+         assert_eq!(
+             adapter
+-                .reason_stream("hi", "fake", "t1", tx, &std::sync::Mutex::new(String::new()))
++                .reason_stream(
++                    "hi",
++                    "fake",
++                    "t1",
++                    tx,
++                    &std::sync::Mutex::new(String::new())
++                )
+                 .await
+                 .unwrap(),
+             "plain"
+Diff in /private/tmp/lead-r1-base-http.rs:516:
+         tokio::spawn(async move {
+             let mut served = 0usize;
+             loop {
+-                let Ok((mut sock, _)) = listener.accept().await else { break };
++                let Ok((mut sock, _)) = listener.accept().await else {
++                    break;
++                };
+                 let body = bodies.get(served).cloned().unwrap_or_default();
+                 served += 1;
+                 tokio::spawn(async move {

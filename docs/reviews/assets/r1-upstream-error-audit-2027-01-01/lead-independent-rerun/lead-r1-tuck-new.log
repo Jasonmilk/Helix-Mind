@@ -1,0 +1,29 @@
+warning: unused doc comment
+   --> crates/tuck-gateway/src/gov.rs:137:5
+    |
+137 |     /// M6-A：本轮的模型名（若请求声明了）。**在准入块之外**取，供流式闭包内的响应记录使用。
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+138 |     let model_label: Option<String> = body.get("model").and_then(Value::as_str).map(str::to_string);
+    |     ------------------------------------------------------------------------------------------------ rustdoc does not generate documentation for statements
+    |
+    = help: use `//` for a plain comment
+    = note: `#[warn(unused_doc_comments)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tuck-gateway` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running tests/upstream_error_audit.rs (target/debug/deps/upstream_error_audit-ef9b575413b73202)
+
+running 11 tests
+test non_stream_404_writes_class_and_upstream_status_without_a_second_row ... ok
+test non_stream_429_writes_class_and_upstream_status_without_a_second_row ... ok
+test non_stream_500_writes_class_and_upstream_status_without_a_second_row ... ok
+test non_stream_connect_failure_writes_one_bounded_terminal_row ... ok
+test non_stream_empty_2xx_body_is_named_and_response_semantics_stay ... ok
+test non_stream_invalid_json_2xx_body_is_named_and_response_semantics_stay ... ok
+test non_stream_read_failure_is_bounded_and_has_one_terminal_row ... ok
+test non_stream_success_stays_request_plus_plain_response ... ok
+test stream_404_writes_class_and_upstream_status_without_a_second_row ... ok
+test stream_connect_failure_writes_one_bounded_terminal_row ... ok
+test stream_success_stays_request_plus_plain_response ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

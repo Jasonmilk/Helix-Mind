@@ -1,0 +1,350 @@
+Diff in /private/tmp/r1-base-gov.rs:39:
+ use axum::Json;
+ use serde_json::{json, Value};
+
+-use crate::matrix::{Transform, decide};
+-use crate::state::Pipeline;
+ use crate::identity::{authenticate, destination_of, session_of};
+ use crate::ledger::{caller_of, record};
++use crate::matrix::{decide, Transform};
++use crate::state::Pipeline;
+ // Single source of truth for the placeholder shape: the SSE carry below must
+ // never re-spell `P_` or assume how wide a placeholder is.
+-use crate::redact::{PLACEHOLDER_MIN_DIGITS, PLACEHOLDER_PREFIX};
+ #[cfg(feature = "access")]
+-use crate::notify::{Denial, fanout};
++use crate::notify::{fanout, Denial};
++use crate::redact::{PLACEHOLDER_MIN_DIGITS, PLACEHOLDER_PREFIX};
+
+ /// Govern one request/response round trip.
+
+Diff in /private/tmp/r1-base-gov.rs:101:
+         .to_string();
+
+     /// M6-A：本轮的模型名（若请求声明了）。**在准入块之外**取，供流式闭包内的响应记录使用。
+-    let model_label: Option<String> = body.get("model").and_then(Value::as_str).map(str::to_string);
++    let model_label: Option<String> = body
++        .get("model")
++        .and_then(Value::as_str)
++        .map(str::to_string);
+
+     // Access gate (H-2, ADR-0005): admission runs before detection — a
+     // destination that is not allowed never has its payload read.
+Diff in /private/tmp/r1-base-gov.rs:180:
+             };
+             match v.action {
+                 crate::matrix::Action::Block => {
+-                    record(&p, "request", &trace_id, json!({
+-                        "destination": dest,
+-                        "action": "block",
+-                        "categories": v.categories,
+-                        "session": session,
+-                        "caller": caller_of(&caller),
+-                    }));
++                    record(
++                        &p,
++                        "request",
++                        &trace_id,
++                        json!({
++                            "destination": dest,
++                            "action": "block",
++                            "categories": v.categories,
++                            "session": session,
++                            "caller": caller_of(&caller),
++                        }),
++                    );
+                     return (
+                         StatusCode::FORBIDDEN,
+                         Json(json!({
+Diff in /private/tmp/r1-base-gov.rs:200:
+                         .into_response();
+                 }
+                 crate::matrix::Action::Hold => {
+-                    record(&p, "request", &trace_id, json!({
+-                        "destination": dest,
+-                        "action": "hold",
+-                        "categories": v.categories,
+-                        "session": session,
+-                        "caller": caller_of(&caller),
+-                    }));
++                    record(
++                        &p,
++                        "request",
++                        &trace_id,
++                        json!({
++                            "destination": dest,
++                            "action": "hold",
++                            "categories": v.categories,
++                            "session": session,
++                            "caller": caller_of(&caller),
++                        }),
++                    );
+                     return (
+                         StatusCode::CONFLICT,
+                         Json(json!({
+Diff in /private/tmp/r1-base-gov.rs:238:
+                 governed.push(msg);
+                 // Placeholders only — safe for the audit chain.
+                 if let Some(g) = governance.last_mut() {
+-                    g["redactions"] = json!(repls.iter().map(|r| &r.placeholder).collect::<Vec<_>>());
++                    g["redactions"] =
++                        json!(repls.iter().map(|r| &r.placeholder).collect::<Vec<_>>());
+                 }
+             } else {
+                 governed.push(msg.clone());
+Diff in /private/tmp/r1-base-gov.rs:249:
+
+     // Audit the decision before anything leaves (feature `audit`).
+     let (_, _, route_tier) = p.state.resolve_upstream(&headers);
+-    record(&p, "request", &trace_id, json!({
+-        "destination": dest,
+-        "action": "forward",
+-        "route_tier": route_tier,
+-        "messages": governance,
+-        "session": session,
+-        "caller": caller_of(&caller),
+-    }));
++    record(
++        &p,
++        "request",
++        &trace_id,
++        json!({
++            "destination": dest,
++            "action": "forward",
++            "route_tier": route_tier,
++            "messages": governance,
++            "session": session,
++            "caller": caller_of(&caller),
++        }),
++    );
+
+     // Forward to upstream (multi-upstream: X-Route-Tier wins, else default).
+     let (route_base, route_key, _) = p.state.resolve_upstream(&headers);
+Diff in /private/tmp/r1-base-gov.rs:311:
+                         async move {
+                             use futures_util::StreamExt;
+                             match stream.next().await {
+-                            Some(Ok(chunk)) => {
+-                                let text = std::str::from_utf8(&chunk).unwrap_or_default().to_string();
+-                                carry.push_str(&text);
+-                                // A placeholder may straddle this chunk
+-                                // boundary, so demap only the prefix that is
+-                                // known not to end inside one and retain the
+-                                // rest (see `stable_prefix_end`).
+-                                let split_at = stable_prefix_end(&carry);
+-                                let stable = carry[..split_at].to_string();
+-                                let rest = carry[split_at..].to_string();
+-                                let demapped = {
+-                                    let tables = state.session_table(&session);
+-                                    let table = tables.get(&session).expect("table just inserted");
+-                                    let (demapped, _misses) = table.demap(&stable);
+-                                    demapped
+-                                };
+-                                carry = rest;
+-                                Some((Ok::<_, std::io::Error>(demapped.into_bytes()), (stream, carry)))
+-                            }
+-                            Some(Err(e)) => Some((Err(std::io::Error::other(e)), (stream, carry))),
+-                            None => {
+-                                // Flush the final carried bytes, then close
+-                                // the audit record for this call.
+-                                let mut misses = 0u64;
+-                                let final_chunk = if !carry.is_empty() {
++                                Some(Ok(chunk)) => {
++                                    let text =
++                                        std::str::from_utf8(&chunk).unwrap_or_default().to_string();
++                                    carry.push_str(&text);
++                                    // A placeholder may straddle this chunk
++                                    // boundary, so demap only the prefix that is
++                                    // known not to end inside one and retain the
++                                    // rest (see `stable_prefix_end`).
++                                    let split_at = stable_prefix_end(&carry);
++                                    let stable = carry[..split_at].to_string();
++                                    let rest = carry[split_at..].to_string();
+                                     let demapped = {
+                                         let tables = state.session_table(&session);
+-                                        let table = tables.get(&session).expect("table just inserted");
+-                                        let (demapped, m) = table.demap(&carry);
+-                                        misses += m;
++                                        let table =
++                                            tables.get(&session).expect("table just inserted");
++                                        let (demapped, _misses) = table.demap(&stable);
+                                         demapped
+                                     };
+-                                    Some(Ok::<_, std::io::Error>(demapped.into_bytes()))
+-                                } else {
+-                                    None
+-                                };
+-                                record(&pipeline, "response", &trace, response_payload(
+-                                    "ok", misses, &session, &caller, model_label.clone().as_deref(),
+-                                ));
+-                                final_chunk.map(|c| (c, (stream, String::new())))
++                                    carry = rest;
++                                    Some((
++                                        Ok::<_, std::io::Error>(demapped.into_bytes()),
++                                        (stream, carry),
++                                    ))
++                                }
++                                Some(Err(e)) => {
++                                    Some((Err(std::io::Error::other(e)), (stream, carry)))
++                                }
++                                None => {
++                                    // Flush the final carried bytes, then close
++                                    // the audit record for this call.
++                                    let mut misses = 0u64;
++                                    let final_chunk = if !carry.is_empty() {
++                                        let demapped = {
++                                            let tables = state.session_table(&session);
++                                            let table =
++                                                tables.get(&session).expect("table just inserted");
++                                            let (demapped, m) = table.demap(&carry);
++                                            misses += m;
++                                            demapped
++                                        };
++                                        Some(Ok::<_, std::io::Error>(demapped.into_bytes()))
++                                    } else {
++                                        None
++                                    };
++                                    record(
++                                        &pipeline,
++                                        "response",
++                                        &trace,
++                                        response_payload(
++                                            "ok",
++                                            misses,
++                                            &session,
++                                            &caller,
++                                            model_label.clone().as_deref(),
++                                        ),
++                                    );
++                                    final_chunk.map(|c| (c, (stream, String::new())))
++                                }
+                             }
+                         }
+-                        }
+                     },
+                 );
+                 (status, out_headers, Body::from_stream(stream)).into_response()
+Diff in /private/tmp/r1-base-gov.rs:361:
+                 match upstream.bytes().await {
+                     Ok(bytes) => {
+                         // JSON demap: restore placeholders in choices content.
+-                        let mut resp_body: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
++                        let mut resp_body: Value =
++                            serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+                         let mut misses = 0u64;
+                         {
+                             let tables = p.state.session_table(&session);
+Diff in /private/tmp/r1-base-gov.rs:368:
+                             let table = tables.get(&session).expect("table just inserted");
+-                            if let Some(choices) = resp_body.get_mut("choices").and_then(Value::as_array_mut) {
++                            if let Some(choices) =
++                                resp_body.get_mut("choices").and_then(Value::as_array_mut)
++                            {
+                                 for choice in choices {
+-                                    if let Some(content) = choice
+-                                        .pointer_mut("/message/content")
+-                                    {
++                                    if let Some(content) = choice.pointer_mut("/message/content") {
+                                         if let Some(s) = content.as_str() {
+                                             let (restored, m) = table.demap(s);
+                                             misses += m;
+Diff in /private/tmp/r1-base-gov.rs:384:
+                          * 非流式的 status 历来是**数字**（Cellrix `status(): Option<u16>` 依赖它）；
+                          * 复用 `response_payload` 会把 status 变成字符串，那是另一处行为改变，不做。
+                          * 语义与流式一致：声明了就写请求自报值，未声明写 null。 */
+-                        record(&p, "response", &trace_id, json!({
+-                            "status": status.as_u16(),
+-                            "demap_miss": misses,
+-                            "session": session,
+-                            "caller": caller_of(&caller),
+-                            "model": model_label,
+-                        }));
++                        record(
++                            &p,
++                            "response",
++                            &trace_id,
++                            json!({
++                                "status": status.as_u16(),
++                                "demap_miss": misses,
++                                "session": session,
++                                "caller": caller_of(&caller),
++                                "model": model_label,
++                            }),
++                        );
+                         (status, out_headers, Json(resp_body)).into_response()
+                     }
+                     Err(e) => {
+Diff in /private/tmp/r1-base-gov.rs:397:
+-                        record(&p, "response", &trace_id, json!({
+-                            "status": 502,
+-                            "error": format!("upstream read error: {e}"),
+-                            "session": session,
+-                            "caller": caller_of(&caller),
+-                        }));
++                        record(
++                            &p,
++                            "response",
++                            &trace_id,
++                            json!({
++                                "status": 502,
++                                "error": format!("upstream read error: {e}"),
++                                "session": session,
++                                "caller": caller_of(&caller),
++                            }),
++                        );
+                         (
+                             StatusCode::BAD_GATEWAY,
+                             Json(Value::String(format!("upstream read error: {e}"))),
+Diff in /private/tmp/r1-base-gov.rs:606:
+         let steps = replay_steps(&table, &["AXP", "_", "0", "0", "YB"]);
+         assert_wire_invariants(&steps, "AXSECRETYB", "byte-at-a-time token");
+         assert_eq!(stable_prefix_end("AXP"), 2, "lone P held");
+-        assert_eq!(stable_prefix_end("AXP!"), 4, "P followed by ! is not a start");
++        assert_eq!(
++            stable_prefix_end("AXP!"),
++            4,
++            "P followed by ! is not a start"
++        );
+     }
+
+     /// Ordinary text that merely mentions `P_` must not stall: only a
+Diff in /private/tmp/r1-base-gov.rs:630:
+         // candidate), the held tail is one word — bounded, not growing.
+         let wordy = "ask P_alice and P_bob then done. ".repeat(500);
+         let held = max_carry_held(&wordy);
+-        assert!(held <= 16, "carry grew to {held} bytes, not bounded by a word");
++        assert!(
++            held <= 16,
++            "carry grew to {held} bytes, not bounded by a word"
++        );
+         assert!(wordy.len() > 10_000, "input is long enough to matter");
+     }
+
+Diff in /private/tmp/r1-base-gov.rs:693:
+                     "split at {b}, step {k}: {step:?} is not a prefix of {expected:?}"
+                 );
+             }
+-            assert_eq!(steps.last().unwrap(), expected, "split at {b}: final output");
++            assert_eq!(
++                steps.last().unwrap(),
++                expected,
++                "split at {b}: final output"
++            );
+         }
+     }
+
+Diff in /private/tmp/r1-base-gov.rs:700:
+     // ── M6-A：响应侧记录带 model（形态甲）────────────────────────────────────
+     #[test]
+     fn response_payload_names_the_model_when_declared() {
+-        let p = response_payload("ok", 0, "sess-1", &serde_json::json!({"caller":"c"}), Some("coder-3b"));
++        let p = response_payload(
++            "ok",
++            0,
++            "sess-1",
++            &serde_json::json!({"caller":"c"}),
++            Some("coder-3b"),
++        );
+         assert_eq!(p["model"], "coder-3b", "本轮由哪个模型服务必须写进 payload");
+         assert_eq!(p["status"], "ok");
+         assert_eq!(p["demap_miss"], 0);

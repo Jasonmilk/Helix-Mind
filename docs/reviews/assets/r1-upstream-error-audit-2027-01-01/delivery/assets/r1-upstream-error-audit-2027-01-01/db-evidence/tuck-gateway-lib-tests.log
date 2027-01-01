@@ -1,0 +1,76 @@
+   Compiling tuck-gateway v0.1.0 (/Users/jason/Developer/Jasonmilk/Tuck/crates/tuck-gateway)
+warning: unused doc comment
+   --> crates/tuck-gateway/src/gov.rs:137:5
+    |
+137 |     /// M6-A：本轮的模型名（若请求声明了）。**在准入块之外**取，供流式闭包内的响应记录使用。
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+138 |     let model_label: Option<String> = body.get("model").and_then(Value::as_str).map(str::to_string);
+    |     ------------------------------------------------------------------------------------------------ rustdoc does not generate documentation for statements
+    |
+    = help: use `//` for a plain comment
+    = note: `#[warn(unused_doc_comments)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tuck-gateway` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.59s
+     Running unittests src/lib.rs (target/debug/deps/tuck_gateway-3cb4d072ddafd6d3)
+
+running 57 tests
+test capability::tests::invoke_and_model_carry_their_qualifier ... ok
+test capability::tests::egress_is_domain_plus_action ... ok
+test capability::tests::required_is_deterministic ... ok
+test capability::tests::required_adds_a_dimension_only_when_present ... ok
+test capability::tests::required_always_includes_egress ... ok
+test capability::tests::blank_values_are_not_promoted_into_capabilities ... ok
+test gov::tests::lone_trailing_p_is_held_then_decided ... ok
+test gov::tests::multibyte_text_never_slices_outside_a_character ... ok
+test gov::tests::response_payload_leaves_model_null_when_absent ... ok
+test gov::tests::response_payload_names_the_model_when_declared ... ok
+test gov::tests::four_byte_placeholder_split_at_every_boundary ... ok
+test matrix::tests::external_mapping_requests_redact ... ok
+test matrix::tests::hold_hit_suspends_everywhere ... ok
+test gov::tests::five_byte_placeholder_split_at_every_boundary ... ok
+test gov::tests::prefix_of_wider_token_is_never_resolved_early ... ok
+test notify::tests::every_sink_receives_the_denial ... ok
+test notify::tests::no_sinks_means_nothing_is_sent ... ok
+test policy::tests::dict_hit_detects_and_labels_category ... ok
+test policy::tests::entropy_ignores_plain_text ... ok
+test policy::tests::entropy_detects_secret_like_token ... ok
+test notify::tests::a_panicking_sink_does_not_stop_the_others ... ok
+test policy::tests::invalid_regex_fails_at_compile ... ok
+test redact::tests::demap_does_not_panic_on_multibyte_after_prefix ... ok
+test redact::tests::demap_miss_counts_unknown_and_paraphrased_placeholders ... ok
+test redact::tests::demap_miss_is_counted_not_swallowed ... ok
+test redact::tests::full_flow_external_redact_then_restore ... ok
+test redact::tests::demap_restores_originals ... ok
+test redact::tests::deterministic_same_input_same_output ... ok
+test redact::tests::hits_need_start_end_guard_against_overlap ... ok
+test policy::tests::hits_sorted_by_position ... ok
+test redact::tests::demap_resolves_wide_placeholder_to_its_own_entity ... ok
+test redact::tests::redact_removes_entities_adds_placeholders ... ok
+test redact::tests::replacement_carries_the_hit_category_not_a_default ... ok
+test redact::tests::generation_matches_the_shared_width_rule ... ok
+test redact::tests::same_entity_same_placeholder ... ok
+test reload::tests::missing_file_is_an_error ... ok
+test redact::tests::unissued_wide_placeholder_is_a_miss_never_an_alias ... ok
+test redact::tests::redact_demap_round_trip_past_256_entities ... ok
+test redact::tests::two_digit_placeholders_resolve_to_their_own_entities ... ok
+test matrix::tests::no_hit_passes_quietly ... ok
+test token::tests::deterministic_issue_same_claims_same_token ... ok
+test token::tests::algorithm_confusion_rejected ... ok
+test reload::tests::valid_corpus_compiles ... ok
+test reload::tests::invalid_regex_is_rejected_not_degraded ... ok
+test token::tests::empty_issuer_rejected ... ok
+test token::tests::expired_token_rejected ... ok
+test token::tests::missing_exp_is_always_expired ... ok
+test token::tests::missing_issuer_claim_rejected ... ok
+test reload::tests::reload_swaps_rules_and_keeps_them_on_failure ... ok
+test token::tests::valid_token_round_trips ... ok
+test token::tests::tampered_payload_rejected ... ok
+test token::tests::wrong_issuer_rejected ... ok
+test token::tests::wrong_secret_rejected ... ok
+test policy::tests::regex_hit_finds_all_matches ... ok
+test matrix::tests::local_guard_hit_is_hygiene_only ... ok
+test matrix::tests::external_guard_hit_blocks ... ok
+test gov::tests::ordinary_text_with_prefix_does_not_grow_the_carry ... ok
+
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s

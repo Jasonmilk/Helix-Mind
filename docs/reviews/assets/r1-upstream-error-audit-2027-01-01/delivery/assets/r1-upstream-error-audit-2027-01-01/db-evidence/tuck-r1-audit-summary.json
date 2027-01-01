@@ -1,0 +1,159 @@
+{
+  "r1-connect-nonstream-50211.jsonl": {
+    "rows": 2,
+    "kinds": [
+      "request",
+      "response"
+    ],
+    "terminal": {
+      "status": 502,
+      "error": "upstream send failed",
+      "error_class": "upstream_connect_failed",
+      "error_reason": "connect_failed"
+    },
+    "trace_id": "r1-connect-nonstream"
+  },
+  "r1-connect-stream-50211.jsonl": {
+    "rows": 2,
+    "kinds": [
+      "request",
+      "response"
+    ],
+    "terminal": {
+      "status": 502,
+      "error": "upstream send failed",
+      "error_class": "upstream_connect_failed",
+      "error_reason": "connect_failed"
+    },
+    "trace_id": "r1-connect-stream"
+  },
+  "r1-empty-body-50211.jsonl": {
+    "rows": 2,
+    "kinds": [
+      "request",
+      "response"
+    ],
+    "terminal": {
+      "status": 200,
+      "error_class": "upstream_empty_body",
+      "error_reason": "empty_body",
+      "upstream_status": 200,
+      "model": "m"
+    },
+    "trace_id": "r1-empty-body"
+  },
+  "r1-http-404-50211.jsonl": {
+    "rows": 2,
+    "kinds": [
+      "request",
+      "response"
+    ],
+    "terminal": {
+      "status": 404,
+      "error_class": "upstream_http_404",
+      "error_reason": "Not Found",
+      "upstream_status": 404,
+      "model": "m"
+    },
+    "trace_id": "r1-http-404"
+  },
+  "r1-http-404-stream-50211.jsonl": {
+    "rows": 2,
+    "kinds": [
+      "request",
+      "response"
+    ],
+    "terminal": {
+      "status": "ok",
+      "error_class": "upstream_http_404",
+      "error_reason": "Not Found",
+      "upstream_status": 404,
+      "model": "m"
+    },
+    "trace_id": "r1-http-404-stream"
+  },
+  "r1-http-429-50211.jsonl": {
+    "rows": 2,
+    "kinds": [
+      "request",
+      "response"
+    ],
+    "terminal": {
+      "status": 429,
+      "error_class": "upstream_http_429",
+      "error_reason": "Too Many Requests",
+      "upstream_status": 429,
+      "model": "m"
+    },
+    "trace_id": "r1-http-429"
+  },
+  "r1-http-500-50211.jsonl": {
+    "rows": 2,
+    "kinds": [
+      "request",
+      "response"
+    ],
+    "terminal": {
+      "status": 500,
+      "error_class": "upstream_http_500",
+      "error_reason": "Internal Server Error",
+      "upstream_status": 500,
+      "model": "m"
+    },
+    "trace_id": "r1-http-500"
+  },
+  "r1-invalid-body-50211.jsonl": {
+    "rows": 2,
+    "kinds": [
+      "request",
+      "response"
+    ],
+    "terminal": {
+      "status": 200,
+      "error_class": "upstream_invalid_body",
+      "error_reason": "invalid_json",
+      "upstream_status": 200,
+      "model": "m"
+    },
+    "trace_id": "r1-invalid-body"
+  },
+  "r1-read-failure-50211.jsonl": {
+    "rows": 2,
+    "kinds": [
+      "request",
+      "response"
+    ],
+    "terminal": {
+      "status": 502,
+      "error": "upstream read failed",
+      "error_class": "upstream_read_failed",
+      "error_reason": "read_failed",
+      "upstream_status": 200
+    },
+    "trace_id": "r1-read-failure"
+  },
+  "r1-success-nonstream-50211.jsonl": {
+    "rows": 2,
+    "kinds": [
+      "request",
+      "response"
+    ],
+    "terminal": {
+      "status": 200,
+      "model": "m"
+    },
+    "trace_id": "r1-success-nonstream"
+  },
+  "r1-success-stream-50211.jsonl": {
+    "rows": 2,
+    "kinds": [
+      "request",
+      "response"
+    ],
+    "terminal": {
+      "status": "ok",
+      "model": "m"
+    },
+    "trace_id": "r1-success-stream"
+  }
+}

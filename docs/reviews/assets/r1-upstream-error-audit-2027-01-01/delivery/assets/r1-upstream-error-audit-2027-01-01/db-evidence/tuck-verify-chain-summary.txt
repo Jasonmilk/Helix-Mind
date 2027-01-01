@@ -1,0 +1,88 @@
+== r1-connect-nonstream-50211.jsonl ==
+{
+  "first_break": null,
+  "ok": true,
+  "reason": null,
+  "records": 2
+}
+exit=0
+== r1-connect-stream-50211.jsonl ==
+{
+  "first_break": null,
+  "ok": true,
+  "reason": null,
+  "records": 2
+}
+exit=0
+== r1-empty-body-50211.jsonl ==
+{
+  "first_break": null,
+  "ok": true,
+  "reason": null,
+  "records": 2
+}
+exit=0
+== r1-http-404-50211.jsonl ==
+{
+  "first_break": null,
+  "ok": true,
+  "reason": null,
+  "records": 2
+}
+exit=0
+== r1-http-404-stream-50211.jsonl ==
+{
+  "first_break": null,
+  "ok": true,
+  "reason": null,
+  "records": 2
+}
+exit=0
+== r1-http-429-50211.jsonl ==
+{
+  "first_break": null,
+  "ok": true,
+  "reason": null,
+  "records": 2
+}
+exit=0
+== r1-http-500-50211.jsonl ==
+{
+  "first_break": null,
+  "ok": true,
+  "reason": null,
+  "records": 2
+}
+exit=0
+== r1-invalid-body-50211.jsonl ==
+{
+  "first_break": null,
+  "ok": true,
+  "reason": null,
+  "records": 2
+}
+exit=0
+== r1-read-failure-50211.jsonl ==
+{
+  "first_break": null,
+  "ok": true,
+  "reason": null,
+  "records": 2
+}
+exit=0
+== r1-success-nonstream-50211.jsonl ==
+{
+  "first_break": null,
+  "ok": true,
+  "reason": null,
+  "records": 2
+}
+exit=0
+== r1-success-stream-50211.jsonl ==
+{
+  "first_break": null,
+  "ok": true,
+  "reason": null,
+  "records": 2
+}
+exit=0

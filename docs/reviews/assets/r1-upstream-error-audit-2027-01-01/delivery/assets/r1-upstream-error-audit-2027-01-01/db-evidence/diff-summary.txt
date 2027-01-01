@@ -1,0 +1,24 @@
+=== R1 diff / working tree summary ===
+== Tuck (HEAD b2389ce) ==
+ M crates/tuck-gateway/src/gov.rs
+?? crates/tuck-gateway/tests/upstream_error_audit.rs
+ crates/tuck-gateway/src/gov.rs | 100 ++++++++++++++++++++++++++++++++++++-----
+ 1 file changed, 89 insertions(+), 11 deletions(-)
+== anaphase-helix (HEAD 870ecb9) ==
+ M ci/baseline.toml
+ M ci/pits.toml
+ M src/adapters/http_reasoning.rs
+?? tests/reasoning_error_classification.rs
+ ci/baseline.toml               |  6 +++---
+ ci/pits.toml                   |  5 +++++
+ src/adapters/http_reasoning.rs | 19 ++++++++++++++-----
+ 3 files changed, 22 insertions(+), 8 deletions(-)
+== untracked test files ==
+     423 Tuck/crates/tuck-gateway/tests/upstream_error_audit.rs
+     252 anaphase-helix/tests/reasoning_error_classification.rs
+     675 total
+== read-only repos ==
+FlowModus: 94d5f22fb3d44a59bd23e4535fbf69faa2c24ca2
+helix-tentacle: 7c94999f8b38e65ab89241f36d3cd7561228d890
+Cellrix: c970462d407da8dba184ae7d4f4bb86726ae0d67
+helix-mind: 8832a4fa6f02d92d3dad8131c98f6dd21a87e501
