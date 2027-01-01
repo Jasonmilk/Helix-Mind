@@ -1,0 +1,13 @@
+audit_path=/Users/jason/Doubao/chats/2026-12-30/new-chat/assets/default-switch-3b-full-real-toolchain-2027-01-01/db-evidence/tuck-gateway-audit.chain
+rows=2
+request_rows=1
+response_rows=1
+gate_rows=0
+model_requests_observed=1
+verify_chain_exit=0
+traces={
+  "run-954080347af16fbd-p006b37cd90000000": [
+    "request",
+    "response"
+  ]
+}

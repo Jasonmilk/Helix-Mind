@@ -1,0 +1,6 @@
+anaphase-helix: HEAD=1c54af58039112478c1cea60efc57a64f113f1c8 porcelain=M tests/foundation_real_flowmodus_tuck_e2e.rs
+Tuck: HEAD=74404fa20c6b290ac49f522c9d79c4c9a061c074 porcelain=<clean>
+FlowModus: HEAD=94d5f22fb3d44a59bd23e4535fbf69faa2c24ca2 porcelain=<clean>
+helix-tentacle: HEAD=7c94999f8b38e65ab89241f36d3cd7561228d890 porcelain=<clean>
+Cellrix: HEAD=c970462d407da8dba184ae7d4f4bb86726ae0d67 porcelain=<clean>
+helix-mind: HEAD=18d309f91cb36266bc770f7079c25f2a6e43bff0 porcelain=<clean>

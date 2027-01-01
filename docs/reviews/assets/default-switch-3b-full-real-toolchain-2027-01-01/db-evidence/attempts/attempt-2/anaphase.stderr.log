@@ -1,0 +1,6 @@
+[Identity] system prompt (5927 chars) head: [tools available — use them before guessing; 0-token tools first, then few-token, then big LLM]
+tool numbers(series) — fixture tool (tentacle JS sandbox) returning a numeric series (deterministic, MET/UNMET parameterized) | tool weather(cit
+Events trail: no existing log at events.jsonl (fresh trail)
+Pipeline wired to Tentacle endpoint (deterministic execution channel active)
+WARN: CAP HTTP 本地开发模式：未鉴权 + 绑定 127.0.0.1:54997（仅 loopback；非安全配对，不代表已绑定或已受 Tuck 治理）
+⚠️  governance: indeterminate — tuck_endpoint = http://127.0.0.1:54473; tuck_endpoint gate route responds but authenticated gate/audit capability unverified until Tuck audit_path is known and writable (http://127.0.0.1:54473); tuck_audit_path is unknown: tuck_config_path is not configured (Tuck default not copied) (preconditions known: 2/2)

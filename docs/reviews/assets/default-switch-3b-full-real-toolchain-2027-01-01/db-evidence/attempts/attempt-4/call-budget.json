@@ -1,0 +1,28 @@
+{
+  "free_model_budget_limit": 50,
+  "attempts": [
+    {
+      "attempt": 4,
+      "started": "2027-01-01T23:59:25.020718+08:00",
+      "finished": "2027-01-02T00:00:22.513424+08:00",
+      "test": "foundation_real_flowmodus_auto_tuck_gateway_free_model_full_toolchain",
+      "cargo_exit": 101,
+      "flowmodus_preflight_route_model": "agnes-2.5-flash",
+      "flowmodus_preflight_route_supplier": "agnes-ai",
+      "model_requests_this_attempt": 1,
+      "request_rows": 1,
+      "response_rows": 1,
+      "gate_rows": 0,
+      "scenario_model_requests_observed": null,
+      "failure": "agnes-2.5-flash upstream returned HTTP 500 on the first planner request (reasoning_plan_failed: upstream_http_500); Tuck gateway audit recorded 1 request + 1 response(status 500), no gate/tool rows; chat returned done=false success=false. One real request consumed; no retry attempted.",
+      "local_27b_fallback_requests": 0,
+      "paid_model_requests": 0,
+      "note": "Prompt: Use the numbers tool once with args {} and then answer with the series it returned in one short sentence."
+    }
+  ],
+  "cumulative_free_model_requests": 11,
+  "remaining_free_model_budget": 39,
+  "local_27b_fallback_limit": 2,
+  "local_27b_fallback_used": 0,
+  "note": "archived attempt 4 raw evidence (agnes-2.5-flash upstream HTTP 500 on first planner request; 1 request consumed)"
+}

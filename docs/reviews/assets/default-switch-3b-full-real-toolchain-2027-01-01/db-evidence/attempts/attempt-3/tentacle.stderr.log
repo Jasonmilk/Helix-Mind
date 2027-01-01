@@ -1,0 +1,26 @@
+[2m2027-01-01T15:43:49.168504Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m Helix-Tentacle v0.1.0 启动
+[2m2027-01-01T15:43:49.168574Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m 传输模式: grpc
+[2m2027-01-01T15:43:49.168593Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m 插件目录: /Users/jason/Developer/Jasonmilk/helix-tentacle/fixtures
+[2m2027-01-01T15:43:49.171637Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m 插件扫描完成: 扫描 8 个, 成功注册 8 个, 跳过 0 个
+[2m2027-01-01T15:43:49.171658Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m runtime-loader tool=calc route=unified-runtime runtime=js-sandbox detail=统一 runtime/loader：QuickJS sandbox（参数注入 __tentacle_params__，结果按 JSON 解析）
+[2m2027-01-01T15:43:49.171671Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m runtime-loader tool=fs-mcp.list_allowed_directories route=named-reject detail=legacy_node_script: 使用 Node/CommonJS 主机能力，不属于沙箱 JS 方言；不在显式信任层（如确需旧外部进程，由操作者显式 --trust-layer fs-mcp.list_allowed_directories）
+[2m2027-01-01T15:43:49.171684Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m runtime-loader tool=fs-mcp.list_directory route=named-reject detail=legacy_node_script: 使用 Node/CommonJS 主机能力，不属于沙箱 JS 方言；不在显式信任层（如确需旧外部进程，由操作者显式 --trust-layer fs-mcp.list_directory）
+[2m2027-01-01T15:43:49.171695Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m runtime-loader tool=fs-mcp.read_text_file route=named-reject detail=legacy_node_script: 使用 Node/CommonJS 主机能力，不属于沙箱 JS 方言；不在显式信任层（如确需旧外部进程，由操作者显式 --trust-layer fs-mcp.read_text_file）
+[2m2027-01-01T15:43:49.171706Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m runtime-loader tool=numbers route=unified-runtime runtime=js-sandbox detail=统一 runtime/loader：QuickJS sandbox（参数注入 __tentacle_params__，结果按 JSON 解析）
+[2m2027-01-01T15:43:49.171715Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m runtime-loader tool=rate route=unified-runtime runtime=js-sandbox detail=统一 runtime/loader：QuickJS sandbox（参数注入 __tentacle_params__，结果按 JSON 解析）
+[2m2027-01-01T15:43:49.171724Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m runtime-loader tool=weather route=named-reject detail=legacy_node_script: 使用 Node/CommonJS 主机能力，不属于沙箱 JS 方言；不在显式信任层（如确需旧外部进程，由操作者显式 --trust-layer weather）
+[2m2027-01-01T15:43:49.171733Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m runtime-loader tool=web_search route=named-reject detail=legacy_node_script: 使用 Node/CommonJS 主机能力，不属于沙箱 JS 方言；不在显式信任层（如确需旧外部进程，由操作者显式 --trust-layer web_search）
+[2m2027-01-01T15:43:49.171743Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m 已实例化工具数: 8
+[2m2027-01-01T15:43:49.184345Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m 已注册工具数: 8
+[2m2027-01-01T15:43:49.184483Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m caller-keys 已加载: key_count=1 path=/var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T/anaphase-ds3b-tentacle-keys-5242-1798818229158757000.json
+[2m2027-01-01T15:43:49.184502Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m 未配置 --security-state-dir：Critical 工具 fail-closed（approval unavailable）；无 freeze/审批状态
+[2m2027-01-01T15:43:49.184533Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m gRPC 服务器监听: 0.0.0.0:56377
+[2m2027-01-01T15:43:49.184544Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m 端点:
+[2m2027-01-01T15:43:49.184551Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m   ListManifests   — 工具索引
+[2m2027-01-01T15:43:49.184558Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m   GetManifest     — 工具说明书
+[2m2027-01-01T15:43:49.184683Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m   ExecuteTool     — 执行工具
+[2m2027-01-01T15:43:49.184709Z[0m [32m INFO[0m [2mtentacle[0m[2m:[0m   ExecuteToolStream — 流式执行
+[runtime] execute tool=numbers route=unified-runtime runtime=js-sandbox
+[runtime] execute tool=numbers route=unified-runtime runtime=js-sandbox
+[runtime] execute tool=numbers route=unified-runtime runtime=js-sandbox
+[runtime] execute tool=numbers route=unified-runtime runtime=js-sandbox

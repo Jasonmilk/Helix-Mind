@@ -1,0 +1,17 @@
+{
+  "ports_closed": {
+    "anaphase": true,
+    "mind": true,
+    "tentacle": true,
+    "tuck": true
+  },
+  "processes_stopped": [
+    "anaphase",
+    "tuck",
+    "tentacle",
+    "mind"
+  ],
+  "temp_caller_keys_removed": true,
+  "temp_work_dir_removed": true,
+  "tuck_config": "repository-external 0600 temp config owned/deleted by the harness; the test never read it"
+}

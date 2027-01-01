@@ -1,0 +1,6 @@
+  bound: no — unbound; protected CAP routes require bearer (401)
+CAP HTTP server started: http://127.0.0.1:56389
+Anaphase-Helix v0.1.0 started successfully
+CAP HTTP endpoint: http://127.0.0.1:56389
+[WakeUp] 无历史纪元（首次唤醒）
+Press Ctrl+C (or send SIGTERM) to shutdown the service

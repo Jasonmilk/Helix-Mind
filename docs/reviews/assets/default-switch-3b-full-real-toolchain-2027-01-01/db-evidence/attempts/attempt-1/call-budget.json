@@ -1,0 +1,28 @@
+{
+  "free_model_budget_limit": 10,
+  "attempts": [
+    {
+      "attempt": 1,
+      "started": "2027-01-01T23:37:32.369306+08:00",
+      "finished": "2027-01-01T23:38:36.956241+08:00",
+      "test": "foundation_real_flowmodus_auto_tuck_gateway_free_model_full_toolchain",
+      "cargo_exit": 101,
+      "flowmodus_preflight_route_model": "agnes-3.0-flash",
+      "flowmodus_preflight_route_supplier": "agnes-ai",
+      "model_requests_this_attempt": 2,
+      "request_rows": 2,
+      "response_rows": 2,
+      "gate_rows": 1,
+      "scenario_model_requests_observed": null,
+      "failure": "test fixture assertion bug: asserted data.kernel.event.tools instead of event.calls after the real /v1/chat, gate pass, numbers execution and final reply all succeeded; Tuck chain rows=5, verify_chain_exit=0. Harness first-run accounting counted unique trace ids (1) instead of request rows (2); corrected to 2 based on the archived chain rows.",
+      "local_27b_fallback_requests": 0,
+      "paid_model_requests": 0,
+      "accounting_correction": "model_requests_this_attempt corrected from 1 to 2: the two model calls (planner + final answer) share the period trace_id, so the truthful count is request_rows=2, not unique trace ids."
+    }
+  ],
+  "cumulative_free_model_requests": 2,
+  "remaining_free_model_budget": 8,
+  "local_27b_fallback_limit": 2,
+  "local_27b_fallback_used": 0,
+  "note": "archived attempt 1 raw evidence; truthful count is request_rows=2 (two real model requests sharing the period trace); preflight /api/route uses zero model calls"
+}

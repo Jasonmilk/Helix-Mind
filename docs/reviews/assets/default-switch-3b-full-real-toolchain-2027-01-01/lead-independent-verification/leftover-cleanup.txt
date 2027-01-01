@@ -1,0 +1,6 @@
+Lead hygiene check after delivery (2027-01-02)
+- Attempt 5 (GREEN) cleanup.json: all four processes stopped, four ports closed, temp caller keys and temp work dir removed by the test; harness cleanup.txt: temp Tuck config/access rules (0600) deleted, FlowModus/Tuck ports released. Verified in evidence.
+- Four leftover directories were found under /tmp from failed attempts 1-4 (tests asserted before their teardown): ds3b-full-work-0c9314f34c (23:43:49), ds3b-full-work-9a668b6e68 (23:38:23), ds3b-full-work-e6b9f8f653 (00:00:15), ds3b-full-work-fbe9636558 (23:41:16). They contained 32 synthetic files (temp Mind config/gene_lock, Anaphase config, events journal) and no known credential values or credential-shape hits.
+- Lead removed those four directories after verifying their resolved paths under /private/tmp/ds3b-full-work-*; no ds3b-full-work-* remains. No /tmp/ds3b-full-secret-* directory remained.
+- No new Tuck/Anaphase/Tentacle/Mind/FlowModus processes from this delivery remained; only the pre-existing tentacle PID 39089 and older processes not from this round.
+- Historical R2-C2 leftovers in $TMPDIR (tuck-d1-* 2, anaphase-mainpath-* 384) are not from this round and remain disclosed as prior residual.

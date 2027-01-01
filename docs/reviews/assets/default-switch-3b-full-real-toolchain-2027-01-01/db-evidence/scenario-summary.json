@@ -1,0 +1,119 @@
+{
+  "anaphase": {
+    "done": true,
+    "http_status": 200,
+    "journal_kinds": [
+      "job_started",
+      "input_recorded",
+      "identity_assembled",
+      "checkpointed",
+      "model_routed",
+      "checkpointed",
+      "memory_observed",
+      "checkpointed",
+      "plan_recorded",
+      "checkpointed",
+      "safety_checked",
+      "security_gate_checked",
+      "step_started",
+      "step_finished",
+      "checkpointed",
+      "reply_recorded",
+      "ledger_recorded",
+      "checkpointed",
+      "job_completed"
+    ],
+    "message": "If tool results are shown, report the numbers series in text. Else call numbers once (args {}).",
+    "period_id": "run-a5aa9d6a220a3927-p006b37ce0e000000",
+    "reply": "The numbers series returned: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].",
+    "reported_model": "agnes-3.0-flash",
+    "route": {
+      "endpoint": "http://127.0.0.1:64078/v1",
+      "error": null,
+      "mode": "default",
+      "model_id": "agnes-3.0-flash",
+      "ok": true,
+      "policy": "config_default",
+      "reason": "no model preference; configured default model (supplier credentials/endpoint not resolvable from contract)",
+      "supplier_id": null
+    },
+    "runtime": "foundation",
+    "safety_audit_url": "unset",
+    "safety_checked": {
+      "at": 1798819345,
+      "audit_outcome": "moved_to_tuck_gate",
+      "cleared": true,
+      "high_risk": false,
+      "hitl_outcome": "allowed_once",
+      "index": 0,
+      "kind": "safety_checked",
+      "reason": null,
+      "tool": "numbers"
+    },
+    "security_gate_checked": {
+      "at": 1798819345,
+      "index": 0,
+      "kind": "security_gate_checked",
+      "permits": true,
+      "presence": "installed",
+      "reason": null,
+      "tool": "numbers",
+      "verdict": "pass"
+    },
+    "step_finished_event": {
+      "at": 1798819345,
+      "evidence": {
+        "call_index": 0,
+        "data": "{\"series\":[1,2,3,4,5,6,7,8,9,10]}",
+        "duration_ms": 0,
+        "evidence_id": "run-a5aa9d6a220a3927#0",
+        "expect": "ok",
+        "job_id": "run-a5aa9d6a220a3927",
+        "ok": true,
+        "tool": "numbers"
+      },
+      "kind": "step_finished",
+      "step_id": "s0"
+    },
+    "success": true
+  },
+  "flowmodus": {
+    "contract_digest": "sha256:354cca2da93db37957f91ba79c742fbd7dda342d9527165a3af32e1df9a231ef",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "estimated_cost_usd": 0.0,
+    "mode": "auto",
+    "model_id": "agnes-3.0-flash",
+    "policy": "auto_text_pipeline",
+    "pricing": null,
+    "supplier_id": "agnes-ai",
+    "tier": "free",
+    "url": "http://127.0.0.1:64073"
+  },
+  "local_27b_fallback_requests": 0,
+  "local_safety_audit_on_path": false,
+  "memory": {
+    "node_ids": [],
+    "store": "empty isolated temp Helix-Mind store"
+  },
+  "mock_flowmodus_on_path": false,
+  "mock_llm_on_path": false,
+  "model_requests_observed": 2,
+  "tentacle": {
+    "delta": 1,
+    "execute_tool_numbers_after": 1,
+    "execute_tool_numbers_before": 0,
+    "tools_dir": "/Users/jason/Developer/Jasonmilk/helix-tentacle/fixtures"
+  },
+  "tuck": {
+    "audit_path": "/Users/jason/Doubao/chats/2026-12-30/new-chat/assets/default-switch-3b-full-real-toolchain-2027-01-01/db-evidence/tuck-gateway-audit.chain",
+    "audit_rows_after": 5,
+    "audit_rows_before": 0,
+    "chat_gateway_rows_for_period": 4,
+    "gate_decision": "pass",
+    "gate_rows_for_period": 1,
+    "gate_tool": "numbers",
+    "gate_trace_id": "run-a5aa9d6a220a3927-p006b37ce0e000000#0",
+    "gateway_url": "http://127.0.0.1:64078",
+    "verify_chain_exit": 0
+  }
+}

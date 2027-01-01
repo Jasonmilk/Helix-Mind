@@ -1,0 +1,19 @@
+lead independent rate-limit recomputation from Tuck gateway request rows
+total request rows: 13
+2027-01-01T15:38:23Z attempts/attempt-1/tuck-gateway-audit.chain
+2027-01-01T15:38:30Z attempts/attempt-1/tuck-gateway-audit.chain
+2027-01-01T15:41:16Z attempts/attempt-2/tuck-gateway-audit.chain
+2027-01-01T15:41:17Z attempts/attempt-2/tuck-gateway-audit.chain
+2027-01-01T15:41:18Z attempts/attempt-2/tuck-gateway-audit.chain
+2027-01-01T15:43:49Z attempts/attempt-3/tuck-gateway-audit.chain
+2027-01-01T15:43:52Z attempts/attempt-3/tuck-gateway-audit.chain
+2027-01-01T15:43:53Z attempts/attempt-3/tuck-gateway-audit.chain
+2027-01-01T15:43:57Z attempts/attempt-3/tuck-gateway-audit.chain
+2027-01-01T15:44:01Z attempts/attempt-3/tuck-gateway-audit.chain
+2027-01-01T16:00:16Z attempts/attempt-4/tuck-gateway-audit.chain
+2027-01-01T16:02:22Z tuck-gateway-audit.chain
+2027-01-01T16:02:25Z tuck-gateway-audit.chain
+max requests in any <60s sliding window: 5
+peak window (UTC): 2027-01-01T15:43:49Z .. 2027-01-01T15:44:01Z
+limit: <=10 per minute; compliant: True
+per-chain counts: {'attempts/attempt-1/tuck-gateway-audit.chain': 2, 'attempts/attempt-2/tuck-gateway-audit.chain': 3, 'attempts/attempt-3/tuck-gateway-audit.chain': 5, 'attempts/attempt-4/tuck-gateway-audit.chain': 1, 'tuck-gateway-audit.chain': 2}

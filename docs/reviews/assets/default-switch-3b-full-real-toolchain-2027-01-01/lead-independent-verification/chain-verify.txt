@@ -1,0 +1,41 @@
+=== tuck --verify-chain on all five attempt chains (lead rerun) ===
+--- db-evidence/tuck-gateway-audit.chain
+{
+  "first_break": null,
+  "ok": true,
+  "reason": null,
+  "records": 5
+}
+exit=0
+--- db-evidence/attempts/attempt-1/tuck-gateway-audit.chain
+{
+  "first_break": null,
+  "ok": true,
+  "reason": null,
+  "records": 5
+}
+exit=0
+--- db-evidence/attempts/attempt-2/tuck-gateway-audit.chain
+{
+  "first_break": null,
+  "ok": true,
+  "reason": null,
+  "records": 8
+}
+exit=0
+--- db-evidence/attempts/attempt-3/tuck-gateway-audit.chain
+{
+  "first_break": null,
+  "ok": true,
+  "reason": null,
+  "records": 14
+}
+exit=0
+--- db-evidence/attempts/attempt-4/tuck-gateway-audit.chain
+{
+  "first_break": null,
+  "ok": true,
+  "reason": null,
+  "records": 2
+}
+exit=0

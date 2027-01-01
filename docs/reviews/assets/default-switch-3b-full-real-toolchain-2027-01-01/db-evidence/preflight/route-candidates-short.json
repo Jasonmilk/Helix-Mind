@@ -1,0 +1,65 @@
+[
+  {
+    "index": 0,
+    "prompt": "Use numbers once (args {}) and tell me the result. Do not call it again.",
+    "model_id": "agnes-2.0-flash",
+    "supplier_id": "agnes-ai",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "policy": "auto_text_pipeline",
+    "estimated_cost_usd": 0.0
+  },
+  {
+    "index": 1,
+    "prompt": "Use the numbers tool exactly once (args {}), then answer with the result. Never call it again.",
+    "model_id": "agnes-2.5-pro-alpha",
+    "supplier_id": "agnes-ai",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "policy": "auto_text_pipeline",
+    "estimated_cost_usd": 0.0
+  },
+  {
+    "index": 2,
+    "prompt": "Call numbers once (args {}) and answer with the result. Do not call numbers again.",
+    "model_id": "agnes-3.0-flash",
+    "supplier_id": "agnes-ai",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "policy": "auto_text_pipeline",
+    "estimated_cost_usd": 0.0
+  },
+  {
+    "index": 3,
+    "prompt": "Use numbers tool once (args {}) and tell me the result. Never call it twice.",
+    "model_id": "agnes-2.5-flash",
+    "supplier_id": "agnes-ai",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "policy": "auto_text_pipeline",
+    "estimated_cost_usd": 0.0
+  },
+  {
+    "index": 4,
+    "prompt": "Use the numbers tool once (args {}) and report the result. Do not call it a second time.",
+    "model_id": "agnes-2.5-pro",
+    "supplier_id": "agnes-ai",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "policy": "auto_text_pipeline",
+    "estimated_cost_usd": 0.0
+  },
+  {
+    "index": 5,
+    "prompt": "Use the numbers tool once (args {}) and tell me the result. Do not call it again.",
+    "model_id": "agnes-2.5-flash",
+    "supplier_id": "agnes-ai",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "policy": "auto_text_pipeline",
+    "estimated_cost_usd": 0.0
+  },
+  {
+    "index": 6,
+    "prompt": "Use numbers once (args {}) and give me the result. Do not call any tool again.",
+    "model_id": "agnes-2.0-flash",
+    "supplier_id": "agnes-ai",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "policy": "auto_text_pipeline",
+    "estimated_cost_usd": 0.0
+  }
+]

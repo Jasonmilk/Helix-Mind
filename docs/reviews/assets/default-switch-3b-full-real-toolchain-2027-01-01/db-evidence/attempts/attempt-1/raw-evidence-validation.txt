@@ -1,0 +1,20 @@
+NOTE: archived raw evidence from attempt 1 (earlier fixture revision stopped at a wrong assertion JSON path after chat; final live test is NOT green).
+
+PASS chat_http_200_success_done
+PASS chat_runtime_foundation
+PASS chat_model_matches_route_model
+PASS chat_reply_non_empty
+PASS journal_exactly_one_plan_numbers
+PASS journal_exactly_one_safety_allowed_once
+PASS journal_exactly_one_gate_pass
+PASS journal_exactly_one_step_finished_numbers
+PASS journal_exactly_one_job_completed
+PASS tentacle_execute_numbers_exactly_once
+PASS tuck_chain_exactly_5_rows
+PASS tuck_2_request_2_response
+PASS tuck_response_status_200_model
+PASS tuck_one_gate_pass_on_period_trace
+PASS tuck_verify_chain_exit_0_ok_records_5
+PASS sanitized_config_strict_access
+
+all_raw_evidence_checks_passed=True

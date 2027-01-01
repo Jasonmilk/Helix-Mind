@@ -1,0 +1,1 @@
+94dcd20 test(3b): add real free-model full toolchain E2E

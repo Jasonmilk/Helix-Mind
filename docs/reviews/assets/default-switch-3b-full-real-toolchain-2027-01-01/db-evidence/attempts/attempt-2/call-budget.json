@@ -1,0 +1,27 @@
+{
+  "free_model_budget_limit": 10,
+  "attempts": [
+    {
+      "attempt": 2,
+      "started": "2027-01-01T23:40:12.934799+08:00",
+      "finished": "2027-01-01T23:41:25.326077+08:00",
+      "test": "foundation_real_flowmodus_auto_tuck_gateway_free_model_full_toolchain",
+      "cargo_exit": 101,
+      "flowmodus_preflight_route_model": "agnes-3.0-flash",
+      "flowmodus_preflight_route_supplier": "agnes-ai",
+      "model_requests_this_attempt": 3,
+      "request_rows": 3,
+      "response_rows": 3,
+      "gate_rows": 2,
+      "scenario_model_requests_observed": null,
+      "failure": "test fixture expected exactly one governed numbers step, but the real model made a second numbers tool call in round 1 (3 model requests total; 2 gate rows; chat completed 200 with reply); fixture assertion stopped at safety_checked count=2. No mock/fake substitute used.",
+      "local_27b_fallback_requests": 0,
+      "paid_model_requests": 0
+    }
+  ],
+  "cumulative_free_model_requests": 5,
+  "remaining_free_model_budget": 5,
+  "local_27b_fallback_limit": 2,
+  "local_27b_fallback_used": 0,
+  "note": "archived attempt 2 raw evidence (3 real model requests: plan -> repeat plan -> final answer; two numbers executions); cumulative across attempts 1+2 = 5/10"
+}

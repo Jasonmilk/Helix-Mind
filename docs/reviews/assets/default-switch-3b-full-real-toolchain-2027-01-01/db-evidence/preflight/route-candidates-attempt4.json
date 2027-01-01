@@ -1,0 +1,74 @@
+[
+  {
+    "index": 0,
+    "prompt": "Call the numbers tool once with empty args {}, then report the returned series in one short sentence.",
+    "model_id": "agnes-2.0-flash",
+    "supplier_id": "agnes-ai",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "policy": "auto_text_pipeline",
+    "estimated_cost_usd": 0.0
+  },
+  {
+    "index": 1,
+    "prompt": "Please call the numbers tool exactly once with args {} and report the numeric series returned by the tool.",
+    "model_id": "agnes-2.0-flash",
+    "supplier_id": "agnes-ai",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "policy": "auto_text_pipeline",
+    "estimated_cost_usd": 0.0
+  },
+  {
+    "index": 2,
+    "prompt": "Use the numbers tool one time with args {} to get the series, then tell me what it returned. After that, finish with a plain text answer.",
+    "model_id": "agnes-2.5-pro-beta",
+    "supplier_id": "agnes-ai",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "policy": "auto_text_pipeline",
+    "estimated_cost_usd": 0.0
+  },
+  {
+    "index": 3,
+    "prompt": "Call numbers tool once with args {}; after getting the series, answer in plain text without another tool call.",
+    "model_id": "agnes-2.5-pro-beta",
+    "supplier_id": "agnes-ai",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "policy": "auto_text_pipeline",
+    "estimated_cost_usd": 0.0
+  },
+  {
+    "index": 4,
+    "prompt": "Use numbers once (args {}) to get the series, then summarize the series in your final answer.",
+    "model_id": "agnes-2.5-pro",
+    "supplier_id": "agnes-ai",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "policy": "auto_text_pipeline",
+    "estimated_cost_usd": 0.0
+  },
+  {
+    "index": 5,
+    "prompt": "Ask the numbers tool for the default series once (args {}), then give me the series in your reply.",
+    "model_id": "agnes-2.5-pro-alpha",
+    "supplier_id": "agnes-ai",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "policy": "auto_text_pipeline",
+    "estimated_cost_usd": 0.0
+  },
+  {
+    "index": 6,
+    "prompt": "Use the numbers tool once with args {} and then answer with the series it returned in one short sentence.",
+    "model_id": "agnes-2.5-flash",
+    "supplier_id": "agnes-ai",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "policy": "auto_text_pipeline",
+    "estimated_cost_usd": 0.0
+  },
+  {
+    "index": 7,
+    "prompt": "Call the numbers tool one time with args {} and then tell me the default series.",
+    "model_id": "agnes-2.5-pro-beta",
+    "supplier_id": "agnes-ai",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "policy": "auto_text_pipeline",
+    "estimated_cost_usd": 0.0
+  }
+]

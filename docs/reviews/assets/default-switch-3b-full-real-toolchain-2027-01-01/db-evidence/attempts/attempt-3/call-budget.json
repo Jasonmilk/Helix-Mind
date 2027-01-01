@@ -1,0 +1,28 @@
+{
+  "free_model_budget_limit": 10,
+  "attempts": [
+    {
+      "attempt": 3,
+      "started": "2027-01-01T23:42:49.074522+08:00",
+      "finished": "2027-01-01T23:44:08.203178+08:00",
+      "test": "foundation_real_flowmodus_auto_tuck_gateway_free_model_full_toolchain",
+      "cargo_exit": 101,
+      "flowmodus_preflight_route_model": "agnes-3.0-flash",
+      "flowmodus_preflight_route_supplier": "agnes-ai",
+      "model_requests_this_attempt": 5,
+      "request_rows": 5,
+      "response_rows": 5,
+      "gate_rows": 4,
+      "scenario_model_requests_observed": null,
+      "failure": "fixture expected exactly one governed numbers step; real model made 4 numbers calls in 4 rounds (5 model requests; 4 security_gate rows); /v1/chat still completed 200 with reply; fixture stopped at safety_checked count=4. Free-model task budget reached 10/10 (cumulative), so no further free calls were attempted.",
+      "local_27b_fallback_requests": 0,
+      "paid_model_requests": 0,
+      "note": "Prompt used: Call numbers once (args {}) and answer with the result. Do not call numbers again."
+    }
+  ],
+  "cumulative_free_model_requests": 10,
+  "remaining_free_model_budget": 0,
+  "local_27b_fallback_limit": 2,
+  "local_27b_fallback_used": 0,
+  "note": "archived attempt 3 raw evidence (5 real model requests: plan -> 3 repeat plans -> final answer; 4 numbers executions); cumulative across attempts 1+2+3 = 10/10"
+}

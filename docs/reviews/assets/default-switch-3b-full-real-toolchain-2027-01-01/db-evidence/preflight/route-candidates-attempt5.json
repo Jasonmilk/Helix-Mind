@@ -1,0 +1,65 @@
+[
+  {
+    "index": 0,
+    "prompt": "If tool evidence is present, answer with its numbers series. Otherwise call numbers once (args {}).",
+    "model_id": "agnes-2.0-flash",
+    "supplier_id": "agnes-ai",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "policy": "auto_text_pipeline",
+    "estimated_cost_usd": 0.0
+  },
+  {
+    "index": 1,
+    "prompt": "If tool results are shown, report the numbers series in text. Else call numbers once (args {}).",
+    "model_id": "agnes-3.0-flash",
+    "supplier_id": "agnes-ai",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "policy": "auto_text_pipeline",
+    "estimated_cost_usd": 0.0
+  },
+  {
+    "index": 2,
+    "prompt": "When tool evidence is shown, answer with its series. Otherwise call numbers once (args {}).",
+    "model_id": "agnes-2.0-flash",
+    "supplier_id": "agnes-ai",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "policy": "auto_text_pipeline",
+    "estimated_cost_usd": 0.0
+  },
+  {
+    "index": 3,
+    "prompt": "If tool evidence exists, answer with the numbers series. Otherwise call numbers once with args {}.",
+    "model_id": "agnes-2.5-flash",
+    "supplier_id": "agnes-ai",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "policy": "auto_text_pipeline",
+    "estimated_cost_usd": 0.0
+  },
+  {
+    "index": 4,
+    "prompt": "Use numbers once (args {}) if there is no tool evidence; if evidence is shown, just answer with its series.",
+    "model_id": "agnes-2.5-pro-beta",
+    "supplier_id": "agnes-ai",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "policy": "auto_text_pipeline",
+    "estimated_cost_usd": 0.0
+  },
+  {
+    "index": 5,
+    "prompt": "If tool evidence is shown, answer with the numbers series. If no evidence, call numbers once (args {}).",
+    "model_id": "agnes-2.0-flash",
+    "supplier_id": "agnes-ai",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "policy": "auto_text_pipeline",
+    "estimated_cost_usd": 0.0
+  },
+  {
+    "index": 6,
+    "prompt": "If tool result is already present, answer with its numbers series. Else call numbers once (args {}).",
+    "model_id": "agnes-2.5-flash",
+    "supplier_id": "agnes-ai",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "policy": "auto_text_pipeline",
+    "estimated_cost_usd": 0.0
+  }
+]

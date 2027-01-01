@@ -1,0 +1,14 @@
+upstream = "https://apihub.agnes-ai.com/v1"
+upstream_key_present = true
+api_key_present = true
+gateway_enabled = true
+gate_auth_keys = 1
+access_observe_only = false
+access_rules_allow_numbers = true
+access_rules_default_deny = true
+config_mode = "0600"
+access_rules_mode = "0600"
+audit_path = "/Users/jason/Doubao/chats/2026-12-30/new-chat/assets/default-switch-3b-full-real-toolchain-2027-01-01/db-evidence/tuck-gateway-audit.chain"
+config_location = repository-external /tmp/0600 (path not recorded in evidence)
+upstream_key_source = FlowModus/flowmodus-rs/registry/.secrets/free-agnes-ai.json (read-only, in memory)
+access_rules = scope=anaphase capability=numbers effect=allow (single allow rule, strict)

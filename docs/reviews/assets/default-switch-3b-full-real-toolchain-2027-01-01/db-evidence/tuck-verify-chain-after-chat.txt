@@ -1,0 +1,10 @@
+exit=Some(0)
+stdout:
+{
+  "first_break": null,
+  "ok": true,
+  "reason": null,
+  "records": 5
+}
+
+stderr:

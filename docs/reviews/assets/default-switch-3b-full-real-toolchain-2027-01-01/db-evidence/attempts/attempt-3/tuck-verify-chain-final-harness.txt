@@ -1,0 +1,11 @@
+$ /Users/jason/Developer/Jasonmilk/Tuck/target/debug/tuck --verify-chain /Users/jason/Doubao/chats/2026-12-30/new-chat/assets/default-switch-3b-full-real-toolchain-2027-01-01/db-evidence/tuck-gateway-audit.chain
+exit=0
+stdout:
+{
+  "first_break": null,
+  "ok": true,
+  "reason": null,
+  "records": 14
+}
+
+stderr:

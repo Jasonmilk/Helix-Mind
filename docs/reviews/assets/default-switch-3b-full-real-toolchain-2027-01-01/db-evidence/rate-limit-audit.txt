@@ -1,0 +1,19 @@
+free model rate limit: <=10 requests per minute (user clarified 2027-01-02)
+total real model requests audited (Tuck gateway request rows): 13
+max requests in any <60s sliding window: 5
+peak window utc: 2027-01-01T15:43:49Z .. 2027-01-01T15:44:01Z (attempts/attempt-3/tuck-gateway-audit.chain, attempts/attempt-3/tuck-gateway-audit.chain, attempts/attempt-3/tuck-gateway-audit.chain, attempts/attempt-3/tuck-gateway-audit.chain, attempts/attempt-3/tuck-gateway-audit.chain)
+all request timestamps utc:
+  01 2027-01-01T15:38:23Z attempts/attempt-1/tuck-gateway-audit.chain
+  02 2027-01-01T15:38:30Z attempts/attempt-1/tuck-gateway-audit.chain
+  03 2027-01-01T15:41:16Z attempts/attempt-2/tuck-gateway-audit.chain
+  04 2027-01-01T15:41:17Z attempts/attempt-2/tuck-gateway-audit.chain
+  05 2027-01-01T15:41:18Z attempts/attempt-2/tuck-gateway-audit.chain
+  06 2027-01-01T15:43:49Z attempts/attempt-3/tuck-gateway-audit.chain
+  07 2027-01-01T15:43:52Z attempts/attempt-3/tuck-gateway-audit.chain
+  08 2027-01-01T15:43:53Z attempts/attempt-3/tuck-gateway-audit.chain
+  09 2027-01-01T15:43:57Z attempts/attempt-3/tuck-gateway-audit.chain
+  10 2027-01-01T15:44:01Z attempts/attempt-3/tuck-gateway-audit.chain
+  11 2027-01-01T16:00:16Z attempts/attempt-4/tuck-gateway-audit.chain
+  12 2027-01-01T16:02:22Z tuck-gateway-audit.chain
+  13 2027-01-01T16:02:25Z tuck-gateway-audit.chain
+compliant=True

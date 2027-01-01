@@ -1,0 +1,46 @@
+Lead independent verification — default-switch-3b full real toolchain (2027-01-02)
+
+Scope and boundary
+- Delivery verified: REPORT-default-switch-3b-full-real-toolchain-2027-01-01.md, PLAN-default-switch-3b-full-real-toolchain-2027-01-01.md, db-evidence/ (158 files), and anaphase-helix test fixture diff (+831 lines, test-only).
+- Lead did NOT re-run the live free-model E2E: the successful delivery already consumed 13 of the Accountable-authorized 50 real model requests and the lead chose not to consume additional free quota. Independent verification is therefore (a) offline re-reading of all five attempt audit chains and raw evidence, (b) re-running tuck --verify-chain on all five chains, (c) own recomputation of request counts and the <60s sliding-window maximum, (d) secret scanning, (e) compile/static checks, and (f) local non-network C2 regression.
+- Accepted local commit: anaphase-helix 94dcd20662fefc02ba779f9dd415c270f0b62b9b (baseline 1c54af5). Not pushed by lead.
+
+Test change
+- Only tests/foundation_real_flowmodus_tuck_e2e.rs was modified: +831 / -0, final 1961 lines. The existing minimal text-chain test is unchanged. No production code, config, registry, or other repo was modified.
+- New ignored real-stack test: foundation_real_flowmodus_auto_tuck_gateway_free_model_full_toolchain (line 1220). It uses no mock LLM, no mock FlowModus, no local safety-audit stand-in; it asserts sanitized Tuck config proof (upstream matches FlowModus auto-selected endpoint, upstream_key/api_key present, gateway enabled, gate_auth_keys=1, access_observe_only=false, access rules allow numbers, 0600); it reads the real access-rule JSON (single scope=anaphase capability=numbers effect=allow rule) and uses the real helix-tentacle fixtures directory containing numbers.
+
+Success evidence (attempt 5, root of db-evidence)
+- FlowModus auto route: mode=auto, policy=auto_text_pipeline, supplier_id=agnes-ai, model_id=agnes-3.0-flash, endpoint_url=https://apihub.agnes-ai.com/v1, tier=free, pricing=null, estimated_cost_usd=0.0; contract digest matches. Anaphase config reasoning_model was set from this route result; no hand-picked model.
+- cargo-test.log: test result: ok. 1 passed; 0 failed; 0 ignored; 1 filtered out; real test finished in 4.71s. /v1/chat HTTP 200, success=true, done=true, runtime=foundation, model=agnes-3.0-flash, non-empty reply listing the numbers series.
+- Journal (19 rows): plan_recorded=1 with calls=[{tool:numbers,args:{},expect:ok}]; memory_observed=1 with node_ids=[] and degraded=null (empty isolated temp Mind); safety_checked=1 (tool=numbers, high_risk=false, hitl_outcome=allowed_once, cleared=true, audit_outcome=moved_to_tuck_gate); security_gate_checked=1 (verdict=pass, permits=true); step_started=1; step_finished=1 with real numbers evidence series; job_completed=1. No mock or local safety audit path.
+- Tentacle real logs: execute tool=numbers count 0 -> 1 (delta 1).
+- Tuck audit chain: root chain has 5 rows, seq 0..4: request, response (status=200, model=agnes-3.0-flash), security_gate (tool=numbers, decision=pass, effect=Allow, reason contains rule=allow-numbers-anaphase observe_only=false, job_id matches period, trace_id=period#0, http_status=200), request, response (status=200, model=agnes-3.0-flash). Test's own tuck --verify-chain output: exit 0, ok=true, records=5, first_break=null.
+
+Independent ledger / rate-limit audit
+- Lead reran Tuck CLI verification on all five delivered chains: attempt-1 rows=5; attempt-2 rows=8; attempt-3 rows=14; attempt-4 rows=2; attempt-5 rows=5. All exit 0, ok=true, first_break=null.
+- Lead counted request rows directly from the chains: 2 + 3 + 5 + 1 + 2 = 13 real model requests; local 27B fallback 0; paid 0. This matches call-budget.json (13/50, remaining 37) and the report.
+- Lead recomputed timestamps from the Tuck request rows themselves: 13 timestamps; the maximum in ANY <60-second sliding window is 5 (2027-01-01T15:43:49Z .. 15:44:01Z, attempt-3). That is below the Accountable-stated <=10 requests per minute. The earlier "total <=10" card text was superseded by Accountable's 2027-01-02 direction (total 50, <=10/minute) recorded in PLAN and call-budget.json/rate-limit-audit.txt. Rate compliance is evidenced post hoc from chain timestamps; the harness does not implement an active throttle (see residuals).
+
+Static / compile / local regression
+- rustfmt --edition 2021 --check tests/foundation_real_flowmodus_tuck_e2e.rs: exit 0.
+- git diff --check (anaphase-helix and staged commit): exit 0. git show --check HEAD: exit 0.
+- ci/check_line_budget.py --root .: exit 0 (PASS ratchet held; tests are not ratchet-counted; 8 overdue waivers are pre-existing warnings).
+- ci/check_adr_refs.py: exit 0 (511 references resolved).
+- cargo test --test foundation_real_flowmodus_tuck_e2e --no-run: exit 0.
+- cargo test --test foundation_main_path -- --test-threads=1: 17 passed, 0 failed, 3 ignored in 47.17s (existing local C2 regression, no real free API consumed).
+- Not run: 1377s ci/check_guards.py, cargo test --all-targets, Cellrix full suite (per card).
+
+Secret scan / hygiene
+- Lead scanned archived evidence + delivery report + plan + source fixture (archive scan; counts in secret-scan.txt): known secret values from the four local FlowModus registry .secrets JSON files (values read in memory only, never printed) had 0 exact hits; private-key blocks, sk-like values, GitHub tokens, JWT shapes, authorization header values and credential assignments all 0 hits. The only reference to a forbidden private document name is the prohibition text in the target card, which is outside this repo archive; report/plan/evidence/test have no private-doc reference. The harness contains only a runtime generation expression (secrets.token_urlsafe), not a credential value.
+- Attempt 5 test cleanup.json: all four processes stopped, all four ports closed, temp work dir removed, temp caller keys removed. Harness cleanup.txt: temp Tuck config and access rules were mode 0600 before deletion, secret dir/config/rules removed, FlowModus/Tuck ports released.
+- Hygiene deviation found by lead: attempts 1-4 failed before the test's teardown and left four /tmp/ds3b-full-work-* directories (32 synthetic files, 224-284K each; only temp Mind config/gene_lock, synthetic Anaphase config, and events journals). No known secret value or credential-shape hit in them. Lead verified resolved paths under /private/tmp/ds3b-full-work-* and removed them; none remain. No /tmp/ds3b-full-secret-* directory remained. No new Tuck/Anaphase/Tentacle/Mind/FlowModus processes from this delivery remain (only pre-existing tentacle PID 39089, older live-agent/cellrix processes, and historical R2-C2 $TMPDIR dirs not from this round).
+
+Residuals / disclosure (do not over-read this acceptance)
+1. The successful real E2E is one scenario under test prompt D ("If tool results are shown, report the numbers series in text. Else call numbers once (args {})."). Attempts 2 and 3 showed the same free model calling numbers repeatedly under simpler prompts (2 and 4 executions), and attempt 4 hit an upstream HTTP 500 from agnes-2.5-flash. This acceptance does not claim generic model-planner stability or arbitrary-prompt reliability. Production prompt/parser code was not changed; the prompt is a fixture input.
+2. The test asserts exactly one numbers execution and one plan. That passed in attempt 5 with the evidence-aware prompt. Attempts 1-3 failed on fixture assertions and are fully accounted for in the budget (13 total includes them). Attempt 1's chain and tool execution were otherwise complete but was not counted as success.
+3. Numbers is a low-risk tool; HITL AllowedOnce comes from the existing low-risk rule, not from a new bypass. High-risk human approval and Tentacle Critical approval are not exercised here.
+4. FlowModus auto is used to select the free endpoint/model, then that selection is bound into the Tuck upstream and Anaphase config. This is not R3 per-turn FlowModus routing / Tuck endpoint rebinding; R3 remains separate and unstarted.
+5. Rate-limit compliance is proven from Tuck request timestamps post hoc; there is no active throttle in the harness. All observed windows were compliant (max 5 in <60s), but any future rerun should enforce or re-audit the limit and the 50 total budget. Budget remaining after this delivery: 37.
+6. Failed-attempt teardown is not guaranteed: four leftover /tmp/ds3b-full-work-* directories were cleaned by lead after verification. The fixture should be improved to clean up even on assertion failure; this is a hygiene debt, not a functional failure. Historical R2-C2 leftovers (tuck-d1-* 2, anaphase-mainpath-* 384 in $TMPDIR) remain disclosed as prior residual and were not touched.
+7. The target card file on disk was still marked Draft and contained the old "total <=10" wording when the delivery arrived. Accountable's 2027-01-02 direction (total 50, <=10/min) and the PLAN file govern; lead updates the card status/note at acceptance. No default runtime switch, old-kernel archive, R3, R5, or push was performed.
+8. Lead did not re-execute the real free-model E2E to avoid extra quota; acceptance rests on raw chain/log evidence, independent offline verification, compile/static checks and local C2 regression.

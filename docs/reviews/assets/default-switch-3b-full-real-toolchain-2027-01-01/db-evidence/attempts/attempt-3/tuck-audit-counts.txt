@@ -1,0 +1,33 @@
+audit_path=/Users/jason/Doubao/chats/2026-12-30/new-chat/assets/default-switch-3b-full-real-toolchain-2027-01-01/db-evidence/tuck-gateway-audit.chain
+rows=14
+request_rows=5
+response_rows=5
+gate_rows=4
+model_requests_observed=5
+verify_chain_exit=0
+traces={
+  "run-b95d5d178abcd739-p006b37c9b5000000": [
+    "request",
+    "response",
+    "request",
+    "response",
+    "request",
+    "response",
+    "request",
+    "response",
+    "request",
+    "response"
+  ],
+  "run-b95d5d178abcd739-p006b37c9b5000000#0": [
+    "security_gate"
+  ],
+  "run-b95d5d178abcd739-p006b37c9b5000000#1": [
+    "security_gate"
+  ],
+  "run-b95d5d178abcd739-p006b37c9b5000000#2": [
+    "security_gate"
+  ],
+  "run-b95d5d178abcd739-p006b37c9b5000000#3": [
+    "security_gate"
+  ]
+}

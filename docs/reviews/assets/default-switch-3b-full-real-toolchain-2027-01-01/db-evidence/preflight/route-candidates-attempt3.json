@@ -1,0 +1,29 @@
+[
+  {
+    "index": 0,
+    "prompt": "Call the numbers tool exactly once now with args {}. After its result arrives, report that result in your answer and do not call the tool again.",
+    "model_id": "agnes-2.5-pro-beta",
+    "supplier_id": "agnes-ai",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "policy": "auto_text_pipeline",
+    "estimated_cost_usd": 0.0
+  },
+  {
+    "index": 1,
+    "prompt": "Use the numbers tool exactly once with empty args {}. Then answer with the returned series and never call the numbers tool a second time.",
+    "model_id": "agnes-2.5-pro-alpha",
+    "supplier_id": "agnes-ai",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "policy": "auto_text_pipeline",
+    "estimated_cost_usd": 0.0
+  },
+  {
+    "index": 2,
+    "prompt": "Call numbers once with {}. After you receive the tool result, write the final answer and do not call any tool again.",
+    "model_id": "agnes-2.5-pro",
+    "supplier_id": "agnes-ai",
+    "endpoint_url": "https://apihub.agnes-ai.com/v1",
+    "policy": "auto_text_pipeline",
+    "estimated_cost_usd": 0.0
+  }
+]
