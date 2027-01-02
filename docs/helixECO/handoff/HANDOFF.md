@@ -59,6 +59,8 @@ cd phyt-DNA && bash tools/validate.sh --index
 **下一件（2027-01-02）**：R4 默认切换收口——当前路线与阶段见 `临时资料存放/helix-kernel-runtime-next-route-2026-12-30.md` 的 R4 段；本行只指路，不抄状态。
 **新对话启动**：三行现量见 `../ECOSYSTEM.md` §6。
 
+**旧内核暂留指针（2027-01-02，lead 按 Accountable 授权追加）**：旧内核仅暂留、不删除；退役与复核口径见 `anaphase-helix/docs/DEPRECATE.md` DEP-004 与 `anaphase-helix/docs/decisions/ADR-0062-default-runtime-and-deployment-binding.md`；约 2027-03-02 复核（可顺延，实际清理需 Accountable 另行批准）。
+
 > 以下旧「下一件（2026-12-03）」原文保留为历史；现行下一件以上方 2027-01-02 行为准。
 
 **下一件（2026-12-03）**：M7 四条件——①**可判定 + 两处具名缺口**（M2 写路径格 `queue:186` 通过 / M2 整体待 M3 接线（`:194`）· M3 I4 生产入口 0 · M4 判据可判定但全量集无清单）· ②绿（悬空父 0）· ③轴①坐标齐 / 轴②消费仍 0（**已授权可消费**）· ④破已入口已登记、A 继续。**启动权已解除（2026-12-03 重裁）；仍非全绿、非生态合拢**。
