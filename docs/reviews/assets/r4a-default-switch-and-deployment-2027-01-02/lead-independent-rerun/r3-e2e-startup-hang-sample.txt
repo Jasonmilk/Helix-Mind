@@ -1,0 +1,31 @@
+Analysis of sampling r3_flowmodus_tuck_e2e-b4052e7497a4efde (pid 58177) every 1 millisecond
+Process:         r3_flowmodus_tuck_e2e-b4052e7497a4efde [58177]
+Path:            /Users/USER/*/r3_flowmodus_tuck_e2e-b4052e7497a4efde
+Load Address:    0x102f68000
+Identifier:      r3_flowmodus_tuck_e2e-b4052e7497a4efde
+Version:         ???
+Code Type:       ARM64
+Parent Process:  cargo [58049]
+Target Type:     live task
+
+Date/Time:       2027-01-02 15:20:00.305 +0800
+Launch Time:     2027-01-02 15:19:23.925 +0800
+OS Version:      macOS 15.8.3 (24H241)
+Report Version:  7
+Analysis Tool:   /usr/bin/sample
+
+Physical footprint:         96K
+Physical footprint (peak):  96K
+Idle exit:                  untracked
+----
+
+Call graph:
+    890 Thread_52223738: Main Thread   DispatchQueue_<multiple>
+      890 _dyld_start  (in dyld) + 0  [0x1051407c0]
+
+Total number in stack (recursive counted multiple, when >=5):
+
+Sort by top of stack, same collapsed (when >= 5):
+        _dyld_start  (in dyld)        890
+
+Binary images description not available

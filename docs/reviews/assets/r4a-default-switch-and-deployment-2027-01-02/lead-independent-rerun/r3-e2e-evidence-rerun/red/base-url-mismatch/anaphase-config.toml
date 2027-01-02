@@ -1,0 +1,16 @@
+[anaphase]
+cap_http_enabled = true
+cap_http_port = 53215
+mind_endpoint = "http://127.0.0.1:9"
+tentacle_endpoint = "http://127.0.0.1:9"
+tuck_endpoint = "http://127.0.0.1:53183"
+reasoning_endpoint = "http://127.0.0.1:53183/v1"
+reasoning_model = "model-a"
+reasoning_max_tokens = 64
+reasoning_route_binding = "tuck"
+reasoning_route_tier = "supplier-a"
+reasoning_allowed_supplier_ids = ["supplier-a", "supplier-b"]
+flowmodus_contract_endpoint = "http://127.0.0.1:53153"
+tuck_config_path = "/tmp/r4a-lead-r3-rerun-2027-01-02/anaphase-r3-r3-red-base-url-59578-1798874531243201000/tuck-config.toml"
+session_events_path = "/tmp/r4a-lead-r3-rerun-2027-01-02/anaphase-r3-r3-red-base-url-59578-1798874531243201000/events"
+bind_state_path = "/tmp/r4a-lead-r3-rerun-2027-01-02/anaphase-r3-r3-red-base-url-59578-1798874531243201000/bind-state.json"

@@ -1,0 +1,2 @@
+{"timestamp":"2027-01-02T07:22:11.526409Z","level":"INFO","fields":{"message":"Tuck starting up","version":"0.1.0","host":"127.0.0.1","port":53235,"fail_closed":true},"target":"tuck::startup"}
+{"timestamp":"2027-01-02T07:22:11.527032Z","level":"INFO","fields":{"message":"content-governance gateway serving","addr":"127.0.0.1:53235","upstream":"http://127.0.0.1:9/v1","audit":"/Users/jason/Developer/Jasonmilk/临时资料存放/r4a-lead-verify-2027-01-02/r3-e2e-evidence-rerun/red/flowmodus-unreachable/tuck-audit.jsonl"},"target":"tuck::gateway"}

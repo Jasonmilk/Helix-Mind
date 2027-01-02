@@ -1,0 +1,8 @@
+started=2027-01-02 15:21:13 +0800
+tuck_build_for_e2e                               rc=0
+up_default_success_e2e                           rc=0
+up_default_tuck_strict_e2e                       rc=0
+up_default_chrome_e2e                            rc=0
+up_explicit_legacy_e2e                           rc=0
+up_3c_fixture_check                              rc=0
+finished=2027-01-02 15:21:34 +0800

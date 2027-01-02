@@ -1,0 +1,68 @@
+=== pass 1: p3_pty_contracts ===
+   Compiling cellrix-transport v0.1.0 (/Users/jason/Developer/Jasonmilk/Cellrix/transport)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 35s
+     Running tests/p3_pty_contracts.rs (target/debug/deps/p3_pty_contracts-db209b162f72065c)
+
+running 5 tests
+test c5_command_policy_refuses_what_is_not_allowed ... ok
+test c2_environment_isolation_is_explicit ... ok
+test c3_timeout_reaps_a_stuck_command_and_distinguishes_a_normal_exit ... ok
+test c4_drop_reaps_the_whole_process_group ... ok
+test c1_signal_forwarding_reaches_the_process_group ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+
+=== pass 1: pty_child_resets_ignored_signals ===
+   Compiling cellrix-transport v0.1.0 (/Users/jason/Developer/Jasonmilk/Cellrix/transport)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.28s
+     Running tests/pty_child_resets_ignored_signals.rs (target/debug/deps/pty_child_resets_ignored_signals-15946606b70145d1)
+
+running 1 test
+test a_pane_child_resets_signals_that_the_parent_ignores ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+=== pass 2: p3_pty_contracts ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running tests/p3_pty_contracts.rs (target/debug/deps/p3_pty_contracts-db209b162f72065c)
+
+running 5 tests
+test c5_command_policy_refuses_what_is_not_allowed ... ok
+test c2_environment_isolation_is_explicit ... ok
+test c3_timeout_reaps_a_stuck_command_and_distinguishes_a_normal_exit ... ok
+test c4_drop_reaps_the_whole_process_group ... ok
+test c1_signal_forwarding_reaches_the_process_group ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+
+=== pass 2: pty_child_resets_ignored_signals ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/pty_child_resets_ignored_signals.rs (target/debug/deps/pty_child_resets_ignored_signals-15946606b70145d1)
+
+running 1 test
+test a_pane_child_resets_signals_that_the_parent_ignores ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+=== pass 3: p3_pty_contracts ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/p3_pty_contracts.rs (target/debug/deps/p3_pty_contracts-db209b162f72065c)
+
+running 5 tests
+test c5_command_policy_refuses_what_is_not_allowed ... ok
+test c2_environment_isolation_is_explicit ... ok
+test c3_timeout_reaps_a_stuck_command_and_distinguishes_a_normal_exit ... ok
+test c4_drop_reaps_the_whole_process_group ... ok
+test c1_signal_forwarding_reaches_the_process_group ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+
+=== pass 3: pty_child_resets_ignored_signals ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running tests/pty_child_resets_ignored_signals.rs (target/debug/deps/pty_child_resets_ignored_signals-15946606b70145d1)
+
+running 1 test
+test a_pane_child_resets_signals_that_the_parent_ignores ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+

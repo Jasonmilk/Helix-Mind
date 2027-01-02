@@ -1,0 +1,5 @@
+captured_at=2027-01-02T05:27:58+0800
+scope=added lines in git diffs + untracked files in anaphase-helix/Tuck/Cellrix + evidence text artifacts
+patterns=pem_private_key,provider_key_prefix,jwt_like,literal_gate_secret_assignment
+files_scanned=33 added_lines_scanned=2706
+hits=0

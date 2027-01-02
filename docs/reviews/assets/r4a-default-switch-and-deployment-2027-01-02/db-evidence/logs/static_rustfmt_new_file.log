@@ -1,0 +1,2 @@
+$ rustfmt --edition 2021 --check tests/r4a_preflight_real_process.rs
+exit=0

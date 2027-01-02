@@ -1,0 +1,680 @@
+{
+  "artifact_notes": {
+    "adr": "docs/decisions/ADR-0062-default-runtime-and-deployment-binding.md (Draft)",
+    "deploy_templates": [
+      "docs/deploy/tuck-production.toml.example",
+      "docs/deploy/tuck-access-rules.example.json",
+      "docs/deploy/FOUNDATION-deployment.md"
+    ]
+  },
+  "authorization_note": "Target card header still says Draft/awaiting Accountable, but R4 preplan records Accountable Q1-Q6 agreement and the user issued the preplan + card with direct instruction to plan then proceed; treated as R4-A start approval and recorded as a documented authorization wording difference. R4-A does not sign final R4 completion.",
+  "baselines": {
+    "Cellrix": "c970462",
+    "FlowModus": "94d5f22",
+    "Tuck": "e0ee673",
+    "anaphase-helix": "aba390d",
+    "helix-mind": "bfd1476",
+    "helix-tentacle": "7c94999"
+  },
+  "captured_at": "2027-01-02T05:27:58+0800",
+  "fixture_changes": [
+    "tests/r3_support/mod.rs: TempDir guard + temp_dir_guard; work dirs in r3_route_binding/r3_flowmodus_tuck_e2e use guards",
+    "tests/up_tool_catalog_e2e.rs: TempDir guard; RealUpFixture owns guard; explicit cleanup remains harmless",
+    "tests/foundation_main_path.rs: TempDir RAII (already)",
+    "tests/up_fail_closed.rs: TempDir guard incl. /tmp/au-op-* and /tmp/au-leg-* paths",
+    "tests/common/mod.rs: TestCallerKeysFile RAII + TentacleChild wrapper kill/wait and key cleanup; tests/plugin_live.rs local wrapper too",
+    "tests/r3_flowmodus_tuck_e2e.rs: clears stale evidence anaphase-events before copying (repeat-run determinism)"
+  ],
+  "r4a_preflight_red_matrix": {
+    "all_exit_2": true,
+    "all_no_http_bind": true,
+    "all_no_secret_leak": true,
+    "all_no_state": true,
+    "all_zero_flowmodus_calls": true,
+    "all_zero_upstream": true,
+    "cases": 13,
+    "cases_detail": {
+      "access-bad-json": {
+        "ANAPHASE_RUNTIME": "removed (default Foundation)",
+        "bind_state_exists": false,
+        "case": "access-bad-json",
+        "exit_code": 2,
+        "expected_error": "tuck_access_table_invalid",
+        "flowmodus_contract_calls_delta": 0,
+        "flowmodus_route_calls_delta": 0,
+        "port_open": false,
+        "runtime_arg": null,
+        "secret_leak": false,
+        "upstream_hits_delta": 0
+      },
+      "access-empty": {
+        "ANAPHASE_RUNTIME": "removed (default Foundation)",
+        "bind_state_exists": false,
+        "case": "access-empty",
+        "exit_code": 2,
+        "expected_error": "tuck_access_table_empty",
+        "flowmodus_contract_calls_delta": 0,
+        "flowmodus_route_calls_delta": 0,
+        "port_open": false,
+        "runtime_arg": null,
+        "secret_leak": false,
+        "upstream_hits_delta": 0
+      },
+      "access-file-missing": {
+        "ANAPHASE_RUNTIME": "removed (default Foundation)",
+        "bind_state_exists": false,
+        "case": "access-file-missing",
+        "exit_code": 2,
+        "expected_error": "tuck_access_rules_unreadable",
+        "flowmodus_contract_calls_delta": 0,
+        "flowmodus_route_calls_delta": 0,
+        "port_open": false,
+        "runtime_arg": null,
+        "secret_leak": false,
+        "upstream_hits_delta": 0
+      },
+      "access-object-default-allow": {
+        "ANAPHASE_RUNTIME": "removed (default Foundation)",
+        "bind_state_exists": false,
+        "case": "access-object-default-allow",
+        "exit_code": 2,
+        "expected_error": "tuck_access_default_action_not_deny",
+        "flowmodus_contract_calls_delta": 0,
+        "flowmodus_route_calls_delta": 0,
+        "port_open": false,
+        "runtime_arg": null,
+        "secret_leak": false,
+        "upstream_hits_delta": 0
+      },
+      "access-observe-only-true": {
+        "ANAPHASE_RUNTIME": "removed (default Foundation)",
+        "bind_state_exists": false,
+        "case": "access-observe-only-true",
+        "exit_code": 2,
+        "expected_error": "tuck_access_observe_only_must_be_false",
+        "flowmodus_contract_calls_delta": 0,
+        "flowmodus_route_calls_delta": 0,
+        "port_open": false,
+        "runtime_arg": null,
+        "secret_leak": false,
+        "upstream_hits_delta": 0
+      },
+      "blank-binding": {
+        "ANAPHASE_RUNTIME": "removed (default Foundation)",
+        "bind_state_exists": false,
+        "case": "blank-binding",
+        "exit_code": 2,
+        "expected_error": "reasoning_route_binding_required",
+        "flowmodus_contract_calls_delta": 0,
+        "flowmodus_route_calls_delta": 0,
+        "port_open": false,
+        "runtime_arg": null,
+        "secret_leak": false,
+        "upstream_hits_delta": 0
+      },
+      "empty-gate-key-scopes": {
+        "ANAPHASE_RUNTIME": "removed (default Foundation)",
+        "bind_state_exists": false,
+        "case": "empty-gate-key-scopes",
+        "exit_code": 2,
+        "expected_error": "tuck_gate_auth_key_invalid",
+        "flowmodus_contract_calls_delta": 0,
+        "flowmodus_route_calls_delta": 0,
+        "port_open": false,
+        "runtime_arg": null,
+        "secret_leak": false,
+        "upstream_hits_delta": 0
+      },
+      "invalid-gate-key-hash-malformed": {
+        "ANAPHASE_RUNTIME": "removed (default Foundation)",
+        "bind_state_exists": false,
+        "case": "invalid-gate-key-hash-malformed",
+        "exit_code": 2,
+        "expected_error": "tuck_config_malformed",
+        "flowmodus_contract_calls_delta": 0,
+        "flowmodus_route_calls_delta": 0,
+        "port_open": false,
+        "runtime_arg": null,
+        "secret_leak": false,
+        "upstream_hits_delta": 0
+      },
+      "missing-access-path": {
+        "ANAPHASE_RUNTIME": "removed (default Foundation)",
+        "bind_state_exists": false,
+        "case": "missing-access-path",
+        "exit_code": 2,
+        "expected_error": "tuck_access_rules_path_required",
+        "flowmodus_contract_calls_delta": 0,
+        "flowmodus_route_calls_delta": 0,
+        "port_open": false,
+        "runtime_arg": null,
+        "secret_leak": false,
+        "upstream_hits_delta": 0
+      },
+      "missing-binding": {
+        "ANAPHASE_RUNTIME": "removed (default Foundation)",
+        "bind_state_exists": false,
+        "case": "missing-binding",
+        "exit_code": 2,
+        "expected_error": "reasoning_route_binding_required",
+        "flowmodus_contract_calls_delta": 0,
+        "flowmodus_route_calls_delta": 0,
+        "port_open": false,
+        "runtime_arg": null,
+        "secret_leak": false,
+        "upstream_hits_delta": 0
+      },
+      "missing-gate-auth": {
+        "ANAPHASE_RUNTIME": "removed (default Foundation)",
+        "bind_state_exists": false,
+        "case": "missing-gate-auth",
+        "exit_code": 2,
+        "expected_error": "tuck_gate_auth_keys_missing",
+        "flowmodus_contract_calls_delta": 0,
+        "flowmodus_route_calls_delta": 0,
+        "port_open": false,
+        "runtime_arg": null,
+        "secret_leak": false,
+        "upstream_hits_delta": 0
+      },
+      "missing-strict": {
+        "ANAPHASE_RUNTIME": "removed (default Foundation)",
+        "bind_state_exists": false,
+        "case": "missing-strict",
+        "exit_code": 2,
+        "expected_error": "route_tier_strict_required",
+        "flowmodus_contract_calls_delta": 0,
+        "flowmodus_route_calls_delta": 0,
+        "port_open": false,
+        "runtime_arg": null,
+        "secret_leak": false,
+        "upstream_hits_delta": 0
+      },
+      "missing-upstreams": {
+        "ANAPHASE_RUNTIME": "removed (default Foundation)",
+        "bind_state_exists": false,
+        "case": "missing-upstreams",
+        "exit_code": 2,
+        "expected_error": "tuck_upstream_missing",
+        "flowmodus_contract_calls_delta": 0,
+        "flowmodus_route_calls_delta": 0,
+        "port_open": false,
+        "runtime_arg": null,
+        "secret_leak": false,
+        "upstream_hits_delta": 0
+      }
+    }
+  },
+  "read_only_repos_clean": {
+    "FlowModus": true,
+    "helix-mind": true,
+    "helix-tentacle": true
+  },
+  "residuals": [
+    "R4-B not performed: full gates, Cellrix workspace full, legacy kernel archive/phyt-DNA pointer, final R4 acceptance",
+    "foundation_real_flowmodus_tuck_e2e remains 2 ignored (requires REAL_* external env; R4-A does not call real external models/APIs)",
+    "up_tool_catalog_e2e ignored suite only targeted 5 ignored tests run; remaining ignored tests not run in R4-A",
+    "Tuck core integration test binaries report 0 tests filtered under config:: filter; lib config module 26 passed",
+    "Historical $TMPDIR/anaphase-up-fail-* 257 directories observed but left untouched; fixture now RAII",
+    "Invalid uppercase gate key hash fails earlier in the secretless Tuck parser as tuck_config_malformed (not tuck_gate_auth_key_invalid) and does not leak the hash; covered as red case"
+  ],
+  "static_gates": {
+    "adr_refs": {
+      "command": "python3 ci/check_adr_refs.py",
+      "exit_code": 0,
+      "log": "logs/static_adr_refs.log"
+    },
+    "diff_check": {
+      "Cellrix": {
+        "exit_code": 0,
+        "log": "logs/static_diff_check_Cellrix.log"
+      },
+      "Tuck": {
+        "exit_code": 0,
+        "log": "logs/static_diff_check_Tuck.log"
+      },
+      "anaphase-helix": {
+        "exit_code": 0,
+        "log": "logs/static_diff_check_anaphase-helix.log"
+      }
+    },
+    "line_budget": {
+      "baseline_updates": [
+        "src/route_binding.rs 375->776",
+        "src/foundation_entry.rs 871->875",
+        "src/bin/up.rs split_window 744->889 (measured 1652)",
+        "src/ split_window 3884->4300 (measured 9197)"
+      ],
+      "command": "python3 ci/check_line_budget.py",
+      "exit_code": 0,
+      "log": "logs/static_line_budget.log"
+    },
+    "rustfmt_new_file": {
+      "command": "rustfmt --edition 2021 --check tests/r4a_preflight_real_process.rs",
+      "exit_code": 0,
+      "log": "logs/static_rustfmt_new_file.log"
+    },
+    "sensitive_scan": {
+      "added_lines_scanned": 2706,
+      "file": "sensitive-scan.txt",
+      "files_scanned": 33,
+      "hits": 0
+    }
+  },
+  "task": "R4-A default switch and deployment closure (anaphase-helix primary, Cellrix PTY minimal, Tuck hygiene)",
+  "tests": {
+    "anaphase_cap_http_auth": {
+      "command": "cargo test --test cap_http_auth",
+      "exit_code": 0,
+      "log": "logs/anaphase_cap_http_auth.log",
+      "notes": "explicit direct binding fixture",
+      "results": [
+        {
+          "failed": 0,
+          "filtered_out": 0,
+          "ignored": 0,
+          "passed": 9,
+          "status": "ok"
+        }
+      ]
+    },
+    "anaphase_foundation_main_path": {
+      "command": "cargo test --test foundation_main_path",
+      "exit_code": 0,
+      "log": "logs/anaphase_foundation_main_path.log",
+      "notes": "17 passed 3 ignored; TempDir RAII fixtures",
+      "results": [
+        {
+          "failed": 0,
+          "filtered_out": 0,
+          "ignored": 3,
+          "passed": 17,
+          "status": "ok"
+        }
+      ]
+    },
+    "anaphase_lib": {
+      "command": "cargo test --lib",
+      "exit_code": 0,
+      "log": "logs/anaphase_lib.log",
+      "notes": "R4-A governance_tests classification updated; 401 passed 0 failed",
+      "results": [
+        {
+          "failed": 0,
+          "filtered_out": 0,
+          "ignored": 0,
+          "passed": 401,
+          "status": "ok"
+        }
+      ]
+    },
+    "cellrix_cfg_marker_5x": {
+      "command": "5x repeated cargo test under Cellrix",
+      "exit_code": 0,
+      "log": "logs/cellrix_cfg_marker_5x.log",
+      "notes": "cfg_marker_reaches_the_real_screen 2 tests repeated 5x = 10 test passes",
+      "results": [
+        {
+          "failed": 0,
+          "filtered_out": 0,
+          "ignored": 0,
+          "passed": 2,
+          "status": "ok"
+        },
+        {
+          "failed": 0,
+          "filtered_out": 0,
+          "ignored": 0,
+          "passed": 2,
+          "status": "ok"
+        },
+        {
+          "failed": 0,
+          "filtered_out": 0,
+          "ignored": 0,
+          "passed": 2,
+          "status": "ok"
+        },
+        {
+          "failed": 0,
+          "filtered_out": 0,
+          "ignored": 0,
+          "passed": 2,
+          "status": "ok"
+        },
+        {
+          "failed": 0,
+          "filtered_out": 0,
+          "ignored": 0,
+          "passed": 2,
+          "status": "ok"
+        }
+      ]
+    },
+    "cellrix_pty_5x": {
+      "command": "5x repeated cargo test under Cellrix",
+      "exit_code": 0,
+      "log": "logs/cellrix_pty_5x.log",
+      "notes": "p3_pty_contracts 5 tests + pty_child_resets_ignored_signals 1 test, each repeated 5x = 30 test passes",
+      "results": [
+        {
+          "failed": 0,
+          "filtered_out": 0,
+          "ignored": 0,
+          "passed": 5,
+          "status": "ok"
+        },
+        {
+          "failed": 0,
+          "filtered_out": 0,
+          "ignored": 0,
+          "passed": 1,
+          "status": "ok"
+        },
+        {
+          "failed": 0,
+          "filtered_out": 0,
+          "ignored": 0,
+          "passed": 5,
+          "status": "ok"
+        },
+        {
+          "failed": 0,
+          "filtered_out": 0,
+          "ignored": 0,
+          "passed": 1,
+          "status": "ok"
+        },
+        {
+          "failed": 0,
+          "filtered_out": 0,
+          "ignored": 0,
+          "passed": 5,
+          "status": "ok"
+        },
+        {
+          "failed": 0,
+          "filtered_out": 0,
+          "ignored": 0,
+          "passed": 1,
+          "status": "ok"
+        },
+        {
+          "failed": 0,
+          "filtered_out": 0,
+          "ignored": 0,
+          "passed": 5,
+          "status": "ok"
+        },
+        {
+          "failed": 0,
+          "filtered_out": 0,
+          "ignored": 0,
+          "passed": 1,
+          "status": "ok"
+        },
+        {
+          "failed": 0,
+          "filtered_out": 0,
+          "ignored": 0,
+          "passed": 5,
+          "status": "ok"
+        },
+        {
+          "failed": 0,
+          "filtered_out": 0,
+          "ignored": 0,
+          "passed": 1,
+          "status": "ok"
+        }
+      ]
+    },
+    "foundation_real_flowmodus_tuck_e2e": {
+      "command": "cargo test --test foundation_real_flowmodus_tuck_e2e",
+      "exit_code": 0,
+      "log": "logs/anaphase_foundation_real_flowmodus_tuck_e2e.log",
+      "notes": "0 passed 2 ignored; real external env opt-in not run in R4-A",
+      "results": [
+        {
+          "failed": 0,
+          "filtered_out": 0,
+          "ignored": 2,
+          "passed": 0,
+          "status": "ok"
+        }
+      ]
+    },
+    "r3_flowmodus_tuck_e2e": {
+      "command": "R3_EVIDENCE_DIR=<evidence>/r3_flowmodus_tuck_e2e cargo test --test r3_flowmodus_tuck_e2e",
+      "exit_code": 0,
+      "log": "logs/anaphase_r3_flowmodus_tuck_e2e.log",
+      "notes": "3 passed; requires Tuck built with gateway,access,audit_chain or R3_TUCK_BIN; stale evidence dir cleaned before copy",
+      "results": [
+        {
+          "failed": 0,
+          "filtered_out": 0,
+          "ignored": 0,
+          "passed": 3,
+          "status": "ok"
+        }
+      ]
+    },
+    "r3_route_binding": {
+      "command": "cargo test --test r3_route_binding",
+      "exit_code": 0,
+      "log": "logs/r3_route_binding.log",
+      "notes": "23 passed; TempDir guard cleanup after R4-A",
+      "results": [
+        {
+          "failed": 0,
+          "filtered_out": 0,
+          "ignored": 0,
+          "passed": 23,
+          "status": "ok"
+        }
+      ]
+    },
+    "r4a_preflight_real_process": {
+      "command": "R4A_EVIDENCE_DIR=<evidence> cargo test --test r4a_preflight_real_process -- --nocapture",
+      "exit_code": 0,
+      "log": "logs/anaphase_r4a_preflight_real_process.log",
+      "notes": "3 passed; 13 red cases + explicit direct warning + up default tuck red",
+      "results": [
+        {
+          "failed": 0,
+          "filtered_out": 0,
+          "ignored": 0,
+          "passed": 3,
+          "status": "ok"
+        }
+      ]
+    },
+    "tuck_core_config": {
+      "command": "cargo test -p tuck-core config::",
+      "exit_code": 0,
+      "log": "logs/tuck_core_config.log",
+      "notes": "lib 26 passed; integration binaries filtered",
+      "results": [
+        {
+          "failed": 0,
+          "filtered_out": 301,
+          "ignored": 0,
+          "passed": 26,
+          "status": "ok"
+        },
+        {
+          "failed": 0,
+          "filtered_out": 3,
+          "ignored": 0,
+          "passed": 0,
+          "status": "ok"
+        },
+        {
+          "failed": 0,
+          "filtered_out": 11,
+          "ignored": 0,
+          "passed": 0,
+          "status": "ok"
+        }
+      ]
+    },
+    "tuck_strict_route_tier": {
+      "command": "TUCK_R3_CHAIN_DIR=$(mktemp -d /tmp/tuck-strict-XXXXXX) cargo test -p tuck-gateway --features policy,redact,access,audit --test strict_route_tier",
+      "exit_code": 0,
+      "log": "logs/tuck_strict_route_tier.log",
+      "notes": "8 passed incl. redacted StrictRoute Debug",
+      "results": [
+        {
+          "failed": 0,
+          "filtered_out": 0,
+          "ignored": 0,
+          "passed": 8,
+          "status": "ok"
+        }
+      ]
+    },
+    "up_3c_fixture_check": {
+      "command": "cargo test --test up_tool_catalog_e2e up_3c_sigterm_noninteractive_hold_governed_clean_shutdown -- --ignored --exact",
+      "exit_code": 0,
+      "log": "logs/up_3c_fixture_check.log",
+      "notes": "3c fixture check after TempDir guard conversion",
+      "results": [
+        {
+          "failed": 0,
+          "filtered_out": 16,
+          "ignored": 0,
+          "passed": 1,
+          "status": "ok"
+        }
+      ]
+    },
+    "up_default_chrome_e2e": {
+      "command": "cargo test --test up_tool_catalog_e2e up_default_webui_real_stack_and_chrome_approval_e2e -- --ignored --exact",
+      "exit_code": 0,
+      "log": "logs/anaphase_up_default_chrome_e2e.log",
+      "notes": "default Foundation WebUI/live-agent + Chrome",
+      "results": [
+        {
+          "failed": 0,
+          "filtered_out": 16,
+          "ignored": 0,
+          "passed": 1,
+          "status": "ok"
+        }
+      ]
+    },
+    "up_default_success_e2e": {
+      "command": "cargo test --test up_tool_catalog_e2e up_real_stack_operator_caller_key_tool_catalog_and_numbers_success -- --ignored --exact",
+      "exit_code": 0,
+      "log": "logs/anaphase_up_default_success_e2e.log",
+      "notes": "default Foundation up real stack",
+      "results": [
+        {
+          "failed": 0,
+          "filtered_out": 16,
+          "ignored": 0,
+          "passed": 1,
+          "status": "ok"
+        }
+      ]
+    },
+    "up_default_tuck_strict_e2e": {
+      "command": "cargo test --test up_tool_catalog_e2e up_default_tuck_strict_production_real_stack_e2e -- --ignored --exact",
+      "exit_code": 0,
+      "log": "logs/anaphase_up_default_tuck_strict_e2e.log",
+      "notes": "default Foundation + explicit tuck strict production real stack",
+      "results": [
+        {
+          "failed": 0,
+          "filtered_out": 16,
+          "ignored": 0,
+          "passed": 1,
+          "status": "ok"
+        }
+      ]
+    },
+    "up_explicit_legacy_e2e": {
+      "command": "ANAPHASE_RUNTIME=legacy cargo test --test up_tool_catalog_e2e up_real_stack_isolated_caller_key_env_and_real_mind_nonempty_memory -- --ignored --exact",
+      "exit_code": 0,
+      "log": "logs/anaphase_up_explicit_legacy_e2e.log",
+      "notes": "explicit legacy deprecated path still works",
+      "results": [
+        {
+          "failed": 0,
+          "filtered_out": 16,
+          "ignored": 0,
+          "passed": 1,
+          "status": "ok"
+        }
+      ]
+    },
+    "up_fail_closed": {
+      "command": "cargo test --test up_fail_closed",
+      "exit_code": 0,
+      "log": "logs/up_fail_closed.log",
+      "notes": "12 passed; RAII TempDir incl. /tmp au-op/au-leg paths",
+      "results": [
+        {
+          "failed": 0,
+          "filtered_out": 0,
+          "ignored": 0,
+          "passed": 12,
+          "status": "ok"
+        }
+      ]
+    },
+    "up_tool_catalog_e2e_nonignored": {
+      "command": "cargo test --test up_tool_catalog_e2e",
+      "exit_code": 0,
+      "log": "logs/up_tool_catalog_nonignored.log",
+      "notes": "2 passed 15 ignored",
+      "results": [
+        {
+          "failed": 0,
+          "filtered_out": 0,
+          "ignored": 15,
+          "passed": 2,
+          "status": "ok"
+        }
+      ]
+    }
+  },
+  "tmpdir_cleanup": {
+    "also_removed_synthetic_fixture_artifacts": {
+      "/tmp/au-*": {
+        "after": 0,
+        "before": 64,
+        "removed": 64
+      },
+      "anaphase-r3": {
+        "after": 0,
+        "before": 195,
+        "removed": 195
+      },
+      "anaphase-test-tentacle-keys": {
+        "after": 0,
+        "before": 32,
+        "removed": 32
+      }
+    },
+    "evidence": [
+      "tmpdir-cleanup-before.txt",
+      "tmpdir-cleanup-after.txt",
+      "tmpdir-residual-observation.txt"
+    ],
+    "mandated_historical": {
+      "anaphase-mainpath": {
+        "after": 0,
+        "before": 452,
+        "removed": 452
+      },
+      "tuck-d1": {
+        "after": 0,
+        "before": 2,
+        "removed": 2
+      }
+    },
+    "residual_not_deleted": "257 pre-existing $TMPDIR/anaphase-up-fail-* directories observed but not deleted (outside the two authorized historical classes); up_fail_closed fixture is now RAII so future runs clean them; /tmp/au-* after rerun = 0"
+  },
+  "working_trees_uncommitted": true
+}

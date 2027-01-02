@@ -1,0 +1,5 @@
+[Identity] system prompt (3787 chars) head: [tools available — use them before guessing; 0-token tools first, then few-token, then big LLM]
+builtin: memory_search(query|queries, scope=both|memory|cards, limit?, max_chars?) → 统一记忆搜索：scope=both 默认同时搜原始记忆和主题卡，memory 只搜原始记忆，cards 只搜主题卡；结
+Events trail: no existing log at events.jsonl (fresh trail)
+Pipeline wired to Tentacle endpoint (deterministic execution channel active)
+WARN: CAP HTTP 本地开发模式：未鉴权 + 绑定 127.0.0.1:53166（仅 loopback；非安全配对，不代表已绑定或已受 Tuck 治理）

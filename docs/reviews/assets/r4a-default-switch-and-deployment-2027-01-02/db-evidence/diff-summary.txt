@@ -1,0 +1,40 @@
+=== anaphase-helix diff --stat
+ README.md                                      |   9 +
+ ci/baseline.toml                               |  20 +-
+ config.toml.example                            |  13 +
+ docs/decisions/README.md                       |   1 +
+ docs/design/FOUNDATION-main-path-2026-12-30.md |  20 +-
+ src/bin/up.rs                                  | 271 +++++++++++---
+ src/foundation_entry.rs                        |  34 +-
+ src/governance_tests.rs                        |   5 +
+ src/main.rs                                    |  19 +-
+ src/route_binding.rs                           | 499 +++++++++++++++++++++++--
+ tests/cap_http_auth.rs                         |   2 +-
+ tests/common/mod.rs                            |  65 +++-
+ tests/foundation_main_path.rs                  |  26 +-
+ tests/foundation_real_flowmodus_tuck_e2e.rs    |   2 +
+ tests/plugin_live.rs                           |  35 +-
+ tests/r3_flowmodus_tuck_e2e.rs                 |  27 +-
+ tests/r3_route_binding.rs                      | 166 +++++++-
+ tests/r3_support/mod.rs                        |  37 +-
+ tests/up_fail_closed.rs                        | 141 ++++++-
+ tests/up_tool_catalog_e2e.rs                   | 364 +++++++++++++++---
+ 20 files changed, 1535 insertions(+), 221 deletions(-)
+--- untracked
+?? docs/decisions/ADR-0062-default-runtime-and-deployment-binding.md
+?? docs/deploy/
+?? tests/r4a_preflight_real_process.rs
+=== Tuck diff --stat
+ README.md                                          | 51 ++++++++++++++++++++++
+ README.zh-CN.md                                    | 41 +++++++++++++++++
+ crates/tuck-gateway/src/state.rs                   | 13 +++++-
+ crates/tuck-gateway/tests/strict_route_tier.rs     | 12 +++--
+ .../ADR-0010-strict-route-tier-upstream-binding.md |  7 +++
+ 5 files changed, 120 insertions(+), 4 deletions(-)
+--- untracked
+=== Cellrix diff --stat
+ cli/tests/cfg_marker_reaches_the_real_screen.rs | 112 ++++++++++++++++++++++--
+ transport/src/pty.rs                            |   7 ++
+ transport/tests/p3_pty_contracts.rs             |  12 ++-
+ 3 files changed, 118 insertions(+), 13 deletions(-)
+--- untracked

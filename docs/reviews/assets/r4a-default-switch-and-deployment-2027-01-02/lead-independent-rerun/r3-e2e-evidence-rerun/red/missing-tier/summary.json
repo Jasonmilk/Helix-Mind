@@ -1,0 +1,9 @@
+{
+  "case": "allowlist_tier_missing_from_tuck_real_tuck_running",
+  "contract_calls_delta": 1,
+  "exit_code": 2,
+  "expected_error": "tuck_binding_preflight_failed: ...tuck_upstream_missing...",
+  "flowmodus_route_calls": 0,
+  "tuck_audit_rows": 0,
+  "upstream_hits": 0
+}

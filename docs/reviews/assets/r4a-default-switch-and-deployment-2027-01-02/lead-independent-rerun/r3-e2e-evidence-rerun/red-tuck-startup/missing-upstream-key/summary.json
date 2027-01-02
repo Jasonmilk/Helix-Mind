@@ -1,0 +1,6 @@
+{
+  "case": "missing-upstream-key",
+  "expected_error": "upstream_key must not be empty",
+  "tuck_audit_rows": 0,
+  "tuck_exit_code": 1
+}

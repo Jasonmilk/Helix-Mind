@@ -1,0 +1,31 @@
+{
+  "allowlist_version": "sha256:56257f226c91f86085acb3685cda836e6c98b3e343ea7abe887ece814f00a5e2",
+  "external_network_used": false,
+  "real_flowmodus_called": false,
+  "startup_gate_probe_rows": 1,
+  "tuck_audit_rows": 9,
+  "tuck_verify_chain_exit": 0,
+  "tuck_verify_chain_ok": true,
+  "turn1": {
+    "mode": "auto",
+    "model_id": "model-a",
+    "route_call": true,
+    "supplier_id": "supplier-a",
+    "upstream": "supplier-a"
+  },
+  "turn2": {
+    "mode": "manual",
+    "model_id": "model-b",
+    "route_call": true,
+    "supplier_id": "supplier-b",
+    "upstream": "supplier-b"
+  },
+  "turn3": {
+    "mode": "default",
+    "model_id": "model-a",
+    "policy": "config_default",
+    "route_call": false,
+    "supplier_id": "supplier-a",
+    "upstream": "supplier-a"
+  }
+}

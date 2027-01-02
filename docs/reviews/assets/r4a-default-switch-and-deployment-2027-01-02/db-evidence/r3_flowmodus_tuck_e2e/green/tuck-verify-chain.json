@@ -1,0 +1,11 @@
+{
+  "command": "/Users/jason/Developer/Jasonmilk/anaphase-helix/../Tuck/target/debug/tuck --verify-chain /Users/jason/Doubao/chats/2026-12-30/new-chat/assets/r4a-default-switch-and-deployment-2027-01-02/db-evidence/r3_flowmodus_tuck_e2e/green/tuck-audit.jsonl",
+  "exit_code": 0,
+  "stderr": "",
+  "stdout": {
+    "first_break": null,
+    "ok": true,
+    "reason": null,
+    "records": 9
+  }
+}

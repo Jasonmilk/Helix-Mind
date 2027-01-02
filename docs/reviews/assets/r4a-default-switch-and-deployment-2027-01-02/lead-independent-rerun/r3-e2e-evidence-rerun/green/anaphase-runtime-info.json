@@ -1,0 +1,10 @@
+{
+  "default": "foundation",
+  "legacy_deprecated": true,
+  "modes": [
+    "foundation",
+    "legacy"
+  ],
+  "runtime": "foundation",
+  "switch": "default foundation | ANAPHASE_RUNTIME=legacy (deprecated, explicit opt-in)"
+}

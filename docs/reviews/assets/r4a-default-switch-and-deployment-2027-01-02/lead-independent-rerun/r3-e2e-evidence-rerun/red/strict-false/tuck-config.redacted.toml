@@ -1,0 +1,29 @@
+[server]
+host = "127.0.0.1"
+port = 53158
+
+[gateway]
+enabled = true
+api_key = "<redacted-tuck-caller-key>"
+audit_path = "/Users/jason/Developer/Jasonmilk/临时资料存放/r4a-lead-verify-2027-01-02/r3-e2e-evidence-rerun/red/strict-false/tuck-audit.jsonl"
+route_tier_strict = false
+upstream = "http://127.0.0.1:9/v1"
+access_rules_path = "/tmp/r4a-lead-r3-rerun-2027-01-02/anaphase-r3-r3-red-strict-false-59578-1798874530530862000/tuck-access-rules.json"
+access_observe_only = false
+
+[[gateway.upstreams]]
+tier = "supplier-a"
+base_url = "http://127.0.0.1:53148/v1"
+upstream_key = "<redacted-upstream-key-a>"
+
+[[gateway.upstreams]]
+tier = "supplier-b"
+base_url = "http://127.0.0.1:53149/v1"
+upstream_key = "<redacted-upstream-key-b>"
+
+[[gateway.gate_auth_keys]]
+key_id = "anaphase-r3-e2e"
+principal = "anaphase"
+key_sha256 = "<redacted-gate-key-sha256>"
+allowed_scopes = ["anaphase"]
+not_after = "2030-01-01T00:00:00Z"

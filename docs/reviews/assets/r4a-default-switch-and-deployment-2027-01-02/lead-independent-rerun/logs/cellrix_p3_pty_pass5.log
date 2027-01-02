@@ -1,0 +1,12 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running tests/p3_pty_contracts.rs (target/debug/deps/p3_pty_contracts-db209b162f72065c)
+
+running 5 tests
+test c5_command_policy_refuses_what_is_not_allowed ... ok
+test c2_environment_isolation_is_explicit ... ok
+test c3_timeout_reaps_a_stuck_command_and_distinguishes_a_normal_exit ... ok
+test c4_drop_reaps_the_whole_process_group ... ok
+test c1_signal_forwarding_reaches_the_process_group ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+

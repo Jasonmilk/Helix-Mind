@@ -1,0 +1,9 @@
+captured_at=2027-01-02T05:18:28+0800
+TMPDIR=/var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T
+tmp_tuck_d1_before=2
+tmp_anaphase_mainpath_before=452
+tmp_anaphase_r3_before=195
+tmp_tentacle_keys_before=32
+tmp_au_before=64
+nonmatching_au_in_tmp=0
+note=only named synthetic test prefixes are removed; no other files touched

@@ -1,0 +1,13 @@
+{
+  "ANAPHASE_RUNTIME": "removed (default Foundation)",
+  "bind_state_exists": false,
+  "case": "access-object-default-allow",
+  "exit_code": 2,
+  "expected_error": "tuck_access_default_action_not_deny",
+  "flowmodus_contract_calls_delta": 0,
+  "flowmodus_route_calls_delta": 0,
+  "port_open": false,
+  "runtime_arg": null,
+  "secret_leak": false,
+  "upstream_hits_delta": 0
+}

@@ -1,0 +1,1 @@
+{"error":{"message":"X-Route-Tier header is required when gateway.route_tier_strict is enabled","type":"route_tier_missing"}}

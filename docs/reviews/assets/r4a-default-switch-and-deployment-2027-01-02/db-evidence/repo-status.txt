@@ -1,0 +1,56 @@
+captured_at=2027-01-02T05:28:38+0800
+=== anaphase-helix
+HEAD=aba390d
+BRANCH=rs
+ORIGIN_RS=aba390d
+ M README.md
+ M ci/baseline.toml
+ M config.toml.example
+ M docs/decisions/README.md
+ M docs/design/FOUNDATION-main-path-2026-12-30.md
+ M src/bin/up.rs
+ M src/foundation_entry.rs
+ M src/governance_tests.rs
+ M src/main.rs
+ M src/route_binding.rs
+ M tests/cap_http_auth.rs
+ M tests/common/mod.rs
+ M tests/foundation_main_path.rs
+ M tests/foundation_real_flowmodus_tuck_e2e.rs
+ M tests/plugin_live.rs
+ M tests/r3_flowmodus_tuck_e2e.rs
+ M tests/r3_route_binding.rs
+ M tests/r3_support/mod.rs
+ M tests/up_fail_closed.rs
+ M tests/up_tool_catalog_e2e.rs
+?? docs/decisions/ADR-0062-default-runtime-and-deployment-binding.md
+?? docs/deploy/
+?? tests/r4a_preflight_real_process.rs
+=== Tuck
+HEAD=e0ee673
+BRANCH=rs
+ORIGIN_RS=e0ee673
+ M README.md
+ M README.zh-CN.md
+ M crates/tuck-gateway/src/state.rs
+ M crates/tuck-gateway/tests/strict_route_tier.rs
+ M docs/decisions/ADR-0010-strict-route-tier-upstream-binding.md
+=== Cellrix
+HEAD=c970462
+BRANCH=rs
+ORIGIN_RS=c970462
+ M cli/tests/cfg_marker_reaches_the_real_screen.rs
+ M transport/src/pty.rs
+ M transport/tests/p3_pty_contracts.rs
+=== helix-mind
+HEAD=bfd1476
+BRANCH=rs
+ORIGIN_RS=bfd1476
+=== FlowModus
+HEAD=94d5f22
+BRANCH=rs
+ORIGIN_RS=94d5f22
+=== helix-tentacle
+HEAD=7c94999
+BRANCH=rs
+ORIGIN_RS=7c94999

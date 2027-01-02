@@ -1,0 +1,508 @@
+   Compiling anaphase v0.1.0 (/Users/jason/Developer/Jasonmilk/anaphase-helix)
+warning: unused imports: `contains_tool_request`, `contradicts_evidence`, and `parse_reasoning_output`
+  --> src/run_cycle/mod.rs:16:5
+   |
+16 |     contains_tool_request, contradicts_evidence, derive_episode_id, parse_reasoning_output, Call,
+   |     ^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^                     ^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `trace`
+  --> src/run_cycle/mod.rs:30:28
+   |
+30 | use tracing::{debug, info, trace, warn};
+   |                            ^^^^^
+
+warning: unused import: `fold_memory_nodes_with_report`
+  --> src/run_cycle/reasoning.rs:20:13
+   |
+20 | use super::{fold_memory_nodes_with_report, usage, AgentLoop, TransitionCondition};
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `debug` and `trace`
+  --> src/run_cycle/reasoning.rs:23:15
+   |
+23 | use tracing::{debug, info, trace, warn};
+   |               ^^^^^        ^^^^^
+
+warning: unused imports: `debug` and `trace`
+  --> src/run_cycle/reflection.rs:20:15
+   |
+20 | use tracing::{debug, info, trace, warn};
+   |               ^^^^^        ^^^^^
+
+warning: unused import: `debug`
+  --> src/run_cycle/memory_retrieval.rs:18:15
+   |
+18 | use tracing::{debug, info, trace, warn};
+   |               ^^^^^
+
+warning: unused import: `super::super::*`
+ --> src/run_cycle/tests.rs:7:5
+  |
+7 | use super::super::*;
+  |     ^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::adapters::*`
+  --> src/run_cycle/tests.rs:11:5
+   |
+11 | use crate::adapters::*;
+   |     ^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `super::*`
+  --> src/reflex_tests.rs:10:9
+   |
+10 |     use super::*;
+   |         ^^^^^^^^
+
+warning: duplicated attribute
+   --> src/session_events/query_tests.rs:541:1
+    |
+541 | #[test]
+    | ^^^^^^^
+    |
+    = note: `#[warn(duplicate_macro_attributes)]` on by default
+
+warning: variable does not need to be mutable
+  --> src/run_cycle/usage.rs:33:395
+   |
+33 | ...::new(&dir), usize::MAX).unwrap_or_default(); let mut out: Vec<(String, String)> = crate::session_events::group_into_conversation...
+   |                                                      ----^^^
+   |                                                      |
+   |                                                      help: remove this `mut`
+   |
+   = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `ecosystem_nodes`
+   --> src/ci144/mod.rs:271:9
+    |
+271 |     let ecosystem_nodes: Vec<SemanticNode> = snap
+    |         ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_ecosystem_nodes`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src/config.rs:510:9
+    |
+510 |     let mut take = |field: &mut Option<String>, var: &str| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/session_events/gc.rs:148:9
+    |
+148 |     let mut sort = |v: &mut Vec<String>| v.sort();
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: `anaphase` (lib test) generated 14 warnings (run `cargo fix --lib -p anaphase --tests` to apply 13 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.13s
+     Running unittests src/lib.rs (target/debug/deps/anaphase-ad75e6ae6f5f542c)
+
+running 401 tests
+test adapters::mind::tests::autonomy_defaults_open ... ok
+test adapters::mind::tests::budget_tier_default_is_augmentable ... ok
+test adapters::mind::tests::budget_tier_high_load_suppresses_exogenous ... ok
+test adapters::mind::tests::budget_tier_long_or_explore_is_exogenous ... ok
+test adapters::mind::tests::budget_tier_simple_is_endogenous ... ok
+test adapters::mind::tests::energy_context_carries_budget_tier_and_load ... ok
+test adapters::mind::tests::probe_system_load_is_in_unit_range ... ok
+test adapters::mind::tests::suggested_mode_scales_with_length_fallback ... ok
+test adapters::mind::tests::suggested_mode_state_driven_overrides_length ... ok
+test adapters::mind::tests::traceparent_is_unique ... ok
+test adapters::mind::tests::traceparent_is_w3c_format ... ok
+test adapters::safety_audit::tests::unconfigured_audit_is_an_error_not_an_allow ... ok
+test adapters::security_gate::observe_contract_tests::a_gate_without_the_field_keeps_its_decision ... ok
+test adapters::security_gate::observe_contract_tests::error_statuses_are_never_observed_even_with_an_observe_body ... ok
+test adapters::security_gate::observe_contract_tests::observe_mode_records_without_blocking ... ok
+test adapters::security_gate::observe_contract_tests::strict_mode_blocks_on_reject ... ok
+test adapters::security_gate::security_gate_tests::a_blocking_reason_carries_its_cause_chain ... ok
+test adapters::security_gate::security_gate_tests::an_unreachable_gate_does_not_permit ... ok
+test adapters::security_gate::security_gate_tests::auth_error_reasons_are_bounded_and_fall_back ... ok
+test adapters::security_gate::security_gate_tests::auth_refusals_are_never_softened_by_an_observe_only_body ... ok
+test adapters::security_gate::security_gate_tests::authentication_and_scope_refusals_map_to_auth_failure_kinds ... ok
+test adapters::security_gate::security_gate_tests::check_never_permits_on_any_failure ... ok
+test adapters::security_gate::security_gate_tests::configured_token_is_sent_as_bearer_and_absent_token_sends_nothing ... ok
+test adapters::security_gate::security_gate_tests::debug_output_redacts_the_token ... ok
+test adapters::security_gate::security_gate_tests::default_gate_timeout_is_bounded ... ok
+test adapters::security_gate::security_gate_tests::empty_gate_rejection_is_not_observed ... ok
+test adapters::security_gate::security_gate_tests::every_failure_path_fails_closed_and_names_its_class ... ok
+test adapters::security_gate::security_gate_tests::gate_url_tests::an_explicit_url_wins_over_the_derived_one ... ok
+test adapters::security_gate::security_gate_tests::gate_url_tests::derives_the_decision_path_from_the_tuck_endpoint ... ok
+test adapters::security_gate::security_gate_tests::gate_url_tests::no_tuck_endpoint_means_no_gate_at_all ... ok
+test adapters::security_gate::security_gate_tests::invalid_header_credential_fails_closed_without_echoing_it ... ok
+test adapters::security_gate::security_gate_tests::non_auth_status_and_transport_errors_map_to_gate_unavailable ... ok
+test adapters::security_gate::security_gate_tests::only_an_explicit_hitl_required_decision_maps_to_hitl_required ... ok
+test adapters::security_gate::security_gate_tests::the_check_is_what_gets_sent ... ok
+test adapters::security_gate::security_gate_tests::the_door_keepers_decisions_map_onto_the_local_verdicts ... ok
+test adapters::tentacle::approval_tests::adapter_maps_grpc_pending_status_into_strict_typed_error ... ok
+test adapters::tentacle::approval_tests::approval_metadata_is_sent_only_on_explicit_continuation_with_auth_always_present ... ok
+test adapters::tentacle::approval_tests::invalid_or_empty_handle_fails_before_any_rpc ... ok
+test adapters::tentacle::approval_tests::malformed_or_hostile_challenges_fail_closed_without_echoing_material ... ok
+test adapters::tentacle::approval_tests::status_mapping_is_named_and_never_echoes_handle ... ok
+test adapters::usage::tests::accepts_both_cache_spellings ... ok
+test adapters::usage::tests::derived_total_refuses_overflow ... ok
+test adapters::usage::tests::drops_contradictory_optional_buckets ... ok
+test adapters::usage::tests::keeps_disjoint_wire_facts ... ok
+test adapters::usage::tests::refuses_incomplete_records ... ok
+test adapters::usage::tests::treats_absent_and_null_as_no_usage ... ok
+test agui::tests::a_no_tool_cycle_never_fabricates_tool_events ... ok
+test agui::tests::an_unknown_event_projects_to_nothing ... ok
+test agui::tests::run_finished_carries_only_official_keys ... ok
+test agui::tests::text_and_tool_result_carry_official_required_keys ... ok
+test agui::tests::the_real_skeleton_maps_to_five_standard_events ... ok
+test agui::tests::tool_events_are_projected_and_not_invented ... ok
+test bind::tests::bad_hmac_is_rejected ... ok
+test bind::tests::hmac_matches_rfc2202_case1 ... ok
+test bind::tests::persist_round_trip_0600 ... ok
+test bind::tests::replay_is_rejected ... ok
+test bind::tests::start_confirm_then_verify_round_trip ... ok
+test bind::tests::wrong_pairing_code_and_expiry ... ok
+test capability::tests::an_undeclared_tool_has_no_class ... ok
+test capability::tests::declared_tools_resolve_two_sided ... ok
+test capability::tests::the_registry_cannot_be_steered_by_the_way_a_call_spells_things ... ok
+test ci144::band::tests::an_unknown_node_type_degrades_instead_of_failing ... ok
+test ci144::band::tests::the_band_is_always_one_strip_that_keeps_every_item_in_order ... ok
+test ci144::five_region_tests::the_manifest_declares_five_regions ... ok
+test config::tests::empty_env_value_is_ignored_fail_open ... ok
+test config::tests::env_override_wins_over_base ... ok
+test config::tests::mind_env_override_applies ... ok
+test config::tests::reasoning_env_override_applies ... ok
+test contract::tests::authoritative_result_reads_only_the_scalar_shape ... ok
+test contract::tests::contradiction_is_caught_exactly_as_it_happened_live ... ok
+test contract::tests::derive_episode_id_is_deterministic_and_shared_primitive ... ok
+test contract::tests::derive_job_id_is_deterministic_and_distinct ... ok
+test contract::tests::derive_seen_bloom_is_deterministic_and_call_distinct ... ok
+test contract::tests::fence_fallback_parses_json_object_inside ... ok
+test contract::tests::fence_fallback_parses_markdown_tool_block ... ok
+test contract::tests::free_text_is_not_structured ... ok
+test contract::tests::json_fence_plan_is_parsed_and_answer_inside_a_fence_is_not ... ok
+test contract::tests::parse_llm_calls_accepts_missing_expect_p0g ... ok
+test contract::tests::parse_llm_calls_accepts_wrapped_object ... ok
+test contract::tests::parse_llm_calls_rejects_invalid_json ... ok
+test contract::tests::parse_llm_calls_rejects_unknown_expect_enum ... ok
+test contract::tests::parse_reasoning_output_accepts_bare_array ... ok
+test contract::tests::parse_reasoning_output_accepts_missing_expect_p0g ... ok
+test contract::tests::parse_reasoning_output_impasse_only_object ... ok
+test contract::tests::parse_reasoning_output_no_plan_object ... ok
+test contract::tests::parse_reasoning_output_rejects_calls_schema_mismatch ... ok
+test contract::tests::parse_reasoning_output_rejects_invalid_json ... ok
+test contract::tests::parse_reasoning_output_wrapped_with_impasse ... ok
+test contract::tests::roundtrip_tt_job_is_byte_identical ... ok
+test contract::tests::strict_json_still_preferred_over_fence ... ok
+test contract::tests::structured_command_bare_tool_parses ... ok
+test contract::tests::structured_command_json_args_parse ... ok
+test contract::tests::structured_command_positional_args_fallback ... ok
+test contract::tests::tool_request_detected_in_every_shape_the_model_emits ... ok
+test contract::tests::tool_request_detection_does_not_accuse_an_answer ... ok
+test criteria::tests::cross_check_within_tolerance ... ok
+test criteria::tests::divergence_same_direction ... ok
+test criteria::tests::numbers_mapping_full_pass ... ok
+test criteria::tests::ok_mapping_fails_closed_on_missing_result ... ok
+test criteria::tests::ok_mapping_fails_closed_on_ok_false ... ok
+test criteria::tests::ok_mapping_flat_contract_passes ... ok
+test criteria::tests::ok_mapping_full_pass ... ok
+test criteria::tests::ok_mapping_web_search_results_pass ... ok
+test criteria::tests::rate_mapping_malformed_never_panics ... ok
+test criteria::tests::ratio_band_guard ... ok
+test criteria::tests::same_input_twice_is_byte_identical ... ok
+test criteria::tests::sequence_and_sample ... ok
+test criteria::tests::threshold_bounds ... ok
+test events::activity_text_names_the_current_tool ... ok
+test events::tests::cap_refuses_and_counts_but_never_rewrites ... ok
+test events::tests::from_jsonl_enforces_cap ... ok
+test events::tests::from_jsonl_keeps_cursor_continuous ... ok
+test events::tests::from_jsonl_refuses_corrupt_line ... ok
+test events::tests::from_jsonl_restores_round_trip ... ok
+test events::tests::jsonl_is_deterministic ... ok
+test events::tests::seq_is_monotonic_and_after_is_incremental ... ok
+test evidence::tests::append_then_roundtrip_is_byte_identical ... ok
+test evidence::tests::evidence_id_is_derived_not_random ... ok
+test evidence::tests::failure_records_are_kept ... ok
+test foundation_entry::approval_hint_tests::executed_without_journal_error_remains_http_200_success ... ok
+test foundation_entry::approval_hint_tests::operator_command_quotes_unsafe_paths_and_matches_plain_paths ... ok
+test foundation_entry::approval_hint_tests::post_execution_journal_failure_is_http_500_but_preserves_executed_result ... ok
+test foundation_entry::selector_tests::runtime_switch_defaults_to_foundation_and_rejects_unknown_values ... ok
+test gate::tests::closed_does_not_probe ... ok
+test gate::tests::feeding_the_real_outcome_moves_the_breaker_in_one_direction_only ... ok
+test gate::tests::gate_from_config_is_two_sided ... ok
+test gate::tests::half_open_failure_reopens_and_keeps_the_reason ... ok
+test gate::tests::half_open_probes_once_and_a_success_closes_it ... ok
+test gate::tests::open_refuses_in_o1_without_touching_downstream ... ok
+test gate::tests::the_breaker_refuses_rather_than_allows_when_it_cannot_tell ... ok
+test gate::tests::unconfigured_passes_and_is_the_default ... ok
+test gloves::tests::available_sorts_native_first ... ok
+test gloves::tests::cellrix_probe_target_precedence ... ok
+test gloves::tests::configured_components_probe_physically ... ok
+test gloves::tests::empty_cellrix_endpoint_falls_back_to_cap_http ... ok
+test gloves::tests::empty_endpoint_is_unconfigured_for_every_field ... ok
+test gloves::tests::endpoint_tcp_parse_probes_localhost ... ok
+test gloves::tests::endpoint_uds_missing_file_is_unavailable ... ok
+test gloves::tests::native_available_true_only_when_native_ok ... ok
+test gloves::tests::protocol_extension_placeholder ... ok
+test gloves::tests::register_and_query_status ... ok
+test gloves::tests::set_status_updates_registered_only ... ok
+test gloves::tests::unconfigured_components_are_unavailable ... ok
+test governance_tests::audit_env_override_is_effective_source_when_configured ... ok
+test governance_tests::auth_failure_and_gate_unavailable_are_ungoverned_not_governed ... ok
+test governance_tests::b17_has_exactly_two_named_preconditions_both_readable ... ok
+test governance_tests::bare_tcp_and_non_tuck_endpoints_are_ungoverned_not_governed ... ok
+test governance_tests::empty_or_missing_or_unreadable_audit_source_is_ungoverned ... ok
+test governance_tests::endpoint_route_without_tuck_config_source_is_indeterminate_not_governed ... ok
+test governance_tests::every_option_config_field_is_classified ... ok
+test governance_tests::health_payload_carries_governance_separately_from_ok ... ok
+test governance_tests::missing_or_unreachable_endpoint_is_ungoverned_even_with_valid_audit_source ... ok
+test governance_tests::policy_reject_and_hitl_still_prove_authenticated_gate_capability ... ok
+test governance_tests::port_open_but_audit_cannot_persist_is_ungoverned_not_governed ... ok
+test governance_tests::probes_false_is_indeterminate_and_never_governed ... ok
+test governance_tests::probes_false_never_governed_and_real_probe_reaches_governed ... ok
+test governance_tests::real_endpoint_probe_transitions_ungoverned_to_governed ... ok
+test governance_tests::warning_fires_for_both_non_governed_states_with_full_count ... ok
+test health::tests::all_unconfigured_is_ok ... ok
+test health::tests::bare_tcp_listener_is_not_a_gate ... ok
+test health::tests::credentials_reported_as_presence_only ... ok
+test health::tests::endpoint_reachable_vs_refused ... ok
+test health::tests::gate_configured_capability_route_passes ... ok
+test health::tests::gate_configured_unreachable_blocks ... ok
+test health::tests::gate_unconfigured_passes ... ok
+test health::tests::missing_trace_parent_is_unhealthy ... ok
+test hitl::capability_axis_is_high_risk_regardless_of_the_name ... ok
+test hitl::command_variants_of_a_destructive_verb_are_all_intercepted ... ok
+test hitl::compound_names_and_generic_fields_are_not_capabilities ... ok
+test hitl::dangerous_verbs_by_name_are_restored_without_reviving_the_false_positives ... ok
+test hitl::data_is_not_a_command_and_a_command_is_not_decided_by_its_text ... ok
+test hitl::one_word_table_with_declared_roles ... ok
+test hitl::tests::high_risk_approve_deny ... ok
+test hitl::tests::high_risk_detection ... ok
+test hitl::tests::high_risk_fail_closed_without_channel ... ok
+test hitl::tests::low_risk_passes_without_approver ... ok
+test hitl::the_pipeline_gate_sees_the_write_network_and_credential_bare_names ... ok
+test hitl::the_refusal_reason_must_not_name_its_trigger ... ok
+test identity_prompt::tests::auth_rejection_classifier_includes_empty_table_only_as_named_prefix ... ok
+test identity_prompt::tests::builtin_tools_are_listed_without_tentacle_and_verify_needs_mind ... ok
+test identity_prompt::tests::lineage_name_reads_same_line_and_heading_forms ... ok
+test identity_prompt::tests::source_discipline_forces_search_without_citable_source ... ok
+test judge::tests::parse_tier_label_accepts_bare_labels ... ok
+test judge::tests::parse_tier_label_rejects_free_text ... ok
+test judge::tests::resolve_judge_degrades_to_rules_when_endpoint_missing ... ok
+test judge::tests::rules_judge_uses_config_thresholds_not_literals ... ok
+test adapters::http_reasoning::tests::new_turn_clears_previous_served_model ... ok
+test judge::tests::small_llm_falls_back_to_rules_on_unreachable_endpoint ... ok
+test ledger::tests::met_record_has_no_retry_due ... ok
+test ledger::tests::scan_due_finds_only_passed_unmet ... ok
+test adapters::http_reasoning::tests::stream_without_usage_reports_none ... ok
+test adapters::http_reasoning::tests::reason_stream_falls_back_to_plain_json ... ok
+test adapters::http_reasoning::tests::stream_usage_survives_chunks_that_lack_it ... ok
+test adapters::http_reasoning::tests::non_sse_fallback_captures_usage ... ok
+test adapters::http_reasoning::tests::reason_stream_parses_sse_deltas_in_order ... ok
+test ledger::tests::unix_secs_to_human_utc_carries_full_date ... ok
+test ledger::tests::unix_secs_to_rfc3339_epoch_and_offsets ... ok
+test adapters::http_reasoning::tests::null_usage_never_clears_a_captured_value ... ok
+test ledger::tests::unmet_record_carries_retry_due_and_parent ... ok
+test adapters::http_reasoning::tests::buffered_path_captures_usage ... ok
+test lifecycle::tests::compress_dedup_and_empty ... ok
+test lifecycle::tests::compress_truncates_long_history ... ok
+test judge::tests::small_llm_maps_valid_classifier_reply ... ok
+test model_routing::tests::capabilities_preserve_unknown_as_none ... ok
+test model_routing::tests::explicit_supplier_must_match_endpoint ... ok
+test adapters::http_reasoning::tests::a_call_without_usage_does_not_replay_the_previous_call ... ok
+test model_routing::tests::route_bodies_carry_allowed_supplier_constraint_and_real_query ... ok
+test model_routing::tests::route_error_is_named_without_response_secrets ... ok
+test lifecycle::tests::wake_up_no_history ... ok
+test model_routing::tests::supplier_matches_endpoint_and_rejects_missing_key ... ok
+test model_routing::tests::route_group_accepts_object_and_string ... ok
+test reflex_tests::spacing_and_case_no_longer_evade_the_deny_list ... ok
+test reflex_tests::the_over_strict_side_is_unchanged ... ok
+test reflex_tests::unrelated_actions_still_pass ... ok
+test ledger::tests::unix_secs_to_human_local_carries_full_date_and_offset ... ok
+test run_cycle::memory_retrieval::memory_status_tests::unconfigured_and_empty_are_not_the_same_line ... ok
+test run_cycle::plan_extract::foreign_script_tests::a_script_the_user_never_used_is_named ... ok
+test run_cycle::plan_extract::strip_plan_tests::the_visible_reply_never_carries_the_plan_json ... ok
+test run_cycle::plan_extract::tests::it_finds_the_outer_object_and_ignores_braces_in_strings ... ok
+test run_cycle::safety_gate_tests::an_unavailable_audit_is_a_failure_not_a_success ... ok
+test run_cycle::safety_gate_tests::every_gate_branch_answers_what_it_answers_today ... ok
+test model_preference::tests::invalid_root_is_rejected ... ok
+test run_cycle::safety_gate_tests::pc1_a_low_risk_tool_is_not_consulted_and_a_high_risk_one_is ... ok
+test run_cycle::tests::a_corrupted_target_is_visible_in_the_states_actually_visited ... ok
+test run_cycle::tests::a_declared_impasse_survives_to_the_outcome ... ok
+test run_cycle::safety_gate_tests::pc2_pc1_goes_red_when_its_instrument_is_dead ... ok
+test run_cycle::tests::a_removed_edge_removes_that_state_from_the_trail ... ok
+test run_cycle::tests::an_impasse_goes_to_reflection ... ok
+test run_cycle::tests::an_incomplete_period_is_bounded_and_distinguishable ... ok
+test run_cycle::tests::blind_fold_removal_is_byte_identical_when_budget_was_not_hit ... ok
+test run_cycle::tests::an_unavailable_fear_model_blocks_rather_than_passing ... ok
+test run_cycle::tests::capture_includes_active_episode ... ok
+test lifecycle::tests::dehydrate_creates_nested_dirs ... ok
+test run_cycle::tests::capture_reflects_mode_and_empty_ledger ... ok
+test run_cycle::tests::caller_loops_periods_and_step_advances_per_period ... ok
+test run_cycle::tests::context_manifest_marks_included_and_dropped_episodes_with_session_provenance ... ok
+test run_cycle::tests::drive_mode_black_box_records_cycle_events_without_pipeline ... ok
+test run_cycle::tests::black_box_replays_byte_identical_under_fake_clock ... ok
+test run_cycle::tests::every_block_path_rings_the_bell ... ok
+test run_cycle::tests::fold_memory_nodes_empty_and_zero_budget ... ok
+test run_cycle::tests::empty_reply_retries_with_direct_answer_directive ... ok
+test run_cycle::tests::fold_memory_nodes_no_longer_truncates_over_budget ... ok
+test run_cycle::tests::fold_l2_claims_is_citable_only_and_uses_progressive_fields ... ok
+test run_cycle::tests::degrade_reason_tests::degraded_branches_carry_distinct_named_reasons ... ok
+test lifecycle::tests::dehydrate_then_wake_up_roundtrip ... ok
+test run_cycle::tests::fold_memory_nodes_within_budget_is_verbatim ... ok
+test run_cycle::tests::fold_report_counts_the_stripped_tail_and_the_budget_separately ... ok
+test run_cycle::tests::fold_strips_bookkeeping_tail_keeps_experience ... ok
+test run_cycle::tests::remember_parents_tests::parents_are_the_retrieved_memory_ids_in_order ... ok
+test run_cycle::tests::remember_parents_tests::no_retrieved_memories_yields_no_parents ... ok
+test run_cycle::tests::free_text_still_reaches_llm ... ok
+test run_cycle::tests::retrieval_detail_carries_l2_claims_even_without_memory ... ok
+test run_cycle::tests::retrieval_detail_carries_nodes_edges_and_trace ... ok
+test model_preference::tests::round_trip_per_conversation_and_clear ... ok
+test run_cycle::tests::retrieval_detail_marks_edges_absent ... ok
+test model_preference::tests::corrupt_or_unknown_mode_fails_named ... ok
+test run_cycle::tests::memory_nodes_are_injected_into_reasoning_prompt ... ok
+test run_cycle::tests::snapshot_carries_ecosystem_lights ... ok
+test run_cycle::tests::structured_command_bypasses_llm_entirely ... ok
+test run_cycle::tests::the_transition_table_has_exactly_these_edges ... ok
+test run_cycle::tests::the_transition_table_is_sparse_and_that_is_recorded ... ok
+test run_cycle::tests::the_loop_actually_reads_the_transition_table ... ok
+test run_cycle::tests::verify_derivation_evidence_emits_proof_chain_ui_text_only_when_present ... ok
+test run_cycle::verdict_tests::tests::a_hand_built_incomplete_success_cannot_reach_a_channel ... ok
+test run_cycle::verdict_tests::tests::an_incomplete_period_is_always_an_impasse ... ok
+test run_cycle::verdict_tests::tests::flipping_done_off_kills_the_success_claim ... ok
+test model_preference::tests::draft_is_adopted_by_first_root_and_removed ... ok
+test run_cycle::verdict_tests::tests::no_channel_body_reports_an_incomplete_period_as_a_success ... ok
+test run_cycle::tests::single_period_reports_outcome ... ok
+test run_cycle::verdict_tests::tests::the_reason_token_tracks_the_state ... ok
+test run_cycle::tests::zero_budget_keeps_stateless_prompt ... ok
+test run_cycle::tests::two_runs_of_one_input_hand_the_adapter_distinct_join_keys ... ok
+test runtime::approval::approval_tests::operator_hint_prefers_explicit_env_over_directory_or_placeholder ... ok
+test run_cycle::tests::every_returned_condition_has_a_rule ... ok
+test runtime::approval::approval_tests::expired_pending_is_pruned_and_never_reaches_tentacle ... ok
+test runtime::approval::approval_tests::in_flight_pending_survives_expiry_prune_and_finishes_once ... ok
+test runtime::approval::approval_tests::journal_failure_never_calls_tentacle_and_consumes_capability ... ok
+test runtime::approval::approval_tests::registry_claims_unknown_consumed_inflight_duplicate_and_discard ... ok
+test run_cycle::tests::usage_is_emitted_with_reported_counts ... ok
+test run_cycle::tests::usage_keeps_null_cached_tokens_rather_than_coercing_to_zero ... ok
+test security::tests::hard_override_is_not_folded_into_pass_at_the_verdict_level ... ok
+test security::tests::identity_refusals_stay_distinct_from_reject_and_hitl ... ok
+test security::tests::permissive_gate_permits ... ok
+test security::tests::verdict_permission_semantics ... ok
+test runtime::approval::approval_tests::post_execution_journal_failure_is_surfaced_from_finalize ... ok
+test run_cycle::tests::twenty_five_rounds_context_stays_bounded ... ok
+test session_events::convergence::slice_tests::a_parent_that_starts_after_its_child_is_named ... ok
+test session_events::convergence::slice_tests::a_truncated_window_is_reported_by_name ... ok
+test session_events::convergence::slice_tests::a_root_outside_the_window_is_named_not_empty_silently ... ok
+test session_events::convergence::slice_tests::prose_in_the_parent_slot_is_not_a_node ... ok
+test session_events::convergence::slice_tests::slice_is_the_reachable_subgraph_not_the_whole_subtree ... ok
+test session_events::gc_tests::a_kept_child_protects_its_stamped_parent ... ok
+test session_events::gc_tests::a_ref_is_a_root_and_nothing_it_names_is_collected ... ok
+test runtime::approval::approval_tests::resume_executes_original_call_once_and_never_persists_handle ... ok
+test session_events::gc_tests::a_stamped_object_with_a_holder_is_a_ghost_and_is_kept ... ok
+test runtime::approval::approval_tests::tool_failure_response_is_executed_once_and_journaled_terminal ... ok
+test session_events::gc_tests::a_partial_temporary_write_does_not_touch_the_target ... ok
+test session_events::gc_tests::a_missing_object_is_refused_by_name_when_destroying_content ... ok
+test session_events::gc_tests::a_stamped_unheld_object_past_grace_is_collected ... ok
+test runtime::approval::approval_tests::resume_pending_keeps_capability_without_exposing_handle ... ok
+test session_events::gc_tests::an_absent_anchor_is_named_not_guessed ... ok
+test runtime::approval::approval_tests::consumed_tombstones_are_ttl_and_capacity_bounded_and_degrade_to_unknown ... ok
+test session_events::gc_tests::an_undeclared_mode_stays_undeclared_and_never_falls_back ... ok
+test runtime::approval::approval_tests::resume_pending_binding_mismatch_is_protocol_failure_and_consumes ... ok
+test session_events::gc_tests::an_unstamped_object_is_never_collected ... ok
+test session_events::gc_tests::an_in_place_truncating_rewrite_would_corrupt_the_stream ... ok
+test session_events::gc_tests::asking_for_more_grace_than_the_declared_retention_is_refused_by_name ... ok
+test session_events::gc_tests::a_rewrite_leaves_no_temporary_file_and_the_stream_still_parses ... ok
+test session_events::gc_tests::a_stamped_object_without_a_vacancy_fact_is_named_and_not_purged ... ok
+test session_events::gc_tests::a_vacancy_is_readable_with_its_deadline_and_a_named_state ... ok
+test session_events::gc_tests::a_purged_object_is_neither_visible_nor_existing_after_a_replay ... ok
+test session_events::gc_tests::pin_refcounts_survive_one_release ... ok
+test session_events::gc_tests::the_config_speaks_the_wire_vocabulary_for_modes ... ok
+test session_events::gc_tests::the_declared_mode_is_carried_separately_from_the_effective_one ... ok
+test session_events::gc_tests::the_mode_wire_vocabulary_is_one_mapping_and_round_trips ... ok
+test session_events::gc_tests::the_grace_window_is_measured_from_the_vacancy_fact ... ok
+test session_events::gc_tests::the_rfc3339_reader_agrees_with_the_writer_the_ledger_owns ... ok
+test session_events::gc_tests::the_plan_is_a_pure_function_of_state_and_now ... ok
+test session_events::identity::join_key_tests::a_malformed_job_id_is_refused_rather_than_repaired ... ok
+test session_events::identity::join_key_tests::a_period_id_starts_with_its_job_id ... ok
+test session_events::identity::join_key_tests::two_runs_of_the_same_input_share_the_job_id_but_not_the_period_id ... ok
+test session_events::pins_tests::a_per_process_looking_owner_is_refused_by_name ... ok
+test session_events::gc_tests::deleting_the_file_instead_of_the_content_would_break_the_chain ... ok
+test session_events::gc_tests::a_stamped_object_with_a_kept_child_is_protected_and_not_purged ... ok
+test session_events::gc_tests::an_unknown_key_is_destroyed_and_named_as_unclassified ... ok
+test session_events::gc_tests::a_vacancy_whose_object_is_gone_is_named_object_gone ... ok
+test session_events::gc_tests::period_start_carries_the_mode_only_when_declared ... ok
+test session_events::pins_tests::pin_refcounts_add_and_survive_a_reopen ... ok
+test session_events::pins_tests::releasing_an_orphan_is_explicit_and_reported ... ok
+test session_events::gc_tests::content_destruction_keeps_identity_and_lineage_and_names_itself ... ok
+test session_events::pins_tests::an_undeclared_owner_is_named_as_an_orphan_and_still_protects ... ok
+test session_events::gc_tests::collecting_records_a_purge_fact_in_the_objects_own_stream_without_destroying_bytes ... ok
+test session_events::pins_tests::the_pin_wal_is_internal_and_never_read_as_a_period ... ok
+test session_events::query_tests::a_child_of_a_tombstoned_period_is_still_listed ... ok
+test session_events::query_tests::a_torn_row_is_counted_as_skipped_not_as_content ... ok
+test session_events::query_tests::a_tombstoned_period_disappears_from_the_list_but_its_bytes_stay ... ok
+test session_events::query_tests::k15_a_route_groups_periods_by_conversation ... ok
+test session_events::query_tests::a_unique_digest_still_resolves_by_job_id ... ok
+test session_events::query_tests::a_parent_that_does_not_exist_is_reported_as_absent ... ok
+test session_events::query_tests::k15_attachment3_chain_coverage_is_observed_not_forced ... ok
+test session_events::query_tests::k15_attachment3_chain_coverage_is_observed_not_forced ... ok
+test session_events::query_tests::an_untombstoned_store_counts_zero ... ok
+test session_events::query_tests::conversation_root_names_itself_and_continuations_inherit_it ... ok
+test session_events::query_tests::a_root_outside_the_window_is_named_absent ... ok
+test session_events::query_tests::a_job_id_parent_is_refused_while_its_period_id_resolves ... ok
+test session_events::query_tests::lists_periods_newest_first ... ok
+test session_events::query_tests::listing_with_total_names_the_window_as_a_window ... ok
+test session_events::query_tests::reads_one_period_by_id ... ok
+test session_events::refs_tests::a_dangling_target_is_refused_and_stores_nothing ... ok
+test session_events::query_tests::repeated_input_keeps_both_periods_and_refuses_to_guess ... ok
+test runtime::approval::approval_tests::resume_named_failures_are_terminal_redacted_and_side_effect_free ... ok
+test session_events::query_tests::seq_is_scoped_to_its_period ... ok
+test session_events::query_tests::rename_refuses_an_ambiguous_digest ... ok
+test session_events::query_tests::replay_compares_body_and_excludes_allocated_identity ... ok
+test session_events::query_tests::two_conversations_sharing_a_job_id_stay_two ... ok
+test session_events::refs_tests::a_traversing_segment_is_still_refused ... ok
+test session_events::refs_tests::a_stale_lock_is_named_and_only_broken_explicitly ... ok
+test session_events::refs_tests::a_ref_round_trips_lists_and_lives_in_the_repository ... ok
+test session_events::query_tests::the_tombstone_writer_appends_without_destroying_history ... ok
+test session_events::refs_tests::a_torn_tail_is_refused_by_name_and_can_be_repaired_explicitly ... ok
+test session_events::refs_tests::a_second_writer_is_refused_by_name_and_released_on_drop ... ok
+test session_events::refs_tests::an_unknown_ref_has_an_empty_history ... ok
+test session_events::refs_tests::an_ambiguous_target_is_refused_by_name ... ok
+test session_events::refs_tests::a_ref_write_takes_and_releases_the_lock ... ok
+test session_events::refs_tests::an_empty_target_is_refused ... ok
+test session_events::refs_tests::the_declared_retention_covers_the_grace_window ... ok
+test session_events::refs_tests::an_unknown_ref_is_a_named_absence ... ok
+test session_events::refs_tests::appending_never_rewrites_history_bytes ... ok
+test session_events::refs_tests::a_nested_ref_keeps_its_own_history ... ok
+test session_events::refs_tests::the_retention_check_can_go_red ... ok
+test session_events::refs_tests::appending_continues_the_numbering_and_never_repeats_a_seq ... ok
+test session_events::tests::allocation_rejects_rather_than_repairs ... ok
+test session_events::refs_tests::appending_to_a_file_without_a_trailing_newline_does_not_concatenate_rows ... ok
+test session_events::refs_tests::a_second_write_records_the_value_it_replaced ... ok
+test session_events::tests::freeze_name_is_bounded_content_not_a_clock ... ok
+test session_events::refs_tests::unsafe_names_are_refused ... ok
+test session_events::refs_tests::clearing_a_ref_is_recorded_as_a_vacancy ... ok
+test session_events::refs_tests::the_history_is_not_mistaken_for_a_ref ... ok
+test session_events::tests::prose_is_never_a_parent_pointer ... ok
+test session_events::refs_tests::the_first_write_records_no_previous_value ... ok
+test session_events::tests::emits_monotonic_seq_and_roundtrips ... ok
+test session_events::tests::vocabulary_is_stable ... ok
+test session_events::tests::crystallize_skips_met_periods ... ok
+test shutdown::tests::completed_server_reports_drained ... ok
+test shutdown::tests::grace_window_env_override_is_bounded_and_named ... ok
+test task_dag::tests::dag_branch_create_links_to_parent ... ok
+test task_dag::tests::l0_l1_boundary_guard ... ok
+test task_dag::tests::leaf_requires_existing_parent ... ok
+test session_events::tests::job_id_is_not_an_identity ... ok
+test trace::tests::extra_patterns_from_config ... ok
+test session_events::tests::crystallize_distills_unmet_into_rule ... ok
+test trace::tests::redacts_credential_shapes ... ok
+test session_events::tests::redacts_strings_recursively ... ok
+test trace::tests::appends_redacted_truncated_records ... ok
+test session_events::tests::period_start_carries_resume_and_choice_detail ... ok
+test session_events::refs_tests::the_listing_is_sorted_so_it_is_auditable ... ok
+test session_events::tests::read_summary_flattens_last_round_as_history ... ok
+test trace::tests::query_file_filters_by_trace_id_and_tails_window ... ok
+test session_events::tests::lineage_records_a_period_and_omits_an_unresolved_parent ... ok
+test session_events::refs_tests::nested_ref_names_are_addressable ... ok
+test shutdown::tests::hanging_server_hits_named_timeout_with_code_3 ... ok
+
+test result: ok. 401 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 34.63s
+

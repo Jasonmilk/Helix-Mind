@@ -1,0 +1,1 @@
+Error: Validation("gateway.upstreams[0].base_url must not be empty")

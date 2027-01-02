@@ -1,0 +1,11 @@
+captured_at=2027-01-02T05:27:22+0800
+TMPDIR=/var/folders/yd/6k4q4fkj4yxbgwp90cs4n7dc0000gn/T
+anaphase-up-fail-* leftover count (not deleted; pre-existing, outside the two authorized historical cleanup classes):
+257
+mandated/other test prefixes after cleanup:
+tuck-d1-*=0
+anaphase-mainpath-*=0
+anaphase-r3-*=0
+anaphase-test-tentacle-keys-*=0
+r4a-*=0
+/tmp/au-*=0

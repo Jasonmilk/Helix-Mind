@@ -1,0 +1,9 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+     Running tests/cfg_marker_reaches_the_real_screen.rs (target/debug/deps/cfg_marker_reaches_the_real_screen-531e315037796c4c)
+
+running 2 tests
+test a_broken_config_is_visible_on_the_real_screen ... ok
+test a_sane_config_leaves_no_marker_on_the_real_screen ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.16s
+

@@ -1,0 +1,11 @@
+captured_at=2027-01-02T05:18:29+0800
+tmp_tuck_d1_removed=2
+tmp_tuck_d1_after=0
+tmp_anaphase_mainpath_removed=452
+tmp_anaphase_mainpath_after=0
+tmp_anaphase_r3_removed=195
+tmp_anaphase_r3_after=0
+tmp_tentacle_keys_removed=32
+tmp_tentacle_keys_after=0
+tmp_au_removed=64
+tmp_au_after=0

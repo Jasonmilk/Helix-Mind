@@ -1,0 +1,1 @@
+⛔ tuck_binding_preflight_failed: base_url_mismatch: supplier `supplier-a` contract supplier_base_url `http://127.0.0.1:53148/v1` != Tuck base_url `http://127.0.0.1:9/v1`
