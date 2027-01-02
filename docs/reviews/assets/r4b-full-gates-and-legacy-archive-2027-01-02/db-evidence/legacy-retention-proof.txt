@@ -1,0 +1,17 @@
+captured_at=2027-01-02T18:32:20+0800
+baseline=anaphase-helix 2528404; current_anaphase_HEAD=b928a80f5295d4e8ba31fda4de3e4b0019780b3b
+=== R4-B commits vs baseline (name-status)
+M	ci/guards.toml
+M	docs/DEPRECATE.md
+=== all files changed under src/ or tests/ vs baseline
+=== deletions vs baseline
+=== legacy dirs: baseline tree -> current HEAD tree; baseline/current tracked file counts; working file counts
+src/run_cycle baseline_tree=2c6d8a093a457568c2b3ad8ff95273a4e65a3920 head_tree=2c6d8a093a457568c2b3ad8ff95273a4e65a3920 baseline_tracked=13 head_tracked=13 working_files=13
+src/pipeline baseline_tree=3544728b24f1c7b16730e95606e939a61f3f01fe head_tree=3544728b24f1c7b16730e95606e939a61f3f01fe baseline_tracked=1 head_tracked=1 working_files=1
+=== legacy entry files present
+PRESENT src/run_cycle/mod.rs
+PRESENT src/pipeline/mod.rs
+PRESENT src/main.rs
+PRESENT src/foundation_entry.rs
+=== anaphase working tree status
+=== helix-mind working tree status

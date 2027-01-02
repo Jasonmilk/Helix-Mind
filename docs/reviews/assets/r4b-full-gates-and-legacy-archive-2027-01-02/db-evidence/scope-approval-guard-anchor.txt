@@ -1,0 +1,6 @@
+# R4-B 范围批准留痕：guard 锚点（2027-01-02）
+
+- 背景：`python3 ci/check_guards.py` 在 R4-B 全量门运行时，`config-fields-classified` 报 CHECKER ERROR：旧 `from` 锚点在 `src/governance_tests.rs` 出现 0 次。lead 核查：该失效在 R4-A 推送前基线 `aba390d` 已存在（SD-09 提交 `aa00d85` 在 `bind_state_path` 与 `events_log_path` 之间插入 `cap_http_bind`），非 R4-A 回归；13 个 guard 中其余 12 个锚点均唯一。
+- Accountable 决定（R4-B 范围问答选择项原文）：**“允许仅修该 guard 锚点，继续 R4-B”**。
+- 允许的改动：仅 `anaphase-helix/ci/guards.toml` 中 `config-fields-classified` 条目：`from` 改为相邻的 `judge_model` + `bind_state_path`；`to` 改为 `judge_model`；仍移除 `bind_state_path`、验证同一分类 invariant；`test`/`file`/`k_id` 未变；不改产品代码或测试语义，不跳过/弱化 guard。
+- 记录：R4-B 执行卡“R4-B 范围批准记录”节；本证据目录 `guard-anchor-audit-after-fix.txt`；最终报告与验收记录。

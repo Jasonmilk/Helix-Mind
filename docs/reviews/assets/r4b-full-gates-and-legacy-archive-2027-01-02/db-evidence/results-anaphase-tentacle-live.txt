@@ -1,0 +1,5 @@
+command=cargo test --test tentacle_live -- --ignored --test-threads=1
+env=TMPDIR=/tmp/r4b-lead-anaphase-tentacle-live-2027-01-02; local hermetic fixtures; mock LLM; real tentacle binary + node
+anaphase_tentacle_live_local_ignored rc=101 started=2027-01-02 17:13:48 +0800 finished=2027-01-02 17:15:48 +0800
+command=cargo test --test tentacle_live -- --ignored --test-threads=1 --exact tentacle_live_run_cycle
+retry_rc=101 started=2027-01-02 17:16:09 +0800 finished=2027-01-02 17:16:10 +0800

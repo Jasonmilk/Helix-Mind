@@ -1,0 +1,7 @@
+command=cargo test --all-targets --no-fail-fast
+anaphase_all_targets rc=0 started=2027-01-02 15:48:12 +0800 finished=2027-01-02 16:53:01 +0800
+command=python3 ci/check_guards.py
+anaphase_guards rc=0 started=2027-01-02 16:53:01 +0800 finished=2027-01-02 17:09:01 +0800
+command=cargo test --test up_tool_catalog_e2e -- --ignored --test-threads=1
+anaphase_up_ignored rc=0 started=2027-01-02 17:09:01 +0800 finished=2027-01-02 17:11:19 +0800
+finished_stage1 rc=0 at 2027-01-02 17:11:19 +0800

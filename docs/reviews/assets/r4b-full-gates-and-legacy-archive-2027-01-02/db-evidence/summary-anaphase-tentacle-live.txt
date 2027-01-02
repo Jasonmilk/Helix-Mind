@@ -1,0 +1,8 @@
+file=/Users/jason/Doubao/chats/2026-12-30/new-chat/assets/r4b-full-gates-and-legacy-archive-2027-01-02/db-evidence/logs/anaphase_tentacle_live_local_ignored.log
+  test_result_lines=1 test_binaries=1 doc_test_binaries=0 statuses=['FAILED']
+  passed=2 failed=1 ignored=0 failed_test_names=['tentacle_live_run_cycle']
+  test_elapsed_sum_seconds=34.75
+file=/Users/jason/Doubao/chats/2026-12-30/new-chat/assets/r4b-full-gates-and-legacy-archive-2027-01-02/db-evidence/logs/anaphase_tentacle_live_run_cycle_retry.log
+  test_result_lines=1 test_binaries=1 doc_test_binaries=0 statuses=['FAILED']
+  passed=0 failed=1 ignored=0 failed_test_names=['tentacle_live_run_cycle']
+  test_elapsed_sum_seconds=0.12

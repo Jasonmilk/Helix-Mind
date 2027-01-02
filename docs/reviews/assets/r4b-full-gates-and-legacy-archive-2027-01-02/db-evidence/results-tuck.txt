@@ -1,0 +1,4 @@
+started=2027-01-02 15:46:30 +0800
+tuck_build rc=0
+tuck_full rc=0
+finished=2027-01-02 15:47:00 +0800

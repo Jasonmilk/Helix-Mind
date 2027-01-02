@@ -1,0 +1,16 @@
+captured_at=2027-01-02T15:50:52+0800
+guards 13 budget_seconds 240
+OK   impasse-survives kind lib target - from_count 1 file src/run_cycle/mod.rs
+OK   hitl-error-blocks kind lib target - from_count 1 file src/run_cycle/safety_gate.rs
+OK   governance-states kind lib target - from_count 1 file src/governance.rs
+OK   probes-false-never-governed kind lib target - from_count 1 file src/governance.rs
+OK   audit-growth-required kind lib target - from_count 1 file src/governance.rs
+OK   auth-failure-blocks kind lib target - from_count 1 file src/governance.rs
+OK   gate-probe-not-tcp kind lib target - from_count 1 file src/health.rs
+OK   fix-cap-ratio kind integration target ci_line_budget from_count 1 file ci/allowances.py
+OK   config-fields-classified kind lib target - from_count 1 file src/governance_tests.rs
+OK   reflex-fail-closed kind lib target - from_count 1 file src/run_cycle/mod.rs
+OK   reflex-bell kind lib target - from_count 1 file src/run_cycle/mod.rs
+OK   reflex-normalised kind lib target - from_count 1 file src/reflex.rs
+OK   no-gate-blocks-high-risk kind integration target security_gate from_count 1 file src/pipeline/mod.rs
+bad_anchors 0

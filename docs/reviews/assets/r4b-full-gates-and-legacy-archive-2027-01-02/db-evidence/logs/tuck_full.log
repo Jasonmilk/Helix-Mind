@@ -1,0 +1,683 @@
+   Compiling tuck-gateway v0.1.0 (/Users/jason/Developer/Jasonmilk/Tuck/crates/tuck-gateway)
+   Compiling tuck-core v0.1.0 (/Users/jason/Developer/Jasonmilk/Tuck/crates/tuck-core)
+warning: missing documentation for a function
+   --> crates/tuck-core/src/config.rs:153:1
+    |
+153 | pub fn default_audit_path(enabled: bool, configured: &str, home: Option<&str>) -> Option<String> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: the lint level is defined here
+   --> crates/tuck-core/src/lib.rs:18:9
+    |
+ 18 | #![warn(missing_docs, missing_debug_implementations)]
+    |         ^^^^^^^^^^^^
+
+warning: unused doc comment
+   --> crates/tuck-gateway/src/gov.rs:137:5
+    |
+137 |     /// M6-A：本轮的模型名（若请求声明了）。**在准入块之外**取，供流式闭包内的响应记录使用。
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+138 |     let model_label: Option<String> = body.get("model").and_then(Value::as_str).map(str::to_string);
+    |     ------------------------------------------------------------------------------------------------ rustdoc does not generate documentation for statements
+    |
+    = help: use `//` for a plain comment
+    = note: `#[warn(unused_doc_comments)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tuck-core` (lib) generated 1 warning
+warning: `tuck-gateway` (lib test) generated 1 warning (1 duplicate)
+warning: `tuck-core` (lib test) generated 1 warning (1 duplicate)
+warning: `tuck-gateway` (lib) generated 1 warning
+   Compiling tuck v0.1.0 (/Users/jason/Developer/Jasonmilk/Tuck/crates/tuck)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.01s
+     Running unittests src/main.rs (target/debug/deps/tuck-464f741b8698b59e)
+
+running 10 tests
+test logging::tests::test_decision_log_macro_compiles ... ok
+test logging::tests::test_audit_event_macro_compiles ... ok
+test logging::tests::test_build_env_filter_invalid_level ... ok
+test logging::tests::test_log_config_defaults ... ok
+test logging::tests::test_init_logging_invalid_level ... ok
+test logging::tests::test_security_event_macro_compiles ... ok
+test init_tests::generated_pem_is_standard_pkcs8_and_spki ... ok
+test logging::tests::test_build_env_filter_valid_levels ... ok
+test logging::tests::test_init_logging_text_stdout ... ok
+test logging::tests::test_init_logging_json_stdout ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/audit_single_writer.rs (target/debug/deps/audit_single_writer-c8d686e1e269c54d)
+
+running 2 tests
+test concurrent_chat_and_gate_share_one_chain_seq_contiguous_and_verify ... ok
+test shared_chain_with_anchor_verifies ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+     Running unittests src/lib.rs (target/debug/deps/tuck_audit-167b0c05708b75e1)
+
+running 11 tests
+test tests::empty_chain_verifies ... ok
+test tests::append_and_verify_roundtrip ... ok
+test tests::tamper_delete_row_breaks_chain ... ok
+test tests::seq_recovers_from_tail ... ok
+test tests::tamper_edit_payload_breaks_chain ... ok
+test tests::tamper_reorder_breaks_chain ... ok
+test tests::deterministic_byte_identical ... ok
+test tests::anchor_tests::anchored_chain_writes_interval_records ... ok
+test tests::anchor_tests::wrong_key_rejects_anchors ... ok
+test tests::anchor_tests::full_chain_replacement_fails_anchors ... ok
+test tests::anchor_tests::anchors_verify_with_correct_key ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/m6a_chain_model.rs (target/debug/deps/m6a_chain_model-6a7ebded475c578d)
+
+running 2 tests
+test tampering_after_the_model_field_is_detected ... ok
+test chain_with_model_in_payload_verifies ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/tuck_core-da4b3730b544f272)
+
+running 327 tests
+test anaphase_bridge::tests::test_gate_decision_from_decision ... ok
+test anaphase_bridge::tests::test_injection_target_config_conversion ... ok
+test anaphase_bridge::tests::test_noop_anaphase_bridge ... ok
+test audit::tests::test_append_first_entry ... ok
+test anaphase_bridge::tests::test_security_gate_reject ... ok
+test anaphase_bridge::tests::test_security_gate_audit_log ... ok
+test anaphase_bridge::tests::test_security_gate_hard_override ... ok
+test anaphase_bridge::tests::test_security_gate_pass ... ok
+test anaphase_bridge::tests::test_security_gate_hitl_required ... ok
+test anaphase_bridge::tests::test_security_gate_invalid_pfp ... ok
+test anaphase_bridge::tests::test_security_gate_with_credential ... ok
+test audit::tests::test_audit_log_empty ... ok
+test audit::tests::test_append_multiple_entries_chain ... ok
+test anaphase_bridge::tests::test_security_gate_request_serialization ... ok
+test audit::tests::test_clear_log ... ok
+test audit::tests::test_entry_hash_changes_with_data ... ok
+test audit::tests::test_entry_hash_deterministic ... ok
+test audit::tests::test_genesis_hash_constant ... ok
+test audit::tests::test_entry_serialization ... ok
+test audit::tests::test_iter_entries ... ok
+test audit::tests::test_verify_chain_first_entry_not_genesis ... ok
+test audit::tests::test_verify_chain_tampered_hash ... ok
+test audit::tests::test_max_entries_capacity ... ok
+test audit::tests::test_verify_chain_tampered_prev_hash ... ok
+test audit_query::tests::test_count ... ok
+test audit::tests::test_verify_chain_valid ... ok
+test audit_query::tests::test_query_by_decision ... ok
+test audit_query::tests::test_query_by_time_range ... ok
+test audit_query::tests::test_query_by_risk_level ... ok
+test audit_query::tests::test_query_by_source ... ok
+test audit_query::tests::test_query_combined_filters ... ok
+test audit_query::tests::test_query_default ... ok
+test audit_query::tests::test_query_identity_label_contains ... ok
+test audit_query::tests::test_query_no_matches ... ok
+test audit_query::tests::test_query_pagination ... ok
+test audit_query::tests::test_query_serialization ... ok
+test audit_query::tests::test_query_result_serialization ... ok
+test audit_query::tests::test_query_sort_ascending ... ok
+test audit_query::tests::test_query_sort_descending ... ok
+test catastrophic::tests::test_acknowledge_and_resolve ... ok
+test catastrophic::tests::test_active_events_excludes_resolved ... ok
+test audit_store::tests::test_create_empty_store ... ok
+test catastrophic::tests::test_event_serialization ... ok
+test catastrophic::tests::test_history_records_all_events ... ok
+test audit_store::tests::test_store_stats ... ok
+test catastrophic::tests::test_multiple_subscribers ... ok
+test catastrophic::tests::test_subscriber_receives_event ... ok
+test audit_store::tests::test_append_and_persist ... ok
+test audit_store::tests::test_append_with_identity_label ... ok
+test catastrophic::tests::test_trigger_creates_event ... ok
+test config::anchor_seed_parses_only_real_ed25519_seeds ... ok
+test catastrophic::tests::test_trigger_non_blocking ... ok
+test config::audit_path_has_an_external_default_and_yields_to_config ... ok
+test config::tests::enabled_gateway_requires_non_empty_gate_auth_keys ... ok
+test config::tests::gate_key_entries_are_validated_at_config_layer ... ok
+test audit_store::tests::test_latest_entry ... ok
+test config::tests::r3_route_tier_strict_accepts_valid_unique_upstreams ... ok
+test config::tests::r3_route_tier_strict_rejects_duplicate_tier ... ok
+test audit_store::tests::test_load_existing_store ... ok
+test config::tests::r3_route_tier_strict_defaults_false_and_keeps_legacy_config_valid ... ok
+test config::tests::gate_auth_is_enforced_by_default_with_no_opt_out_switch ... ok
+test audit_store::tests::test_detect_tampered_file ... ok
+test config::tests::legacy_opt_out_keys_are_ignored_and_cannot_disable_auth ... ok
+test config::tests::r3_route_tier_strict_requires_non_empty_upstreams ... ok
+test config::tests::r3_route_tier_strict_rejects_empty_tier_base_url_or_key ... ok
+test config::tests::test_default_config ... ok
+test config::tests::test_default_config_validates ... ok
+test config::tests::test_env_override_log_level ... ok
+test config::tests::test_env_override_port ... ok
+test audit_store::tests::test_chain_verification ... ok
+test config::tests::test_from_toml_minimal ... ok
+test config::tests::test_sandbox_constraints_not_in_config ... ok
+test config::tests::test_validate_audit_enabled_without_path ... ok
+test config::tests::test_validate_invalid_log_level ... ok
+test config::tests::test_validate_invalid_port ... ok
+test config::tests::test_from_toml_full ... ok
+test config::tests::test_validate_invalid_risk_level ... ok
+test credential::tests::test_credential_clone_zeroizes_original_on_drop ... ok
+test config::tests::removed_opt_out_env_overrides_cannot_disable_gate_auth ... ok
+test config::tests::test_validate_invalid_store_type ... ok
+test credential::tests::test_credential_creation ... ok
+test credential::tests::test_credential_debug_redacts_secret ... ok
+test credential::tests::test_credential_empty ... ok
+test credential::tests::test_credential_expose_secret ... ok
+test credential::tests::test_credential_expose_secret_str ... ok
+test credential::tests::test_credential_no_secret_in_debug_after_drop ... ok
+test credential::tests::test_credential_zeroize_on_drop ... ok
+test credential::tests::test_credential_zeroizing_vec_zeroizes ... ok
+test credential::tests::test_label_from_str ... ok
+test credential::tests::test_label_serialization ... ok
+test credential::tests::test_parse_empty_path ... ok
+test credential::tests::test_parse_env_label ... ok
+test credential::tests::test_parse_file_label ... ok
+test credential::tests::test_parse_hsm_label ... ok
+test config::tests::test_to_toml_roundtrip ... ok
+test credential::tests::test_parse_inline_label ... ok
+test credential::tests::test_parse_missing_scheme ... ok
+test credential::tests::test_parse_unknown_scheme ... ok
+test config::tests::test_env_override_gateway_audit_path_both_directions ... ok
+test credential::tests::test_parse_vault_label ... ok
+test credential::tests::test_store_delete ... ok
+test credential::tests::test_store_empty_credential ... ok
+test credential::tests::test_store_get ... ok
+test credential::tests::test_store_get_not_found ... ok
+test credential::tests::test_store_list ... ok
+test credential::tests::test_store_put_and_get ... ok
+test file_store::tests::test_base64_empty ... ok
+test file_store::tests::test_base64_roundtrip ... ok
+test file_store::tests::test_file_store_not_found ... ok
+test file_store::tests::test_file_store_list ... ok
+test file_store::tests::test_file_store_delete ... ok
+test file_store::tests::test_file_store_load_nonexistent_returns_empty ... ok
+test file_store::tests::test_master_key_invalid_base64 ... ok
+test file_store::tests::test_master_key_invalid_length ... ok
+test file_store::tests::test_master_key_generate_and_export ... ok
+test frame::tests::test_frame_builder_default ... ok
+test frame::tests::test_frame_extract_pfp ... ok
+test frame::tests::test_frame_extract_pfp_not_present ... ok
+test frame::tests::test_frame_is_control_frame ... ok
+test frame::tests::test_frame_is_data_frame ... ok
+test frame::tests::test_frame_large_payload ... ok
+test frame::tests::test_frame_parse_no_pfp ... ok
+test frame::tests::test_frame_parse_too_short ... ok
+test frame::tests::test_frame_parse_truncated_pfp ... ok
+test frame::tests::test_frame_parse_with_pfp ... ok
+test frame::tests::test_frame_parse_with_pfp_and_sap ... ok
+test frame::tests::test_frame_zero_copy_no_allocation ... ok
+test file_store::tests::test_file_store_put_and_get ... ok
+test frame::tests::test_header_parse_invalid_magic ... ok
+test frame::tests::test_header_parse_too_short ... ok
+test frame::tests::test_header_parse_valid ... ok
+test frame::tests::test_header_to_bytes_roundtrip ... ok
+test file_store::tests::test_file_store_wrong_key_fails ... ok
+test health::tests::test_component_health_skip_none_message ... ok
+test health::tests::test_extract_gauge_value ... ok
+test file_store::tests::test_file_store_multiple_credentials ... ok
+test health::tests::test_extract_metric_value ... ok
+test file_store::tests::test_file_store_load_from_disk ... ok
+test health::tests::test_health_audit_chain_failure ... ok
+test health::tests::test_health_status_serialization ... ok
+test health::tests::test_health_check_basic ... ok
+test health::tests::test_health_metrics_disabled ... ok
+test hitl::b2_no_responder::adding_a_variant_did_not_move_the_audit_hash_of_the_old_ones ... ok
+test health::tests::test_health_response_serialization ... ok
+test health::tests::test_health_with_decisions ... ok
+test hitl::b2_no_responder::registered_and_confirmed_records_confirmed ... ok
+test hitl::tests::test_confirm ... ok
+test hitl::tests::test_confirm_already_resolved ... ok
+test hitl::tests::test_confirm_status_serialization ... ok
+test hitl::tests::test_history ... ok
+test hitl::tests::test_list_pending ... ok
+test hitl::tests::test_reject ... ok
+test hitl::tests::test_request_creation ... ok
+test hot_reload::tests::test_from_config_no_file ... ok
+test hot_reload::tests::test_current_policy_non_blocking ... ok
+test hot_reload::tests::test_reload_event_serialization ... ok
+test audit_store::tests::test_multiple_appends_chain ... ok
+test hot_reload::tests::test_load_policy ... ok
+test hot_reload::tests::test_reload_no_change ... ok
+test hsm::tests::test_attestation_quote_struct ... ok
+test hsm::tests::test_ec_curve_variants ... ok
+test hsm::tests::test_hsm_health_struct ... ok
+test hsm::tests::test_hsm_trait_object_safe ... ok
+test hsm::tests::test_key_algorithm_variants ... ok
+test hsm::tests::test_key_handle_struct ... ok
+test hsm::tests::test_pcr_policy_builder ... ok
+test hsm::tests::test_pcr_value_struct ... ok
+test hsm::tests::test_signature_struct ... ok
+test hsm::tests::test_tpm_trait_object_safe ... ok
+test injection::tests::test_base64_encode ... ok
+test injection::tests::test_credential_zeroized_after_injection ... ok
+test injection::tests::test_inject_basic_auth ... ok
+test injection::tests::test_inject_bearer_token ... ok
+test injection::tests::test_inject_body_field ... ok
+test injection::tests::test_inject_body_field_new_body ... ok
+test injection::tests::test_inject_credential_not_found ... ok
+test injection::tests::test_inject_file_credential ... ok
+test injection::tests::test_inject_http_header ... ok
+test injection::tests::test_inject_query_param ... ok
+test injection::tests::test_injection_result_metadata ... ok
+test metrics::tests::test_audit_metrics ... ok
+test metrics::tests::test_credential_metrics ... ok
+test metrics::tests::test_disabled_metrics_noop ... ok
+test metrics::tests::test_error_metrics ... ok
+test metrics::tests::test_metrics_clone_cheap ... ok
+test metrics::tests::test_metrics_disabled ... ok
+test metrics::tests::test_metrics_enabled ... ok
+test metrics::tests::test_observe_decision ... ok
+test metrics::tests::test_observe_decision_latency ... ok
+test metrics::tests::test_observe_risk_level ... ok
+test metrics::tests::test_plugin_audit_metrics ... ok
+test metrics::tests::test_prometheus_format_contains_help_and_type ... ok
+test metrics::tests::test_sap_replay_metrics ... ok
+test mind_bridge::tests::test_action_type_default_risk ... ok
+test mind_bridge::tests::test_action_type_requires_security_gate ... ok
+test mind_bridge::tests::test_audit_query_request_serialization ... ok
+test mind_bridge::tests::test_noop_mind_bridge ... ok
+test mind_bridge::tests::test_pfp_construction_guide_basic ... ok
+test mind_bridge::tests::test_pfp_construction_guide_cognitive ... ok
+test mind_bridge::tests::test_pfp_construction_guide_emergency ... ok
+test mind_bridge::tests::test_pfp_construction_guide_escalate ... ok
+test mind_bridge::tests::test_security_event_emitter_pass ... ok
+test mind_bridge::tests::test_security_event_emitter_reject ... ok
+test mind_bridge::tests::test_security_event_from_hard_override ... ok
+test mind_bridge::tests::test_security_event_from_hitl_decision ... ok
+test mind_bridge::tests::test_security_event_from_pass_decision ... ok
+test mind_bridge::tests::test_security_event_from_reject_decision ... ok
+test mind_bridge::tests::test_security_event_to_intent_payload ... ok
+test outbound::tests::test_outbound_allow_with_injection ... ok
+test outbound::tests::test_outbound_credential_not_found ... ok
+test outbound::tests::test_outbound_decision_serialization ... ok
+test outbound::tests::test_outbound_handler_policy_access ... ok
+test outbound::tests::test_outbound_hard_override_with_injection ... ok
+test outbound::tests::test_outbound_missing_identity_label ... ok
+test outbound::tests::test_outbound_missing_pfp ... ok
+test outbound::tests::test_outbound_query_param_injection ... ok
+test outbound::tests::test_outbound_reject_no_injection ... ok
+test policy::tests::test_custom_policy ... ok
+test policy::tests::test_decision_config_conversion ... ok
+test policy::tests::test_default_policy_config ... ok
+test policy::tests::test_file_roundtrip ... ok
+test policy::tests::test_incompatible_version ... ok
+test policy::tests::test_policy_version_display ... ok
+test policy::tests::test_to_policy_conversion ... ok
+test policy::tests::test_toml_contains_expected_fields ... ok
+test policy::tests::test_toml_roundtrip ... ok
+test proxy::tests::test_base64_roundtrip ... ok
+test proxy::tests::test_extract_pfp_valid ... ok
+test proxy::tests::test_intercept_allow ... ok
+test proxy::tests::test_intercept_case_insensitive_header ... ok
+test proxy::tests::test_intercept_hard_override ... ok
+test proxy::tests::test_intercept_invalid_pfp_length ... ok
+test proxy::tests::test_intercept_invalid_pfp_magic ... ok
+test proxy::tests::test_intercept_missing_pfp ... ok
+test proxy::tests::test_intercept_need_human_confirm ... ok
+test proxy::tests::test_intercept_reject ... ok
+test proxy::tests::test_intercept_result_serialization ... ok
+test proxy::tests::test_interceptor_policy_access ... ok
+test proxy::tests::test_pfp_header_creation ... ok
+test proxy::tests::test_pfp_header_value_roundtrip ... ok
+test sap::tests::test_decide_with_sap_hard_override ... ok
+test sap::tests::test_decide_with_sap_pass_no_sap ... ok
+test sap::tests::test_decide_with_sap_pass_with_sap ... ok
+test sap::tests::test_decide_with_sap_pfp_reject ... ok
+test sap::tests::test_decide_with_sap_replay_detected ... ok
+test sap::tests::test_decide_with_sap_signature_invalid ... ok
+test sap::tests::test_decide_with_sap_signature_verified ... ok
+test catastrophic::tests::test_emergency_signal ... ok
+test sap::tests::test_key_rotation_threshold ... ok
+test sap::tests::test_lru_cache_basic ... ok
+test sap::tests::test_lru_cache_default_capacity ... ok
+test sap::tests::test_lru_cache_eviction ... ok
+test sap::tests::test_lru_cache_replay_detection ... ok
+test sap::tests::test_replay_cache_accept_increasing ... ok
+test sap::tests::test_replay_cache_detect_replay ... ok
+test sap::tests::test_replay_cache_isolated_sources ... ok
+test sap::tests::test_sap_decode ... ok
+test sap::tests::test_sap_invalid_protocol_id ... ok
+test sap::tests::test_sap_invalid_magic ... ok
+test sap::tests::test_sap_not_in_hard_real_time_path ... ok
+test sap::tests::test_software_signature_deterministic ... ok
+test sap::tests::test_software_signature_different_hash ... ok
+test sap::tests::test_software_signature_different_source ... ok
+test sap::tests::test_software_signature_verify_invalid ... ok
+test sap::tests::test_software_signature_verify_valid ... ok
+test sap::tests::test_verify_sap_from_bytes ... ok
+test sap::tests::test_verify_sap_full_flow ... ok
+test status::tests::disabled_metrics_report_zero_counts ... ok
+test status::tests::event_projection_is_trimmed ... ok
+test status::tests::recent_empty_and_zero_limit ... ok
+test status::tests::summary_aggregates_runtime_metrics ... ok
+test status::tests::recent_projects_newest_first_and_truncates ... ok
+test status::tests::summary_latest_comes_from_audit_chain ... ok
+test tamper::tests::test_catastrophic_to_audit_entry ... ok
+test tamper::tests::test_detect_duplicate_entry_id ... ok
+test tamper::tests::test_detect_hash_mismatch ... ok
+test tamper::tests::test_detect_missing_genesis ... ok
+test tamper::tests::test_detect_no_tampering ... ok
+test tamper::tests::test_empty_log_is_valid ... ok
+test tamper::tests::test_detect_prev_hash_mismatch ... ok
+test tamper::tests::test_history_integration_chain ... ok
+test tamper::tests::test_hitl_to_audit_entry ... ok
+test tamper::tests::test_reload_to_audit_entry ... ok
+test tamper::tests::test_multiple_tamper_findings ... ok
+test tamper::tests::test_tamper_type_display ... ok
+test tamper::tests::test_tamper_report_serialization ... ok
+test tentacle_bridge::tests::test_plugin_audit_critical_needs_hitl ... ok
+test tentacle_bridge::tests::test_noop_tentacle_bridge ... ok
+test tentacle_bridge::tests::test_plugin_audit_dangerous_combination ... ok
+test tentacle_bridge::tests::test_plugin_audit_empty_hashes_are_not_verified ... ok
+test tentacle_bridge::tests::test_plugin_audit_decision_mapping_is_injective_and_chain_holds ... ok
+test tentacle_bridge::tests::test_plugin_audit_excessive_memory ... ok
+test tentacle_bridge::tests::test_plugin_audit_integrity_failure ... ok
+test tentacle_bridge::tests::test_plugin_audit_ledger_records_the_real_decision ... ok
+test tentacle_bridge::tests::test_plugin_audit_pass_normal ... ok
+test tentacle_bridge::tests::test_sandbox_constraints_relaxed ... ok
+test tentacle_bridge::tests::test_plugin_audit_request_serialization ... ok
+test tentacle_bridge::tests::test_sandbox_constraints_strict ... ok
+test tentacle_bridge::tests::test_tool_gate_pass ... ok
+test tentacle_bridge::tests::test_tool_gate_reject_catastrophic ... ok
+test tests::test_catastrophic_override_pass ... ok
+test tentacle_bridge::tests::test_tool_gate_with_credential ... ok
+test tests::test_catastrophic_reject ... ok
+test tests::test_critical_risk_need_confirm ... ok
+test tests::test_fail_closed_invalid_magic ... ok
+test tests::test_fail_closed_policy_error_simulation ... ok
+test tests::test_fail_closed_reserved_bits_nonzero ... ok
+test tests::test_fail_closed_too_short ... ok
+test tests::test_fault_injection_count ... ok
+test tests::test_fault_injection_invalid_magic ... ok
+test tests::test_fault_injection_longer_input_uses_first_4 ... ok
+test tests::test_fault_injection_malformed_but_valid_length ... ok
+test tests::test_fault_injection_reserved_bits_nonzero ... ok
+test tests::test_fault_injection_too_short ... ok
+test tests::test_low_risk_pass ... ok
+test tests::test_medium_risk_pass ... ok
+test tests::test_pfp_field_extraction ... ok
+test tests::test_rule6_replay_disabled_closes_the_override_corridor ... ok
+test tests::test_rule6_replay_disabled_does_not_lower_the_risk_level ... ok
+test hitl::tests::test_custom_timeout ... ok
+test hitl::b2_no_responder::unregistered_gate_records_no_responder ... ok
+test hitl::b2_no_responder::registered_but_silent_is_timed_out_not_no_responder ... ok
+test hitl::tests::test_timeout_fail_closed ... ok
+test hot_reload::tests::test_reload_failed_invalid_file ... ok
+test hot_reload::tests::test_reload_on_file_change ... ok
+test hot_reload::tests::test_reload_history ... ok
+test hot_reload::tests::test_watcher_spawns ... ok
+
+test result: ok. 327 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.52s
+
+     Running tests/financial_hitl_acceptance.rs (target/debug/deps/financial_hitl_acceptance-745e4e018439d1a7)
+
+running 3 tests
+test financial_operation_with_replay_disabled_must_need_human_confirm ... ok
+test catastrophic_with_replay_disabled_must_still_reject ... ok
+test road48_hard_override_catastrophic_replay_disabled_must_reject ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/financial_hitl_forensic.rs (target/debug/deps/financial_hitl_forensic-eb01ebe5e82043ed)
+
+running 11 tests
+test low_and_medium_risk_stay_pass ... ok
+test break_glass_must_not_be_enabled_by_default ... ok
+test genuine_medium_is_unaffected_by_the_downgrade_fix ... ok
+test replay_disabled_must_not_turn_catastrophic_reject_into_pass ... ok
+test break_glass_must_not_be_enabled_in_policy_config_default ... ok
+test financial_operation_with_replay_disabled_must_not_auto_pass ... ok
+test hard_override_path_is_reachable_when_replay_enabled ... ok
+test critical_with_replay_enabled_still_needs_human_confirm ... ok
+test no_test_fixture_may_encode_break_glass ... ok
+test the_defaults_are_a_projection_and_match_the_golden_policy ... ok
+test unanswered_must_not_be_recorded_as_timed_out ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running unittests src/lib.rs (target/debug/deps/tuck_gateway-a72c4a477880ca79)
+
+running 57 tests
+test capability::tests::egress_is_domain_plus_action ... ok
+test capability::tests::invoke_and_model_carry_their_qualifier ... ok
+test capability::tests::required_is_deterministic ... ok
+test capability::tests::blank_values_are_not_promoted_into_capabilities ... ok
+test capability::tests::required_adds_a_dimension_only_when_present ... ok
+test capability::tests::required_always_includes_egress ... ok
+test gov::tests::response_payload_names_the_model_when_declared ... ok
+test gov::tests::response_payload_leaves_model_null_when_absent ... ok
+test gov::tests::multibyte_text_never_slices_outside_a_character ... ok
+test matrix::tests::external_mapping_requests_redact ... ok
+test gov::tests::lone_trailing_p_is_held_then_decided ... ok
+test matrix::tests::hold_hit_suspends_everywhere ... ok
+test gov::tests::prefix_of_wider_token_is_never_resolved_early ... ok
+test gov::tests::four_byte_placeholder_split_at_every_boundary ... ok
+test gov::tests::five_byte_placeholder_split_at_every_boundary ... ok
+test notify::tests::every_sink_receives_the_denial ... ok
+test notify::tests::no_sinks_means_nothing_is_sent ... ok
+test policy::tests::dict_hit_detects_and_labels_category ... ok
+test policy::tests::entropy_detects_secret_like_token ... ok
+test policy::tests::entropy_ignores_plain_text ... ok
+test notify::tests::a_panicking_sink_does_not_stop_the_others ... ok
+test redact::tests::demap_does_not_panic_on_multibyte_after_prefix ... ok
+test policy::tests::invalid_regex_fails_at_compile ... ok
+test redact::tests::demap_miss_is_counted_not_swallowed ... ok
+test redact::tests::demap_restores_originals ... ok
+test redact::tests::demap_miss_counts_unknown_and_paraphrased_placeholders ... ok
+test policy::tests::hits_sorted_by_position ... ok
+test redact::tests::deterministic_same_input_same_output ... ok
+test redact::tests::full_flow_external_redact_then_restore ... ok
+test redact::tests::demap_resolves_wide_placeholder_to_its_own_entity ... ok
+test redact::tests::hits_need_start_end_guard_against_overlap ... ok
+test redact::tests::redact_removes_entities_adds_placeholders ... ok
+test redact::tests::replacement_carries_the_hit_category_not_a_default ... ok
+test redact::tests::generation_matches_the_shared_width_rule ... ok
+test redact::tests::same_entity_same_placeholder ... ok
+test redact::tests::unissued_wide_placeholder_is_a_miss_never_an_alias ... ok
+test matrix::tests::external_guard_hit_blocks ... ok
+test reload::tests::missing_file_is_an_error ... ok
+test redact::tests::redact_demap_round_trip_past_256_entities ... ok
+test matrix::tests::no_hit_passes_quietly ... ok
+test token::tests::algorithm_confusion_rejected ... ok
+test token::tests::deterministic_issue_same_claims_same_token ... ok
+test token::tests::empty_issuer_rejected ... ok
+test matrix::tests::local_guard_hit_is_hygiene_only ... ok
+test redact::tests::two_digit_placeholders_resolve_to_their_own_entities ... ok
+test token::tests::expired_token_rejected ... ok
+test policy::tests::regex_hit_finds_all_matches ... ok
+test reload::tests::invalid_regex_is_rejected_not_degraded ... ok
+test token::tests::missing_issuer_claim_rejected ... ok
+test token::tests::missing_exp_is_always_expired ... ok
+test token::tests::tampered_payload_rejected ... ok
+test reload::tests::valid_corpus_compiles ... ok
+test token::tests::valid_token_round_trips ... ok
+test token::tests::wrong_issuer_rejected ... ok
+test token::tests::wrong_secret_rejected ... ok
+test reload::tests::reload_swaps_rules_and_keeps_them_on_failure ... ok
+test gov::tests::ordinary_text_with_prefix_does_not_grow_the_carry ... ok
+
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/access_gate_test.rs (target/debug/deps/access_gate_test-4afa767a727b01a2)
+
+running 8 tests
+test no_sink_registered_means_nothing_is_sent ... ok
+test gate_runs_before_content_detection ... ok
+test installed_empty_table_denies_everything ... ok
+test denial_body_names_the_reason ... ok
+test a_registered_sink_receives_the_denial ... ok
+test observe_mode_still_reports_the_denial ... ok
+test observe_mode_does_not_enforce ... ok
+test no_table_abstains_entirely ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/access_test.rs (target/debug/deps/access_test-62f7a7d702bed44e)
+
+running 22 tests
+test a_caller_without_scope_is_denied_outright ... ok
+test a_call_without_supplier_or_model_is_gated_on_egress_alone ... ok
+test denied_model_stops_the_call ... ok
+test blank_scope_is_treated_as_no_scope ... ok
+test admit_is_a_pure_function ... ok
+test default_config_is_deny_and_enforcing ... ok
+test default_action_is_configurable_to_allow ... ok
+test denied_supplier_stops_the_call_and_names_the_rule ... ok
+test duplicate_id_is_rejected_at_compile ... ok
+test deny_wins_regardless_of_order ... ok
+test empty_fields_are_rejected_at_compile ... ok
+test empty_table_denies_everything ... ok
+test explicit_allow_admits ... ok
+test explicit_deny_rejects ... ok
+test missing_egress_denies_even_when_the_supplier_is_allowed ... ok
+test observe_mode_records_a_denial_without_enforcing_it ... ok
+test observe_only_records_without_enforcing ... ok
+test request_is_admitted_when_every_capability_is_allowed ... ok
+test rules_round_trip_through_the_table ... ok
+test scope_isolation_same_capability_different_scope ... ok
+test unknown_supplier_falls_through_to_the_default ... ok
+test unmatched_falls_through_to_default_deny ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/audit_query.rs (target/debug/deps/audit_query-807f157fbafdb84c)
+
+running 8 tests
+test audit_query_requires_credential ... ok
+test jwt_with_wrong_issuer_is_rejected_while_expected_issuer_succeeds ... ok
+test gate_auth_stats_tests::historical_opt_out_fixture_stays_queryable_and_new_requests_never_emit_it ... ok
+test gate_auth_stats_tests::legacy_rows_stay_queryable_and_gate_auth_results_are_counted ... ok
+test upstream_key_replaces_caller_credential_at_the_edge ... ok
+test static_key_still_works_system_level ... ok
+test jwt_scope_lands_in_audit_and_query_returns_pair ... ok
+test audit_query_action_filter_matches_the_action_that_occurred ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gate_auth_test.rs (target/debug/deps/gate_auth_test-4d16abc6dc63f22e)
+
+running 14 tests
+test gate_auth_config_defaults_to_enforced_empty_table ... ok
+test debug_output_never_prints_hashes ... ok
+test compile_accepts_valid_keys_and_reports_keys_without_expiry ... ok
+test sanitize_requested_scope_bounds_bytes_and_flags_substitutions ... ok
+test gate_auth_config_enforced_and_unavailable_are_the_only_constructors ... ok
+test compile_rejects_duplicate_key_id_and_duplicate_hash ... ok
+test sha256_hex_matches_known_vector ... ok
+test bind_scope_selects_only_from_allowed_scopes ... ok
+test utc_timestamp_parser_is_exact_and_rejects_bad_dates ... ok
+test compile_rejects_malformed_key_id_principal_hash_and_scopes ... ok
+test compile_validates_not_after_format_and_calendar ... ok
+test verify_bearer_rejects_malformed_credentials ... ok
+test verify_bearer_treats_absent_or_non_bearer_as_missing ... ok
+test verify_bearer_distinguishes_failure_reasons_for_audit_and_authenticates ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/governance_test.rs (target/debug/deps/governance_test-f57ca53ea0a2659f)
+
+running 7 tests
+test audit_ledger::fail_closed_when_no_key_configured ... ok
+test audit_ledger::unauthorized_denied_without_credential ... ok
+test governance::external_guard_blocked_before_forward ... ok
+test audit_ledger::every_call_lands_in_ledger_with_trace ... ok
+test governance::external_mapping_redacted_before_forward ... ok
+test governance::local_guard_hygiene_only_passes ... ok
+test governance::response_demaps_placeholder_back ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/proxy.rs (target/debug/deps/proxy-91385382e5499e01)
+
+running 4 tests
+test gateway_failure_returns_bad_gateway ... ok
+test auth_header_forwarded ... ok
+test non_stream_round_trip ... ok
+test stream_passes_through_chunks ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/security_gate_test.rs (target/debug/deps/security_gate_test-f214d49c2a12a266)
+
+running 19 tests
+test default_gateway_config_refuses_unauthenticated_gate_calls ... ok
+test gate_auth_unavailable_returns_named_503_before_table ... ok
+test gate_reason_names_whether_a_gate_is_installed ... ok
+test gate_endpoint_exists_and_answers_the_agreed_shape ... ok
+test gate_paths_never_emit_hitl_required_decisions ... ok
+test every_verdict_leaves_a_row_in_the_audit_chain ... ok
+test audit_rows_have_all_fields_and_never_contain_secrets ... ok
+test installed_gate_names_its_verdict_even_in_observe_mode ... ok
+test request_headers_and_query_cannot_disable_enforced_auth ... ok
+test empty_request_scope_uses_single_allowed_scope ... ok
+test enforced_requests_never_emit_opt_out_auth_result_or_sunset_field ... ok
+test missing_table_authenticates_before_gate_none ... ok
+test bad_bearer_credentials_return_identical_401_and_audit_reason ... ok
+test scope_outside_allowed_or_ambiguous_empty_is_403 ... ok
+test legacy_static_key_and_jwt_are_rejected_at_gate ... ok
+test valid_credential_with_allowed_scope_and_allow_rule_passes ... ok
+test missing_or_non_bearer_credential_is_401_auth_missing_before_table ... ok
+test requested_scope_is_bounded_and_sanitized_in_audit ... ok
+test observe_only_applies_only_to_table_policy_not_401_or_403 ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/strict_route_tier.rs (target/debug/deps/strict_route_tier-0a495f8a5b0f3f20)
+
+running 8 tests
+test strict_resolution_helper_never_falls_back ... ok
+test strict_rejects_unknown_tier_before_upstream_and_writes_single_terminal_row ... ok
+test strict_rejects_missing_tier_before_upstream_and_writes_single_terminal_row ... ok
+test strict_rejects_missing_per_tier_key_without_default_key_fallback ... ok
+test non_strict_legacy_fallback_behavior_is_unchanged ... ok
+test strict_routes_to_selected_tier_with_own_base_url_and_key_and_audits_tier ... ok
+test strict_rejections_share_a_preopened_chain_without_forking_it ... ok
+test strict_uses_selected_tier_on_second_turn_and_does_not_cache_previous_tier ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/upstream_error_audit.rs (target/debug/deps/upstream_error_audit-e7927a6d3253e356)
+
+running 11 tests
+test stream_connect_failure_writes_one_bounded_terminal_row ... ok
+test non_stream_500_writes_class_and_upstream_status_without_a_second_row ... ok
+test non_stream_empty_2xx_body_is_named_and_response_semantics_stay ... ok
+test non_stream_invalid_json_2xx_body_is_named_and_response_semantics_stay ... ok
+test non_stream_404_writes_class_and_upstream_status_without_a_second_row ... ok
+test non_stream_429_writes_class_and_upstream_status_without_a_second_row ... ok
+test non_stream_read_failure_is_bounded_and_has_one_terminal_row ... ok
+test non_stream_success_stays_request_plus_plain_response ... ok
+test non_stream_connect_failure_writes_one_bounded_terminal_row ... ok
+test stream_404_writes_class_and_upstream_status_without_a_second_row ... ok
+test stream_success_stays_request_plus_plain_response ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests tuck_audit
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests tuck_core
+
+running 8 tests
+test crates/tuck-core/src/audit_store.rs - audit_store::AuditStore (line 95) ... ignored
+test crates/tuck-core/src/catastrophic.rs - catastrophic::CatastrophicGate (line 81) ... ignored
+test crates/tuck-core/src/file_store.rs - file_store::FileCredentialStore (line 123) ... ignored
+test crates/tuck-core/src/hitl.rs - hitl::HumanConfirmGate (line 141) ... ignored
+test crates/tuck-core/src/hot_reload.rs - hot_reload::HotReloadPolicy (line 77) ... ignored
+test crates/tuck-core/src/injection.rs - injection::InjectionEngine (line 153) ... ignored
+test crates/tuck-core/src/outbound.rs - outbound::OutboundHandler (line 107) ... ignored
+test crates/tuck-core/src/proxy.rs - proxy::HttpInterceptor (line 105) ... ignored
+
+test result: ok. 0 passed; 0 failed; 8 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests tuck_gateway
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,3 @@
+command=cargo test --workspace --all-features --no-fail-fast
+env=TMPDIR=/tmp/r4b-lead-cellrix-2027-01-02 RUST_TEST_THREADS=unset (default parallelism) quiet=yes (no concurrent full gate)
+cellrix_full rc=0 started=2027-01-02 17:16:40 +0800 finished=2027-01-02 18:31:47 +0800

@@ -1,0 +1,5 @@
+file=/Users/jason/Doubao/chats/2026-12-30/new-chat/assets/r4b-full-gates-and-legacy-archive-2027-01-02/db-evidence/logs/tuck_full.log
+  test_result_lines=20 test_binaries=17 doc_test_binaries=3 statuses=['ok']
+  passed=524 failed=0 ignored=8 failed_test_names=[]
+  test_elapsed_sum_seconds=3.52
+  ignored_test_lines=['crates/tuck-core/src/audit_store.rs - audit_store::AuditStore (line 95)', 'crates/tuck-core/src/catastrophic.rs - catastrophic::CatastrophicGate (line 81)', 'crates/tuck-core/src/file_store.rs - file_store::FileCredentialStore (line 123)', 'crates/tuck-core/src/hitl.rs - hitl::HumanConfirmGate (line 141)', 'crates/tuck-core/src/hot_reload.rs - hot_reload::HotReloadPolicy (line 77)', 'crates/tuck-core/src/injection.rs - injection::InjectionEngine (line 153)', 'crates/tuck-core/src/outbound.rs - outbound::OutboundHandler (line 107)', 'crates/tuck-core/src/proxy.rs - proxy::HttpInterceptor (line 105)']

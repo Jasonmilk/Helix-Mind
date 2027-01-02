@@ -1,0 +1,19 @@
+RED  ../anaphase-helix/docs/DEPRECATE.md → 目标不存在: src/working_memory.rs
+  ../anaphase-helix/docs/DEPRECATE.md 指针=6 缺失=1 越界=0 WEAK(裸文件名)=0
+RED  docs/helixECO/handoff/HANDOFF.md → 目标不存在: adapters/http_reasoning.rs
+RED  docs/helixECO/handoff/HANDOFF.md → 目标不存在: center/SESSION-DAG-IS-THE-CENTER.md
+RED  docs/helixECO/handoff/HANDOFF.md → 目标不存在: center/CONVERGENCE-M0-M7.md
+RED  docs/helixECO/handoff/HANDOFF.md → 目标不存在: register/KNOWN_ISSUES.md
+RED  docs/helixECO/handoff/HANDOFF.md → 目标不存在: observations/2026-11-16/m7-gate-readings.md
+RED  docs/helixECO/handoff/HANDOFF.md → 目标不存在: center/SESSION-DAG-IS-THE-CENTER.md
+RED  docs/helixECO/handoff/HANDOFF.md → 目标不存在: center/CONVERGENCE-M0-M7.md
+RED  docs/helixECO/handoff/HANDOFF.md → 目标不存在: center/SESSION-DAG-IS-THE-CENTER.md
+RED  docs/helixECO/handoff/HANDOFF.md → 目标不存在: center/CONVERGENCE-M0-M7.md
+RED  docs/helixECO/handoff/HANDOFF.md → 目标不存在: register/KNOWN_ISSUES.md
+RED  docs/helixECO/handoff/HANDOFF.md → 目标不存在: center/CONVERGENCE-M0-M7.md
+RED  docs/helixECO/handoff/HANDOFF.md → 目标不存在: observations/2026-12-11/tuck-in-the-gate-path.md
+RED  docs/helixECO/handoff/HANDOFF.md → 目标不存在: cellrix/tests/cfg_marker_reaches_the_real_screen.rs
+RED  docs/helixECO/handoff/HANDOFF.md → 目标不存在: ci144/mod.rs
+RED  docs/helixECO/handoff/HANDOFF.md → 目标不存在: session_events/types_and_stream.rs
+  docs/helixECO/handoff/HANDOFF.md 指针=72 缺失=15 越界=0 WEAK(裸文件名)=19
+合计指针引用=78 · rc=1

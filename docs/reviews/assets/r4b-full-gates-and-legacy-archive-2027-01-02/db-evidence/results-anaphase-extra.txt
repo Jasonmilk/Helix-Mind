@@ -1,0 +1,4 @@
+command=cargo test --test foundation_main_path -- --ignored --test-threads=1
+anaphase_foundation_main_path_ignored rc=0 started=2027-01-02 17:11:23 +0800 finished=2027-01-02 17:12:30 +0800
+command=cargo test --test tentacle_caller_key_e2e -- --ignored --test-threads=1
+anaphase_tentacle_caller_key_ignored rc=0 started=2027-01-02 17:12:30 +0800 finished=2027-01-02 17:13:47 +0800

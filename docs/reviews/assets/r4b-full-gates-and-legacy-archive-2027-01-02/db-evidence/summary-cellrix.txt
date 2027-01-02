@@ -1,0 +1,5 @@
+file=/Users/jason/Doubao/chats/2026-12-30/new-chat/assets/r4b-full-gates-and-legacy-archive-2027-01-02/db-evidence/logs/cellrix_full.log
+  test_result_lines=103 test_binaries=99 doc_test_binaries=4 statuses=['ok']
+  passed=770 failed=0 ignored=8 failed_test_names=[]
+  test_elapsed_sum_seconds=110.56
+  ignored_test_lines=['the_record_geometry_agrees_with_the_reference_on_a_real_chain', 'the_clicked_row_is_uniform_and_carries_the_marker', 'tuck_audit_client::tests::live_fetch_from_real_gateway', 'live_manifest_snapshot_actions', 'per_frame_cost_at_several_history_sizes', 'a_message_round_trips_through_the_real_transport', 'protocol/src/bypass_macro.rs - bypass_macro::bypass (line 7)', 'protocol/src/tuck_audit.rs - tuck_audit::AuditLogReader (line 177)']

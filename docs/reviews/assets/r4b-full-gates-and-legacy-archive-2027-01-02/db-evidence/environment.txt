@@ -1,0 +1,15 @@
+captured_at=2027-01-02T15:50:58+0800
+host=Jasons-MBPM1X.local
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+kernel=Darwin 24.6.0 arm64
+rustc 1.98.1 (48a229cea 2026-09-01)
+cargo 1.98.1 (797e8a9bc 2026-08-05)
+node=v22.23.2
+TMPDIR_tuck=/tmp/r4b-lead-tuck-2027-01-02
+TMPDIR_anaphase=/tmp/r4b-lead-anaphase-2027-01-02
+TMPDIR_anaphase_extra=/tmp/r4b-lead-anaphase-extra-2027-01-02
+TMPDIR_cellrix=/tmp/r4b-lead-cellrix-2027-01-02
+CARGO_TERM_COLOR=never; RUST_TEST_THREADS unset (default)
+note=本机既有长驻 Chrome/tentacle/live-agent 进程自 R4-A 前已存在，未处置；全量门未与其并发（见报告残余）

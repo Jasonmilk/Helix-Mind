@@ -1,0 +1,4 @@
+file=/Users/jason/Doubao/chats/2026-12-30/new-chat/assets/r4b-full-gates-and-legacy-archive-2027-01-02/db-evidence/logs/anaphase_up_ignored.log
+  test_result_lines=1 test_binaries=1 doc_test_binaries=0 statuses=['ok']
+  passed=15 failed=0 ignored=0 failed_test_names=[]
+  test_elapsed_sum_seconds=38.48
